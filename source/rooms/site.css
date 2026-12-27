@@ -147,3 +147,33 @@ dialog textarea{resize:vertical}
  #paper .unit strong{font-size:10px}
  #figure{display:none}.mark span{display:none}
 }
+
+#paper .front{border:1px solid #c6d3c9;border-radius:10px;display:block;width:100%;background:#e5eee7}
+#paper.big .front{min-width:1110px}
+.frontCell{outline:none;cursor:pointer;touch-action:manipulation}
+.frontCell:hover .plaque,.frontCell:focus-visible .plaque{fill:#ffe8a8;stroke:#99412d}
+.frontCell.done .plaque{fill:#99452f;stroke:#fff4d2}
+.frontCell.done text{fill:#fff}
+#paper.noNumbers .numberPlate{display:none}
+.locatorBtn:hover rect{stroke:#954526;stroke-width:3px}
+.landmarks,.bottomInfo{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.landmarks{margin:13px 2px 10px;font-size:14px}
+.landmarks span{color:var(--dim)}
+.bottomInfo{margin:12px 0 0;gap:25px}
+.bottomInfo .cardText{margin:0 0 5px}
+.whereMap{width:45%;flex-shrink:0}
+.whereMap b{display:block;font-size:12px;margin-bottom:5px;color:var(--dim)}
+.positionMap{border-radius:9px}
+@media(max-width:700px){
+ .bottomInfo{display:block}
+ .whereMap{width:100%;margin-top:10px}
+ .landmarks{font-size:12px;gap:2px;margin:9px 0 6px}
+ .landmarks span{font-size:10px}
+ #paper:not(.big) .frontCell:not(.done) .plaque{stroke-width:3.8px}
+ #paper .front{border-radius:6px}
+ #paper.big .front{min-width:870px}
+ .actions button{padding:10px 6px}
+ #figure{font-size:12px}
+ #paper .strip a{padding:8px 6px}
+}
+@media(max-width:515px){.landmarks span{display:none}.whereMap b{font-size:11px}#figure{display:none}.actions button{font-size:12px}}

@@ -79,3 +79,20 @@ h1{font-size:57px;line-height:1.38;letter-spacing:.025em;font-family:var(--song)
 .writeBlank{padding:0 0 8px;border-bottom:1.5px solid #627b70;margin-right:8px;color:var(--dim);font-size:16px}
 @page{size:297mm 210mm;margin:0}
 @media print{html{background:white}.plate{width:296.4mm;height:209.4mm}.strip a{text-decoration:none}}
+
+.front,.positionMap{display:block;width:100%;height:auto;font-family:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif}
+.illustrated{padding:33px 28px 23px;background:#f5f2e8}
+.illustrated .sumHead{padding:0 10px 18px;border-bottom:none}
+.illustrated h1{font-size:52px}
+.illustrated .sumHead p{font-size:22px}
+.illustrated article{margin:0 0 15px;border-radius:12px;overflow:hidden;box-shadow:0 1px 5px #2c51391b}
+.illustrated footer{padding:16px 11px 2px}
+.illustratedSheet{display:block;padding:26px 35px 21px}
+.illustratedSheet .pageTop{margin-bottom:5px}
+.illustratedSheet .front{border-radius:7px}
+.sheetInfo{display:grid;grid-template-columns:52% 1fr 11%;gap:14px;align-items:center;padding-top:15px;color:#2d5149}
+.sheetInfo b{font-size:15px;display:block;margin:0 0 5px;color:#9c452a}
+.sheetInfo p{font-size:13px;line-height:1.5}
+.sheetInfo strong{font-size:13px;color:#173e35;display:block;margin:8px 0 2px}
+.sheetInfo .qr svg{width:104px;height:104px}
+.sheetInfo .qr span{font-size:13px}

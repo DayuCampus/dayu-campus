@@ -1,9 +1,10 @@
 import {sections,groups,byCode,floorCN} from './catalog.js'
 import {head,strip,compass,diagram,keyline} from './diagram.js'
+import {orientation,elevation,locationDiagram} from './front.js'
 import {parse,readJSON,line,csv,variants,clean,unique,locationOf,idOf} from './replies.js'
 const $=k=>document.getElementById(k),on=(k,fn)=>$(k).onclick=fn, text=(k,v)=>$(k).textContent=v
 const find=k=>sections.find(b=>b.code===k)
-let current,items=[],batch=[],edited,cursor=-1,timer,lastYear='',local=true,unread=[]
+let table=false,noNumbers=false,current,items=[],batch=[],edited,cursor=-1,timer,lastYear='',local=true,unread=[]
 const key='dayu.rooms.personal.v1'
 if(/^https?:$/.test(location.protocol))$('onLinks').hidden=false
 function notify(s){
@@ -25,12 +26,20 @@ function render(){
  $('which').value=b.code
  const paper=$('paper')
  paper.className='tone'+b.group+(paper.classList.contains('big')?' big':'')
- paper.innerHTML=head(b)+strip(b)+compass(b)+'<div class="roll">'+diagram(b,true)+'</div><p class="cardText">'+b.note+'</p><p class="legend">'+keyline(b)+'</p>'
+ const a0=orientation(b)
+ const landmarks='<div class="landmarks"><strong>← 左边　'+a0.left+'</strong><span>'+a0.stance+'</span><strong>右边　'+a0.right+' →</strong></div>'
+ let face=strip(b)+landmarks+'<div class="roll">'+elevation(b,true)+'</div>'
+ let grid=head(b)+strip(b)+compass(b)+'<div class="roll">'+diagram(b,true)+'</div>'
+ paper.innerHTML=(table?grid:face)+'<div class="bottomInfo"><div><p class="cardText">'+b.note+'</p><p class="legend">'+(table?keyline(b):'虚线牌只分区。点图中编号填写，左右滑动可看放大图。')+'</p></div><div class="whereMap"><b>在校园里的位置　·　左西右东</b>'+locationDiagram(b,true)+'</div></div>'
+ paper.classList.toggle('noNumbers',noNumbers&&!table)
+ text('styleToggle',table?'看楼正面':'切到简表');$('hideNo').hidden=table
+ text('hideNo',noNumbers?'显示编号':'隐藏编号')
  let n=0
  for(let el of paper.querySelectorAll('[data-id]')){
   const code=el.dataset.id, matches=items.filter(r=>r.id===code||r.id.slice(0,-1)===code)
   el.onclick=()=>open(code)
-  if(matches.length){n++;el.classList.add('done');el.querySelector('.fill').textContent=matches.length>1?matches.length+' 条':matches[0].usage||'已补记'}
+  el.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&el.classList.contains('frontCell')){e.preventDefault();open(code)}}
+  if(matches.length){n++;el.classList.add('done');if(el.querySelector('.fill'))el.querySelector('.fill').textContent=matches.length>1?matches.length+' 条':matches[0].usage||'已补记'}
  }
  const rail=paper.querySelector('.strip'),a=rail.querySelector('.here')
  if(a)rail.scrollLeft=Math.max(0,a.offsetLeft-rail.offsetLeft-rail.clientWidth*.42)
@@ -61,12 +70,14 @@ function locate(v){
 $('which').onchange=e=>choose(e.target.value)
 $('sites').onclick=e=>{if(e.target.dataset.site)choose(e.target.dataset.site==='old'?'A':'XA')}
 $('paper').onclick=e=>{
- let a=e.target.closest('.strip a')
- if(a){e.preventDefault();choose(a.hash.slice(1))}
+ let a=e.target.closest('.strip a,.locatorBtn')
+ if(a){e.preventDefault();choose(a.getAttribute('href').slice(1))}
 }
 $('locate').onsubmit=e=>{e.preventDefault();$('lookup').blur();locate($('lookup').value)}
 on('zoom',()=>{let b=$('paper').classList.toggle('big');text('zoom',b?'还原大小':'放大看图');if(b)notify('可左右滑动查看整层')})
 on('extra',()=>open(current.code+'+'))
+on('styleToggle',()=>{table=!table;render()})
+on('hideNo',()=>{noNumbers=!noNumbers;$('paper').classList.toggle('noNumbers',noNumbers);text('hideNo',noNumbers?'显示编号':'隐藏编号')})
 function open(code,i=-1){
  let c=locationOf(code)
  if(!c)return

@@ -8,6 +8,7 @@ assert.equal(pasted.missing.length,0)
 assert.equal(pasted.rows.length,rows.length)
 assert.deepEqual(pasted.rows,unique(rows))
 assert.equal(parse('A303 2021秋 三班\nB502a | 2020 届 | 某办公室\nA303 3班').rows.length,3)
+assert.equal(parse('A303，2021 年秋，高二（1）班').rows[0].year,'2021 年秋')
 assert.equal(variants([rows[0],{...rows[0],usage:'楼梯'}]).size,1)
 assert(csv([{...rows[0],usage:'=60+90'}]).includes("'=60+90"))
 const base=process.env.CAMPUS_ROOMS||pathToFileURL(path.resolve('../../outputs/大余中学·房间回忆标注.html')).href
@@ -22,7 +23,7 @@ async function test(){
   page.on('pageerror',e=>errors.push(e.message))
   await page.goto(base+'#C')
   const $=s=>page.locator(s)
-  await $('.unit[data-id=C101]').waitFor()
+  await $('.frontCell[data-id=C101]').waitFor()
   await page.screenshot({path:'../test-images/rooms-'+width+'.png'})
   const bad=await page.evaluate(()=>{
    let all=[]
@@ -31,8 +32,9 @@ async function test(){
     let select=document.querySelector('#which')
     for(let v of [...select.options].map(a=>a.value)){
      select.value=v;select.dispatchEvent(new Event('change'))
-     const ns=[...document.querySelectorAll('#paper .unit strong')]
-     const big=ns.filter(n=>n.clientWidth>n.parentElement.clientWidth+1)
+     const ns=[...document.querySelectorAll('#paper .frontCell')]
+     const big=ns.filter(n=>{const t=n.querySelector('text').getBBox(),p=n.querySelector('.plaque').getBBox();return t.x<p.x-.1||t.x+t.width>p.x+p.width+.1})
+     if(!ns.length)all.push([v,'空'])
      if(big.length||document.body.scrollWidth>innerWidth)all.push([v,...big.map(n=>n.innerText)])
     }
    }
@@ -41,11 +43,16 @@ async function test(){
   console.log('width',width,'layout',bad.length?JSON.stringify(bad):'ok')
   if(bad.length)errors.push('overflow '+width)
   if(width===320){await page.close();continue}
+  await $('button[data-site=old]').click()
+  await $('.positionMap a[href="#F"]').click();assert.equal(await $('#which').inputValue(),'F')
+  await $('#styleToggle').click();await $('.unit[data-id=F101]').waitFor()
+  await $('#styleToggle').click();await $('.frontCell[data-id=F101]').waitFor()
+  await $('#hideNo').click();assert(await $('.numberPlate').first().isHidden());await $('#hideNo').click()
   await $('#lookup').fill('a303');await $('#lookup').press('Enter')
   await $('#editor [name=year]').fill('2021 秋')
   await $('#editor [name=usage]').fill('高二（1）班')
   await $('#editor .accent').click()
-  await $('.unit[data-id=A303]').click()
+  await $('.frontCell[data-id=A303]').click()
   await $('#editor [name=usage]').fill('另一种记忆')
   await $('#editor .accent').click()
   await $('#extra').click()

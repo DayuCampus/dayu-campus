@@ -38,6 +38,10 @@ export function parse(s){
   const guess=parts.at(-1)==='记不准'&&parts.length>2
   if(guess)parts.pop()
   if(parts.length===1){
+   const natural=parts[0].match(/^((?:20)?\d{2}[^,，、\t；;]{0,12})[,，、\t；;]\s*(.+)$/)
+   if(natural)parts=natural.slice(1)
+  }
+  if(parts.length===1){
    let m=parts[0].match(/^((?:20)?\d{2}(?:年|届|级|学年|秋|春)?(?:学期|秋|春)?)\s+(.+)$/)
    if(m)parts=m.slice(1);else parts.unshift('')
   }

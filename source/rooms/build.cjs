@@ -12,7 +12,7 @@ function get(what){
  return module.exports
 }
 const {sections,groups,roomIndex,target}=get('catalog.js')
-const {summary,plate}=get('diagram.js')
+const {elevationSummary:summary,elevationPage:plate}=get('front.js')
 const css=read('paper.css')
 const html=s=>'<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>大余中学 · 房间编号图</title><style>'+css+'</style><body>'+s+'</body></html>'
 const code=k=>{let q=qr(0,'M');q.addData(url+(k?'#'+k:''));q.make();return q.createSvgTag(3,12)}
@@ -31,25 +31,36 @@ async function paper(){
  try{
   const page=await browser.newPage({offline:true,viewport:{width:1120,height:791},deviceScaleFactor:2})
   for(let [keys,title,sub,name] of [
-   ['ABCD','老校区的教室，你还记得吗？','左西右东，面对教学楼，东大门在右手边。','01-老校区四栋教学楼.png'],
-   ['EFGH','老校区 · 主路南侧','左西右东，主干道在上方。虚线只分段，欢迎补画房间。','02-老校区主路南侧.png'],
+   ['ABCD','老校区 · 教学楼正面图','面向教学楼，左边往主路尽头，右边往金球和东大门。','01-老校区四栋教学楼.png'],
+   ['EFGH','老校区 · 主路南侧正面图','站在主干道上面向楼，东大门在左。编号仍从西往东排。','02-老校区主路南侧.png'],
    ['JKLMN','老校区 · 食堂和宿舍','按楼层分区，真实楼名、排次和间数都可以补充。','03-老校区生活区.png'],
    [['XA','XB','XC'],'新校区 · 萤竹楼和丽泽南楼','按漫游模型分格，南楼指同组中较靠校门的一排。','04-新校区教学楼上.png'],
    [['XD','XE','XF'],'新校区 · 丽泽北楼和梅国楼','按漫游模型分格，南楼指同组中较靠校门的一排。','05-新校区教学楼下.png']]){
+    if(process.argv.includes('pdf')||process.argv.includes('living')&&keys!=='JKLMN')continue
     const cards=sections.filter(b=>keys.includes(b.code))
     await page.setContent(html(summary(cards,code(keys[0]),[title,sub])))
     await page.evaluate(()=>document.fonts.ready)
-    const overflow=await page.locator('.unit strong').evaluateAll(ns=>ns.filter(n=>n.offsetWidth>n.parentElement.clientWidth+1).map(n=>n.textContent))
+    const overflow=await page.locator('.frontCell').evaluateAll(ns=>ns.filter(p=>{let r=p.querySelector('.plaque').getBBox(),b=p.querySelector('text').getBBox();return b.x<r.x||b.x+b.width>r.x+r.width}).map(p=>p.dataset.id))
     if(overflow.length)throw Error('过宽 '+overflow.slice(0,10))
     console.log(name,await page.locator('.summary').boundingBox())
-    await page.locator('.summary').screenshot({path:path.join(dir,name),scale:keys.length>4?'css':'device'})
+    await page.locator('.summary').screenshot({path:path.join(dir,name),scale:'device'})
   }
+  if(process.argv.includes('living'))return
   const all=sections.map(b=>plate(b,code(b.code)))
+  // Large tiled SVG fills can generate hundreds of MB of clipped bitmaps in Chrome PDF.
+  const easy=s=>s.replace(/fill="url\(#elev\w+?(tile|face|con|sky|win|glass|shade|gold)\)"/g,(_,type)=>'fill="'+({tile:'none',face:'#efe6d4',sky:'#e7f0ea',win:'#52737d',glass:'#63878a',shade:'#bdc4bd',con:'#dbddd4',gold:'#e3ad43'})[type]+'"')
+  await page.setContent(html(all.map(easy).join('')))
+  const pdfDir=process.argv.includes('pdf')?'../tmp/pdfs':dir
+  fs.mkdirSync(pdfDir,{recursive:true})
+  for(let [name,range] of [['大余中学·双校区逐楼编号图.pdf',undefined],['老校区·逐楼编号图.pdf','1-14']]){
+   const data=await page.pdf({path:path.join(pdfDir,name),pageRanges:range,preferCSSPageSize:true,printBackground:true,tagged:false})
+   console.log(name,data.length)
+   if(data.length>35*1024*1024)throw Error('PDF 过大')
+  }
+  if(process.argv.includes('pdf'))return
   await page.setContent(html(all.join('')))
-  const check=await page.locator('.plate').evaluateAll(ps=>ps.map(p=>[p.querySelector('.code').textContent,p.scrollHeight-p.clientHeight,Math.min(...Array.from(p.querySelectorAll('.unit'),u=>u.clientHeight))]).filter(x=>x[1]>0||x[2]<40))
+  const check=await page.locator('.plate').evaluateAll(ps=>ps.map(p=>[p.querySelector('.pageTop span').textContent,p.scrollHeight-p.clientHeight,p.querySelector('.sheetInfo').getBoundingClientRect().height]).filter(x=>x[1]>0||x[2]<40))
   if(check.length)throw Error('简图版面溢出 '+JSON.stringify(check))
-  await page.pdf({path:path.join(dir,'大余中学·双校区逐楼编号图.pdf'),preferCSSPageSize:true,printBackground:true,tagged:true})
-  await page.pdf({path:path.join(dir,'老校区·逐楼编号图.pdf'),pageRanges:'1-14',preferCSSPageSize:true,printBackground:true,tagged:true})
   for(let i=0;i<sections.length;i++){
    const n=plateName(sections[i])
    fs.mkdirSync(path.join(dir,'单栋大图'),{recursive:true})
@@ -71,7 +82,7 @@ function archive(){
 }
 async function main(){
  verify()
- if(process.argv.includes('paper')||process.argv.length===2)await paper()
+ if(process.argv.includes('living')||process.argv.includes('pdf')||process.argv.includes('paper')||process.argv.length===2)await paper()
  if(process.argv.includes('web')||process.argv.length===2)website()
  if(process.argv.includes('zip')||process.argv.length===2)archive()
 }
