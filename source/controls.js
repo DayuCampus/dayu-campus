@@ -10,9 +10,14 @@ export const speedFactor=()=>sensitivity/100
 export function releaseMouse(){if(locked())document.exitPointerLock?.()}
 export function controls({refresh,walking,canLock,rotate,reset,toast,help}){
  const canvas=$('view'),body=document.body
- const save=()=>{try{localStorage.setItem('dayu.control.v1',JSON.stringify({scheme,sensitivity,dragOnly}))}catch{}}
+ const host=document.querySelector('meta[name="dayu-host"]')?.content==='launcher'&&parent!==window
+ const save=()=>{
+  const data={scheme,sensitivity,dragOnly}
+  if(host)parent.postMessage({type:'dy:controls',data},'*')
+  else try{localStorage.setItem('dayu.control.v1',JSON.stringify(data))}catch{}
+ }
  try{
-  let x=JSON.parse(localStorage.getItem('dayu.control.v1'))
+  let x=JSON.parse(host?decodeURIComponent(document.querySelector('meta[name="dayu-controls"]')?.content||'null'):localStorage.getItem('dayu.control.v1'))
   if(['touch','mouse','auto'].includes(x?.scheme))scheme=x.scheme
   if(x?.sensitivity>=35&&x?.sensitivity<=180)sensitivity=Number(x.sensitivity)
   dragOnly=x?.dragOnly===true

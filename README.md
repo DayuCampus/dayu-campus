@@ -22,12 +22,22 @@
 
 网页只在你的设备上保存标注。整理人可以用网页右上角的“整理回复”合并多份文件或多条消息。同一间不同年份和说法分别保留。请勿公开个人名单或私密照片。
 
+在漫游中点「进教学楼」或按 B，输入标注图编号即可传送。外观模型会把你带到最近地标。打开「回忆门牌」可以导入标注 JSON 或文字，按年份查看门牌。
+
+## 让同学回到校园
+
+[打开校园角色卡](https://jelsonwang.github.io/dayu-campus/role.html) · [多轮访谈提示词](docs/prompt.txt) · [简短提示词](docs/prompt-short.txt) · [手机扫码海报](docs/print/play.png)
+
+可以自己选发型、眼镜、两套校服之一，选好站位、平时的动作和遇见同学时的反应，再写一两句想说的话。也能先请 AI 按提示词访谈，再将结果粘贴到角色卡中，核对后生成文件。
+
+漫游中点双人图标或按 N，选择「导入角色包」，读入角色 JSON 或 ZIP。点「去找」，面对面时点「再聊一句」或按 K。也可以直接把自己的捏脸形象放在当前房间或最近地标。示例人物为虚构角色。导入只影响本机，不会改动别人的校园。含照片的角色包请私下传递，使用或公开他人的个人资料前请先获得本人同意。
+
 ## 编号依据
 
 老校区四栋教学楼的主要分间参考 [2024 年上半年考点图](https://ygteacher.com/article/90db555a7907ebe15fe106047338a68a.html)和[老校园航拍](https://www.bilibili.com/video/BV1mJ41157Eq/)。虚线用来分区定位。图书馆、综合楼、实验楼、生活区和新校区仍需补充分间，同一个格子可能包含几间房，也可能有一间横跨多格。
 
 ## 本地构建
 
-安装 Node.js 和 Chrome，在 `source` 下执行 `npm ci`、`npm run build`、`npm run rooms`、`npm run test:rooms`。使用 Edge 时设置环境变量 `BROWSER_CHANNEL=msedge`。生成的网页、简图和表格在 `outputs` 内。
+安装 Node.js 和 Chrome，在 `source` 下执行 `npm ci`、`npm run build`、`npm run roles`、`npm run rooms`、`npm run test:rooms`、`npm run test:players`。使用 Edge 时设置环境变量 `BROWSER_CHANNEL=msedge`。生成的网页、简图和表格在 `outputs` 内。
 
 代码采用 [MIT](LICENSE)，项目作者原创的模型和图像采用 [CC BY 4.0](LICENSE-ASSETS.md)。

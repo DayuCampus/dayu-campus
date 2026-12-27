@@ -343,6 +343,7 @@ export class Viewer{
    const dx=view.x-p[0],dz=view.z-p[2],dy=Math.abs(view.y-p[1]-1.77)
    o.visible=view.ground&&dy<10&&dx*dx+dz*dz+dy*dy*10<1270
   }
+  this.friends?.frame(view,t,!this.pass?.visible)
   this.r.render(this.scene,cam)
   this.pass?.draw(this.r,t,this.time,steady)
  }

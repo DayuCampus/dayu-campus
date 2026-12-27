@@ -17,7 +17,7 @@ window.art={
 `
 function write(){
  const js=esp.buildSync({stdin:{contents:mock,resolveDir:__dirname,loader:'js'},bundle:true,minify:false,legalComments:'none',charset:'utf8',write:false,format:'iife',target:['es2020']}).outputFiles[0].text
- const code=fs.readFileSync('index.html','utf8').replace('/*STYLE*/',()=>fs.readFileSync('style.css','utf8')+fs.readFileSync('floor.css','utf8')+fs.readFileSync('people/issue.css','utf8')+fs.readFileSync('controls.css','utf8')).replace('/*APP*/',()=>js.replace(/<\/script/gi,'<\\/script'))
+ const code=fs.readFileSync('index.html','utf8').replace('/*STYLE*/',()=>fs.readFileSync('style.css','utf8')+fs.readFileSync('floor.css','utf8')+fs.readFileSync('people/issue.css','utf8')+fs.readFileSync('controls.css','utf8')+fs.readFileSync('people/club.css','utf8')).replace('/*APP*/',()=>js.replace(/<\/script/gi,'<\\/script'))
  fs.mkdirSync('captures',{recursive:true});fs.writeFileSync('captures/dev.html',code)
 }
 async function run(fn,opt={}){

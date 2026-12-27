@@ -1,0 +1,91 @@
+import * as T from 'three'
+import {roomKey,byCode} from './catalog.js'
+import {locationOf} from './replies.js'
+import {roomPose,hallPose} from '../decks.js'
+export function codeOf(b,f,r){
+ if(!r||r.kind==='-'||r.kind==='S')return ''
+ if(r.kind==='W')return 'C'+(f+1)+(r.x<b.x?'00':'07')
+ return roomKey(b.id,f,r.index)
+}
+export function cellInfo(w,c){
+ if(!c?.building||w.data.id!==c.building.site)return null
+ const b=w.buildings.find(x=>x.id===c.building.wing)
+ if(!b)return null
+ const f=c.f-1,l=b.levels[f]
+ if(!l)return null
+ const room=l.cells.find(v=>v.key==='r'&&v.index===c.slot-1)||l.cells.find(v=>v.key==='w'&&(v.x<b.x?0:7)===c.n)
+ if(!room||room.kind==='-')return null
+ return {b,f,l,r:room}
+}
+export function byDoor(b,f,r){
+ const x=r.kind==='W'?r.x:r.open?r.x-(r.w*.5-1.061):r.x-r.w*.344
+ const pos=hallPose(b,f,x,x>b.x?-1:1)
+ const z=b.F-.54
+ return {...pos,vz:z,vx:x,tx:x,tz:b.front-.5,pitch:.36,name:b.name+' · '+codeOf(b,f,r)+' 门口'}
+}
+export function arrive(w,c,prefer=false){
+ const a=cellInfo(w,c)
+ if(a){
+  const {b,f,r}=a
+  if(r.open&&!prefer)return roomPose(b,f,r)
+  return byDoor(b,f,r)
+ }
+ const b=c.building
+ let id=b.point
+ if(b.code==='P')id=['east','south','court','dining','bikes','east'][c.n-1]
+ if(b.code==='XZ')id=['main','clock','stand','sports','office','main'][c.n-1]
+ return w.data.points.find(x=>x.id===id)
+}
+export function groupNames(rows,year){
+ const sets=new Map()
+ for(let q of rows){
+  if(year&&year!==q.year)continue
+  let c=locationOf(q.id)
+  if(!c?.building.wing||!q.usage)continue
+  const key=c.part?q.id.slice(0,-1):q.id
+  if(!sets.has(key))sets.set(key,[])
+  sets.get(key).push(q)
+ }
+ return new Map([...sets].map(([k,l])=>{
+  let variants=new Set(l.map(q=>q.usage))
+  return [k,variants.size===1?[...variants][0]+(l.every(q=>q.guess)?'？':''):'有 '+variants.size+' 种记录']
+ }))
+}
+export function hangDoorNames(w,scene,names){
+ const group=new T.Group()
+ group.name='校友标注'
+ const positions=[]
+ for(let [key,label]of names){
+  const a=cellInfo(w,byCode(key))
+  if(!a)continue
+  const {b,f,r}=a
+  let xx=r.kind==='P'||r.kind==='W'?r.x:r.open?r.x-r.w*.5+1.061:r.x-r.w*.344
+  positions.push({label,key,xx,yy:b.y(f)+(r.open?2.70:2.79),zz:b.front+(r.open?.178:.256)})
+ }
+ // 一张图集分别排版各门牌，合并为一次绘制。动态文字不改变原有建筑和导出的公共模型。
+ if(!positions.length)return ()=>{}
+ const cv=document.createElement('canvas'),cols=5,cw=392,ch=104
+ cv.width=cols*cw;cv.height=ch*Math.ceil(positions.length/cols)
+ const ctx=cv.getContext('2d')
+ let coords=[],uv=[],faces=[]
+ positions.forEach(({label,key,xx:x,yy:y,zz:z},i)=>{
+  let p=i%cols*cw,v=Math.floor(i/cols)*ch,e=1.064,h=.289
+  ctx.fillStyle='#154f45';ctx.fillRect(p,v,cw,ch)
+  ctx.strokeStyle='#f1dea2';ctx.lineWidth=3;ctx.strokeRect(p+6,v+6,cw-12,ch-12)
+  ctx.fillStyle='#ffefc9';ctx.font='700 31px Arial';ctx.textAlign='left';ctx.fillText(key,p+15,v+63,106)
+  ctx.fillRect(p+125,v+26,2,54)
+  ctx.font='650 43px "Microsoft YaHei",sans-serif';ctx.fillStyle='#fffdf0';ctx.textAlign='center'
+  const short=Array.from(label).length>10?Array.from(label).slice(0,9).join('')+'…':label
+  ctx.fillText(short,p+254,v+66,239)
+  const u=(p+1)/cv.width,u1=(p+cw-1)/cv.width,t=1-(v+1)/cv.height,t1=1-(v+ch-1)/cv.height
+  uv.push(u,t1,u1,t1,u1,t,u,t)
+  coords.push(x-e/2,y-h/2,z,x+e/2,y-h/2,z,x+e/2,y+h/2,z,x-e/2,y+h/2,z)
+  let k=i*4;faces.push(k,k+1,k+2,k,k+2,k+3)
+ })
+ const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4
+ const mat=new T.MeshBasicMaterial({map:tex})
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute(coords,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(faces)
+ group.add(new T.Mesh(g,mat));scene.add(group)
+ return ()=>{scene.remove(group);tex.dispose();mat.dispose();g.dispose()}
+}

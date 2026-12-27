@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#164b43">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>大余中学 · 校园角色卡</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header><div><b>大余中学</b><span>校园角色卡</span><button id="readBtn">读回旧卡</button><input type="file" id="read" hidden accept=".json,.zip"></div></header>
+<main>
+<div class="intro"><div><p class="over">校友共创　 /　会动的同学录</p><h1>把那年的你留在校园里</h1><p>选一个常去的地方，留下一句话，给路过的同学。</p></div><button id="askAI">用 AI 整理我的描述</button></div>
+<div id="desk">
+<aside>
+ <div id="sheet">
+  <div class="id"><span>大余中学　/　人物小样</span><span id="sceneSite">建桂街</span></div>
+  <div id="studio"><canvas id="look" aria-label="可拖动的角色立体预览"></canvas><span id="speech" hidden></span><div id="bad" hidden>当前浏览器不支持立体预览。填写和导出仍可使用。</div></div>
+  <div id="sample"><b id="who">你的昵称</b><div id="addr"></div><div id="demo"><button id="reset">转回正面</button><button id="meet">模拟走近</button></div></div>
+ </div>
+ <div id="sideHint">拖动人物转个身。选好动作后，点「模拟走近」试试。</div>
+</aside>
+<section>
+ <div id="tabs"><button data-n="0">1　外形</button><button data-n="1">2　位置</button><button data-n="2">3　相遇</button><button data-n="3">4　交卡</button></div>
+ <div id="pages">
+  <div class="page">
+   <h2>同学怎么叫你？</h2>
+   <div class="two"><label>昵称<input id="name" placeholder="写昵称就好" maxlength="12" autocomplete="off"></label><label>想留下的时期<input id="when" placeholder="如 高二上学期" maxlength="32"></label></div>
+   <div class="two"><label>人物<select id="style"></select></label><label>校服<select id="kit"></select></label></div>
+   <div class="two"><label>发型<select id="hair"></select></label><label>眼镜<select id="glasses"></select></label></div>
+   <div class="two"><label>肤色<select id="skin"></select></label><label>背包<select id="bag"></select></label></div>
+   <label>体型<span class="row">偏瘦<input type="range" id="build" value="50">偏胖</span></label>
+   <label>让我一眼认出你的细节 <small>可空着</small><textarea id="detail" rows="2" maxlength="330" placeholder="例如，头发常往右偏，总是抱一本书。"></textarea></label>
+   <p>两套短袖校服可以自由选。特别的外形和道具会写进资料，方便后续细做。</p>
+  </div>
+  <div class="page" hidden>
+   <h2>你常在哪儿停下来？</h2>
+   <div class="two"><label>校区<select id="site"><option value="old">老校区 · 建桂街</option><option value="new">新校区 · 庾岭大道</option></select></label><label>地点<select id="point"></select></label></div>
+   <div><label>记得房间编号吗？<small>有就填</small><div class="inline"><input id="unit" maxlength="10" placeholder="A303 或 XA303" autocapitalize="characters"><button id="find">按号找</button></div></label></div>
+   <div class="two"><label>具体楼栋<select id="wing"></select></label><label>楼层和编号<select id="room"></select></label></div>
+   <div id="facade" hidden></div>
+   <div class="two"><label>站在哪里<select id="spot"></select></label><label>面朝哪里<select id="face"></select></label></div>
+   <label>再具体一点 <small>可空着</small><textarea id="place" rows="2" maxlength="150" placeholder="例如，在篮球场靠看台的一边，面向球场。"></textarea></label>
+   <p id="positionHint"></p>
+  </div>
+  <div class="page" hidden>
+   <h2>有人经过时，你会做什么？</h2>
+   <div class="two"><label>平常动作<select id="idle"></select></label><label>靠近时<select id="greet"></select></label></div>
+   <label>第一句话 <small>可空着</small><input id="say1" maxlength="65" placeholder="比如，走，去小卖部。"></label>
+   <label>再聊一句 <small>可空着</small><input id="say2" maxlength="65" placeholder="保留自己的口头禅就好"></label>
+   <label>想加的动作或故事 <small>可空着</small><textarea rows="3" maxlength="300" id="more" placeholder="不在基础动作里的想法，也可以写在这儿。"></textarea></label>
+   <p>可以只做一个动作，一句话也不说。点「模拟走近」试试看。</p>
+  </div>
+  <div class="page" hidden>
+   <h2>把这张卡交给制作人</h2>
+   <div id="sum"></div>
+   <details id="extras"><summary>补几张参考图 <small>选填，最多 4 张</small></summary>
+    <p>只选本人或有权使用的单人图。避开旁人、学号和证件。本机会将长边缩到 1440 像素以内，重新编码后放进你下载的压缩包。</p>
+    <label class="check"><input type="checkbox" id="picOK">我可以提供这些照片作私下建模参考。</label>
+    <button id="pick" disabled>添加参考图</button><input type="file" id="files" hidden multiple accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/avif">
+    <div id="thumbs"></div>
+    <label>图片说明<textarea id="pics" rows="2" maxlength="330" placeholder="每张图主要参考什么？"></textarea></label>
+   </details>
+   <label>不要保留的细节 <small>可空着</small><input id="avoid" maxlength="160" placeholder="例如，别带入真实姓名。"></label>
+   <label>使用范围<select id="scope"></select></label>
+   <p id="permission"></p>
+   <details id="notes" hidden><summary>核对从访谈带入的文字</summary><div id="records"></div><button id="omit">不在压缩包里附这段文字</button></details>
+   <div class="actions"><button id="send" class="primary">保存角色包 ZIP</button><button id="json">仅存模型设置</button><button id="text">复制文字卡</button></div>
+   <p>ZIP 可以直接导入漫游。游戏只读取人物设置和台词。要让制作人帮忙调整，就私发角色包。公开范围由你手动选择，照片永远不随模型公开。</p>
+  </div>
+ </div>
+ <p id="alert" role="status" aria-live="polite"></p>
+ <div id="actions"><button id="prev">上一步</button><button id="next" class="primary">选位置　→</button></div>
+</section>
+</div>
+<footer>全程本机处理　·　不上传资料　·　关闭前请先保存，网页不会自动交卡</footer>
+</main>
+<dialog id="helper">
+ <div class="row"><h2>让 AI 问你几个问题</h2><button data-close aria-label="关闭">×</button></div>
+ <p>复制一段提示词发给常用的 AI，等它问完，把最后整理的卡片粘到下方。参考图可留在本机。没有 AI 也可以直接填四步。</p>
+ <div class="actions"><button id="long" class="primary">复制访谈提示词</button><button id="short">复制简短版</button></div>
+ <textarea id="prompt" rows="4" readonly hidden></textarea>
+ <p>遇到不按步骤问的 AI，用简短版。也可以直接写「昵称=小树」这样的文字，每行一个字段。识别后请自己核对。</p>
+ <textarea id="reply" rows="7" placeholder="昵称=&#10;校区=&#10;地点=&#10;房号=&#10;衣着=&#10;平时动作=&#10;台词一="></textarea>
+ <p id="result"></p><div class="actions"><button data-close>手动填写</button><button id="useAI" class="primary">识别并带入</button></div>
+</dialog>
+<dialog id="copied"><div class="row"><h2>文字卡</h2><button data-close>关闭</button></div><textarea rows="14" id="copyarea" readonly></textarea><p>按住文字，选中全部，复制即可。</p></dialog>
+<!-- /*LICENSE*/ -->
+<script>/*SCRIPT*/</script>
+</body></html>

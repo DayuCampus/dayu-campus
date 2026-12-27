@@ -38,6 +38,7 @@
  <div id="moments">
  <button class="glass" id="festival" hidden aria-label="百年校庆" title="切换 2023 年百年校庆布置  C" aria-pressed="false"><i data-icon="lantern"></i><span>百年校庆</span></button>
  <button class="glass" id="idBtn" title="举起校牌  I" aria-label="举起校牌" hidden><i data-icon="pass"></i><span>校牌</span></button>
+ <button class="glass" id="friendsBtn" title="校园同学录  N" aria-label="校园同学录" hidden><i data-icon="group"></i><span>同学</span></button>
  <button class="glass" id="openViews" title="影像视点  J" aria-label="影像视点"><i data-icon="frames"></i><span>影像视点</span></button>
  </div>
  <div id="utilities" class="glass">
@@ -120,6 +121,8 @@
  <button id="enlargeID">拉近</button>
  <button id="captureID" class="primary" title="保存校牌与校园合影 P"><i data-icon="camera"></i>合影</button>
 </div>
+<dialog id="club" aria-label="校园同学录"></dialog>
+<div id="chat" class="glass" hidden><div aria-live="polite"><b id="chatName"></b><span id="chatWords"></span></div><button id="speak" title="对话  K">回应</button><button id="chatEnd" aria-label="结束对话">×</button></div>
 <dialog id="issue" aria-labelledby="idTitle"></dialog>
 <button id="overlayHelp" class="glass" hidden>操作</button>
 <button id="showui" class="glass icon" title="显示界面  H" aria-label="显示界面" hidden><i data-icon="eye"></i></button>
@@ -152,6 +155,8 @@
   <div class="planBox">
    <div class="row"><span>西</span><span>选择教室、楼梯口或外廊</span><span>东</span></div>
    <div id="floorPlan"></div>
+   <div id="roomSearch"><label for="roomCode">房间编号</label><input id="roomCode" maxlength="9" placeholder="A303" autocapitalize="characters" autocomplete="off" spellcheck="false" enterkeyhint="go"><button id="roomFind">传送</button><button id="memoButton" hidden>回忆门牌</button></div>
+   <p id="roomResult" role="status"></p>
   </div>
   <div id="examBox">
    <label for="exam">按考场找教室</label><input type="text" id="exam" inputmode="numeric" placeholder="01 – 74" maxlength="2" autocomplete="off" spellcheck="false">
@@ -189,6 +194,7 @@
    <div class="moveLine"><b>进教学楼</b><span>选楼、选层、点房间，可直接进教室或从一楼走上去。</span></div>
    <div class="moveLine"><b>坐下和起身</b><span>进入教室后点上方「坐下」，推摇杆也能起身。</span></div>
    <div class="moveLine"><b>校牌和合影</b><span>点校牌图标，换边或拉近，再点「合影」。</span></div>
+   <div class="moveLine"><b>校园同学录</b><span>点双人图标，可导入同学、读入门牌。走近同学，点对话框聊一聊。</span></div>
    <div class="moveLine"><b>返回鸟瞰</b><span>单指旋转，双指缩放和平移，双击空地落到地面。</span></div>
   </div>
   <div id="mouseGuide">
@@ -201,6 +207,7 @@
    <b><kbd>?</kbd> 查看操作</b><b><kbd>Esc</kbd> 释放鼠标或返回</b>
    <b><kbd>V</kbd> 鸟瞰与步行</b><b><kbd>M</kbd> 校园地图</b>
    <b><kbd>B</kbd> 楼层和教室</b><b><kbd>E</kbd> 坐下或起身</b>
+   <b><kbd>N</kbd> 校园同学录</b><b><kbd>K</kbd> 对话</b>
    <b><kbd>I</kbd> 举牌或收起</b><b><kbd>P</kbd> 保存照片</b>
    <b><kbd>1</kbd><kbd>2</kbd> 切换校区</b><b><kbd>G</kbd> 自动导览</b>
    <b><kbd>空格</kbd> 暂停导览</b><b><kbd>J</kbd> 影像视点</b>
@@ -216,6 +223,7 @@
   <p>手机点地面可自动走过去，电脑可以按住 Alt 点击地面。打开校园地图，点击编号或名称，选择「到这里」直接抵达，或选「步行前往」沿路走到目的地。手动移动会结束自动行走。</p>
   <h3>走进一间教室</h3>
   <p>点「进教学楼」或按 <kbd>B</kbd>，选择楼栋、楼层和教室。首次进入老校区时，默认选中光华楼三层 303。「从楼下走起」从楼前出发，沿楼梯、外廊进入教室。「直接进入」落在教室后排。步行中还可以选「从这里走」，接着当前位置走到另一间教室。</p>
+  <p>输入标注图上的编号可直接传送，例如 A303 和 XA303。点「回忆门牌」可读入自己或同学导出的标注，按年份复原门牌。只有外观的位置会到附近地标。</p>
   <p>进入教室后点「坐下」或按 <kbd>E</kbd>，从最近的座位看向黑板。可以拖动画面环顾四周。点「起身」、再按一次 <kbd>E</kbd> 或移动即可回到过道。</p>
   <p>楼梯在中间平台折返。面向楼梯口时，左边上楼，右边下楼。点上方楼层两侧的箭头可沿楼梯上下一层。走动时可随时按移动键接手，按 <kbd>Esc</kbd> 停在原地。</p>
   <p>老校区萤竹楼和梅国楼一至五层的外廊相接。新校区可沿二层连廊在同侧教学楼之间走动。连廊接入层位按总图与外观推演。</p>

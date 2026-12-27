@@ -15,6 +15,10 @@ import {controls,locked,releaseMouse,mouseFollows,recentlyUnlocked,speedFactor,i
 import {personal} from './people/vault.js'
 import {issueCard,prepareCard} from './people/issue.js'
 import {holder as makeHolder} from './people/holder.js'
+import {club} from './people/club.js'
+import {codeOf,arrive,cellInfo} from './rooms/doors.js'
+import {byCode} from './rooms/catalog.js'
+let companions
 const usePersonal=true
 let student=null,userState=null,waiting=false
 const el=id=>document.getElementById(id), body=document.body, canvas=el('view')
@@ -34,7 +38,7 @@ let viewer=null,w,c,plan,points,loaded=false,busy=false,
  lastTick=0,toastTimer=0,phase=0,autoClosing=false,holdMap=false
 let pointers=new Map(),keys=new Set(),joy={x:0,z:0},stickId=null,gesture=null
 const walk=()=>mode==='walk'
-const modal=()=>waiting||el('issue').open||el('levels').open||el('atlas').open||el('about').open
+const modal=()=>waiting||el('issue').open||el('levels').open||el('atlas').open||el('about').open||el('club').open
 function toast(msg,delay=2450){
  clearTimeout(toastTimer)
  let t=el('toast');t.textContent=msg;t.classList.add('active')
@@ -85,6 +89,9 @@ async function identity(opening){
   const entry=userState.student?await prepareCard(userState.student):await issueCard(c.id,userState.mode)
   student=entry.person
   viewer.pass=makeHolder(student,entry.paper)
+  companions.setup(userState)
+  companions.world(w,viewer)
+  el('friendsBtn').hidden=el('memoButton').hidden=false
   el('idBtn').hidden=false
   waiting=false
   if(entry.fresh){
@@ -98,6 +105,8 @@ async function identity(opening){
  }finally{waiting=false;lastTick=performance.now();markDirty()}
 }
 function start(path=location.hash.slice(1)||document.querySelector('meta[name="campus-route"]')?.content||''){
+ const room=byCode(path)
+ if(room){loadSite(room.building.site,'code/'+room.id);return}
  let hash=path.split('/'),site=['old','new'].includes(hash[0])?hash[0]:'old'
  loadSite(site,hash.slice(1).join('/'))
 }
@@ -105,7 +114,7 @@ async function loadSite(id,opening=null){
  if(busy||!['old','new'].includes(id))return
  if(loaded&&c?.id===id&&!opening)return
  releaseMouse();busy=true;resetInput();focusMotion=null;guide=null;current=null;info=null;chosen=null
- if(modal()){el('atlas').close();el('about').close();el('levels').close()}
+ if(modal()){el('atlas').close();el('about').close();el('levels').close();el('club').close()}
  el('toast').classList.remove('active')
  const loader=el('loading')
  loader.hidden=false
@@ -126,6 +135,7 @@ async function loadSite(id,opening=null){
   plan=new Plan(w)
   points=new Map(c.points.map(p=>[p.id,p]))
   viewer?.load(w,time)
+  if(usePersonal&&student&&viewer)companions.world(w,viewer)
   mode='air';air=defaultAir();foot=pose(c.points[0]);tags=true
   syncFestival()
   set('mapTitle',c.name+'　'+c.short)
@@ -137,7 +147,9 @@ async function loadSite(id,opening=null){
    let [block,f,unit,arrival]=opening.split('/'),b=w.buildings.find(k=>k.id===block)
    const exam=id==='old'&&block==='exam'?roomByExam(+f):null
    if(exam){arrival=unit;b=exam.b;f=exam.f+1;unit=exam.r.index+1}
-   if(block==='view')positionShot(f,false)
+   const code=block==='code'&&byCode(f)
+   if(code&&code.building.site===id){tags=false;jump(arrive(w,code),false)}
+   else if(block==='view')positionShot(f,false)
    else if(b&&b.levels[+f-1]){
     let r=b.levels[f-1].rooms.find(o=>o.index+1===+unit)
     const dest=r?roomPose(b,f-1,r):hallPose(b,f-1)
@@ -198,7 +210,7 @@ function toggleFestival(){
 function markDirty(){dirty=true;repaintMap=true}
 function refresh(){
  let walking=walk(),touring=!!guide
- body.classList.toggle('walking',walking)
+ body.classList.toggle('walking',walking);body.classList.toggle('photoOnly',!shown)
  body.classList.toggle('travelling',touring)
  body.classList.toggle('detail',!!info)
  if(!walking||touring||info)releaseMouse()
@@ -334,7 +346,7 @@ function jump(p,flash=true){
  if(flash)transition()
  focusMotion=null;guide=null;info=null;current=p;mode='walk'
  foot=pose(p)
- if(p.id==='east'&&c.id==='old'&&innerWidth/innerHeight<.83){
+ if(p===points.get('east')&&c.id==='old'&&innerWidth/innerHeight<.83){
   foot.yaw+=.426;foot.pitch=.012
  }
  resetInput();refresh()
@@ -612,8 +624,8 @@ function step(now){
  if(guide)tickTrip(dt,now)
  if(dirty&&now-lastRender<13.8)return
  const inRoom=walk()&&wingAt(w,foot.x,foot.z)&&!viewer.software
- const renderCard=viewer.pass?.animate(now/1000)
- if(!dirty&&renderCard&&now-lastRender<(viewer.pass.fast(now/1000)?16:viewer.software?250:47))return
+ const renderCard=viewer.pass?.animate(now/1000)||(!lowMotion&&viewer.friends?.active(view))
+ if(!dirty&&renderCard&&now-lastRender<(viewer.pass?.fast(now/1000)?16:viewer.software?250:47))return
  if(!dirty&&!renderCard&&now-lastRender<(lowMotion?8000:viewer.software?2500:inRoom?41:walk()?116:335))return
  if(!dirty&&!renderCard&&(!walk()||Math.abs(foot.x)>155))return
  view=camera()
@@ -716,6 +728,27 @@ function adjacentLevel(dir){
  s=s||b.stairs.slice().sort((p,q)=>Math.abs(p.x-foot.x)-Math.abs(q.x-foot.x))[0]
  routeTo(null,hallPose(b,n,s.x,s.x>=b.x?-1:1))
 }
+async function travelTo(site,position){
+ if(busy||waiting||!viewer)return
+ releaseMouse()
+ if(viewer.pass?.visible)liftCard()
+ if(c.id!==site)await loadSite(site)
+ if(c.id!==site||busy)return
+ const p=position()
+ if(p){tags=false;jump(p)}
+}
+function findCode(){
+ let code=byCode(el('roomCode').value)
+ if(!code){set('roomResult','没有这个编号，请对照房间图填写，如 A303 或 XA303。');return}
+ el('levels').close()
+ travelTo(code.building.site,()=>{
+  const info=cellInfo(w,code)
+  const label=info?info.r.open?'教室内':'门口':'附近地标'
+  const name=companions?.usage(code.id)
+  toast([code.id,code.building.name,name,label].filter(Boolean).join(' · '),3000)
+  return arrive(w,code)
+ })
+}
 function openLevels(b=null){
  releaseMouse()
  if(!viewer||busy||!w?.buildings||el('levels').open)return
@@ -727,7 +760,7 @@ function openLevels(b=null){
  fPick=a?.b===bPick?Math.round(a.top??a.f):near===bPick?Math.round((foot.level-bPick.y(0))/bPick.H):2
  rPick=a?.b===bPick&&a?.r?.open?a.r:null
  el('examBox').hidden=c.id!=='old'
- el('exam').value=''
+ el('exam').value='';el('roomCode').value='';set('roomResult','')
  set('examNote','')
  set('levelsTitle',c.name+'　/　教学楼')
  el('walkHere').hidden=!walk()
@@ -745,7 +778,8 @@ function selectCell(r){
  rPick=r
  for(let e of el('floorPlan').querySelectorAll('button'))pressed(e.id,e._room===r)
  let goal=targetCell(),part=r?.kind==='S'?r.label+'口':r?.unit?r.unit+' '+r.label:r?.label||'走廊'
- set('pickedLevel',bPick.name+'　'+floorLabel(fPick)+'　'+part)
+ const key=codeOf(bPick,fPick,r),use=companions?.usage(key)
+ set('pickedLevel',bPick.name+'　'+floorLabel(fPick)+'　'+(key?key+' ':'')+(use||(r?.unit?r.label:part)))
  set('pickedExam',r?.exam?'考场 '+r.exam:'')
  set('walkNowLabel',fPick?'从楼下走起':'从楼前走起')
 }
@@ -789,6 +823,18 @@ function buildLevel(){
   let label=r.kind==='R'?'公共阅览室':r.kind==='W'?'卫':r.kind==='-'?'退台':r.kind==='X'?'—':r.short
   e.innerHTML=(stair?icon('stairs'):'')+'<b>'+label+'</b>'+(r.exam?'<small>考 '+r.exam+'</small>':r.unit?'<small>'+(r.kind==='B'?'备用':'教室')+'</small>':'')
   e.title=stair?r.label+'口':r.unit?r.unit+' '+r.label+(r.exam?' · 2024 年考场 '+r.exam:''):r.label
+  const roomId=codeOf(b,f,r),name=companions?.usage(roomId)
+  if(roomId){
+   const em=document.createElement('em')
+   em.textContent=e.dataset.id=roomId
+   if(r.unit){const label=e.querySelector('b');label.textContent=roomId;label.classList.add('doorNumber')}
+   else e.prepend(em)
+   if(name){
+    const desc=e.querySelector('small')||document.createElement('small')
+    desc.className='houseName';desc.textContent=name;e.append(desc)
+    e.title+=' · '+name
+   }
+  }
   if(usable){e.setAttribute('aria-label',e.title);e.onclick=()=>selectCell(r)}
   row.append(e)
  }
@@ -1007,7 +1053,7 @@ function keydown(e){
  if(!loaded||busy||waiting||e.ctrlKey||e.altKey||e.metaKey)return
  let code=e.code
  if(modal()){
-  if(e.key==='Escape'){e.preventDefault();el('about').close();el('atlas').close();el('levels').close()}
+  if(e.key==='Escape'){e.preventDefault();el('about').close();el('atlas').close();el('levels').close();el('club').close()}
   else if(code==='KeyM'&&el('atlas').open&&e.target.tagName!=='INPUT')el('atlas').close()
   return
  }
@@ -1029,6 +1075,7 @@ function keydown(e){
  if(e.repeat)return
  const funcs={
   KeyE:sit,KeyJ:()=>showHelp(2),KeyB:()=>openLevels(),KeyC:toggleFestival,KeyV:toggle,KeyG:()=>guide?endTrip():makeTour(),KeyR:overviewReset,
+  KeyN:()=>companions?.show(),KeyK:()=>viewer?.friends?.talk(),
   KeyI:liftCard,KeyP:photo,KeyF:fullscreen,KeyH:hideUI,KeyT:syncTime,KeyM:openAtlas,
   KeyL:()=>{tags=!tags;refresh()},Slash:showHelp,Digit1:()=>loadSite('old'),Digit2:()=>loadSite('new'),
   Equal:()=>zoom(.83),Minus:()=>zoom(1.205),NumpadAdd:()=>zoom(.83),NumpadSubtract:()=>zoom(1.205)
@@ -1038,6 +1085,16 @@ function keydown(e){
 }
 function bind(){
  decorate()
+ if(usePersonal){
+  companions=club({
+   open:()=>{releaseMouse();resetInput();if(viewer?.pass?.visible)liftCard()},
+   close:()=>el('club').close(),travel:travelTo,person:()=>student,
+   viewHere:()=>({level:currentLevel(),nearest:nearestPlace(),x:foot?.x}),
+   mark:markDirty,notify:toast
+  })
+  on('friendsBtn',()=>companions.show())
+  on('memoButton',()=>{el('levels').close();companions.show(true)})
+ }
  inputUI=controls({walking:walk,reset:resetInput,canLock:()=>loaded&&!!viewer&&walk()&&!guide&&!info&&!busy&&!modal(),refresh:()=>{if(loaded&&!busy)refresh()},rotate,toast,help:()=>showHelp(0)})
  // 移动端在一次滑动后可能只派发触摸事件。仅接管单指短按，列表滚动和地图的多指手势仍交给原控件。
  let tapButton=null
@@ -1112,7 +1169,9 @@ function bind(){
  on('visitNow',()=>goUnit('jump'));on('walkNow',()=>goUnit('near'))
  on('walkHere',()=>goUnit('here'))
  on('examFind',findExam);el('exam').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();findExam()}})
- for(let id of ['atlas','about','levels']){
+ on('roomFind',findCode)
+ el('roomCode').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();findCode()}})
+ for(let id of ['atlas','about','levels','club']){
   let dialog=el(id)
   dialog.addEventListener('close',()=>{canvas.focus({preventScroll:true});lastTick=performance.now();markDirty()})
   dialog.addEventListener('click',e=>{
@@ -1128,11 +1187,22 @@ function bind(){
 }
 bind()
 start()
+if(document.querySelector('meta[name="dayu-host"]')?.content==='launcher'&&parent!==window){
+ window.addEventListener('message',e=>{
+  if(e.source!==parent||e.data?.type!=='dy:visit')return
+  const route=e.data.route
+  if(typeof route!=='string'||!route||!/^[\w/-]{1,98}$/.test(route)||busy||waiting)return
+  if(viewer?.pass?.visible)liftCard()
+  start(route)
+ })
+}
 window.addEventListener('hashchange',()=>{
  let [id,kind,key,unit]=location.hash.slice(1).split('/')
- if(busy||waiting||!campuses[id])return
+ if(busy||waiting)return
+ if(byCode(id)){start();return}
+ if(!campuses[id])return
  if(id===c.id&&kind==='view'&&viewer){
-  for(let k of ['about','levels','atlas'])el(k).close()
+  for(let k of ['about','levels','atlas','club'])el(k).close()
   positionShot(key)
  }else if(kind||id!==c.id)start()
  else overhead()

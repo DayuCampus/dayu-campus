@@ -8,7 +8,7 @@ const url='https://'+channel.owner.toLowerCase()+'.github.io/'+channel.repo+'/ro
 const pack=(key,options={})=>esbuild.buildSync({absWorkingDir:__dirname,entryPoints:[key],write:false,bundle:true,charset:'utf8',target:'es2020',legalComments:'none',...options}).outputFiles[0].text
 function get(what){
  let module={exports:{}}
- Function('module','exports',pack(what,{format:'cjs',platform:'node'}))(module,module.exports)
+ Function('module','exports','require',pack(what,{format:'cjs',platform:'node'}))(module,module.exports,require)
  return module.exports
 }
 const {sections,groups,roomIndex,target}=get('catalog.js')

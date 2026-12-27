@@ -1,0 +1,73 @@
+#club{width:min(580px,94vw);max-height:88dvh;overflow:auto;padding:0 22px 16px;background:#fffef7}
+#club .windowTop{padding:18px 0 11px}
+#club h2{font-size:24px}
+#club #clubClose{font-size:26px}
+#club h3{font-size:17px;margin:12px 0 6px}
+#clubNav,.clubActions,.twoInputs,.clubRow,#chat,#roomSearch{display:flex;align-items:center;gap:8px}
+#clubNav{border-bottom:1px solid #cedece;padding-bottom:13px}
+#clubNav button{flex:1}
+#club button:not(.icon),#chat button,#roomSearch button{background:#e9f1ea;color:var(--green);border-radius:10px;min-height:36px;padding:8px 14px;font-size:13px}
+#club .clubActions .primary,#clubNav button[aria-pressed=true],#chat #speak{background:var(--green);color:#fff}
+#club p{font-size:13px;line-height:1.76;color:#5f7069;margin:10px 0 13px}
+#club p#clubNote{color:#973d27;font-weight:600;margin-bottom:0;overflow-wrap:anywhere}
+#club .clubActions{flex-wrap:wrap;margin-bottom:13px}
+.clubRow{border-top:1px solid #d7e2d5;padding:12px 0}
+.clubRow>div{display:grid;gap:6px;flex:1;min-width:0;overflow-wrap:anywhere}
+.clubRow small{font-size:12px;color:var(--dim)}
+#club .clubRow .remove{background:none;color:#a74a39}
+#club .clubRow button{padding:8px 10px}
+#selfEdit{padding:7px 13px;border-radius:12px;background:#edf3e9;margin:8px 0}
+#club #selfEdit p{margin:6px 0}
+#selfEdit label{display:grid;gap:6px;flex:1;font-size:13px}
+#club :is(select,input),#roomSearch input{border:1px solid #bdcec3;background:white;border-radius:8px;padding:8px;min-width:0;color:var(--ink);font:14px var(--ui);user-select:text}
+#club select{max-width:100%}
+#memoYear{max-width:152px}
+#selfEdit input{width:100%;margin:8px 0}
+#memoList{max-height:40dvh;overflow:auto;font-size:13px}
+#chat{position:fixed;bottom:calc(var(--bottom) + 105px);left:50%;transform:translateX(-50%);width:max-content;max-width:min(95vw,510px);border-radius:15px;padding:11px 12px 11px 18px;z-index:4}
+#chat>div{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
+#chatName{color:#a34a2d;font-size:13px}
+#chatWords{line-height:1.58}
+#chat #chatEnd{padding:0 3px;font-size:21px;background:none;width:30px}
+#chat #speak{margin-left:7px}
+.holding #chat{display:none}
+#roomSearch{margin:12px 0 0;font-size:13px}
+#roomSearch input{height:33px;width:144px;text-transform:uppercase}
+#roomSearch #memoButton{margin-left:auto}
+#roomResult{font-size:12px;color:#a2432e;line-height:1.7;margin:6px 0 0}
+#roomResult:empty{display:none}
+.unit em{font:600 12px Arial;opacity:.87;display:block}
+.unit .houseName{font-size:12px;max-width:98%;overflow:hidden;text-overflow:ellipsis}
+#ui #moments #friendsBtn{display:flex}
+@media(max-width:1099px){
+ #ui #moments button{width:36px;padding:0}
+ #ui #moments button span{display:none}
+}
+@media(max-width:715px){
+ #club{padding:0 13px 16px}
+ #club :is(select,input),#roomSearch input{font-size:16px}
+ #club .clubActions,#roomSearch{gap:5px}
+ #club .clubActions button,#roomSearch button{font-size:12px;padding:7px 9px}
+ #roomSearch{flex-wrap:wrap;font-size:12px}
+ #roomSearch input{width:96px}
+ #roomSearch #memoButton{margin-left:0}
+ #club h2{font-size:20px}
+ #chat{max-width:calc(100vw - 26px);top:calc(var(--top) + 159px);bottom:auto;padding:9px 7px 9px 12px;font-size:13px}
+ #chat #speak{font-size:12px;padding:7px 9px}
+ .unit em{font-size:10px;white-space:nowrap}
+ .unit .houseName{font-size:10px}
+ .unit.kindW em{font-size:9px;writing-mode:vertical-rl}
+ .unit[data-id^="X"] em{font-size:9px;letter-spacing:-.35px}
+ #ui #moments button{width:36px;height:38px}
+}
+@media(max-width:365px){#ui #moments button{width:33px;height:35px}#roomSearch button{font-size:11px;padding-inline:6px}#roomSearch input{width:85px}#club .clubActions button{padding-inline:7px}#chat{top:calc(var(--top) + 150px)}}
+@media(max-height:540px) and (orientation:landscape){
+ #chat{top:auto;bottom:calc(var(--bottom) + 62px);max-width:56vw;padding:6px 10px;font-size:12px}
+ #roomSearch{margin-top:7px}
+}
+
+.photoOnly #chat{display:none}
+.unit .doorNumber{font-family:Arial,sans-serif;font-weight:700}
+@media(max-width:715px){.unit .doorNumber{font-size:12px}.unit[data-id^=X] .doorNumber{font-size:10px;letter-spacing:-.38px}}
+@media(max-width:355px){.unit .doorNumber,.unit[data-id^=X] .doorNumber{font-size:9.6px}}
+#pickedLevel{overflow-wrap:anywhere}
