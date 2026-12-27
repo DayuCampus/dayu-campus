@@ -40,12 +40,12 @@ add('B','丽泽楼',5,f=>[f===5?'-':1,2,'s',3,'s',4,f===5?'-':5],'西邻光华�
 add('C','萤竹楼',6,f=>[{n:0,label:'卫',weight:.66},'s',...(f===1?[{n:1,weight:6}]:seq(6)),'s',{n:7,label:'卫',weight:.66}],'西邻丽泽楼 · 东侧走廊通往梅国楼','一层阅览室合编 C101。六层分隔请大家补充。两端“卫”按位置单列，也可说明改动。',{wing:'ying',point:'ying'})
 add('D','梅国楼',5,()=>[1,'s',2,3,'s',4],'靠东大门 · 西侧与萤竹楼相连','靠金球一端在图的右侧。办公室、教室、储物间都可以填，记不清的空着。',{wing:'mei',point:'mei'})
 add('E','第二实验楼',4,4,'主路南排最西侧 · 隔路对着光华楼','下三层参考考点示意图分段，顶层按外观分段。实验室、仪器室、准备间都可以补。',{point:'lab2'})
-add('F','图书馆',4,f=>f===1?[1,2,{n:3,label:'通道'},4,5]:seq(5),'主路南排 · 隔路对着丽泽楼，南面通向南大门','按西、中、东的位置分段。大开间可合并，走廊两侧的房间请加“靠主路”或“靠南门”。',{point:'library'})
+add('F','图书馆',4,f=>f===1?[1,2,{n:3,label:'通道'},4,5]:seq(5),'从南往北依次是小亭、图书馆、丽泽楼','按西、中、东的位置分段。大开间可合并，走廊两侧的房间请加“靠主路”或“靠南门”。',{point:'library'})
 add('G','综合楼',5,5,'图书馆东侧 · 第一实验楼西侧','楼中间的宽长窗作参照。按大致位置填写，一间跨多格时请写出覆盖的编号。',{point:'general'})
-add('H','第一实验楼',4,f=>f===4?[1,2,3,'-','-']:seq(5),'主路南排靠东 · 正面看东大门在左，简表左西右东','分段参照楼体高低和外廊，顶层东侧暂留空。请补上楼梯、实验室和准备间。',{point:'lab1'})
+add('H','第一实验楼',4,f=>f===4?['-','-','-',4,5]:seq(5),'主路南排靠东 · 站在南侧场地看，右边去东大门','西段三层，东段四层。顶层暂分 H404、H405 两区。旧图 H401 至 H403 仍可查，请补充朝向和位置。',{point:'lab1'})
 add('J','食堂楼',5,4,'生活区东侧 · 楼后靠章水','按外观层次和方向分区。可补餐厅、窗口、楼梯、楼上用途，记得前后排时注明“靠河”或“靠教学楼”。',{point:'dining'})
-for(let [code,label,location,n,f] of [['K','北排','离河最近的长楼',6,5],['L','中排','在南北两排之间',6,5],['M','南排','最靠教学楼，年代差异较大',6,4],['N','东段','靠食堂的短楼',4,5]]){
- add(code,'宿舍 · '+label,f,n,'建桂街生活区 · '+location,'按楼层和方向分段。记得真实楼名、排数、房间数量或楼层有变化，可以直接改正。请勿填写住户姓名。',{point:'dorm'})
+for(let [code,label,location,n,f] of [['K','北排','离河最近的长楼',6,4],['L','中排','长楼南边，有浅色遮阳板',6,4],['M','南排','最靠教学楼，年代差异较大',6,4],['N','东段','靠食堂的短楼',4,4]]){
+ add(code,'宿舍 · '+label,f,n,'建桂街生活区 · '+location,code==='M'?'考点图另标一排宿舍，航拍年代不同。记得有这排楼时，请补充年份和位置。':'航拍先按四层分区。楼名、房间数或层数都可以补充。请勿填写住户姓名。',{point:'dorm'})
 }
 add('P','校门和附属空间',1,()=>[{n:1,label:'东大门'},{n:2,label:'南大门'},{n:3,label:'球场边'},{n:4,label:'食堂东'},{n:5,label:'车棚边'},{n:6,label:'其他'}],'建桂街 · 按地标找位置','本页按地标分区，不按东西排列。请写靠哪一面、离哪个门或拐角最近。',{point:'east'})
 for(let [code,n,id] of [['XA','萤竹楼 · 南楼','westclass'],['XB','萤竹楼 · 北楼','westclassN'],['XC','丽泽楼 · 南楼','eclass'],['XD','丽泽楼 · 北楼','eclassN'],['XE','梅国楼 · 南楼','emei'],['XF','梅国楼 · 北楼','emeiN']]){
@@ -58,8 +58,17 @@ for(let [i,k] of groups[5][1].entries())add(k,'生活区 · 第'+floorText[i]+'�
 add('XZ','其他公共空间',1,()=>['正大门','钟楼','看台','运动区','连廊','其他'].map((label,i)=>({n:i+1,label})),'新校区 · 按地标找位置','本页按地标分区，不按东西排列。可附具体楼层和参照物，补上遗漏的位置。',{point:'main'})
 export const sections=groups.flatMap(([,ids])=>ids.map(id=>list.find(x=>x.code===id)))
 export const roomIndex=new Map(sections.flatMap(b=>b.levels.flatMap(l=>l.cells.filter(c=>c.id).map(c=>[c.id,{...c,building:b}]))))
+// 旧图中的区域继续可检索和回传，不自动套用到修正后的其他位置。
+export const earlier=new Map()
+for(const [b,f,n]of [['H',4,3],['K',5,6],['L',5,6],['N',5,4]]){
+ for(let i=1;i<=n;i++){
+  const id=b+f+pad(i)
+  earlier.set(id,{id,b,f,n:i,label:'旧图位置',legacy:true,loose:true,building:sections.find(v=>v.code===b)})
+ }
+}
 export function byCode(id){
- return roomIndex.get(String(id||'').normalize('NFKC').trim().toUpperCase().replace(/[\s-]/g,''))
+ const k=String(id||'').normalize('NFKC').trim().toUpperCase().replace(/[\s-]/g,'')
+ return roomIndex.get(k)||earlier.get(k)
 }
 export function roomKey(wing,f,slot){
  const w=sections.find(b=>b.wing===wing)

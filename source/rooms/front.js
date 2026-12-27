@@ -4,14 +4,14 @@ const ctx={
  B:['光华楼','往篮球场','A','萤竹楼','往食堂路口','C','穿堂后有老樟树，隔路对着图书馆','中间高一层 · 三圆窗和三拱门'],
  C:['丽泽楼','三圆窗穿堂','B','梅国楼','走廊相接','D','身后是综合楼一带，东侧通梅国楼','顶层格栅 · 一层阅览室'],
  D:['萤竹楼','走廊相接','C','金球雕塑','再往东大门','globe','从东大门进来，主路右手边第一栋','五层长外廊 · 细栏杆'],
- E:['图书馆','有双拱屋顶','F','校园西墙','车棚方向','wall','身后是光华楼，正面有两列圆窗','双塔圆窗 · 中间门厅'],
- F:['小红亭','再往综合楼','pavilion','第二实验楼','两列圆窗','E','身后是丽泽楼，从当中穿过可往南大门','双层圆弧 · 四根银柱'],
- G:['第一实验楼','去东大门','H','图书馆','小红亭方向','F','楼前有旗杆，隔路是萤竹楼一带','长窗与白框 · 屋顶斜撑'],
- H:['东大门','金球方向','gate','综合楼','旗杆方向','G','身后是梅国楼一带，外楼梯在门廊附近','两段高低 · 露天楼梯'],
+ E:['校园西墙','车棚方向','wall','图书馆','有双拱屋顶','F','站在车棚一侧，楼后隔路是光华楼','双塔圆窗 · 中间门厅'],
+ F:['第二实验楼','两列圆窗','E','综合楼','再往东门','G','小红亭在身后，穿过门洞隔路是丽泽楼','双层圆弧 · 四根银柱'],
+ G:['图书馆','往第二实验楼','F','第一实验楼','去东大门','H','站在旗杆一侧，楼后隔路是萤竹楼','长窗与白框 · 屋顶斜撑'],
+ H:['综合楼','旗杆方向','G','东大门','金球方向','gate','面向挑檐，从左到右先低后高','两段高低 · 门廊旁楼梯'],
  J:['学生宿舍','往篮球场','dorm','河岸树丛','卫生间方向','tree','面朝食堂长立面，章水在楼后','回廊与大方框 · 楼后临河'],
  K:['篮球场','光华楼后','basket','东段短楼','再到食堂','dorm','靠章水的一排，面向楼时身后是中排','位置暂按宿舍排次'],
- L:['篮球场','光华楼后','basket','食堂','生活区路口','J','按三排宿舍的中间一排定位','位置暂按宿舍排次'],
- M:['篮球场','光华楼后','basket','食堂方向','靠樟树','tree','最靠近教学区的一排，排数和年代可补','位置暂按宿舍排次'],
+ L:['篮球场','光华楼后','basket','食堂','生活区路口','J','长楼以南，中央有一排浅色遮阳板','浅色遮阳板 · 红色檐边'],
+ M:['篮球场','光华楼后','basket','食堂方向','靠樟树','tree','考点图上的南排，年代和位置待补','按考点图回忆 · 楼层待核'],
  N:['北排宿舍','篮球场方向','dorm','食堂','靠章水','J','生活区东侧短楼，靠近食堂','位置暂按宿舍排次'],
  P:['南大门','红瓦拱门','south','东大门','红色门柱','gate','各位置分散，按地标找附近的用房','分散地标'],
  XA:['田径场','西看台方向','track','校前广场','办公楼方向','office','萤竹楼中靠近校门的一排，北楼在后面','南楼 · 红砖白廊'],
@@ -28,9 +28,9 @@ const ctx={
  XZ:['西看台','田径场边','track','钟楼','校门一侧','clock','各位置分散，按地标找附近的用房','分散地标']
 }
 export function orientation(b){
- const flip=b.group===1,site=b.site==='old'
+ const flip=false,site=b.site==='old'
  const [left,detailL,iconL,right,detailR,iconR,clue,feature]=ctx[b.code]||['山坡一侧','生活区西路','tree','生活区东路','往校门','wall',b.where,'生活区 · 按排次定位']
- const stance=b.group<2?'站在主干道，面向楼':b.code==='P'||b.code==='XZ'?'按地标找位置':b.code==='XK'?'站在院内，面向正厅':b.group===5?'从教学区一侧看':'从楼前看'
+ const stance=b.group===0?'站在主干道，面向楼':b.group===1?'站在楼南侧，面向北':b.code==='P'||b.code==='XZ'?'按地标找位置':b.code==='XK'?'站在院内，面向正厅':b.group===5?'从教学区一侧看':'从楼前看'
  return {left,detailL,iconL,right,detailR,iconR,clue,feature,stance,flip,ls:flip?'东':'西',rs:flip?'西':'东',site}
 }
 function brush(prefix){
@@ -80,7 +80,7 @@ function brush(prefix){
   P('M'+x+' '+(y+h)+'V'+(y+r)+' Q'+x+' '+y+' '+(x+w/2)+' '+y+' T'+(x+w)+' '+(y+r)+'V'+(y+h)+'Z',c)
  }
  function little(x,code,t=1){
-  const h=code==='C'?6:code==='E'||code==='F'||code==='H'?4:5,w=188
+  const h=code==='C'?6:code==='E'||code==='F'||code==='H'||code==='dorm'?4:5,w=188
   start(x,0,t)
   R(-94,-h*30,w,h*30,code==='new'?'#b45b46':'#e2e3d7')
   for(let f=0;f<h;f++){
@@ -97,7 +97,8 @@ function brush(prefix){
   if(code==='G'||code==='office')R(-50,-166,100,19,'#bfcfd0')
   if(code==='new'||code==='office')tileRoof(-94,-h*30,188,23)
   if(code==='C')for(let j=0;j<25;j++)R(j*7-85,-190,3,26,'#f3f0e8')
-  if(code==='dorm')R(-99,-156,198,11,'#954e44')
+  if(code==='dorm')R(-99,-126,198,11,'#954e44')
+  if(code==='H'){R(-98,-128,114,36,g('sky'));R(-96,-94,116,7,'#eeeadd')}
   if(code==='J')R(-66,-132,132,132,'none',0,'stroke="#fcf3d8" stroke-width="13"')
   end()
  }
@@ -310,21 +311,28 @@ function painted(b,p,land,interactive){
    T(720,base-2*space-15,'丽 泽 楼',26,'#523f37')
   }else if(id==='H'||id==='XK'){
    if(id==='H'){
-    cap(x,top+space,w*.4)
-    cap(x+w*.4,top,w*.6)
-    const ax=x+w*.415
+    cap(x,top+space,w*.6)
+    cap(x+w*.6,top,w*.4)
+    const ax=x+w*.647
     for(let f=0;f<3;f++){
      let z=base-space*(f+1)
      P('M'+(ax-47)+' '+(z+space-6)+'l94 -'+(space-15)+'v11l-94 '+(space-15)+'Z','#eeeee4','#617b7d',2)
      L(ax-47,z+space-26,ax+47,z-13,'#5c747b',3)
      for(let i=0;i<10;i++)L(ax-46+i*10,z+space-25-i*8.7,ax-46+i*10,z+space-4-i*8.7,'#496772',1.4)
     }
-    R(605,base-space,224,11,'#e7e3d6')
-    R(602,base-space+11,230,5,'#67665f')
+    R(ax-118,base-space,236,11,'#e7e3d6')
+    R(ax-121,base-space+11,242,5,'#67665f')
    }
   }else{
    cap(x,top,w,red||b.group===2&&id!=='J')
    if(red)tileRoof(x-4,top-5,w+8,34)
+  }
+  if(id==='L'||id==='K'){
+   for(let j=0;j<4;j++){
+    const y=top+j*space+2
+    R(x+w*.28,y,w*.44,15,'#af9262')
+    for(let i=0;i<6;i++)R(x+w*(.28+i*.073)+2,y,w*.073-5,13,id==='L'?'#eae6b9':'#e0e8e1')
+   }
   }
   if(id==='A'){
    for(let [u,v,n]of steps){
@@ -413,7 +421,7 @@ function painted(b,p,land,interactive){
    R(x+79,top+space+2,w-158,15,'#e6dec7')
   }
   if(id==='G'||id==='F'||id==='E'||id==='H'){
-   const title=({G:'综合楼',F:'图书馆',E:'第二实验楼',H:'第一实验楼'})[id],lx=id==='H'?758:720,ly=id==='F'?base-space*2.3+19:base-space+4
+   const title=({G:'综合楼',F:'图书馆',E:'第二实验楼',H:'第一实验楼'})[id],lx=id==='H'?x+w*.647:720,ly=id==='F'?base-space*2.3+19:base-space+4
    R(lx-90,ly-21,180,26,'#f7f5ef')
    T(lx,ly,title.split('').join(' '),20,'#59443d',800,'font-family="KaiTi,STKaiti,serif"')
   }
@@ -500,8 +508,8 @@ export function locationDiagram(b,interactive=false,extra=''){
   for(let [k,x,w,n]of [['E',7,177,'第二实验楼'],['F',193,174,'图书馆'],['G',397,162,'综合楼'],['H',570,199,'第一实验楼']])block(k,x,174,w,37,n)
   O(800,151,14,'#bd8b36','#fff3c6',4);T(802,121,'金球',15)
   for(let j=0;j<3;j++)T(863,123+j*30,'东大门'[j],23,active)
-  P('M376 192h13l-6 -10Z','#9c3d33');R(379,192,8,8,'#b6422b')
-  T(279,232,'↓ 南大门',16,'#845433');T(385,230,'小亭',15,'#98492f')
+  P('M288 224h18l-9 -10Z','#9c3d33');R(293,224,8,9,'#b6422b')
+  T(236,232,'↓ 南大门',16,'#845433');T(330,232,'小亭',15,'#98492f')
   T(719,232,'左西　·　右东',17,'#627565')
  }else{
   const a1=['XA','XB','XC','XD','XE','XF'],names=['萤竹南','萤竹北','丽泽南','丽泽北','梅国南','梅国北']

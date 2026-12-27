@@ -66,7 +66,7 @@ function render(){
  $('mine').replaceChildren()
  items.forEach((row,i)=>{
   let btn=document.createElement('button'),lab=document.createElement('b'),s=document.createElement('span'),ed=document.createElement('i')
-  btn.className='record';lab.textContent=row.id;s.textContent=[row.year,row.usage,row.detail,row.guess?'记不准':''].filter(Boolean).join(' · ');ed.textContent='编辑'
+  btn.className='record';lab.textContent=row.id+(locationOf(row.id)?.legacy?' · 旧图':'');s.textContent=[row.year,row.usage,row.detail,row.guess?'记不准':''].filter(Boolean).join(' · ');ed.textContent='编辑'
   btn.append(lab,s,ed);btn.onclick=()=>{choose(locationOf(row.id).b);open(row.id,i)};$('mine').append(btn)
  })
  text('ownCount',items.length?'· '+items.length+' 条':'')
@@ -103,7 +103,7 @@ function open(code,i=-1){
  let row=items[i]||{},f=$('editor').elements
  cursor=i;edited=c.id;text('editorCode',c.id)
  text('title',c.building.name+' · '+(c.extra?'补画位置':floorCN(c.f)+(c.label?' '+c.label:'')))
- text('sub',c.extra?'请写哪一层、哪个方向，或最靠近图上的哪一格。':i>=0?'编辑这条。其他年份的记录保持原样。':items.some(v=>v.id===c.id)?'这里已填过。可再添一个年份，也可回到下面的列表改原记录。':c.loose?'这格是大致区域。可以连写它有几间、分别作什么用。':'按当时的记忆填。图中编号只用来定位。')
+ text('sub',c.legacy?'这是旧图编号，已另行保留。请注明当年的位置或方向。':c.extra?'请写哪一层、哪个方向，或最靠近图上的哪一格。':i>=0?'编辑这条。其他年份的记录保持原样。':items.some(v=>v.id===c.id)?'这里已填过。可再添一个年份，也可回到下面的列表改原记录。':c.loose?'这格是大致区域。可以连写它有几间、分别作什么用。':'按当时的记忆填。图中编号只用来定位。')
  f.year.value=row.year??lastYear
  for(let k of ['usage','detail'])f[k].value=row[k]||''
  f.guess.checked=!!row.guess;text('editorError','')
