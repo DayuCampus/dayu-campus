@@ -7,7 +7,7 @@ import {labI,labII,comprehensive,dorm} from './heritage.js'
 import {canteen} from './canteen.js'
 import {annexes} from './oldAnnexes.js'
 import {riverWalls} from './riverWalls.js'
-import {oldHalls} from './dimensions.js'
+import {oldHalls,schoolAxis} from './dimensions.js'
 import {schoolBlocks} from './school.js'
 import {library,iron} from './architecture.js'
 import {gateStreet} from './gateDetails.js'
@@ -97,8 +97,8 @@ export function oldSite(){
   strip([[x,-13.369+i*.574],[x,-6.751-i*.281]],.133,.133,'#efece3','line')
  }
  street([[118,-1],[124,-15],[134,-20.7],[148,-20.3],[164,-9]],6.34,.09)
- for(let z of [-9,38,68])pad(-42,z,7.6,16,.119,pave,'paving')
- lineMark([[-42,-57],[-42,87]],6,'#fefff2',2.25)
+ for(let z of [-9,38,68])pad(schoolAxis,z,7.6,16,.119,pave,'paving')
+ lineMark([[schoolAxis,-57],[schoolAxis,87]],6,'#fefff2',2.25)
  for(let k of [-117,-67,-40,29,83])cyl(k,.107,-2.956,.374,.019,'#656361','metal',.374,16)
  lineMark([[145,-10],[193,-9]],12,'#fff9ee',2.11)
  // 田径场与河湾。
@@ -114,8 +114,9 @@ export function oldSite(){
  riverWalls()
  fence(oldWalls.bend,1.9,iron,'#ab9f93',0,false)
  pad(55,-74,16,29,.064,'#d4cdb9','paving')
- street([[-78.5,-61.42],[-16,-61.42],[-4,-56]],4.42,.091,true)
- street([[-10,-29],[-10,-60],[-13,-79],[-6,-82],[1,-82]],5.2,.079)
+ street([[-78.5,-57.32],[-16,-57.32],[-4,-57.2]],4.42,.091,true)
+ street([[-10,-29],[-10,-57.32]],5.2,.079)
+ strip([[-16.64,-57.32],[-16.64,-63.6],[-13,-79],[-6,-82],[1,-82]],2.78,.103,'#c9c3b8','paving')
  // 门与两排教学建筑。
  eastGate();southGate();sculpture()
  schoolBlocks();cycleYard()
@@ -141,7 +142,7 @@ export function oldSite(){
  }
  for(let j=0;j<4;j++)lamp(-83.34,-52.24-j*23.52,6)
  for(const [x,z] of [[-67,-36],[-16,-36],[.25,-31.5],[8.32,-30.9],[50.6,-31.12],[112,-30.5],[162,-29]])lamp(x,z,4.84,0)
- for(let z of [55,67,81])for(let i of [-1,1])lamp(-42+i*(z===81?11.4:5.226),z,4.37,1)
+ for(let z of [55,67,81])for(let i of [-1,1])lamp(schoolAxis+i*(z===81?11.4:5.226),z,4.37,1)
  for(let x of [50,111.26])flowerbed(x,16.6,7,1.38)
  for(let j=0;j<4;j++)planter(121+j*6,32,4.19,6,1.83)
  // 从金球往第一实验楼看，升旗台在主路另一侧的香樟之间。

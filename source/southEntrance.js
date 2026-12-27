@@ -1,4 +1,5 @@
 import {W,at,block,curb,box,cyl,beam,face,sign,mark,pad,shadow,wall,zone} from './world.js'
+import {schoolAxis} from './dimensions.js'
 import {PI,rng} from './data.js'
 import {tree} from './landscape.js'
 import {arch} from './architecture.js'
@@ -84,7 +85,7 @@ function tiledHall(){
 }
 
 export function southGate(){
- at(-42,86,0,()=>{
+ at(schoolAxis,86,0,()=>{
   const oldRand=W.rand;W.rand=rng(67513)
   let c='#edb382',trim='#efbd91',deep='#a16546',stone='#453936'
   W.part='南大门'

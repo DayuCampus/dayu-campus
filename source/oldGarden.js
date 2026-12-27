@@ -1,7 +1,7 @@
 import {W,random as R,choose,pos,loc,at,mark,lineMark,block,curb,item,box,ell,cyl,beam,face,sign,seg,strip,arc,pad,shadow,wall,zone,medallion} from './world.js'
 import {TAU,PI,D,rng,oldCourt} from './data.js'
 import {tree,smallTree,planter,hedge,bench,flowerbed,lamp,rowTrees} from './landscape.js'
-import {pavilion,brickHouse} from './dimensions.js'
+import {pavilion,brickHouse,schoolAxis} from './dimensions.js'
 import {repeat} from './interior.js'
 import {inscription} from './art/inscription.js'
 import {pavilionScript} from './art/oldPlaques.js'
@@ -89,8 +89,8 @@ export function shadeCourt(){
    pad(x,-30.513,w+.441,14.698,.141,'#bbb5a3','stone',1.49)
    box(x,.087,-30.513,w,.149,14.235,'#ece8db','pebble')
  }
- pad(-42.168,-30.79,7.198,18.243,.148,'#b0a99a','stone')
- lineMark([[-42.131,-21.96],[-42.144,-43.445]],5.221,'#f7f5e9',2.4)
+ pad(schoolAxis,-30.79,7.198,18.243,.148,'#b0a99a','stone')
+ lineMark([[schoolAxis,-21.96],[schoolAxis,-43.445]],5.221,'#f7f5e9',2.4)
  ancient(-34.956,-28.69,.914,16.5,.768)
  ancient(-54.36,-29.14,-1.154,17.638,.822)
  zone('tree',-34.94,-27.9,25.66,11.224,14.17)
@@ -243,15 +243,15 @@ export function libraryGarden(){
  W.part='图书馆庭院'
  // 航拍可见挑檐下的门廊、门前水池及东侧林间小亭，保留中轴的连续步行空间。
  const {x,z}=pavilion
- pad(-42.4,49.56,54.8,19.33,.083,'#d7d4c7','stone',2.41)
- pad(-42.4,63.22,8.28,40.24,.137,'#858582','asphalt')
+ pad(schoolAxis,49.56,54.8,19.33,.083,'#d7d4c7','stone',2.41)
+ pad(schoolAxis,63.22,8.28,40.24,.137,'#858582','asphalt')
  // 3434：北入口的白边线延伸至两座侧拱的外缘。
- pad(-42.4,14.15,9.98,18.65,.137,'#858582','asphalt')
+ pad(schoolAxis,14.15,9.98,18.65,.137,'#858582','asphalt')
  for(const side of [-1,1]){
-  const edge=-42.4+side*4.029
+  const edge=schoolAxis+side*4.029
   pad(edge,63.22,.109,40.24,.148,'#f2f1e5','line')
-  pad(-42.4+side*4.89,14.15,.109,18.65,.148,'#f2f1e5','line')
-  const u=-42.4+side*5.49
+  pad(schoolAxis+side*4.89,14.15,.109,18.65,.148,'#f2f1e5','line')
+  const u=schoolAxis+side*5.49
   hedge(u,45.39,2.46,3.45,.84,0,true)
   for(let i=0;i<6;i++)for(const s of [-1,1])
    ell(u+.55*s,.654,43.98+i*.653,.739,.413,.59,i%2?'#67863e':'#749443','hedge','bush')
@@ -503,7 +503,7 @@ export function canopyGroups(){
   [-154,-32,12],[-154,-22,12],[-153,-12,13],[-151,-6.8,13],[-149,8,13],[-144,18,12],
   // 丽泽楼后两团树冠之间保留通向宿舍的纵向小路与东西向横道。
   [-57,-49,12],[-51,-44,13],[-71,-35,12],[-62,-38,11],
-  [-33,-55,12],[-26,-52,11],[-18,-55,11],[-32,-44,14],[-23,-45,11],
+  [-33,-53,12],[-26,-52,11],[-18,-53,11],[-32,-44,14],[-23,-45,11],
   [-15,-82.9,12],[-19,-110,12],[-13.2,-105.8,11],
   // 食堂东侧附房外树荫沿弯道向东门延伸。棚顶留孔的树归车棚模块管理。
   [59,-65.8,12],[68,-66.2,11],[84.7,-70,14],[87.3,-64,13],[95,-68,14],[97,-64,12],
@@ -519,7 +519,7 @@ export function canopyGroups(){
   [150,6.2,10],[160,6.8,11],[174,6.8,12]
  ]
  // 宿舍门前几株大树在院墙外，保留水泥树池和中间出入口。
- for(const [x,z,h] of [[-60,-56,14],[-52,-54,13]]){
+ for(const [x,z,h] of [[-60,-53,14],[-52,-53,13]]){
   tree(x,z,h,'camphor')
   cyl(x,.21,z,1.58,.31,'#d3cfc2','stone',1.58,20)
   cyl(x,.38,z,1.35,.053,'#7b745b','stone',1.35,20)

@@ -1,5 +1,6 @@
 // 取景数据。空拍采用拟合的相机位置，行走视点固定在可通行表面。
 // 俯仰和水平角以弧度记录，末项为垂直视场角。取景参考链接只在手动访问时联网。
+import {schoolAxis} from './dimensions.js'
 const album='https://www.meipian.cn/4wzeleq9'
 const original='https://www.meipian.cn/563uzcws'
 const campus='https://www.bilibili.com/video/BV1mJ41157Eq/?t='
@@ -16,8 +17,8 @@ export const shots=[
  {id:'corridor',name:'光华楼 · 三楼外廊',source:'毕业影像 00′56″',link:high+56,desc:'楼梯和外廊按影像特征推演，可以沿廊进教室。',room:['guang',3,0,-138.43,1]},
  {id:'lesson',name:'光华楼 · 303 教室',source:'毕业影像 01′14″',link:high+74,desc:'毕业前的空教室，桌面已收净，门上有拱形木格。室号为模型编号。',room:['guang',3,3]},
  {id:'desks',name:'光华楼 · 四楼教室',source:'2021 年教室影像',link:'https://www.bilibili.com/video/BV1C54y1a777/',desc:'与三楼的空教室相比，这里保留书堆、讲桌与板书。家具按影像推演。',room:['guang',4,5]},
- {id:'lize',name:'丽泽楼 · 三扇圆窗',source:'校庆相册 10:34',link:album,desc:'从图书馆一侧看门洞、圆窗和顶层的拱窗。',party:true,walk:[-41.14,4.54,.003,.368,67]},
- {id:'bay',name:'丽泽楼 · 北穿堂',source:'校庆相册 10:34',link:album,desc:'蓝色凸窗夹着三道拱门，可穿楼走到主路。',party:true,walk:[-41.25,-29.51,3.137,.32,65]},
+ {id:'lize',name:'丽泽楼 · 三扇圆窗',source:'校庆相册 10:34',link:album,desc:'从图书馆一侧看门洞、圆窗和顶层的拱窗。',party:true,walk:[schoolAxis,4.54,0,.368,67]},
+ {id:'bay',name:'丽泽楼 · 北穿堂',source:'校庆相册 10:34',link:album,desc:'蓝色凸窗夹着三道拱门，可穿楼走到主路。',party:true,walk:[schoolAxis,-29.51,Math.PI,.32,65]},
  {id:'camphor',name:'古樟与卵石庭院',source:'校园短片 00′00″',link:teen+0,desc:'古樟的树荫覆盖着卵石庭院，前方是丽泽楼的穿堂。',poi:'tree'},
  {id:'ying',name:'萤竹楼 · 西端',source:'2019 年扩建图集',link:'https://www.sohu.com/a/356951868_682279',desc:'西端狭长横窗、玻璃竖窗和高处的白色竖栅。',walk:[-11.78,-.39,-1.07,.388,68]},
  {id:'door',name:'萤竹楼 · 阅览室',source:'校庆相册 10:49',link:album,desc:'金属浅雨篷、两道入口和右手边的竖牌。',party:true,walk:[40.32,1.68,0,.34,66]},
@@ -25,8 +26,8 @@ export const shots=[
  {id:'bikeyard',name:'车棚与食堂前的弯道',source:'校友标线与卫星影像',desc:'从高处看，车棚分成两段，靠东的棚头沿弯道逐排缩短。道路从食堂南门通往东门。',pivot:2,air:[72,-19,.01,-1.255,96,51]},
  {id:'bendstones',name:'梅国楼后 · 弯道景石',source:'校友现场指认',desc:'银灰车棚以东，树下的景石沿梅国楼后侧排列。石块数量、尺寸按圈注范围估算。',walk:[128.86,-35.52,1.886,-.042,67]},
  {id:'rear',name:'楼后 · 自行车场',source:'校友回忆',link:'./rooms.html#D',desc:'贴着萤竹楼后墙的小路通往梅国楼，单车沿银灰棚的两侧停放，中间留出推车的过道。',walk:[31,-21.54,1.24,.042,73]},
- {id:'archway',name:'丽泽楼 · 双梯与穿堂',source:'校友回忆',link:'./rooms.html#B',desc:'三道拱门的两侧各有一座楼梯，靠梯教室的讲台朝楼梯。',walk:[-41.14,5.27,0,.352,68],portrait:[-41.14,16.45,0,.252,72]},
- {id:'southcourt',name:'图书馆 · 南门方向',source:'校友回忆',link:'./rooms.html#F',desc:'面朝图书馆，左手是水池，右手是小亭。',walk:[-42.4,71.26,0,.245,64],portrait:[-42.4,79.25,0,.138,74]},
+ {id:'archway',name:'丽泽楼 · 双梯与穿堂',source:'校友回忆',link:'./rooms.html#B',desc:'三道拱门的两侧各有一座楼梯，靠梯教室的讲台朝楼梯。',walk:[schoolAxis,5.27,0,.352,68],portrait:[schoolAxis,16.45,0,.252,72]},
+ {id:'southcourt',name:'图书馆 · 南门方向',source:'校友回忆',link:'./rooms.html#F',desc:'面朝图书馆，左手是水池，右手是小亭。',walk:[schoolAxis,71.26,0,.245,64],portrait:[schoolAxis,79.25,0,.138,74]},
  {id:'mei',name:'梅国楼 · 白栏外廊',source:'校庆相册 10:53',link:album,desc:'一层的柱列、上层细栏与校庆条幅。',party:true,walk:[80.37,1.564,-1.148,.336,69]},
  {id:'lab',name:'第二实验楼',source:'校庆相册 10:45',link:album,desc:'两座圆窗梯塔与转角窗，底层为内凹入口。',walk:[-111.63,53.9,0,.363,64]},
  {id:'physics',name:'第一实验楼',source:'校园航拍 01′46″',link:campus+106,desc:'从南侧场地看门前的平挑檐、敞开的楼梯和长外廊。',poi:'lab1'},
@@ -54,10 +55,10 @@ export const shots=[
  {id:'fountain',name:'金球 · 灯光喷泉',source:'校友实拍 · 2023',link:album,desc:'水柱交替落向台阶，灯光把雕塑映成金色。',party:true,night:true,walk:[155.139,-6.507,1.35,.157,48],portrait:[161.18,-6.129,1.399,.116,67]},
  {id:'south',name:'南大门 · 红柱',source:'老校区影集',link:original,desc:'拱洞、两根朱红圆柱和上方曲墙。',poi:'south'},
  {id:'hall',name:'图书馆与双拱屋顶',source:'校园航拍 02′20″',link:campus+140,desc:'双拱屋顶、檐前立柱和附近的小亭。',pivot:14.756,air:[-11.65,77.89,.673,-.459,36.72,45]},
- {id:'through',name:'丽泽楼 · 穿堂望南门',source:'校友实拍 · 2025 年 8 月',desc:'从北侧树荫下向南看，丽泽楼和图书馆的拱门一重套着一重，远处是南门。',walk:[-40.87,-39.85,3.127,.01,17],portrait:[-40.87,-39.85,3.127,.01,11]},
- {id:'libraryfront',name:'图书馆 · 银柱与题字',source:'校友实拍 · 2025 年 8 月',desc:'四根银柱托起门廊，两排窗之间横书“圖書館”。穿过正中的拱门可走到怀朴大道。',walk:[-42.4,62.42,0,.175,36],portrait:[-42.4,67.3,0,.153,46]},
- {id:'colonnade',name:'图书馆 · 柱间穿行',source:'校友实拍与回忆',desc:'底层三跨在柱子之间连通。向北走到怀朴大道，向右穿过柱间空地就是阅览室。',walk:[-46.54,35.33,-.55,.062,78],portrait:[-42.4,36.95,0,.015,86]},
- {id:'libraryback',name:'图书馆 · 北侧三拱门',source:'校友实拍 · 2025 年 8 月',desc:'背对丽泽楼，沿两道白线走向图书馆。入口两旁的树下有一组景石，三道拱门通向南面。',walk:[-42.4,1.68,3.142,.056,21]},
+ {id:'through',name:'丽泽楼 · 穿堂望南门',source:'校友实拍 · 2025 年 8 月',desc:'从北侧树荫下向南看，丽泽楼和图书馆的拱门一重套着一重，远处是南门。',walk:[schoolAxis,-39.85,Math.PI,.01,17],portrait:[schoolAxis,-39.85,Math.PI,.01,11]},
+ {id:'libraryfront',name:'图书馆 · 银柱与题字',source:'校友实拍 · 2025 年 8 月',desc:'四根银柱托起门廊，两排窗之间横书“圖書館”。穿过正中的拱门可走到怀朴大道。',walk:[schoolAxis,62.42,0,.175,36],portrait:[schoolAxis,67.3,0,.153,46]},
+ {id:'colonnade',name:'图书馆 · 柱间穿行',source:'校友实拍与回忆',desc:'底层三跨在柱子之间连通。向北走到怀朴大道，向右穿过柱间空地就是阅览室。',walk:[-46.54,35.33,-.55,.062,78],portrait:[schoolAxis,36.95,0,.015,86]},
+ {id:'libraryback',name:'图书馆 · 北侧三拱门',source:'校友实拍 · 2025 年 8 月',desc:'背对丽泽楼，沿两道白线走向图书馆。入口两旁的树下有一组景石，三道拱门通向南面。',walk:[schoolAxis,1.68,Math.PI,.056,21]},
  {id:'sidearch',name:'丽泽楼 · 东端外廊',source:'校友实拍 · 2025 年 8 月',desc:'红底金字楼牌挂在外廊端头，顺着拱门往西看向光华楼。',walk:[-3.95,-11.32,1.571,.019,23],portrait:[-3.95,-11.32,1.571,.021,22]},
  {id:'roadsign',name:'怀朴大道 · 蓝白路牌',source:'校友实拍 · 2025 年 8 月',desc:'校徽旁边写着“怀朴大道”，下方的小字解释了“怀朴”的含义。路牌在绿篱旁的位置为推定。',walk:[-54.87,4.56,3.19,-.046,23],portrait:[-54.87,3.12,3.18,-.029,34]},
  {id:'huapu',name:'怀朴大道 · 林荫路口',source:'校友实拍 · 2025 年 8 月',desc:'从丽泽楼前沿主路向东望。左边是教学楼，右边是刷白的树干和球形路灯。',walk:[-38,.34,-1.57,.03,27]},
@@ -79,7 +80,9 @@ export const shots=[
  {id:'mealshade',name:'食堂南门 · 临路大樟',source:'校友实拍与现场指认',desc:'从南门出来右转，雨篷柱前的大樟就在路沿，隔着车道是银灰色单车棚。',walk:[24.75,-55.45,1.27,.131,66]},
  {id:'libraryrocks',name:'图书馆北 · 树下景石',source:'校友指认与校园影集',link:original,desc:'景石在丽泽楼与图书馆之间，分列图书馆北侧通道两旁，间距为估算。',walk:[-41.02,11.56,2.24,.137,64]},
  {id:'eastfront',name:'城上路 · 东门全景',source:'老校区影集与校庆相册',link:original,desc:'沿城上路看红砖门塔、校名石墙、花带与门卫室。',walk:[213,-9,1.559,.248,53]},
- {id:'dormgate',name:'宿舍围墙 · 院门',source:'校友圈注与实拍',desc:'院墙从灰砖堡旁向南，在宿舍楼前转角。靠食堂的一端留有院门。',walk:[-12,-57.1,1.088,.085,61]},
+ {id:'dormgate',name:'宿舍围墙 · 中轴圆拱门',source:'校友指认与卫星影像',desc:'沿南门中轴穿过图书馆和丽泽楼，从实心院墙中间的圆拱门进院。经南排和中排穿堂，可以走到最后一栋宿舍。',walk:[schoolAxis,-51.38,0,.065,66]},
+ {id:'bluehouse',name:'宿舍路口 · 蓝顶小屋',source:'校友圈注与卫星影像',desc:'蓝色铁皮顶的小屋临路开着两扇窗。西边是通往宿舍院的路口，东边的院墙斜接食堂西南角。',walk:[-13.25,-50.82,-.355,.065,62]},
+ {id:'housedoor',name:'蓝顶小屋 · 门和西窗',source:'校友现场指认',desc:'从路口走向宿舍院，右手就是小屋的侧门。靠近路边是门，再往里是一扇窗。',walk:[-16.68,-61.71,-1.56,.025,60]},
  {id:'entrance',site:'new',name:'正大门与台阶',source:'2024 年开学影像',link:'https://www.newskj.com/news/system/2024/09/04/030701004.shtml',desc:'由庾岭大道一侧拾级而上，从门塔之间进入校园。',poi:'main'},
  {id:'atgate',site:'new',name:'从台阶仰望校门',source:'校友实拍 · 门楼',desc:'立柱、门楣上的七个金字，和通向校门的不锈钢扶手。',walk:[0,30.54,0,.217,52],portrait:[0,51.5,0,.205,73]},
  {id:'seal',site:'new',name:'校徽与旗台',source:'校友实拍 · 广场',desc:'站在办公楼的台阶上，透过校旗、国旗和校旗回望校门。',walk:[0,-98,3.14159,.048,38],portrait:[0,-98,3.14159,.064,71]},

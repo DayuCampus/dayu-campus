@@ -1,6 +1,6 @@
 import {W,at,cyl,box,ell,item,beam,face,sign,zone,floorplan,block,pad,shadow,mark,loc} from './world.js'
 import {PI,TAU,mix,clamp,rng} from './data.js'
-import {arch,pitched,glass,footing} from './architecture.js'
+import {arch,centreArch,pitched,glass,footing} from './architecture.js'
 import {initDecks,barrier} from './storey.js'
 import {classroom,stacks,lampRow} from './interior.js'
 import {cooling,guangRear,liDetails,yingDetail} from './details.js'
@@ -184,7 +184,7 @@ function academicRoom(b,r,f){
       lineWall(b,f,x+(k===1?3.489:-r.w/2),x+(k===1?r.w/2:-3.489),z,.38)
       arch(x+k*2.694,z,.795,y+2.147,y+H-.151,.379,old,'cream',.036)
     }
-    arch(x,z,1.466,y+1.803,y+H-.146,.416,tile,'cream',.075)
+    centreArch(x,z,y,y+H-.146)
     if(b.id!=='li')cyl(x,y+3.173,z+.027,.189,.268,'#b83926')
    }
    // B103 穿堂。设施沿墙布置，三条纵向通道保持贯通。

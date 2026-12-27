@@ -355,6 +355,11 @@ export function arch(x,z,r,base,h,d,c=ivory,mat='cream',lip=.12) {
   face([[u,p,z+d/2],[v,q,z+d/2],[v,q,z-d/2],[u,p,z-d/2]],c,'flat')
  }
 }
+// 教学楼中间的单跨圆拱。宿舍院门、穿堂与教学楼共用同一拱券。
+export const centreArchRadius=1.466
+export function centreArch(x,z,y,top){
+ arch(x,z,centreArchRadius,y+1.803,top,.416,'#f3f3f0','cream',.075)
+}
 export function archWindow(x,y,z,w,h,col=white){
  at(x,z,0,()=>{
   let r=w/2,b=y+h-r

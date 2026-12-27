@@ -2,16 +2,18 @@
 // x 从光华楼指向东门，z 向实验楼。地面金球中心 (140, -10)。
 // 光华楼楼长来自 18 级卫星影像，侧跨与梯间来自航拍和篮球场镜头的窗列透视拟合。
 // 萤竹楼和梅国楼走廊口标高一致。机房、退台和顶层分间不能由工程总面积唯一确定。
+// 建桂街校区纵轴以南门中线为准，依次穿过图书馆、丽泽楼、宿舍院门及各排穿堂。
+export const schoolAxis=-42
 export const dimensions={
  guang:{x:-116.8,z:-15.5,width:61.2,depth:10.38,H:3.9,corridor:2.38,stair:3.9,outer:12.9,run:3.64,steps:13},
- li:{x:-41.14,z:-15.15,width:54,depth:10.05,H:3.62,corridor:2.39,stair:3.94,outer:9.72,centre:7.46,run:3.6,steps:12},
+ li:{x:schoolAxis,z:-15.15,width:54,depth:10.05,H:3.62,corridor:2.39,stair:3.94,outer:9.72,centre:7.46,run:3.6,steps:12},
  ying:{x:40.09,z:-14.68,width:77,depth:11.48,H:3.78,corridor:2.48,stair:4.38,run:3.6,steps:12},
  mei:{x:103.46,z:-14.01,width:47.88,depth:10.14,H:3.78,corridor:2.48,stair:4.08,run:3.6,steps:12}
 }
 export const southBlock={depth:14.13,H:4.02,corridor:3.01,stair:4.38,run:3.86,steps:13}
 
 export const scienceII={x:-111.6,z:30.8,width:51,depth:14,H:4.025,floors:4}
-export const southCourt={x:-42.4,z:31.05,width:47,depth:15.4,H:3.83,floors:4}
+export const southCourt={x:schoolAxis,z:31.05,width:47,depth:15.4,H:3.83,floors:4}
 export const pavilion={x:-24.15,z:49.6,width:6.36,depth:6.36,height:5.31}
 // 校友在卫星图上圈出的体育场南侧屋顶，长宽和角度为估算值。
 export const brickHouse={x:-82.85,z:-142.55,width:10.4,depth:17.42,angle:-.115}
@@ -21,10 +23,11 @@ export const oldHalls={
  lab1w:{x:69.45,z:20.8,width:30.8,depth:10.14,H:3.84,floors:3},
  lab1e:{x:94.25,z:20.8,width:18.8,depth:10.14,H:3.84,floors:4},
  dining:{x:24.5,z:-79.1,width:45,depth:34,H:4.08,floors:5},
- dormK:{x:-51.75,z:-92.9,width:46,depth:10.55,H:3.25,floors:4},
+ // 同一张卫星影像上的屋顶边线，南排至中排、中排至河侧排中心距约 21.3、15.7 米。
+ dormK:{x:-51.75,z:-91.95,width:46,depth:10.55,H:3.25,floors:4},
  dormL:{x:-50.7,z:-70.65,width:43.7,depth:10.54,H:3.25,floors:4},
- dormN:{x:-13.7,z:-92.9,width:27.4,depth:10.48,H:3.25,floors:4},
+ dormN:{x:-13.7,z:-91.95,width:27.4,depth:10.48,H:3.25,floors:4},
  // 高德、Google 卫星图和考点图均见沿河第三座长楼，东段与 K 平齐。
  // 按 K、L、N 的屋面与地面偏移估计位置。M 的楼高和年代仍待确认。
- dormM:{x:-49.5,z:-107,width:45,depth:10.5,H:3.25,floors:4,uncertain:true}
+ dormM:{x:-49.5,z:-107.65,width:45,depth:10.5,H:3.25,floors:4,uncertain:true}
 }

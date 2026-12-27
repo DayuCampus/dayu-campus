@@ -1,6 +1,7 @@
 const esbuild=require('esbuild')
 const src=`
 import assert from 'node:assert/strict'
+import {dormAxis,dormFront} from './heritage.js'
 import {oldSite} from './old.js'
 import {yardRoofs} from './cycleShelters.js'
 import {newSite} from './new.js'
@@ -8,7 +9,7 @@ import {groundBase} from './landscape.js'
 import {BODY,Navigator} from './nav.js'
 import {use,envelopes} from './world.js'
 import {campuses,trackRoad,courtEast,oldCourt,ground,trackSite,diningRoad,oldEdge,inside} from './data.js'
-import {brickHouse} from './dimensions.js'
+import {brickHouse,oldHalls} from './dimensions.js'
 import {riverDeck,historicBank} from './riverWalls.js'
 import {arrive,groupNames} from './rooms/doors.js'
 import {byCode} from './rooms/catalog.js'
@@ -79,8 +80,23 @@ function test(id){
  traverse([...riverDeck.slice(1),[126,-60],[140,-56.7],[165,-51],[192,-45]],'river wall and ramp',.1)
  assert.equal(w.height(...riverDeck[3])-w.height(trackSite.x,trackSite.z),3)
  check(w.obs.some(o=>Math.abs(o.h-1.51)<.001&&Math.abs(o.x-historicBank[0][0])<5),'historic riverside wall')
- traverse([[-16,-59],[-16,-80]],'dorm gate')
- check(!w.walk(-76,-90,BODY)&&!w.walk(-24,-64,BODY),'dorm perimeter')
+ traverse([[-16,-57.32],[-16,-80]],'dorm gate')
+ const {dormK:K,dormL:L,dormM:M,dormN:N}=oldHalls
+ assert.equal(N.z,K.z)
+ assert(Math.abs(L.z-K.z-21.3)<.1&&Math.abs(K.z-M.z-15.7)<.1)
+ const lastDoor=M.z+1.9
+ for(const x of [dormAxis,dormAxis-.74,dormAxis+.74])traverse([[x,96],[x,lastDoor]],'south gate to last dorm')
+ traverse([[-34,-79.9],[-24,-79.9]],'east partition arch')
+ traverse([[-68,-99.8],[-35,-99.8]],'riverside dorm gap')
+ traverse([[-73,-57.32],[8,-57.32]],'outside dorm wall')
+ traverse([[-16.64,-57.32],[-16.64,-61.12],[-10,-61.12],[-4,-62.31]],'gate house side door')
+ traverse([[-16.64,-66],[-1,-66],[-1,-86.62],[6,-86.62]],'courtyard to dining west door')
+ for(let x=-19.8;x<=-13.04;x+=.2)check(w.clear([x,-58],[x,-64.6],BODY),'open beside gate house',x)
+ for(let x=-12.5;x<=2.2;x+=.1)check(!w.clear([x,-58],[x,-64.6],BODY),'gap beside gate house',x)
+ check(!w.walk(-12.52,-62.67,BODY),'west window of gate house')
+ traverse([[-71,-61.43],[-30,-61.43]],'inside dorm wall')
+ check(!w.walk(-33,dormFront,BODY)&&!w.walk(-52,dormFront,BODY),'solid dorm walls')
+ check(!w.walk(-76,-90,BODY)&&!w.walk(-24,dormFront,BODY),'dorm perimeter')
  check(!w.plan.some(p=>p.paint==='#fcfbef'&&p.pts?.some(([x,z])=>x> -73&&x< -15&&z< -112&&z> -130)),'unverified dorm back road')
  let count=0
  for(let b of w.buildings)for(let s of b.stairs)if(s.rear){
@@ -94,6 +110,8 @@ function test(id){
  }
  assert.equal(count,3)
  let li=w.buildings.find(b=>b.id==='li')
+ for(const key of ['south','library','li'])assert.equal(w.zones.find(a=>a.id===key).p[0],dormAxis)
+ assert(Math.abs(li.levels[0].rooms.find(r=>r.kind==='P').x-dormAxis)<1e-6)
  assert(Math.abs(li.stairs[1].x-li.x-5.70)<.1&&Math.abs(li.stairs[0].x-li.x+5.70)<.1)
  for(let d of [0,-2.694,2.694])pass(li.x+d,li.N-2,li.F+1,'B103')
  for(let l of li.levels)for(let r of l.rooms)if(r.kind==='C'){
@@ -101,15 +119,15 @@ function test(id){
   assert.equal(Math.sign(r.boardX-r.x),dir)
   assert.equal(Math.sign(roomPose(li,l.f,r).tx-r.x),dir)
  }
- for(let x of [-42.4,-42.4-4.17,-42.4+4.17])pass(x,42.9,22,'library')
+ for(let x of [dormAxis,dormAxis-4.17,dormAxis+4.17])pass(x,42.9,22,'library')
  // 三跨在柱间横向连通，不能被纵深方向的实墙隔断。
  for(const z of [26.1,31.05,36]){
   for(let i=-44;i<=44;i++){
-   const x=-42.4+i*.1
+   const x=dormAxis+i*.1
    check(stepY(w,x,z,floorY(w,x,z),BODY)!=null,'library cross aisle',x,z)
   }
  }
- for(let x of [-42.4+9.18,-42.4+15.12])pass(x,41.55,36.81,'service')
+ for(let x of [dormAxis+9.18,dormAxis+15.12])pass(x,41.55,36.81,'service')
  // 食堂东侧五块招牌朝西，面向窗口从左到右即从北到南。
  const menus=['口口鲜','正宗兰州拉面','关东水煮','石磨肠粉','老台門']
  const stalls=w.signs.filter(s=>s.part==='食堂 · 一层'&&menus.includes(s.t)).sort((a,b)=>a.p[2]-b.p[2])
