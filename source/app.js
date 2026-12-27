@@ -30,7 +30,7 @@ const narrow=()=>innerWidth<716
 const lowMotion=matchMedia('(prefers-reduced-motion: reduce)').matches
 const delta=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a))
 const eye=1.685
-let celebration=false
+let celebration=false,daytime=null
 let bPick=null,fPick=0,rPick=null
 let viewer=null,w,c,plan,points,loaded=false,busy=false,
  mode='air',shown=true,tags=true,time=0,info=null,chosen=null,current=null,guide=null,
@@ -201,10 +201,16 @@ function syncFestival(){
  set('subtitle',c.short+' · '+(available&&celebration?'百年校庆':c.stamp))
  markDirty()
 }
+function celebrationTime(enabled){
+ if(enabled&&time!==2){daytime=time;time=2}
+ if(!enabled&&daytime!==null){time=daytime;daytime=null}
+ if(viewer.time!==time)viewer.setTime(time)
+}
 function toggleFestival(){
  if(!viewer||c.id!=='old'||busy)return
  celebration=!celebration
- syncFestival()
+ celebrationTime(celebration)
+ syncFestival();refresh()
  toast(celebration?'1923 — 2023　百年校庆':'已回到平日的校园',1750)
 }
 function markDirty(){dirty=true;repaintMap=true}
@@ -391,6 +397,7 @@ function overviewReset(){
  if(walk())jump(c.points[0]);else overhead()
 }
 function syncTime(){
+ daytime=null
  time=(time+1)%times.length
  viewer.setTime(time);refresh()
 }
@@ -956,6 +963,7 @@ function positionShot(key,flash=true){
  if(flash)transition()
  resetInput();focusMotion=null;guide=null;info=null;current=null;tags=false
  if(c.id==='old'){
+  celebrationTime(!!q.night)
   celebration=!!q.party
   syncFestival()
  }

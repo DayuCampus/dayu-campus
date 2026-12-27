@@ -146,7 +146,7 @@ class World {
   this.a=this.ox=this.oy=this.oz=this.s=0;this.c=1;this.pool=null
   this.bounds=c.bounds.slice();this.edge=c.edge.map(p=>p.slice())
   if(c.id==='old') {
-   this.edge.splice(10,0,[195,-21],[216,-21],[216,2],[198,2])
+   this.edge.splice(10,0,[195,-48.9],[210.24,-48.9],[210.24,-21],[216,-21],[216,2],[210.24,2],[210.24,25],[198,25])
    this.edge.splice(this.edge.findIndex(p=>p[0]===-27)+1,0,[-35,87],[-35,101],[-50,101],[-50,87])
    this.bounds[2]=217;this.bounds[3]=103
   }
@@ -184,6 +184,11 @@ class World {
   }return h
  }
  solid(x,z,r=.4,margin=0) {
+  if(this.celebration&&x>=189){
+    if(x>=191.78-r&&x<=192.47+r&&Math.abs(Math.abs(z+9)-4.58)<.83+r)return true
+    if(x>=193.11-r&&x<=194.068+r&&Math.abs(z+18)<3.56+r)return true
+    if(x>=191.635-r&&x<=192.57+r&&Math.abs(z+35.377)<11.399+r)return true
+  }
   let list=this.spatial[Math.floor(x/8)*4096+Math.floor(z/8)]
   if(!list)return false
   for(let o of list) {

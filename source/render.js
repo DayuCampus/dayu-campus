@@ -307,8 +307,16 @@ export class Viewer{
   }
   if(this.festival){
     this.festival.visible=!!yes
+    if(this.w.celebration!==!!yes)this.w.nav=null
+    this.w.celebration=!!yes
+    this.partyLight()
     this.r.shadowMap.needsUpdate=true
   }
+ }
+ partyLight(){
+  const amount=this.festival?.visible?1-times[this.time].day:0
+  this.context.field.party.value=amount
+  this.festival?.userData.lighting(amount)
  }
  setTime(t){
   let a=times[t],{sun,sky,fill,w}=this
@@ -334,6 +342,7 @@ export class Viewer{
   this.context.field.dark.value=(1-a.day)**1.7
   this.context.glowMat.opacity=1-a.day
   this.context.glowMat.visible=t!==0
+  this.partyLight()
  }
  frame(view,t,steady=false){
   let {cam}=this
@@ -358,6 +367,7 @@ export class Viewer{
    const dx=view.x-p[0],dz=view.z-p[2],dy=Math.abs(view.y-p[1]-1.77)
    o.visible=view.ground&&dy<10&&dx*dx+dz*dz+dy*dy*10<1270
   }
+  if(this.festival?.visible)this.festival.userData.tick(steady?0:t)
   this.friends?.frame(view,t,!this.pass?.visible)
   this.r.render(this.scene,cam)
   this.pass?.draw(this.r,t,this.time,steady)

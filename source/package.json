@@ -6,7 +6,7 @@
   "scripts": {
     "build": "node build.cjs",
     "roles": "node roles/build.cjs",
-    "test:players": "node verify-controls.cjs real && node people/check.cjs && node verify-people.cjs && node verify-club.cjs && node roles/test.cjs",
+    "test:players": "node verify-controls.cjs real && node verify-comfort.cjs && node people/check.cjs && node verify-people.cjs && node verify-club.cjs && node roles/test.cjs",
     "rooms": "node rooms/build.cjs",
     "test:rooms": "node rooms/test.cjs && node rooms/cohort.cjs",
     "test": "node check.cjs all && node probe.cjs all && node verify-levels.cjs all && node volume.cjs && node verify-garden.cjs",

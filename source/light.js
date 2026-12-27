@@ -1,7 +1,7 @@
 import {indoor} from './bounce.js'
 import * as T from 'three'
 import {clamp,rng,TAU} from './data.js'
-const keys=new Set(['cream','worn','block','brick','paving','asphalt','grass','ground','sport','stone','flat','trim','wood','floor','water','glass','lampglass','canopy','hedge','metal','paint','bark','pebble','board'])
+const keys=new Set(['cream','worn','block','brick','paving','asphalt','grass','ground','sport','stone','flat','trim','wood','floor','water','glass','lampglass','canopy','hedge','metal','paint','bark','pebble','board','brass'])
 // 把静态物体附近的遮蔽、路灯照明和草地色差合在一张俯视纹理中，切换光照无需重新生成模型。
 export function lightfield(w){
  const cv=document.createElement('canvas'),n=1536,width=812,x0=-406,z0=w.data.id==='new'?-663:-486
@@ -42,7 +42,7 @@ export function lightfield(w){
  }
  const map=new T.CanvasTexture(cv)
  map.colorSpace=T.NoColorSpace;map.flipY=false;map.anisotropy=2
- const dark={value:0},rooms=indoor(w)
+ const dark={value:0},party={value:0},rooms=indoor(w)
  function shade(m){
   let k=m.userData.key
   if(!keys.has(k))return
@@ -51,7 +51,7 @@ export function lightfield(w){
   m.onBeforeCompile=function(shader,r){
     on.call(this,shader,r)
     shader.uniforms.lightfield={value:map};shader.uniforms.deskMap={value:rooms.texture}
-    shader.uniforms.nightFactor=dark
+    shader.uniforms.nightFactor=dark;shader.uniforms.fairNight=party
     shader.vertexShader='varying vec3 vField;\n'+shader.vertexShader.replace('#include <project_vertex>',[
      '#include <project_vertex>',
      'vec4 tmpFI=vec4(transformed,1.);',
@@ -60,7 +60,7 @@ export function lightfield(w){
      '#endif',
      'vField=(modelMatrix*tmpFI).xyz;'
     ].join('\n'))
-    shader.fragmentShader='uniform sampler2D lightfield;uniform sampler2D deskMap;uniform float nightFactor;varying vec3 vField;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',[
+    shader.fragmentShader='uniform sampler2D lightfield;uniform sampler2D deskMap;uniform float nightFactor;uniform float fairNight;varying vec3 vField;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',[
       'vec2 mUv=(vField.xz-vec2('+x0+'.0,'+z0+'.0))/'+width+'.0;',
       'vec3 bounce=texture2D(lightfield,mUv).rgb;',
       'float heightFactor=1.-smoothstep(.5,7.,vField.y);',
@@ -70,10 +70,22 @@ export function lightfield(w){
       k==='water'?'outgoingLight*=.88+.25*bounce.b;':'',
       window?'':'outgoingLight+=diffuseColor.rgb*vec3(.67,.401,.164)*nightFactor*bounce.g*(.2+.8*groundFactor);',
       lawn||['water','sport','asphalt','ground','paving','bark','pebble'].includes(k)?'':rooms.terms,
+      w.data.id==='old'?`if(fairNight>.005 && vField.x>102.) {
+        vec3 v=vField;
+        float rr=length(v.xz-vec2(140.,-10.));
+        float dish=max(0.,1.-abs(rr-6.75)/1.65)*(1.-smoothstep(.72,2.14,v.y));
+        float sculpture=(1.-smoothstep(1.4,5.9,rr))*smoothstep(1.,2.,v.y);
+        float wall=(1.-smoothstep(1.2,5.8,abs(v.x-192.)))*(1.-smoothstep(1.83,6.,v.y))*smoothstep(-10.,-4.,v.z)*(1.-smoothstep(6.,10.,v.z));
+        float gateway=(1.-smoothstep(3.,10.,abs(v.x-191.)))*(smoothstep(-48.,-43.,v.z))*(1.-smoothstep(8.,14.,v.z));
+        float book=1.-smoothstep(3.,11.,length(v.xz-vec2(124.6,11.05)));
+        vec3 lamps=vec3(1.,.553,.168)*(.40*gateway+.87*book+1.24*dish+2.1*wall);
+        outgoingLight+=diffuseColor.rgb*lamps*fairNight;
+        outgoingLight=mix(outgoingLight,diffuseColor.rgb*vec3(1.28,.746,.174)*(.22+.89*pow(max(dot(normal,normalize(vec3(.15,-.7,.69))),0.),2.)+.24*abs(normal.y)+.57*pow(1.-abs(normal.z),2.)),fairNight*sculpture);
+       }`:'',
       '#include <opaque_fragment>'
     ].join('\n'))
   }
   m.customProgramCacheKey=()=>prev()+'_field'
  }
- return {shade,map,dark,rooms}
+ return {shade,map,dark,party,rooms}
 }

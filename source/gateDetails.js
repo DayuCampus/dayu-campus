@@ -65,14 +65,15 @@ export function nameWall(){
 
 export function gateStreet(){
  // 城上路入口点落在门外通行带。采用局部路面，不绘制未核实的路口。
+ pad(193.93,-33.316,3.785,29.61,.09,'#a49f97','paving')
  pad(202.8,1,13.6,101,.077,'#817f79','asphalt')
  for(let x of [195.72,209.78]){
   pad(x,0,1.97,98,.084,'#a49f97','paving')
   for(let z of [18,-32])pad(x+(x<200?1.13:-1.13),z,.116,23,.097,'#f5f0dc','line')
  }
  for(let z=-45;z<49;z+=5.4)if(z<-23||z>7)pad(202.33,z,.115,2.49,.112,'#f8da74','line')
- for(let z of [-30,21.46])for(let k=0;k<13;k++)pad(196.9+k*.923,z,.477,3,.108,'#edece1','line')
- for(let z of [-33,19.13]){
+ for(let z of [-46.1,21.46])for(let k=0;k<13;k++)pad(196.9+k*.923,z,.477,3,.108,'#edece1','line')
+ for(let z of [-47.71,19.13]){
    cyl(195.53,1.92,z,.064,3.73,'#71777a','metal',.05,10)
    box(195.53,3.46,z,.101,.53,2.32,'#256990','flat')
    for(let a of [-1,1])sign('城 上 路',195.53+.063*a,3.469,z,1.962,.391,'#f5fbff','',a*PI/2,'sans')
