@@ -41,6 +41,18 @@ npm run test:pages
 ffmpeg -framerate 24 -i filmframes-3/%05d.jpg -an -vf "scale=in_range=pc:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p" -c:v libx264 -crf 18 -preset medium -g 48 -movflags +faststart -colorspace bt709 -color_trc bt709 -color_primaries bt709 dayu-walk.mp4
 ```
 
+### 手机短片与静态选景
+
+`docs/watch.html` 可以直接打开，所有画面来自本项目三维渲染。片段由 `docs/film/shots.js` 按起始帧定位。首次浏览只显示静态画面，点击播放后加载 `docs/film/dayu-mobile.mp4`。切换地点会暂停影片，选景链接可带地点编号，如 `watch.html#B202`。
+
+更新短片时，在 `source` 内生成视点和逐帧序列后，运行 `node watch-assets.cjs` 刷新目录与静帧。用下面的命令把上面的 1080p 成片转为手机版，先核对画面、帧率和片长，再将文件放入 `docs/film/`。更新下载链接时同步核对版本。
+
+```sh
+ffmpeg -i dayu-walk.mp4 -an -vf "scale=1280:720:flags=lanczos,format=yuv420p" -c:v libx264 -crf 23 -preset medium -g 48 -movflags +faststart -colorspace bt709 -color_trc bt709 -color_primaries bt709 dayu-mobile.mp4
+```
+
+在 `source` 内运行 `node watch-test.cjs` 检查五种窗口尺寸、全部地点和分段播放。发布后可再加 `--live` 检查线上站点。浏览器需能解码 H.264。
+
 ## 离线合集和独立模型
 
 从包含 `docs` 的完整仓库开始。运行 `npm run build:all`、`npm run export` 和 `npm run validate`，再执行 `npm run bundle` 和 `npm run test:bundle`。离线包会使用当前版本的已发布网页，并核对主程序、影像册、楼距图和角色卡的摘要。封面插图来自 `source/captures`，模型取自 `source/models`。结果放在 `outputs/distribution`。
@@ -58,7 +70,7 @@ ffmpeg -framerate 24 -i filmframes-3/%05d.jpg -an -vf "scale=in_range=pc:out_ran
 2. 更新 `source/package.json`、锁文件的版本号和 `source/release/notes.json` 的简短说明。完整构建并通过测试后，在 `source` 下运行 `npm run release:stage`。程序读取 `outputs` 的四份 HTML，写入 `docs` 并生成签名清单、主页和离线缓存脚本。对同一份内容重复运行会沿用现有修订号。
 3. 更新房间数据时，将标注成品分别更新到 `docs/rooms.html` 和 `docs/new-rooms.html`，同步对应的印刷图、PDF 与表格。它们可独立访问，另行维护。
 4. 运行 `npm run test:pages`。先检查差异，确认没有个人资料、相册、原始影像、访问凭据和临时文件。将对应的源码、许可和静态文件一次提交到发布分支。Pages 使用 `main` 的 `/docs`。发布后运行 `node release/smoke.cjs --live`，用临时浏览器打开正式网址，核对版本与离线重开。
-5. 大份 GLB、影片和离线合集通过 GitHub Releases 分发。与本版本相同的源码和渲染资源遵守项目许可。第三方标识和校友保存在本机的资料不在开放许可内。
+5. 完整 GLB、视频和离线合集通过 GitHub Releases 分发。网页另保留一份 720p 影片供点播。与本版本相同的源码和渲染资源遵守项目许可。第三方标识和校友保存在本机的资料不在开放许可内。
 
 ## 独立分支
 

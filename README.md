@@ -4,9 +4,23 @@
 
 **[回到校园 · 网页和离线自动更新版](https://jelsonwang.github.io/dayu-campus/)**　·　[只开 3D 漫游](https://jelsonwang.github.io/dayu-campus/scene.html)　·　[静看 59 个视点](https://jelsonwang.github.io/dayu-campus/guide.html#look)
 
+[从建桂街到庾岭大道 · 2 分 14 秒](https://jelsonwang.github.io/dayu-campus/watch.html)　·　[回到 2019 年的高一（2）班](https://jelsonwang.github.io/dayu-campus/watch.html#B202)　·　[新校区大门](https://jelsonwang.github.io/dayu-campus/watch.html#atgate)　·　[百年校庆之夜](https://jelsonwang.github.io/dayu-campus/watch.html#reunion)
+
+可以逐张翻看 31 个地点，选中地点后点画面开始播放。短片页不用开启 3D。
+
+[![两座校园的三维复原画面，包括光华楼、丽泽楼、图书馆、老校区东门和新校区大门](docs/print/preview.jpg)](https://jelsonwang.github.io/dayu-campus/watch.html)
+
+## 保存一份校园
+
+[完整离线版](https://github.com/JelsonWang/dayu-campus/releases/latest/download/dayu-offline.zip) · [自动更新单文件](https://github.com/JelsonWang/dayu-campus/releases/latest/download/dayu-campus.html) · [两座校园的 GLB 模型](https://github.com/JelsonWang/dayu-campus/releases/latest/download/dayu-models.zip) · [房间编号和标注包](https://github.com/JelsonWang/dayu-campus/releases/latest/download/dayu-rooms.zip) · [手机扫码海报](docs/print/play.png) · [全部下载与校验值](https://github.com/JelsonWang/dayu-campus/releases/latest)
+
+解压完整离线版，打开「从这里开始.html」即可断网浏览。模型包内有两份独立场景和导入预览。短片可以单独下载 [720p](https://github.com/JelsonWang/dayu-campus/releases/download/v3.0.2/dayu-mobile.mp4) 或 [1080p](https://github.com/JelsonWang/dayu-campus/releases/download/v3.0.2/dayu-walk.mp4)。
+
 在主页右上角点版本号，可以保存单文件自动更新版。浏览器首次打开时可离线使用内置的漫游、楼距图和角色卡。联网发现新版会先下载并校验，下一次打开时切换。也可以手动切换、暂时保留上一版。影像对照首次查看需要联网，标注页另开。
 
 主页与独立漫游在同一浏览器的同一网站下共用校牌。从网页切换到下载的文件时，浏览器可能使用另一份本机存档。校牌照片、导入角色和个人标注不会随校园更新上传到仓库。
+
+## 去校园里走走
 
 [定点看景 · 丽泽楼](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#old/view/archway) · [东门石墙](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#old/view/gateway) · [三面旗](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#old/view/flagcourt) · [图书馆前院](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#old/view/southcourt)
 

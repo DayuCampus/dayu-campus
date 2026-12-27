@@ -17,6 +17,7 @@ source/tmp/
 *.zip
 *.glb
 *.mp4
+!docs/film/dayu-mobile.mp4
 __pycache__/
 *.pyc
 .DS_Store
