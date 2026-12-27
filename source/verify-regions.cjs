@@ -1,0 +1,40 @@
+const {run}=require('./dev.cjs'),assert=require('node:assert/strict')
+run(async({page,call,shot,ready})=>{
+ let issues=[]
+ page.on('pageerror',e=>issues.push(e.message))
+ page.on('console',m=>{if(m.type()==='error')issues.push(m.text())})
+ async function sample(label){
+  const data=await page.evaluate(()=>{
+   let {viewer,w,camera}=art.session(),view=camera()
+   viewer.frame(view,3)
+   const parts=viewer.context.zones.info(),gl=viewer.r.getContext()
+   return {...parts,gpu:gl.getError(),draw:viewer.r.info.render.calls,heap:viewer.r.info.memory,ground:view.ground}
+  })
+  assert.equal(data.gpu,0)
+  console.log(label,data.loaded+'/'+data.total+' areas',data.active+'/'+data.possible+' rooms',data.shells+' buffers',data.draw+' draws',JSON.stringify(data.heap))
+  assert(data.loaded<=data.total&&data.shells<=data.possible)
+  return data
+ }
+ for(let id of ['old','new','old']){
+  if((await call('ensure')).c!==id){await call('site',id);await ready()}
+  const air=await sample(id+'/sky')
+  assert(!air.active&&!air.shells)
+  await call('jump',id==='old'?'east':'main')
+  let gate=await sample(id+'/gate')
+  assert(gate.loaded>0&&gate.loaded<gate.total)
+  let b=await page.evaluate(()=>art.session().w.buildings.filter(o=>o.levels.length>=3).map(b=>b.id))
+  let room=0
+  for(let a of [...b,...b]){
+    await call('jump',a,3,2)
+    let current=await sample(id+'/'+a)
+    assert(current.active>0&&current.active<current.possible)
+    room++
+    if(room===b.length){await page.keyboard.press('h');await shot('zones_'+id);await page.keyboard.press('h')}
+  }
+  await call('jump',id==='old'?'track':'main')
+  let far=await sample(id+'/returned')
+  assert(far.active<=gate.active)
+ }
+ assert.deepEqual(issues,[])
+ console.log('PASS switch both ways, distant objects released, nearby classrooms attached')
+},{width:964,height:618}).catch(e=>{console.error(e);process.exitCode=1})

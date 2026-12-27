@@ -1,9 +1,13 @@
 import * as T from 'three'
-import {rng,PI,TAU,clamp} from './data.js'
+import {tiles} from './art/baked.js'
+import {rng} from './data.js'
 const cache=new Map()
 export function paper(w,h,paint,tile=false) {
  let cv=document.createElement('canvas');cv.width=w;cv.height=h
- let ctx=cv.getContext('2d');paint(ctx,w,h)
+ let ctx=cv.getContext('2d',tile?{willReadFrequently:true}:undefined);paint(ctx,w,h)
+ return wrap(cv,tile)
+}
+function wrap(cv,tile){
  let map=new T.CanvasTexture(cv);map.colorSpace=T.SRGBColorSpace
  if(tile)map.wrapS=map.wrapT=T.RepeatWrapping
  map.anisotropy=4
@@ -11,17 +15,27 @@ export function paper(w,h,paint,tile=false) {
 }
 export function tile(key) {
  if(cache.has(key))return cache.get(key)
+ const tex=makeTile(key,paper,rng)
+ cache.set(key,tex);return tex
+}
+function makeTile(key,paper,rng){
+ const TAU=Math.PI*2
  let seed=rng(8311),rnd=(a,b)=>a+(b-a)*seed(),pick=a=>a[Math.floor(a.length*seed())]
  const shape=key==='radial'||key==='halo'||key==='leaves'||key==='hedge'
  const size=key==='radial'||key==='halo'?128:key==='glass'||key==='lampglass'?256:512
- let tex=paper(size,size,(g,N,H)=>{
+ return paper(size,size,(g,N,H)=>{
  const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)}
  const mono=x=>'rgb('+[x,x,x].join(',')+')'
  const circ=(x,z,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,z,r,0,TAU);g.fill()}
  const ln=(x,y,u,v,w,c)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke()}
  function grain(amt,groove=0) {
   let img=g.getImageData(0,0,N,H),d=img.data
-  for(let i=0;i<d.length;i+=4) {let v=(seed()+seed()-1)*amt;if(groove&&seed()<groove)v-=rnd(22,87)
+  let state=(seed()*4294967296)|0
+  const limit=groove*65536
+  for(let i=0;i<d.length;i+=4) {
+   state^=state<<13;state^=state>>>17;state^=state<<5
+   let v=((state&255)+(state>>>24)-255)*(amt/255)
+   if(((state>>>8)&65535)<limit)v-=22+((state>>>23)&63)
    d[i]+=v;d[i+1]+=v;d[i+2]+=v
   }
   g.putImageData(img,0,0)
@@ -178,7 +192,19 @@ export function tile(key) {
   grain(key==='stone'?43:key==='asphalt'?46:18,key==='sport'?.002:.025)
  }else grain(8)
  },!shape||key==='hedge')
- cache.set(key,tex);return tex
+}
+// 三张绘制路径最多的纹理由同一套程序预先绘制。浏览器无法解码时按原算法回退。
+let backgroundTask
+export function beginTextures(){
+ if(backgroundTask)return backgroundTask
+ backgroundTask=Promise.all(Object.entries(tiles).map(async([key,url])=>{
+   try{
+    const img=new Image()
+    img.src=url;await img.decode()
+    if(!cache.has(key)&&img.width)cache.set(key,wrap(img,true))
+   }catch{}
+ })).then(()=>performance.mark('tiles-'+cache.size))
+ return backgroundTask
 }
 export function makeMat(key,meshFaces=false,outdoor=null) {
  let metre={pebble:3.34,board:3,brick:2,cream:2.4,block:3.4,paving:3.1,floor:2.5,slate:4.2,bark:2.9,wood:3.4,grass:5.2,canopy:5.2,hedge:2.5,asphalt:6.1,sport:6.8,stone:3.2,water:18,worn:9.82,tar:7.89}[key]
@@ -228,12 +254,12 @@ export function makeMat(key,meshFaces=false,outdoor=null) {
  if(key==='leaves'){mat.alphaTest=.52;mat.shadowSide=T.DoubleSide}
  if(key==='line'||key==='paint'){mat.polygonOffset=true;mat.polygonOffsetFactor=-.25;mat.polygonOffsetUnits=-1}
  if(metre) {
-   if(meshFaces){opt.map.repeat.set(1/metre,1/metre)}
-   else mat.onBeforeCompile=s=>{
-    s.vertexShader=s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\n#ifdef USE_MAP\nvec3 sc=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));vMapUv=uv*(abs(normal.y)>0.7?sc.xz:(abs(normal.x)>0.7?sc.zy:sc.xy))/'+metre.toFixed(2)+';\n#endif')
+   opt.map.repeat.set(1/metre,1/metre)
+   if(!meshFaces)mat.onBeforeCompile=s=>{
+    s.vertexShader=s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\n#ifdef USE_MAP\nvec3 sc=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));vMapUv*=(abs(normal.y)>0.7?sc.xz:(abs(normal.x)>0.7?sc.zy:sc.xy));\n#endif')
    }
  }
- mat.customProgramCacheKey=()=>key+'_'+meshFaces
+ mat.customProgramCacheKey=()=>key==='veil'||key==='blade'?key:metre&&!meshFaces?'scaled':'plain'
  mat.userData.key=key;mat.userData.period=metre
  return mat
 }

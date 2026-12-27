@@ -48,6 +48,8 @@ export function lightfield(w){
   if(!keys.has(k))return
   let on=m.onBeforeCompile,prev=m.customProgramCacheKey
   const lawn=k==='grass'||k==='canopy'||k==='hedge',ground=['floor','paving','asphalt','grass','stone','sport','ground'].includes(k),window=k==='glass'||k==='lampglass'
+  const atGrade=ground&&!['floor','stone'].includes(k)
+  const interior=!lawn&&!['water','sport','asphalt','ground','paving','bark','pebble'].includes(k)
   m.onBeforeCompile=function(shader,r){
     on.call(this,shader,r)
     shader.uniforms.lightfield={value:map};shader.uniforms.deskMap={value:rooms.texture}
@@ -64,12 +66,12 @@ export function lightfield(w){
       'vec2 mUv=(vField.xz-vec2('+x0+'.0,'+z0+'.0))/'+width+'.0;',
       'vec3 bounce=texture2D(lightfield,mUv).rgb;',
       'float heightFactor=1.-smoothstep(.5,7.,vField.y);',
-      'float groundFactor='+(ground&&!['floor','stone'].includes(k)?'1.0':'heightFactor')+';',
+      'float groundFactor='+(atGrade?'1.0':'heightFactor')+';',
       'outgoingLight*=1.-0.53*bounce.r*groundFactor;',
       lawn?'outgoingLight*=mix(vec3(.78,.84,.85),vec3(1.21,1.12,.98),smoothstep(.341,.87,bounce.b));':'',
       k==='water'?'outgoingLight*=.88+.25*bounce.b;':'',
       window?'':'outgoingLight+=diffuseColor.rgb*vec3(.67,.401,.164)*nightFactor*bounce.g*(.2+.8*groundFactor);',
-      lawn||['water','sport','asphalt','ground','paving','bark','pebble'].includes(k)?'':rooms.terms,
+      interior?rooms.terms:'',
       w.data.id==='old'?`if(fairNight>.005 && vField.x>102.) {
         vec3 v=vField;
         float rr=length(v.xz-vec2(140.,-10.));
@@ -85,7 +87,8 @@ export function lightfield(w){
       '#include <opaque_fragment>'
     ].join('\n'))
   }
-  m.customProgramCacheKey=()=>prev()+'_field'
+  const variant=[prev(),'field',w.data.id,+atGrade,+lawn,+(k==='water'),+window,+interior].join('_')
+  m.customProgramCacheKey=()=>variant
  }
  return {shade,map,dark,party,rooms}
 }

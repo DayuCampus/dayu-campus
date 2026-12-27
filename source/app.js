@@ -3,6 +3,7 @@ import {use} from './world.js'
 import {groundBase} from './landscape.js'
 import {oldSite} from './old.js'
 import {newSite} from './new.js'
+import {beginTextures} from './materials.js'
 import {Viewer, times} from './render.js'
 import {Navigator, guidePath, BODY} from './nav.js'
 import {icon,decorate} from './icons.js'
@@ -82,11 +83,28 @@ function liftCard(){
  if(visible&&guide&&!guide.paused)pause()
  refresh();canvas.focus({preventScroll:true})
 }
-async function identity(opening){
- waiting=true
+async function beginAdmission(site){
+ // 校牌先于校园开始办理。新生选好外观之前，校园可以分批准备。
+ if(!usePersonal||student||waiting||!window.WebGL2RenderingContext||body.classList.contains('no3d'))return null
  try{
   userState=await personal()
-  const entry=userState.student?await prepareCard(userState.student):await issueCard(c.id,userState.mode)
+  if(!userState.student){
+    const ticket=issueCard(site,userState.mode)
+    performance.mark('admission')
+    await raf();await raf()
+    return {ticket}
+  }
+  return {}
+ }catch(e){
+  console.warn('稍后重试校牌',e.message)
+  return null
+ }
+}
+async function identity(opening,admission){
+ waiting=true
+ try{
+  if(!admission)userState=await personal()
+  const entry=await (admission?.ticket||(userState.student?prepareCard(userState.student):issueCard(c.id,userState.mode)))
   student=entry.person
   viewer.pass=makeHolder(student,entry.paper)
   companions.setup(userState)
@@ -121,8 +139,11 @@ async function loadSite(id,opening=null){
  loader.classList.toggle('quick',loaded);loader.classList.remove('ready')
  c=campuses[id]
  set('loadText','正在打开'+c.name+' · '+c.short)
+ const started=beginAdmission(id)
+ const tilesReady=window.WebGL2RenderingContext&&beginTextures()
  await raf();await raf()
  try{
+  const admission=await started
   if(!viewer&&!body.classList.contains('no3d')){
    try{
     if(!window.WebGL2RenderingContext)throw Error('WebGL 2')
@@ -130,11 +151,17 @@ async function loadSite(id,opening=null){
    }catch(e){console.warn('WebGL 2 unavailable',e);body.classList.add('no3d')}
   }
   performance.mark('renderer');w=use(c)
+  if(admission?.ticket)await raf()
   groundBase(c)
   if(id==='old')oldSite();else newSite()
+  await raf()
   performance.mark('layout');plan=new Plan(w)
   points=new Map(c.points.map(p=>[p.id,p]))
-  viewer?.load(w,time)
+  if(viewer){
+   set('loadText','正在铺开'+c.name+'的道路和楼栋')
+   if(tilesReady)await Promise.race([tilesReady,new Promise(res=>setTimeout(res,55))])
+   await viewer.load(w,time,!!admission?.ticket)
+  }
   performance.mark('materials');if(usePersonal&&student&&viewer)companions.world(w,viewer)
   mode='air';air=defaultAir();foot=pose(c.points[0]);tags=true
   syncFestival()
@@ -143,6 +170,7 @@ async function loadSite(id,opening=null){
   document.title='大余中学 · '+c.name+'漫游'
   el('mini').classList.toggle('folded',innerHeight<490||innerWidth<390)
   buildPins();buildList();refresh()
+  if(!opening&&admission?.ticket&&viewer)jump(points.get(c.id==='old'?'east':'main'),false)
   if(opening&&viewer){
    let [block,f,unit,arrival]=opening.split('/'),b=w.buildings.find(k=>k.id===block)
    const exam=id==='old'&&block==='exam'?roomByExam(+f):null
@@ -161,6 +189,7 @@ async function loadSite(id,opening=null){
   }
   if(viewer){
     view=camera()
+    await viewer.warm(view)
     performance.mark('pre-draw');viewer.frame(view,performance.now()/1000);performance.mark('draw')
     drawHUD()
   }else{render2d();openAtlas()}
@@ -169,10 +198,12 @@ async function loadSite(id,opening=null){
   busy=false
   performance.mark('campus');loader.classList.add('ready')
   setTimeout(()=>{if(!busy)loader.hidden=true},420)
-  if(viewer&&usePersonal&&!student&&!waiting)await identity(opening)
+  if(viewer&&usePersonal&&!student&&!waiting)await identity(opening,admission)
+  if(!viewer&&el('issue').open)el('issue').close()
   if(!viewer)toast('浏览器未启用 WebGL 2，已打开平面地图',5400)
  }catch(e){
   busy=false
+  if(el('issue').open)el('issue').close()
   console.error(e)
   if(w&&plan&&c?.points){
    body.classList.add('no3d');viewer=null

@@ -1,3 +1,4 @@
+import {regions} from './regions.js'
 import {birthday} from './festival.js'
 import * as T from 'three'
 import {makeMat,paper,tile} from './materials.js'
@@ -60,7 +61,15 @@ function geom(tag) {
 }
 const staticMat=['veil','ground','line','paving','asphalt','sport','paint','floor','grass','water','trim','canopy']
 export function surface(w,group) {
- let materials={},geos={},store={},field=lightfield(w),interiors=[]
+ // 离线模型一次性展开全部物件。
+ const build=layers(w,group)
+ for(;;){let step=build.next();if(step.done)return step.value}
+}
+function* layers(w,group) {
+ let materials={},geos={},store={},field=lightfield(w),zones=regions(group)
+ let split=performance.now()
+ const pause=()=>{if(performance.now()-split<21)return false;split=performance.now();return true}
+ yield 0
  performance.mark('shadowfield')
  function mat(key,f=false){
    let k=key+(f?'#':'')
@@ -72,15 +81,8 @@ export function surface(w,group) {
   return mesh
  }
  let v=new V,q=new Q,s=new V,m=new M
- for(let [key,all] of Object.entries(w.batches)){
-  let [tag,type]=key.split(':'),g=geos[tag]??=geom(tag)
-  let chunks={},dim=all.length>2500?150:all.length>650?250:1e4
-  for(let o of all){
-   let p=o[0],k=w.collect||o[5]?o[5]:dim>500?0:Math.floor((p[0]+40)/dim)*500+Math.floor((p[2]+85)/dim)
-   ;(chunks[k]??=[]).push(o)
-  }
-  for(let batch of Object.values(chunks)){
-   let mesh=new T.InstancedMesh(g,mat(type),batch.length)
+ function pack(g,type,batch){
+   const mesh=new T.InstancedMesh(g,mat(type),batch.length)
    if(w.collect||batch[0][5])mesh.name=batch[0][5]||'场地'
    for(let i=0;i<batch.length;i++){
     let [p,scale,c,a,dir]=batch[i]
@@ -90,19 +92,35 @@ export function surface(w,group) {
     mesh.setColorAt(i,store[c]??=(typeof c==='number'?new C(c):color(c)))
    }
    mesh.computeBoundingSphere()
-   if(!w.collect&&mesh.name.startsWith('@')){
-    const entry=w.repeats[mesh.name]
-    for(let {p} of entry.copies){
-      let o=new T.InstancedMesh(g,mesh.material,0)
-      o.instanceColor=mesh.instanceColor;o.instanceMatrix=mesh.instanceMatrix;o.count=mesh.count
-      o.boundingSphere=mesh.boundingSphere.clone()
-      o.position.set(p[0]-entry.o[0],p[1]-entry.o[1],p[2]-entry.o[2])
-      o.matrixAutoUpdate=false;o.updateMatrix()
-      interiors.push([o,p])
-      add(o,false,true)
-    }
-   }else add(mesh,!staticMat.includes(type)&&type!=='leaves'&&type!=='light',type!=='leaves')
+   return mesh
+ }
+ for(let [key,all] of Object.entries(w.batches)){
+  let [tag,type]=key.split(':'),g=geos[tag]??=geom(tag)
+  let chunks={},near={},dim=all.length>2500?150:all.length>650?250:1e4
+  const small=!w.collect&&all.length>325&&!['leaves','canopy','bark','glass','lampglass','veil','paving','ground','grass','line','paint'].includes(type)
+  for(let o of all){
+   let [p,size]=o
+   if(small&&!o[5]&&Math.max(size[0],size[1],size[2])<(tag==='box'?1.07:.54)){
+    let cell=Math.floor(p[0]/48)*4096+Math.floor(p[2]/48)
+    ;(near[cell]??=[]).push(o)
+    continue
+   }
+   const k=w.collect||o[5]?o[5]:dim>500?0:Math.floor((p[0]+40)/dim)*500+Math.floor((p[2]+85)/dim)
+   ;(chunks[k]??=[]).push(o)
   }
+  for(let batch of Object.values(near)){
+   const p=batch[0][0];mat(type)
+   zones.detail(p[0],p[2],()=>{
+     const node=pack(g,type,batch);node.receiveShadow=true
+     return node
+   })
+  }
+  for(let batch of Object.values(chunks)){
+   let mesh=pack(g,type,batch)
+   if(!w.collect&&mesh.name.startsWith('@'))zones.interior(mesh.name,w.repeats[mesh.name],mesh)
+   else add(mesh,!staticMat.includes(type)&&type!=='leaves'&&type!=='light',type!=='leaves')
+  }
+  if(pause())yield .3
  }
  performance.mark('objects')
  for(let [raw,parts] of Object.entries(w.faces)){
@@ -148,6 +166,7 @@ export function surface(w,group) {
  }
  if(labels.length)pages.push(labels)
  for(let entries of pages){
+  if(pause())yield .7
   let data=[],uv=[],ix=[]
   let atlas=paper(2048,2048,(g,N)=>{
    g.textAlign='center';g.textBaseline='middle'
@@ -216,7 +235,7 @@ export function surface(w,group) {
  for(let [p,sz] of w.flares){
   let sp=new T.Sprite(glowMat);sp.scale.setScalar(sz);sp.position.fromArray(p);group.add(sp)
  }
- return {materials,flags,glowMat,field,interiors}
+ return {materials,flags,glowMat,field,zones,geos}
 }
 const skyV='varying vec3 vSky;void main(){vSky=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.99999;}'
 const skyF=`
@@ -276,9 +295,10 @@ export class Viewer{
   this.r.setSize(innerWidth,innerHeight,false)
   this.cam.aspect=innerWidth/innerHeight;this.cam.updateProjectionMatrix()
  }
- load(w,t){
+ async load(w,t,background=false){
   this.w=w
   if(this.model){
+   this.context.zones.release()
    this.scene.remove(this.model)
    this.context.field.map.dispose();this.context.field.rooms.texture.dispose()
    let seen=new Set()
@@ -290,14 +310,30 @@ export class Viewer{
     }
     if(o.isInstancedMesh)o.dispose()
    })
+   for(let resource of [...Object.values(this.context.geos),...Object.values(this.context.materials)])if(!seen.has(resource))resource.dispose()
   }
   this.model=new T.Group()
-  this.context=surface(w,this.model);this.scene.add(this.model)
+  const build=layers(w,this.model)
+  for(;;){
+   const step=build.next()
+   if(step.done){this.context=step.value;break}
+   if(background)await new Promise(res=>requestAnimationFrame(res))
+   else if(globalThis.scheduler?.yield)await scheduler.yield()
+   else if(step.value!==.3)await new Promise(res=>setTimeout(res,0))
+  }
+  this.scene.add(this.model)
   this.festival=null
   this.zones=w.zones.map(o=>{let ob=new T.Box3(new V(-o.w/2,-o.h/2,-o.d/2),new V(o.w/2,o.h/2,o.d/2))
    let inv=new M().makeRotationY(o.a).setPosition(...o.p).invert();return {ob,inv,id:o.id}})
   this.sun.shadow.mapSize.setScalar(Math.min(this.r.capabilities.maxTextureSize,this.lite?2048:4096))
   this.setTime(t)
+ }
+ async warm(p){
+  this.context.zones.update(p)
+  if(this.r.compileAsync&&this.r.extensions.has('KHR_parallel_shader_compile')){
+    // 制卡时交给浏览器异步编译。没有并行支持的设备走常规首帧。
+    try{await this.r.compileAsync(this.scene,this.cam)}catch{}
+  }
  }
  celebrate(yes){
   if(this.w.data.id!=='old')return
@@ -363,10 +399,7 @@ export class Viewer{
    }
    pos.needsUpdate=true;f.geometry.computeVertexNormals()
   }
-  for(let [o,p] of this.context.interiors){
-   const dx=view.x-p[0],dz=view.z-p[2],dy=Math.abs(view.y-p[1]-1.77)
-   o.visible=view.ground&&dy<10&&dx*dx+dz*dz+dy*dy*10<1270
-  }
+  this.context.zones.update(view)
   if(this.festival?.visible)this.festival.userData.tick(steady?0:t)
   this.friends?.frame(view,t,!this.pass?.visible)
   this.r.render(this.scene,cam)
