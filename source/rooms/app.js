@@ -1,9 +1,16 @@
+import {labelRoom,makePicture} from './annotate.js'
 import {sections,groups,byCode,floorCN} from './catalog.js'
 import {head,strip,compass,diagram,keyline} from './diagram.js'
 import {orientation,elevation,locationDiagram} from './front.js'
 import {parse,readJSON,line,csv,variants,clean,unique,locationOf,idOf} from './replies.js'
 const $=k=>document.getElementById(k),on=(k,fn)=>$(k).onclick=fn, text=(k,v)=>$(k).textContent=v
 const find=k=>sections.find(b=>b.code===k)
+let drawBatch=false,drawYear='',picURL
+const entries=()=>drawBatch?batch:items
+const printPages={
+ old:[['facades','四栋教学楼'],['labs','主路南侧'],['living','食堂宿舍']],
+ new:[['new-a','教学楼上'],['new-b','教学楼下'],['new-front','校前广场'],['new-public','书院食堂'],['new-life1','生活区前四排'],['new-life2','生活区后三排']]
+}
 let table=false,noNumbers=false,current,items=[],batch=[],edited,cursor=-1,timer,lastYear='',local=true,unread=[]
 const key='dayu.rooms.personal.v1'
 if(/^https?:$/.test(location.protocol))$('onLinks').hidden=false
@@ -21,6 +28,18 @@ function store(){
 function render(){
  let b=current
  if(!b)return
+ const years=Array.from(new Set(entries().filter(r=>locationOf(r.id)?.b===b.code&&r.year).map(r=>r.year)))
+ if(!years.includes(drawYear))drawYear=''
+ $('drawYear').hidden=!years.length
+ $('drawYear').replaceChildren(new Option('全部年份',''),...years.map(v=>new Option(v,v)));$('drawYear').value=drawYear
+ const active=entries().filter(r=>!drawYear||r.year===drawYear)
+ const links=$('sheetLinks')
+ if(/^https?:$/.test(location.protocol)){
+  links.hidden=false;links.innerHTML='<span>发群原图</span>'+printPages[b.site].map(([src,text])=>'<a href="print/'+src+'.png" target="_blank" rel="noopener">'+text+'</a>').join('')+'<a href="print/'+b.site+'.pdf" target="_blank" rel="noopener">整册 PDF</a>'
+ }
+ $('showBatch').disabled=!batch.length
+ $('backMine').hidden=!drawBatch
+ $('lookup').placeholder=b.site==='old'?'例如 A303':'例如 XA303'
  document.querySelectorAll('#sites button').forEach(a=>a.setAttribute('aria-pressed',a.dataset.site===b.site))
  $('which').innerHTML=groups.filter(([,ids])=>find(ids[0]).site===b.site).map(([name,ids])=>'<optgroup label="'+name+'">'+ids.map(k=>'<option value="'+k+'">'+k+'　'+find(k).name+'</option>').join('')+'</optgroup>').join('')
  $('which').value=b.code
@@ -36,14 +55,14 @@ function render(){
  text('hideNo',noNumbers?'显示编号':'隐藏编号')
  let n=0
  for(let el of paper.querySelectorAll('[data-id]')){
-  const code=el.dataset.id, matches=items.filter(r=>r.id===code||r.id.slice(0,-1)===code)
+  const code=el.dataset.id, matches=active.filter(r=>r.id===code||r.id.slice(0,-1)===code)
   el.onclick=()=>open(code)
   el.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&el.classList.contains('frontCell')){e.preventDefault();open(code)}}
-  if(matches.length){n++;el.classList.add('done');if(el.querySelector('.fill'))el.querySelector('.fill').textContent=matches.length>1?matches.length+' 条':matches[0].usage||'已补记'}
+  if(matches.length){n++;el.classList.add('done');labelRoom(el,matches);if(el.querySelector('.fill'))el.querySelector('.fill').textContent=matches.length>1?matches.length+' 条':matches[0].usage||'已补记'}
  }
  const rail=paper.querySelector('.strip'),a=rail.querySelector('.here')
  if(a)rail.scrollLeft=Math.max(0,a.offsetLeft-rail.offsetLeft-rail.clientWidth*.42)
- text('figure','本图记下 '+n+' 格')
+ text('figure',(drawBatch?'汇总 · ':'')+'本图记下 '+n+' 格')
  $('mine').replaceChildren()
  items.forEach((row,i)=>{
   let btn=document.createElement('button'),lab=document.createElement('b'),s=document.createElement('span'),ed=document.createElement('i')
@@ -135,7 +154,7 @@ function refresh(){
   if(diff.has(r.id+'|'+r.year))p.className='diff'
   $('merged').append(p)
  }
- for(let k of ['csv','mergedJson'])$(k).disabled=!batch.length
+ for(let k of ['csv','mergedJson','showBatch'])$(k).disabled=!batch.length
 }
 on('responses',()=>{refresh();$('merge').showModal()})
 on('withMine',()=>{batch=unique([...batch,...items]);refresh()})
@@ -162,9 +181,29 @@ for(let n of ['myFile','batch'])$(n).onchange=async e=>{
  else{batch=unique([...batch,...rows]);if(missing.length){unread=missing;$('paste').value+=('\n'+missing.join('\n')).trimStart()}refresh()}
  notify('读到 '+rows.length+' 条，重复内容已合并'+(invalid?'。有 '+invalid+' 个文件无法读取':''))
 }
+$('drawYear').onchange=e=>{drawYear=e.target.value;render()}
+on('saveView',async()=>{
+ $('saveView').disabled=true
+ const b=current
+ try{
+  const blob=await makePicture(b,entries(),drawYear)
+  if(picURL)URL.revokeObjectURL(picURL)
+  picURL=URL.createObjectURL(blob)
+  $('preview').src=picURL;$('savePic').download='大余中学·'+b.code+'-'+b.name+'房间标注.png';$('savePic').href=picURL
+  $('picture').showModal()
+ }catch(e){notify(e.message||'暂时不能保存，请先复制发群。')}
+ finally{$('saveView').disabled=false}
+})
+on('showBatch',()=>{
+ if(!batch.length)return
+ drawBatch=true;drawYear='';$('merge').close()
+ choose(batch.some(r=>locationOf(r.id).b===current.code)?current.code:locationOf(batch[0].id).b)
+ notify('已显示整理的回复，点保存标注图即可导出。新增记录会保存到个人列表。')
+})
+on('backMine',()=>{drawBatch=false;drawYear='';render()})
 function boot(){
  let id=location.hash.slice(1).toUpperCase()
- if(!find(id)&&!locationOf(id))id='A'
+ if(!find(id)&&!locationOf(id))id=document.documentElement.dataset.default||'A'
  choose(find(id)?id:locationOf(id).b,false)
  if(locationOf(id))open(id)
 }

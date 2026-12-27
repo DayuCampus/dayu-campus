@@ -20,11 +20,12 @@
  <div class="switch"><div id="sites"><button data-site="old">老校区</button><button data-site="new">新校区</button></div><label class="select"><select id="which" aria-label="选择楼栋"></select></label></div>
  <div id="paper"></div>
  <div class="actions">
+  <button id="backMine" hidden>退出汇总图</button><button class="accent" id="saveView">保存标注图</button><select id="drawYear" aria-label="按年份看图" hidden></select>
   <button class="light" id="extra">＋ 补一处没画的</button>
   <button id="zoom">放大看图</button><button id="styleToggle">切到简表</button><button id="hideNo">隐藏编号</button>
   <span id="figure"></span>
  </div>
-</section>
+<div id="sheetLinks" hidden></div></section>
 <details id="basis">
 <summary>图怎么读？编号和分间依据</summary>
 <p>大图是站在楼前看正面的视角。面向老校区教学楼时，左手是西，右手是东。转身面向主路南侧四栋楼时，东大门在左手边，编号从右往左递增。下方位置图和简表始终按校园图排列，左西右东。</p>
@@ -34,7 +35,7 @@
 </details>
 <section id="own"><h2>我记得的地方 <span id="ownCount"></span></h2><p id="notice">内容只留在这台设备上。填完后请复制文字发回群里。</p><div id="mine"></div></section>
 <div class="exportRow"><button id="json">导出标注文件</button><button id="saveTxt">保存文字</button><button id="importer">读回标注文件</button><input type="file" id="myFile" accept=".json" hidden></div>
-<div id="onLinks" class="exportRow" hidden><a href="print/facades.png">教学楼正面图</a>　<a href="print/labs.png">主路南侧正面图</a>　<a href="print/living.png">老校区生活区</a>　<a href="print/old.pdf">老校区打印版</a>　<a href="print/campuses.pdf">双校区打印版</a></div>
+<div id="onLinks" class="exportRow" hidden><a href="print/old.pdf">老校区 14 页</a>　<a href="print/new.pdf">新校区 19 页</a>　<a href="print/campuses.pdf">两个校区共 33 页</a></div>
 <footer class="noteBottom">非官方校园复原项目　·　正面图　<a id="project" href="https://github.com/JelsonWang/dayu-campus" target="_blank" rel="noopener noreferrer">项目主页 ↗</a></footer>
 </main>
 <div class="dock"><div><div><b id="status">还没填</b><span>复制后发回群里</span></div><button id="review">看回复</button><button id="copy" class="accent">复制发群</button></div></div>
@@ -55,7 +56,8 @@
 <p>粘贴群里复制的编号回复，或一次选择多个标注文件。不同年份和不同说法都会保留。关闭这个窗口前可导出汇总，刷新网页后此处清空。</p>
 <textarea id="paste" rows="5" placeholder="A303 ｜ 2021 秋 ｜ 当年班级或用途&#10;B502 ｜ 2020 届 ｜ 当年班级或用途"></textarea>
 <div class="row wrap"><button id="readBatch" class="light">选标注文件</button><button id="withMine" class="light">加入我的</button><button id="parse" class="accent">加入文字</button><input id="batch" type="file" multiple accept=".json,.txt" hidden></div>
-<div id="stats" role="status"></div><div id="merged"></div><div class="row end wrap"><button id="mergedJson">汇总文件</button><button id="csv" class="accent">保存 CSV 表</button></div></dialog>
+<div id="stats" role="status"></div><div id="merged"></div><div class="row end wrap"><button id="showBatch">在图上看</button><button id="mergedJson">汇总文件</button><button id="csv" class="accent">保存 CSV 表</button></div></dialog>
+<dialog id="picture"><div class="row"><h2>这张图可以发群了</h2><button class="close" data-close aria-label="关闭">×</button></div><p>只显示当前楼和所选年份。手机可以长按图片保存，发群前请检查你填写的内容。</p><img id="preview" alt="本栋正面和房间标注"><a id="savePic">下载原图</a></dialog>
 <div id="toast" role="status" hidden></div>
 <script>/*SCRIPT*/</script>
 </body></html>

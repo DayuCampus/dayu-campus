@@ -4,6 +4,8 @@
 
 [打开手机标注页](https://jelsonwang.github.io/dayu-campus/rooms.html) · [老校区教学楼正面图](docs/print/facades.png) · [主路南侧正面图](docs/print/labs.png) · [食堂和宿舍](docs/print/living.png) · [老校区逐楼打印版](docs/print/old.pdf) · [双校区打印版](docs/print/campuses.pdf)
 
+[新校区直接填写](https://jelsonwang.github.io/dayu-campus/new-rooms.html) · [萤竹楼和丽泽南楼](docs/print/new-a.png) · [丽泽北楼和梅国楼](docs/print/new-b.png) · [广场三栋楼](docs/print/new-front.png) · [道源书院、食堂和地标](docs/print/new-public.png) · [生活区前四排](docs/print/new-life1.png) · [生活区后三排](docs/print/new-life2.png) · [新校区 19 页](docs/print/new.pdf)
+
 ## 想起哪一间，就补哪一间
 
 先认楼的正面和左右地标。面向老校区教学楼时，东大门在右。转身面向主路南排的实验楼、图书馆和综合楼时，东大门在左。小位置图始终左西右东。
@@ -12,7 +14,7 @@
 
 1. 进入标注页，选择校区和楼，点正面图里记得的编号。可以放大图、隐藏编号认楼，或切回简表。
 2. 写下那年是哪个班，或房间当时的用途。图上没有的位置用“补一处没画的”。
-3. 点“复制发群”，自己把文字粘贴到群里。也可导出文件交给整理人。
+3. 可在“保存标注图”中导出带班级和房间用途的正面图，或点“复制发群”，自己把文字粘贴到群里。也可导出文件交给整理人。
 
 网页只在你的设备上保存标注。整理人可以用网页右上角的“整理回复”合并多份文件或多条消息。同一间不同年份和说法分别保留。请勿公开个人名单或私密照片。
 

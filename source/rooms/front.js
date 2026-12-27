@@ -527,7 +527,7 @@ export function elevationSummary(cards,qr,labels){
  let a=cards[0]
  return '<section class="summary illustrated"><div class="sumHead"><div><div class="cap">大余中学　 /　校友共绘</div><h1>'+title+'</h1><p>'+sub+'</p></div><div class="qr">'+qr+'<span>扫码点房间</span></div></div>'+
  cards.map(b=>'<article>'+elevation(b,false,'sum')+'</article>').join('')+
- '<footer><b>回复示例　'+a.code+'303 ｜ '+(a.site==='old'?'2021':'2025')+' 秋 ｜ '+(a.teaching?'高二（　）班':'这里曾经是……')+'</b><p>编号只用来找位置。虚线牌表示大致分区，分间、楼梯和楼层变化都可以补。</p><small>站在楼前看，先认左右地标再看编号。简图有省略，楼外的地标不按比例。</small></footer></section>'
+ '<footer><b>回复示例　'+(a.levels.find(l=>l.f===3)?.cells.find(c=>c.n===3)?.id||a.levels.at(-1).cells.find(c=>c.id).id)+' ｜ '+(a.site==='old'?'2021':'2025')+' 秋 ｜ '+(a.teaching?'高二（　）班':'这里曾经是……')+'</b><p>编号只用来找位置。虚线牌表示大致分区，分间、楼梯和楼层变化都可以补。</p><small>站在楼前看，先认左右地标再看编号。简图有省略，楼外的地标不按比例。</small></footer></section>'
 }
 export function elevationPage(b,qr){
  const a=orientation(b)

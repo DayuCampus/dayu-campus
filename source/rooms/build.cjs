@@ -35,7 +35,11 @@ async function paper(){
    ['EFGH','老校区 · 主路南侧正面图','站在主干道上面向楼，东大门在左。编号仍从西往东排。','02-老校区主路南侧.png'],
    ['JKLMN','老校区 · 食堂和宿舍','按楼层分区，真实楼名、排次和间数都可以补充。','03-老校区生活区.png'],
    [['XA','XB','XC'],'新校区 · 萤竹楼和丽泽南楼','按漫游模型分格，南楼指同组中较靠校门的一排。','04-新校区教学楼上.png'],
-   [['XD','XE','XF'],'新校区 · 丽泽北楼和梅国楼','按漫游模型分格，南楼指同组中较靠校门的一排。','05-新校区教学楼下.png']]){
+   [['XD','XE','XF'],'新校区 · 丽泽北楼和梅国楼','按漫游模型分格，南楼指同组中较靠校门的一排。','05-新校区教学楼下.png'],
+   [['XG','XH','XJ'],'新校区 · 校前广场三栋楼','进校门左边是光华楼，右边是东风楼，正对面是办公楼。','06-新校区校前广场.png'],
+   [['XK','XL','XZ'],'新校区 · 书院、食堂和地标','书院按院落、食堂按方位找。其他位置可以直接报附近地标。','07-新校区书院食堂和地标.png'],
+   [['XM','XN','XP','XQ'],'新校区 · 生活区前四排','从教学区朝山里数，排次和分格都可更正。请只写用途和位置。','08-新校区生活区前四排.png'],
+   [['XR','XS','XT'],'新校区 · 生活区后三排','接着前四排往山里数，记得原来的楼名也请写上。','09-新校区生活区后三排.png']]){
     if(process.argv.includes('pdf')||process.argv.includes('living')&&keys!=='JKLMN')continue
     const cards=sections.filter(b=>keys.includes(b.code))
     await page.setContent(html(summary(cards,code(keys[0]),[title,sub])))
@@ -52,7 +56,7 @@ async function paper(){
   await page.setContent(html(all.map(easy).join('')))
   const pdfDir=process.argv.includes('pdf')?'../tmp/pdfs':dir
   fs.mkdirSync(pdfDir,{recursive:true})
-  for(let [name,range] of [['大余中学·双校区逐楼编号图.pdf',undefined],['老校区·逐楼编号图.pdf','1-14']]){
+  for(let [name,range] of [['大余中学·双校区逐楼编号图.pdf',undefined],['老校区·逐楼编号图.pdf','1-14'],['新校区·逐楼编号图.pdf','15-33']]){
    const data=await page.pdf({path:path.join(pdfDir,name),pageRanges:range,preferCSSPageSize:true,printBackground:true,tagged:false})
    console.log(name,data.length)
    if(data.length>35*1024*1024)throw Error('PDF 过大')
@@ -71,6 +75,7 @@ async function paper(){
 function website(){
  let body=read('site.html').replace('/*STYLE*/',()=>css+read('site.css')).replace('/*SCRIPT*/',()=>pack('app.js',{minify:true}).replace(/<\/script/gi,'<\\/script'))
  fs.writeFileSync(path.join(OUT,'大余中学·房间回忆标注.html'),body)
+ fs.writeFileSync(path.join(OUT,'新校区·点房间填名称.html'),body.replace('<html lang="zh-CN">','<html lang="zh-CN" data-default="XA">').replace('大余中学 · 教室回忆地图','大余中学 · 新校区房间标注').replace('例如 A303','例如 XA303').replace('你还记得这间教室吗？','新校区，哪一间是你们班？'))
 }
 function archive(){
  const add=(f,k)=>{f[k.replaceAll('\\','/')]=fs.readFileSync(path.join(dir,k))}
@@ -79,6 +84,10 @@ function archive(){
  for(const b of sections)add(files,path.join('单栋大图',plateName(b)))
  files['大余中学·房间回忆标注.html']=fs.readFileSync(path.join(OUT,'大余中学·房间回忆标注.html'))
  fs.writeFileSync(path.join(OUT,'大余中学·房间编号和标注.zip'),zipSync(files,{level:5}))
+ const newer=Object.fromEntries(Object.entries(files).filter(([k])=>/^0[4-9]-|^单栋大图\/X|^新校区/.test(k)))
+ const n='新校区·点房间填名称.html'
+ newer[n]=fs.readFileSync(path.join(OUT,n))
+ fs.writeFileSync(path.join(OUT,'大余中学·新校区房间标注.zip'),zipSync(newer,{level:5}))
 }
 async function main(){
  verify()
