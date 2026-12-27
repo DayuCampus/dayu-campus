@@ -1,0 +1,55 @@
+// 新建临时浏览器，以 file: 和断网环境逐项打开解压后的入口。
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
+const {pathToFileURL,fileURLToPath}=require('node:url'),{chromium}=require('playwright-core')
+const {unzipSync}=require('fflate')
+const dir=path.resolve(__dirname,'../test-images'),root=path.join(dir,'offline')
+fs.mkdirSync(root,{recursive:true})
+const files=unzipSync(fs.readFileSync(path.resolve(__dirname,'../../outputs/distribution/dayu-offline.zip')))
+for(const [name,bytes]of Object.entries(files)){
+ const file=path.resolve(root,name)
+ assert(file.startsWith(root+path.sep)&&!name.includes('\\')&&!name.includes('..'))
+ fs.mkdirSync(path.dirname(file),{recursive:true})
+ fs.writeFileSync(file,bytes)
+}
+const start=pathToFileURL(path.resolve(root,'大余中学·离线校园/从这里开始.html')).href
+;(async()=>{
+ const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome'})
+ try{
+  const context=await browser.newContext({offline:true})
+  await require('../people/fixture.cjs')(context)
+  const p=await context.newPage(),errors=[]
+  p.on('pageerror',e=>errors.push(e.message))
+  p.on('requestfailed',r=>{if(r.url().startsWith('file:'))errors.push(r.url())})
+  p.setDefaultTimeout(47000)
+  await p.goto(start)
+  for(const width of [1366,751,390,320]){
+   await p.setViewportSize({width,height:width>751?840:842})
+   await p.evaluate(()=>Promise.all([...document.images].map(x=>x.decode())))
+   const n=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth)
+   assert(n<2,'入口宽度 '+width)
+   await p.screenshot({path:path.join(dir,'offline'+width+'.jpg'),quality:90,fullPage:true})
+  }
+  const urls=await p.locator('a').evaluateAll(nodes=>nodes.map(a=>a.href).filter(s=>s.startsWith('file:')))
+  for(const url of urls)assert(fs.statSync(fileURLToPath(url)).size>0,url)
+  await p.setViewportSize({width:390,height:844})
+  await p.getByText('定点看景',{exact:true}).click()
+  await p.waitForSelector('#loading[hidden]',{state:'attached'})
+  assert.equal(await p.inputValue('#motion'),'still')
+  await p.waitForFunction(()=>document.getElementById('miniName').textContent.includes('丽泽楼'))
+  const open=async text=>{await p.goto(start);await p.getByText(text,{exact:true}).click()}
+  await open('2019 级 · 2022 届的回忆')
+  await p.locator('#paper [data-id=B202]').first().click()
+  assert.match(await p.innerText('#theirWords'),/高一2班/)
+  await open('新校区标注')
+  await p.locator('#paper [data-id]').first().waitFor()
+  await open('校园角色卡')
+  await p.locator('#readBtn').waitFor({state:'attached'})
+  await open('静看 59 个视点')
+  await p.locator('#cards article').first().waitFor()
+  assert.equal(await p.locator('#cards article').count(),59)
+  await p.locator('#atlas').click()
+  await p.locator('#edge').waitFor()
+  assert.deepEqual(errors,[])
+  console.log('PASS offline start, file links, still view, 2019, two annotation pages, role, 59 views and atlas',urls.length)
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e.stack);process.exitCode=1})

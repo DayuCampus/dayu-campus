@@ -41,6 +41,17 @@ npm run test:pages
 ffmpeg -framerate 24 -i filmframes-3/%05d.jpg -an -vf "scale=in_range=pc:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p" -c:v libx264 -crf 18 -preset medium -g 48 -movflags +faststart -colorspace bt709 -color_trc bt709 -color_primaries bt709 dayu-walk.mp4
 ```
 
+## 离线合集和独立模型
+
+从包含 `docs` 的完整仓库开始。运行 `npm run build:all`、`npm run export` 和 `npm run validate`，再执行 `npm run bundle` 和 `npm run test:bundle`。离线包会使用当前版本的已发布网页，并核对主程序、影像册、楼距图和角色卡的摘要。封面插图来自 `source/captures`，模型取自 `source/models`。结果放在 `outputs/distribution`。
+
+- `dayu-campus.html` 是可带走的自动更新文件。
+- `dayu-offline.zip` 包括离线入口、独立漫游、影像对照、房间标注、楼距图和角色卡。全部解压后打开“从这里开始.html”。
+- `dayu-models.zip` 包含两份 GLB、导入预览和许可。GLB 不含漫游控制和校庆动态布置。
+- `npm run rooms` 另在 `outputs` 生成两种房间标注包和发群文字。执行 `node rooms/cohort.cjs` 会生成 2019 级的独立回忆包。打包前检查示意图与编号，保持个人回忆文件和公开素材分开。
+
+校友只想复用已公开的版本时，可以直接从 [Releases](https://github.com/JelsonWang/dayu-campus/releases) 下载，无需安装开发工具。
+
 ## 维护发布
 
 1. 发布渠道由 `source/release/channel.json` 中的账号、仓库名、分支和公钥确定。私钥只在维护者设备上，用 `npm run release:check` 核对。代码和独立网页的构建都不依赖私钥。

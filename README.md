@@ -70,6 +70,7 @@
 - `npm run test:guide` 核对 98 个标记、另一帧的 83 个窗心、74 个考场入口和自动上楼路线。
 - `npm test`、`npm run test:rooms`、`npm run test:players` 和 `npm run test:ui` 分别检查校园几何与通行、房间标注、个人角色和漫游界面。
 - `npm run export` 和 `npm run validate` 导出两份独立 GLB，在浏览器中重新导入并用 glTF Validator 检查。文件保存在 `source/models`。
+- `npm run bundle` 和 `npm run test:bundle` 可在生成模型后打包和检查离线合集。运行 `node film.cjs check` 预览短片镜头，完整渲染方式见[短片说明](PUBLISH.md#合影和漫游短片)。
 - `npm run test:release` 用临时测试密钥演练更新、离线重开与回退。`npm run test:pages` 可离线核对仓库里的整套签名网页。常规构建和这些测试都不需要项目的发布私钥。
 
 独立部署与版本发布详见[发布说明](PUBLISH.md)。
