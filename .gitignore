@@ -4,6 +4,8 @@ models/
 captures/
 test-images/
 filmframes/
+filmframes-*/
+film-check*/
 measure/
 source/tmp/
 *.log

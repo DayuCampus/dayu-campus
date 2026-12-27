@@ -1263,8 +1263,10 @@ function bind(){
  window.addEventListener('blur',resetInput)
  document.addEventListener('visibilitychange',()=>{resetInput();lastTick=performance.now()})
  window.addEventListener('resize',()=>{
+  // 校牌出现后模型可能还在构建。转屏时及时更新取景比例和照片画布。
+  if(viewer)viewer.resize()
   if(!loaded||busy)return
-  if(viewer)viewer.resize();else render2d()
+  if(!viewer)render2d()
   if(el('atlas').open)plan.draw(el('bigMap'),mapState(),true)
   refresh()
  })

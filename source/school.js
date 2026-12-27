@@ -397,8 +397,9 @@ function cabinet(b,f){
    if(f===0)liDetails(b)
    if(f===0)for(let k of [-1,1]){
     let u=b.stairs[k>0?1:0].x
-    box(u,y+b.H*2.092,b.N+.035,3.168,b.H*4.185,1.839,tile,'cream')
-    barrier(b,f,u,b.N+.056,3.168,1.899)
+    // 北侧凸窗止于后墙外沿，内侧是两跑楼梯共用的转弯平台。
+    box(u,y+b.H*2.092,b.N-.476,3.168,b.H*4.185,.882,tile,'cream')
+    barrier(b,f,u,b.N-.476,3.168,.882)
     for(let i=1;i<4;i++){
      glass(u,b.y(i)+1.945,b.N-.98,2.238,2.124,PI)
      for(let side of [-1,1])glass(u+side*1.2,b.y(i)+1.945,b.N-.782,.867,2.108,PI-side*.63,false,false)

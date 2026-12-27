@@ -95,10 +95,17 @@ for(let id of ['old','new']){
       check(route3(w,start,q),desc+' 从楼下走起')
       if(r.unit){
        for(let k of [-1,1])check([[r.x+k*r.door,b.hall,l.y],[r.x+k*r.door,b.front-1.87,l.y]],desc+' 门口')
-       check([q,[r.l+1.965,r.cz,l.y]],desc+' 课桌间')
+       check([q,[r.axis<0?r.r-1.965:r.l+1.965,r.cz,l.y]],desc+' 课桌间')
       }
     }
-    if(f<b.n-1)for(let s of b.stairs)check(stairFlight(b,s,f),'梯间 '+(f+1))
+    if(f<b.n-1)for(let s of b.stairs){
+      const path=stairFlight(b,s,f)
+      check(path,'梯间 '+(f+1))
+      for(const offset of [-.34,.34]){
+       const [p,q]=path.slice(3,5)
+       check([p,q].map(([x,z,y])=>[x,z+offset,y]),'转弯平台 '+(f+1))
+      }
+    }
     check([[l.left+.86,b.hall,l.y],[l.right-.86,b.hall,l.y]],'整条走廊')
    }
    console.log(b.name,'paths',paths-p0,'probes',tests-n0,'hits',hits.size)

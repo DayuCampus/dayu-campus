@@ -31,6 +31,16 @@ npm run test:pages
 
 `npm run test:release` 在临时目录验证下载、回退和异常处理。`npm run test:pages` 使用本地静态目录演练正式页面间的切换，包含两种浏览方式、楼距、校庆、角色卡、更新和离线打开。
 
+## 合影和漫游短片
+
+生成漫游后，在 `source` 下运行 `node share.cjs`，可生成一张示例校牌合影和三个手机入口的二维码。示例人物由代码绘制。
+
+`node film.cjs check` 会输出每个镜头的首尾预览。运行 `node film.cjs` 得到 1920 × 1080、每秒 24 帧的图像序列和包含各段时长与位置的 `filmframes-3/frames.json`。输入不变时，中断后再次运行可接着渲染。更改场景或字幕后要先把旧目录另存。可以用 FFmpeg 合成无声影片。
+
+```sh
+ffmpeg -framerate 24 -i filmframes-3/%05d.jpg -an -vf "scale=in_range=pc:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p" -c:v libx264 -crf 18 -preset medium -g 48 -movflags +faststart -colorspace bt709 -color_trc bt709 -color_primaries bt709 dayu-walk.mp4
+```
+
 ## 维护发布
 
 1. 发布渠道由 `source/release/channel.json` 中的账号、仓库名、分支和公钥确定。私钥只在维护者设备上，用 `npm run release:check` 核对。代码和独立网页的构建都不依赖私钥。

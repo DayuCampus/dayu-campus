@@ -9,6 +9,7 @@ async function check(){
   const mobile=w!==1280
   const context=await b.newContext({offline:true,viewport:{width:w,height:w===320?610:w===753?380:mobile?844:800},deviceScaleFactor:1,hasTouch:mobile,isMobile:mobile})
   const p=await context.newPage();p.setDefaultTimeout(26000)
+  if(!mobile)await p.setViewportSize({width:800,height:1280})
   p.on('pageerror',e=>{errors.push(e.stack);console.error(e.message)})
   p.on('console',m=>{if(m.type()==='error'||m.text().includes('校牌未载入')){console.log(m.text().slice(0,320));errors.push(m.text().slice(0,300))}})
   p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push('联网 '+r.url())})
@@ -17,7 +18,9 @@ async function check(){
   const shot=async n=>{await p.waitForTimeout(260);await p.screenshot({path:root+'card-'+w+'-'+n+'.jpg',quality:94})}
   const fit=async()=>{const v=await $('#issue').evaluate(e=>e.scrollWidth-e.clientWidth);assert(v<2,'overflow '+w+':'+v)}
   await p.goto(target+(w===390?'#new/westclass/3/3':w===753?'#old/guang/3/3':''))
-  await $('#issue[open]').waitFor();await fit()
+  await $('#issue[open]').waitFor()
+  if(!mobile)await p.setViewportSize({width:1280,height:800})
+  await fit()
   await press('Escape');assert(await $('#issue').isVisible())
   await click('#styleSet button:nth-child(2)')
   await $('#idGlasses').selectOption('2')
@@ -48,6 +51,9 @@ async function check(){
   await shot('gate')
   const snap=p.waitForEvent('download');await click('#captureID');const q=await snap
   assert(q.suggestedFilename().includes('校牌合影'));await q.saveAs(root+'card-photo-'+w+'.png')
+  const data=fs.readFileSync(root+'card-photo-'+w+'.png')
+  const aspect=await p.evaluate(()=>innerWidth/innerHeight)
+  assert(Math.abs(data.readUInt32BE(16)/data.readUInt32BE(20)-aspect)<.003,'合影宽高比应与转屏后的画面一致')
   await click('#changeHand');await click('#enlargeID');await shot('close')
   if(mobile)await click('#putAway')
   else await press('i')
