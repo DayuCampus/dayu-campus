@@ -18,10 +18,11 @@ export function library(){
   zone('library',0,0,w,d,h+4);floorplan(w,d,0,0,'#9b856c')
   footing(w,d);through(12,d,4,tile,.09,true)
   sign('阅览室',-5.172,2.874,0,1.66,.41,white,'#31645d',PI/2,'sans')
-  at(-12,0,PI,()=>readingRoom())
+  at(-12,0,PI,()=>{readingRoom();services()})
+  W.part='图书馆'
   wall(-20.75,0,5.5,d,h,tile)
   box(-12,9.66,0,12.2,11.51,d,tile,'cream')
-  for(let i of [-1,1])wall(-12,i*7.21,12,1.021,.91,white)
+  wall(-12,7.21,12,1.021,.91,white)
   wall(14.75,0,17.5,d,h,tile)
   box(0,9.66,0,12,11.54,d,tile,'cream')
   for(let j=0;j<2;j++)at(0,0,j*PI,()=>{
@@ -150,13 +151,13 @@ export function readingRoom(){
  box(0,h-.075,0,w,.151,d,white)
  wall(0,-6.67,12,.18,1.02,ivory);box(0,3.5,-6.67,12,1.04,.2,white)
  for(let x=-5.85;x<6;x+=1.97)box(x,2,-6.67,.13,2.16,.16,dark)
- block(0,-6.67,12,.18,h);wall(0,6.67,12,.18,h,ivory);wall(5.91,0,.2,d,h,ivory)
+ block(0,-6.67,12,.18,h);wall(0,2.286,12,.184,h,ivory);wall(5.91,0,.2,d,h,ivory)
  for(let k of [-1,1])wall(-5.92,k*3.99,.184,5.53,h,white)
  box(-5.92,3.52,0,.18,.96,2.7,white)
  sign('阅览室',-6.032,3.49,0,1.32,.41,white,'#31645d',-PI/2,'sans')
- for(let k of [0,1,2])at(5.43,-3.9+k*4,-PI/2,()=>shelf())
- for(let k of [-1,0,1])at(k*3.6,6.14,PI,()=>shelf())
- for(let i of [-1,1])for(let j of [-1,1])at(i*2.23,j*2.47,0,()=>{
+ for(let k of [0,1])at(5.43,-4.61+k*4,-PI/2,()=>shelf())
+ for(let k of [-1,0,1])at(k*3.6,2.14,PI,()=>shelf())
+ for(let i of [-1,1])at(i*2.23,-3.029,0,()=>{
   box(0,.965,0,2.76,.105,1.08,'#ecd2a3','wood')
   for(let s of [-1,1]){
    box(s*1.17,.547,0,.153,.831,.92,white)
@@ -459,4 +460,74 @@ function desk(x,z,modern){
   box(x-.026,1.115,z+.05,.32,.028,.245,choose(['#a5bdad','#f6e8c7','#7c9dba','#d66d4b']),'flat',.11)
  }
  block(x+.26,z,1.04,.745,1.12)
+}
+// 图书馆一楼朝南两个开间。门的位置依照左右次序，设备陈设按用途推演。
+function services(){
+ W.part='图书馆 · 打印室及课本库房'
+ wall(0,4.998,.187,5.31,3.97,tile)
+ for(let side of [-1,1])at(side*3.0,0,0,()=>{
+   const paper='#f3eddd',steel='#626b6d',beige='#d8d8c9'
+   pad(0,5,5.88,5.59,.148,'#d4d7ce','floor')
+   box(0,3.76,5.231,2.5,.088,.197,'#fbf7db','light')
+   box(0,3.385,7.606,6,1.17,.205,tile,'cream')
+   for(const s of [-1,1]){
+     wall(s*1.96,7.603,2.096,.214,2.798,tile)
+     glass(s*1.96,1.87,7.75,1.43,1.39)
+     box(s*.928,1.47,7.723,.091,2.78,.168,steel,'metal')
+   }
+   box(0,2.759,7.718,1.92,.104,.16,steel,'metal')
+   box(0,2.961,7.752,1.83,.485,.065,'#24483f')
+   wall(-2.942,5,.114,5.21,3.97,white)
+   wall(2.942,5,.114,5.21,3.97,white)
+   if(side===-1){
+     for(let i=0;i<2;i++)at(-1.74+i*1.91,3.47,0,()=>{
+       wall(0,0,1.24,1.035,1.293,beige)
+       for(let k=0;k<3;k++){
+        box(0,.409+k*.206,.544,1.073,.181,.027,'#ecebdf')
+        box(0,.423+k*.206,.57,.36,.046,.025,steel)
+       }
+       box(0,1.17,.524,1.041,.207,.079,steel)
+       box(-.082,1.39,0,1.179,.136,1.04,'#bfc6c1')
+       box(-.185,1.499,-.071,.85,.078,.674,white)
+       box(.438,1.419,.508,.305,.179,.096,'#344c59')
+       box(.43,1.424,.562,.212,.096,.016,'#9bc0ce','light')
+     })
+     box(2,.906,5.57,1.23,.103,2.664,'#bd9362','wood')
+     block(2,5.57,1.23,2.664,.979)
+     for(const z of [4.47,6.67])box(2,.527,z,1.126,.768,.11,beige)
+     for(let i=0;i<3;i++)box(2,1.133+i*.024,4.77+i*.706,.856,.312,.52,paper)
+   }else{
+     for(let z of [2.99,4.21]){
+      for(let x of [-2.478,0,2.478])box(x,1.532,z,.063,2.702,.76,steel,'metal')
+      block(0,z,5,.782,2.94)
+      for(let i=0;i<5;i++){
+       const y=.306+i*.556
+       box(0,y,z,5.067,.086,.832,beige,'metal')
+       for(let j=0;j<8;j++){
+        let x=(j-3.5)*.606
+        box(x,y+.242,z,.514,.393,.678,(i+j)%3===0?'#a18a65':'#c4a97a')
+        box(x,y+.249,z+.348,.261,.103,.018,paper)
+       }
+      }
+     }
+     for(let k of [-1,1]){
+      const x=1.87*k
+      for(let j=0;j<3;j++){
+       let z=5.27+j*.665
+       const height=.12*(3+(k+j+1)%5)
+       box(x,.16+height/2,z,.958,height,.591,paper)
+       box(x,.17+height,z,.974,.032,.608,['#af5843','#347384','#6b924e'][j])
+       for(let i of [-1,1])box(x+i*.304,.17+height/2,z,.045,height+.064,.626,'#bc995d')
+       block(x,z,.98,.63,height+.17)
+      }
+     }
+   }
+ })
+ // F103 靠墙留两台设备，中间三道门保持畅通。
+ for(let i=0;i<2;i++){
+  const x=-10.96,z=-4.89+i*1.53
+  wall(x,z,.748,1.22,1.337,'#878f8b')
+  box(x-.39,.937,z,.035,.472,1.041,'#4f625f')
+  for(let j=-2;j<=2;j++)box(x-.421,.916+j*.057,z,.02,.023,.77,'#adbbb6')
+ }
 }

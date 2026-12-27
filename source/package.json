@@ -9,7 +9,7 @@
     "test:players": "node verify-controls.cjs real && node people/check.cjs && node verify-people.cjs && node verify-club.cjs && node roles/test.cjs",
     "rooms": "node rooms/build.cjs",
     "test:rooms": "node rooms/test.cjs && node rooms/cohort.cjs",
-    "test": "node check.cjs all && node probe.cjs all && node verify-levels.cjs all && node volume.cjs",
+    "test": "node check.cjs all && node probe.cjs all && node verify-levels.cjs all && node volume.cjs && node verify-garden.cjs",
     "test:ui": "node verify-ui.cjs && node verify-stairs.cjs && node verify-views.cjs",
     "thumbs": "node thumbnails.cjs 1600",
     "guide": "node guide.cjs",

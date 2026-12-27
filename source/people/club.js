@@ -3,6 +3,7 @@ import {examples,friends} from './peers.js'
 import {readRole,normalize,address,key} from '../roles/profile.js'
 import {byCode} from '../rooms/catalog.js'
 import {readJSON,unique,locationOf,parse} from '../rooms/replies.js'
+import {recollections} from '../rooms/memories.js'
 import {arrive,codeOf,groupNames,hangDoorNames} from '../rooms/doors.js'
 import {choices} from './figure.js'
 const el=id=>document.getElementById(id)
@@ -18,7 +19,7 @@ const template='<div class="windowTop"><h2>校园同学录</h2><button class="ic
  '<input id="myLine" placeholder="一句想说的话，选填" maxlength="65"><input id="myLine2" placeholder="再聊一句，选填" maxlength="65">'+
  '<div class="clubActions"><button class="primary" id="selfReady">放在校园里</button><button id="noSelf">取消</button></div></div>'+
  '<div id="peerList"></div><p>只在这台设备上显示。导入 ZIP 时仅读取模型设置、位置和台词，参考图不会进入游戏。示例是虚构人物。</p></div>'+
- '<div id="memoryPage" hidden><p>读入房间标注页导出的个人或汇总 JSON，也可以选择保存的文字。先选年份，再点门牌，直接去核对。</p>'+
+ '<div id="memoryPage" hidden><div class="clubActions"><select id="memoSource" aria-label="门牌来源"><option value="class19">2019 级 · 2022 届回忆</option><option value="mine">我的标注</option><option value="none">隐藏回忆门牌</option></select></div><p id="memoIntro"></p>'+
  '<div class="clubActions"><button class="primary" id="chooseMemo">导入标注</button><select id="memoYear" aria-label="标注年份"></select><button id="emptyMemo">清空本机门牌</button></div>'+
  '<input id="memoInput" type="file" accept=".json,.txt" multiple hidden><div id="memoList"></div>'+
  '<p>个人门牌只在本机显示。实际分间未确认的位置先到附近地标。不同年份或不同说法会各自保留。</p></div>'+
@@ -28,10 +29,12 @@ export function club({open,close,travel,person,viewHere,mark,notify}){
  const dlg=el('club')
  dlg.innerHTML=template
  let demo=examples.slice()
- function tableRows(){return privateRows.filter(q=>!showYear||q.year===showYear)}
+ const source=()=>el('memoSource').value
+ const rowsForSource=()=>source()==='class19'?recollections:source()==='mine'?privateRows:[]
+ function tableRows(){return rowsForSource().filter(q=>!showYear||q.year===showYear)}
  function signs(){
   if(!w||!v)return
-  removeSigns?.();names=groupNames(privateRows,showYear)
+  removeSigns?.();names=groupNames(rowsForSource(),showYear)
   removeSigns=hangDoorNames(w,v.scene,names)
   mark()
  }
@@ -51,6 +54,7 @@ export function club({open,close,travel,person,viewHere,mark,notify}){
     try{wishes.push(normalize(q,true))}catch{}
    }
    privateRows=unique(state.rooms||[])
+   if(privateRows.length)el('memoSource').value='mine'
   }
  }
  function world(world0,viewer){
@@ -100,15 +104,18 @@ export function club({open,close,travel,person,viewHere,mark,notify}){
    const btn=document.createElement('button');btn.textContent='显示所有示例同学'
    btn.onclick=safe(async()=>{await store('peers',wishes,[]);msg('示例同学已恢复。')});host.append(btn)
   }
-  const years=Array.from(new Set(privateRows.map(q=>q.year).filter(Boolean)))
+  text('memoIntro',source()==='class19'?'这是校友回忆。入学、分班和后来返校的记录分开看，2024 年的考场号单独保留。':'可导入房间标注页导出的 JSON 或文字。选好年份后，点门牌去看。')
+  const years=Array.from(new Set(rowsForSource().map(q=>q.year).filter(Boolean)))
   if(!years.includes(showYear))showYear=''
   el('memoYear').replaceChildren(new Option('所有年份',''),...years.map(s=>new Option(s,s)))
   el('memoYear').value=showYear
+  el('emptyMemo').hidden=source()!=='mine'
   el('emptyMemo').disabled=!privateRows.length
   el('emptyMemo').textContent='清空本机门牌'
   const rows=tableRows(),view=el('memoList')
   view.replaceChildren()
-  if(!rows.length)view.textContent='还没有个人门牌。可以先在标注页点楼填几间。'
+  el('memoYear').hidden=source()==='none'
+  if(!rows.length)view.textContent=source()==='none'?'楼里只显示基础门牌。':'还没有个人门牌。可以先在标注页点楼填几间。'
   for(let r of rows){
    let a=locationOf(r.id)
    let desc=[a.building.name,r.year,r.detail,r.guess?'记不准':''].filter(Boolean).join(' · ')
@@ -188,7 +195,7 @@ export function club({open,close,travel,person,viewHere,mark,notify}){
   }catch{fail++}
   let suffix=''
   if(k==='memoInput'){
-   n=add.length;showYear=''
+   n=add.length;showYear='';if(n)el('memoSource').value='mine'
    if(n)suffix=await store('rooms',unique([...privateRows,...add]))
    msg('读到 '+n+' 条标注。'+(missed?'未识别 '+missed+' 行。':'')+(fail?'有 '+fail+' 个文件未能读取。':'')+suffix)
   }else{
@@ -196,6 +203,7 @@ export function club({open,close,travel,person,viewHere,mark,notify}){
    msg('已读入 '+n+' 张角色卡。同一张卡只保留新设置。'+(fail?'有 '+fail+' 个文件未能读取。':'')+suffix)
   }
  })
+ el('memoSource').onchange=()=>{showYear='';signs();list()}
  el('memoYear').onchange=()=>{showYear=el('memoYear').value;signs();list()}
  on('emptyMemo',safe(async()=>{
   if(el('emptyMemo').textContent!=='再次点击清空'){text('emptyMemo','再次点击清空');return}

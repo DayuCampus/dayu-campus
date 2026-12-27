@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {southPosition} from './wings.js'
 import {roomKey,byCode} from './catalog.js'
 import {locationOf} from './replies.js'
 import {roomPose,hallPose} from '../decks.js'
@@ -18,7 +19,7 @@ export function cellInfo(w,c){
  return {b,f,l,r:room}
 }
 export function byDoor(b,f,r){
- const x=r.kind==='W'?r.x:r.open?r.x-(r.w*.5-1.061):r.x-r.w*.344
+ const x=r.kind==='W'||r.kind==='P'?r.x:r.open?r.x-(r.w*.5-1.061):r.x-r.w*.344
  const pos=hallPose(b,f,x,x>b.x?-1:1)
  const z=b.F-.54
  return {...pos,vz:z,vx:x,tx:x,tz:b.front-.5,pitch:.36,name:b.name+' · '+codeOf(b,f,r)+' 门口'}
@@ -31,6 +32,12 @@ export function arrive(w,c,prefer=false){
   return byDoor(b,f,r)
  }
  const b=c.building
+ const entry=w.data.id==='old'&&southPosition(c.id)
+ if(entry){
+  const {xx:x,yy:h,zz:z,vx,vz}=entry
+  const safe=w.safe(vx,vz,4,.38)
+  if(safe)return {id:'south_'+c.id,name:b.name+' · '+c.id+' 附近',x,z,h,vx:safe[0],vz:safe[1],tx:x,tz:z,pitch:Math.atan2(h-1.63,Math.hypot(x-safe[0],z-safe[1]))*.86,rank:4}
+ }
  let id=b.point
  if(b.code==='P')id=['east','south','court','dining','bikes','east'][c.n-1]
  if(b.code==='XZ')id=['main','clock','stand','sports','office','main'][c.n-1]
@@ -41,13 +48,14 @@ export function groupNames(rows,year){
  for(let q of rows){
   if(year&&year!==q.year)continue
   let c=locationOf(q.id)
-  if(!c?.building.wing||!q.usage)continue
+  if(!c||(!c.building.wing&&!southPosition(c.id))||!q.usage)continue
   const key=c.part?q.id.slice(0,-1):q.id
   if(!sets.has(key))sets.set(key,[])
   sets.get(key).push(q)
  }
  return new Map([...sets].map(([k,l])=>{
   let variants=new Set(l.map(q=>q.usage))
+  if(k==='B202'&&l.length===2&&l.some(r=>r.year==='2019 年入学')&&l.some(r=>r.year==='2019 级 · 分班图'))return [k,'高一2班 / 理科2班']
   return [k,variants.size===1?[...variants][0]+(l.every(q=>q.guess)?'？':''):'有 '+variants.size+' 种记录']
  }))
 }
@@ -57,8 +65,16 @@ export function hangDoorNames(w,scene,names){
  const positions=[]
  for(let [key,label]of names){
   const a=cellInfo(w,byCode(key))
-  if(!a)continue
+  if(!a){
+   const south=w.data.id==='old'&&southPosition(key)
+   if(south)positions.push({key,label,...south,wide:true})
+   continue
+  }
   const {b,f,r}=a
+  if(r.kind==='P'){
+    positions.push({label,key,xx:r.x,yy:b.y(f)+b.H-.228,zz:b.front+.274})
+    continue
+  }
   let xx=r.kind==='P'||r.kind==='W'?r.x:r.open?r.x-r.w*.5+1.061:r.x-r.w*.344
   positions.push({label,key,xx,yy:b.y(f)+(r.open?2.70:2.79),zz:b.front+(r.open?.178:.256)})
  }
@@ -68,8 +84,8 @@ export function hangDoorNames(w,scene,names){
  cv.width=cols*cw;cv.height=ch*Math.ceil(positions.length/cols)
  const ctx=cv.getContext('2d')
  let coords=[],uv=[],faces=[]
- positions.forEach(({label,key,xx:x,yy:y,zz:z},i)=>{
-  let p=i%cols*cw,v=Math.floor(i/cols)*ch,e=1.064,h=.289
+ positions.forEach(({label,key,xx:x,yy:y,zz:z,wide},i)=>{
+  let p=i%cols*cw,v=Math.floor(i/cols)*ch,e=wide?1.72:1.064,h=wide?.416:.289
   ctx.fillStyle='#154f45';ctx.fillRect(p,v,cw,ch)
   ctx.strokeStyle='#f1dea2';ctx.lineWidth=3;ctx.strokeRect(p+6,v+6,cw-12,ch-12)
   ctx.fillStyle='#ffefc9';ctx.font='700 31px Arial';ctx.textAlign='left';ctx.fillText(key,p+15,v+63,106)

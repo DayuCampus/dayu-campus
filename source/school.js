@@ -138,9 +138,10 @@ function landing(b,s,f){
   box(x+a*(s.w/2-.018),y+.653,(b.N+b.front)*.5,.211,1.306,b.front-b.N,'#afb9b3')
  }
  box(x,y+b.H-.406,b.front,s.w,.408,.266,old)
- let t=x+(s.index?1:-1)*(s.w*.5-.298)
- box(t,y+1.48,b.front+.035,.549,2.957,.35,tile)
- barrier(b,f,t,b.front+.035,.556,.359)
+ const pillar=s.rear&&f===0?.287:.55
+ let t=x+(s.index?1:-1)*(s.w*.5-pillar*.5-.023)
+ box(t,y+1.48,b.front+.035,pillar,2.957,.35,tile)
+ barrier(b,f,t,b.front+.035,pillar+.006,.359)
  sign(String(f+1),t,y+1.99,b.front+.218,.291,.45,red,'',0,'sans')
  sign('楼 梯',x,y+b.H-.39,b.front+.141,1.007,.254,'#fffcf6','#327769',0,'sans')
  for(let side of [-1,1]){
@@ -162,6 +163,21 @@ function academicRoom(b,r,f){
     }
     arch(x,z,1.466,y+1.803,y+H-.146,.416,tile,'cream',.075)
     cyl(x,y+3.173,z+.027,.189,.268,'#b83926')
+   }
+   // B103 穿堂。设施沿墙布置，三条纵向通道保持贯通。
+   if(b.id==='li')for(let side of [-1,1]){
+    at(x+side*(r.w/2-.195),(N+F)/2,-side*PI/2,()=>{
+     const left=side===-1
+     const post='#536369'
+     box(0,1.43,0,2.48,1.63,.087,post,'metal')
+     box(0,1.43,.051,2.39,1.54,.03,left?'#e7e4d2':'#e3eee4')
+     sign(left?'今日报刊':'选科指南',0,2.016,.08,2.19,.293,white,left?'#922e28':'#116756',0,'sans')
+     for(let j=-1;j<=1;j++){
+      box(.765*j,1.274,.082,.71,1.068,.022,white)
+      for(let k=0;k<8;k++)box(.765*j,1.742-k*.128,.096,k%4?.57:.48,k%4?.018:.076,.009,k%4?post:left?'#6f7070':['#84522e','#40776b','#335778'][j+1])
+     }
+     for(let k of [-1,1])box(k*.961,.386,0,.05,.706,.05,post,'metal')
+    },y)
    }
    return
  }

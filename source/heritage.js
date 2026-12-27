@@ -2,7 +2,7 @@ import {W,random as R,choose,loc,pos,at,mark,polyMark,lineMark,block,curb,item,b
 import {TAU,PI,D,clamp,mix,rng} from './data.js'
 import {tree,smallTree,planter,hedge,bench,flowerbed,lamp} from './landscape.js'
 import {glass,windowRow,paneDoor,pitched,arch,archWindow,ivory,white,red,brick,blue,tile,gold,roof,iron,footing} from './architecture.js'
-import {scienceII} from './dimensions.js'
+import {oldHalls,scienceII} from './dimensions.js'
 import {cooling} from './details.js'
 const shade='#99998d',emboss='#a2a09c',edge='#696b69',full='#f3f2ed',deep='#5d605a',warm='#d9cbbd'
 function roundOpening(x,y,z,r){
@@ -21,7 +21,7 @@ function rail(x,y,z,w,round=false){
 }
 export function labII(){
  const {x,z,width:w,depth:d,H,floors:n}=scienceII,h=n*H
- at(x,z,PI,()=>{
+ at(x,z,0,()=>{
   W.part='第二实验楼'
   zone('lab2',0,0,w,d,h+.73)
   floorplan(w,d,0,0,'#ad9e87');footing(w,d)
@@ -170,8 +170,8 @@ export function labI(){
  })
 }
 export function comprehensive(){
- let w=46,d=19,H=3.935,h=5*H
- at(25,28,0,()=>{
+ const {width:w,depth:d,H,x,z}=oldHalls.general,h=5*H
+ at(x,z,0,()=>{
   W.part='综合楼'
   floorplan(w,d,0,0,'#aa9c87');footing(w,d);zone('general',0,0,w,d,h+3.96)
   wall(0,0,w,d,h,'#f0f1ee','cream')
@@ -179,14 +179,14 @@ export function comprehensive(){
    at(0,s*d/2,s===1?0:PI,()=>{
     for(let j=0;j<5;j++){
      let y=j*H
-     for(let k=-15;k<=15;k++){
+     for(let k=-17;k<=17;k++){
        if(j===0&&Math.abs(k)<5)continue
        let u=k*1.446
        box(u,y+2.167,.118,1.391,2.019,.139,'#bac5ca','glass')
        box(u-.715,y+2.13,.241,.048,2.15,.047,iron)
        box(u,y+2.686,.221,1.43,.055,.048,'#a4aaad')
      }
-     box(0,y+1.095,.135,45.01,.117,.258,'#ebeee6')
+     box(0,y+1.095,.135,w-.8,.117,.258,'#ebeee6')
     }
     for(let a of [-1,1]){
      let u=a*9.514
