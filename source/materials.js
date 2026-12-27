@@ -15,7 +15,14 @@ function wrap(cv,tile){
 }
 export function tile(key) {
  if(cache.has(key))return cache.get(key)
- const tex=makeTile(key,paper,rng)
+ const tex=key==='cyclone'?paper(128,128,g=>{
+  // 两组斜线无缝拼接，细网远处由 mipmap 渐隐。
+  g.strokeStyle='#fff';g.lineWidth=2.8
+  for(let i=0;i<128;i+=32)for(let j of [-1,1]){
+   g.beginPath();g.moveTo(i,0);g.lineTo(i+j*128,128)
+   g.moveTo(i-j*128,0);g.lineTo(i,128);g.stroke()
+  }
+ },true):makeTile(key,paper,rng)
  cache.set(key,tex);return tex
 }
 function makeTile(key,paper,rng){
@@ -146,6 +153,15 @@ function makeTile(key,paper,rng){
   }
   grain(noise);return
  }
+ if(key==='strips'){
+  for(let i=0;i<N;i+=32){
+   rect(i,0,32,N,mono(rnd(213,243)))
+   rect(i,0,2.2,N,'#fff');rect(i+2,0,2,N,'#e4dbce')
+   rect(i+28,0,4,N,'#71614f');rect(i+26,0,2,N,'#bfab91')
+   for(let j=0;j<22;j++)ln(i+rnd(6,27),rnd(0,390),i+rnd(5,29),rnd(140,511),rnd(.54,1.3),'#79542717')
+  }
+  grain(5);return
+ }
  if(key==='wood'||key==='bark'){
   let bark=key==='bark'
   for(let k=0;k<460;k++){
@@ -227,7 +243,7 @@ export function beginTextures(){
  return backgroundTask
 }
 export function makeMat(key,meshFaces=false,outdoor=null) {
- let metre={pebble:3.34,board:3,brick:2,cream:2.4,block:3.4,paving:3.1,floor:2.5,slate:4.2,bark:2.9,wood:3.4,grass:5.2,canopy:5.2,hedge:2.5,asphalt:6.1,sport:6.8,stone:3.2,water:18,worn:9.82,tar:7.89}[key]
+ let metre={strips:1.48,pebble:3.34,board:3,brick:2,cream:2.4,block:3.4,paving:3.1,floor:2.5,slate:4.2,bark:2.9,wood:3.4,grass:5.2,canopy:5.2,hedge:2.5,asphalt:6.1,sport:6.8,stone:3.2,water:18,worn:9.82,tar:7.89}[key]
  let flat=['blade','backboard','veil','flat','trim','metal','unlit','light','paint','ground','line','flag','silk','brass'].includes(key)
  let opt={side:meshFaces||key==='leaves'?T.DoubleSide:T.FrontSide}
  if(!flat)opt.map=tile(key)
@@ -270,6 +286,7 @@ export function makeMat(key,meshFaces=false,outdoor=null) {
     ].join('\n'))
    }
  }
+ if(key==='cyclone'){mat.transparent=true;mat.depthWrite=false;mat.alphaTest=.027}
  if(key==='backboard'){mat.transparent=true;mat.opacity=.326;mat.depthWrite=false}
  if(key==='leaves'){mat.alphaTest=.52;mat.shadowSide=T.DoubleSide}
  if(key==='line'||key==='paint'){mat.polygonOffset=true;mat.polygonOffsetFactor=-.25;mat.polygonOffsetUnits=-1}

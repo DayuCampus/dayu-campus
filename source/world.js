@@ -68,9 +68,9 @@ export function face(pts,col,mat='flat',uv=null) {
   if(j>=2)batch.i.push(i,i+j-1,i+j)
  }
 }
-export function sign(t,x,y,z,w,h,col='#e9c982',bg='',a=0,font='kai',vertical=false) {
+export function sign(t,x,y,z,w,h,col='#e9c982',bg='',a=0,font='kai',vertical=false,horizontal=false) {
  if(!W.render)return
- W.signs.push({t,p:loc(x,y,z),w,h,col,bg,a:a+W.a,font,vertical,part:W.part})
+ W.signs.push({t,p:loc(x,y,z),w,h,col,bg,a:a+W.a,font,vertical,horizontal,part:W.part})
 }
 // 校徽与校旗共享图样，直径和旋转角按实物分别设置。
 export function medallion(x,y,z,diameter,angle=0,gilt=false){

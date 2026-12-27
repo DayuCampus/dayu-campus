@@ -1,4 +1,4 @@
-import {W,at,cyl,box,item,beam,face,sign,zone,floorplan,block,pad,shadow,mark,loc} from './world.js'
+import {W,at,cyl,box,ell,item,beam,face,sign,zone,floorplan,block,pad,shadow,mark,loc} from './world.js'
 import {PI,TAU,mix,clamp,rng} from './data.js'
 import {arch,pitched,glass,footing} from './architecture.js'
 import {initDecks,barrier} from './storey.js'
@@ -58,13 +58,14 @@ function rail(b,f,l,r,z,style='plaster'){
  let w=r-l,x=(l+r)*.5,y=b.y(f),wire=style==='wire',thin=style==='thin'
  if(w<=0)return
  let col=b.modern?brick:wire?'#f3ebe6':tile
- let base=wire?.303:thin?.698:1.047
+ let base=wire?.303:b.modern?.842:thin?.698:1.047
  box(x,y+base*.5,z,w,base,.211,col,b.modern?'brick':'cream')
  box(x,y+base-.01,z,w+.025,.055,.249,edge)
  if(wire||thin){
   box(x,y+1.102,z,w,.086,.103,thin?metal:'#f3eee2','metal')
-  if(thin)box(x,y+.904,z,w,.033,.055,metal,'metal')
-  let n=Math.ceil(w/(wire?.19:1.48))
+  if(thin&&!b.modern)box(x,y+.904,z,w,.033,.055,metal,'metal')
+  if(b.modern)box(x,y+base*.5,z-.107,w,base,.033,'#e9ebea','block')
+  let n=Math.ceil(w/(wire?.19:b.modern?.212:1.48))
   for(let j=0;j<=n;j++)box(l+j*w/n,y+(1.076+base)/2,z,j%6===0?.046:.024,1.066-base,.044,wire?'#78796b':metal,'metal')
  }
  barrier(b,f,x,z,w,.227)
@@ -249,7 +250,11 @@ function frontModule(b,r,f){
     for(let j=0;j<n;j++){
      let t=l+j*w/n
      box(t,y+H/2,z,m?.398:.315,H,.372,m?white:tile,'cream')
-     if(m)box(t,y+H-.406,z,.607,.352,.538,white)
+     if(m){
+      box(t,y+H-.406,z,.607,.352,.538,white)
+      box(t,y+.824,z-.024,.446,1.643,.407,'#e2e5e2','block')
+      box(t,y+.076,z-.023,.472,.139,.465,'#a7aaab','stone')
+     }
     }
     if(m){
      box(x,y+H-.312,z,w,.338,.297,white)
@@ -307,10 +312,37 @@ function frontModule(b,r,f){
     }
    }
  }
+ if(m){
+   box(x,y+H-.287,b.hall,w-.002,.118,b.F-b.front,'#bf8d4e','strips')
+   for(let i=0,n=Math.round(w/3.76);i<n;i++){
+    let t=l+(i+.5)*w/n
+    box(t,y+H-.357,b.hall,.168,.037,1.493,'#e8e5da')
+    box(t,y+H-.381,b.hall,.12,.022,1.452,'#fffde8','light')
+   }
+   if(f>=1&&r.key==='r'&&(r.index+f)%2===0)windowGarden(b,r,f)
+ }
  if(r.key==='r'){
-  box(r.x,y+H-.372,b.hall,.241,.356,b.F-b.front,edge)
-  lampRow(r.x+1.81,y+H-.216,b.hall)
+  if(!m)box(r.x,y+H-.372,b.hall,.241,.356,b.F-b.front,edge)
+  if(!m)lampRow(r.x+1.81,y+H-.216,b.hall)
   if(f>0&&!m&&f<5)box(r.x,y+H-.355,b.front+.45,w,.068,.093,metal)
+ }
+}
+function windowGarden(b,r,f){
+ // 小盆沿走廊外边缘并排摆放，避开门口与梯口。
+ const y=b.y(f),z=b.F-.39
+ const rand=rng(f*59+r.index+21),col=['#a9593e','#ad7956','#e2dfcd','#879b77']
+ barrier(b,f,r.x-.527,z,1.572,.398)
+ for(let j=-1;j<=1;j++){
+  const x=r.x-.526+j*.506,h=.241+rand()*.106
+  cyl(x,y+h/2,z,.126,h,col[(j+2+f)%4],'flat',.179)
+  cyl(x,y+h,z,.182,.041,col[(j+2+f)%4])
+  cyl(x,y+h+.021,z,.156,.016,'#604b3e')
+  for(let k=0;k<5;k++){
+   const a=k*TAU/5+.24*j,l=.106+rand()*.112,dy=h+.161+rand()*.505
+   const u=x+Math.cos(a)*l,v=z+Math.sin(a)*l*.766
+   beam([x,y+h,z],[u,y+dy,v],.009,'#51632c','flat',4)
+   ell(u,y+dy,v,.128,.083,.095,k%2?'#598335':'#74953b','flat','bush',a)
+  }
  }
 }
 function cabinet(b,f){

@@ -137,6 +137,10 @@ async function loadSite(id,opening=null){
  const loader=el('loading')
  loader.hidden=false
  loader.classList.toggle('quick',loaded);loader.classList.remove('ready')
+ if(id==='new'){
+  if(daytime!==null)celebrationTime(false)
+  celebration=false
+ }
  c=campuses[id]
  set('loadText','正在打开'+c.name+' · '+c.short)
  const started=beginAdmission(id)
@@ -1006,7 +1010,8 @@ function positionShot(key,flash=true){
   let x=vx-d*Math.cos(pitch)*Math.sin(yaw),z=vz-d*Math.cos(pitch)*Math.cos(yaw)
   mode='air';air={x,z,yaw,pitch,d,fov,pivot,title:q.name}
  }else if(q.walk){
-  let [x,z,yaw,pitch,fov]=q.walk
+  // 竖屏从更远的落脚点入景，以免把横排题字截断。
+  let [x,z,yaw,pitch,fov]=q.portrait&&innerWidth/innerHeight<.84?q.portrait:q.walk
   let level=floorY(w,x,z)
   foot={x,z,level,y:level+eye,yaw,pitch,fov,ground:true}
   mode='walk'

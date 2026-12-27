@@ -14,6 +14,10 @@ export function courtHeight(x,z){
  let a=oldCourt
  return -a.drop*clamp(Math.min(x-a.west,a.east-x,z-a.north,a.south-z)/a.run,0,1)
 }
+// 局部地形断面与台阶共用折点，走过两处平台时不越过中间斜墙。
+const ridge=[[145,.324],[158,1.087],[174,3.743],[177,3.743],[192,6.942],[195.5,6.942],[203,9.571],[211,9.571]]
+export const terraceKnots=ridge.map(p=>-p[0]).reverse()
+export const terraceBanks=[-86,-81,-77,-70,-53,-36,-29,-25,-20]
 export function ground(x,z,which) {
  if(which==='old')return courtHeight(x,z)
  const edge=smooth((-x-137.7)/13), center=1-smooth((Math.abs(x)-16)/14)
@@ -21,6 +25,14 @@ export function ground(x,z,which) {
  const entry=-3.6*clamp((z-top)/(bottom-top),0,1), east=1-smooth((x-33)/16), west=smooth((x+150)/24)
  let rise=9.6*smooth((-z-134)/100)*west*east
  let hill=6*smooth((-z-258)/44),back=4*smooth((-z-236)/44)
+ const d=-z,r=Math.abs(x+53)
+ if(r<33&&d>=145&&d<=211){
+  let j=1
+  while(j+1<ridge.length&&ridge[j][0]<d)j++
+  const [a,u]=ridge[j-1],[b,v]=ridge[j]
+  const factor=(1-smooth((r-24)/9))*smooth((211-d)/8)
+  rise=mix(rise,mix(u,v,(d-a)/(b-a)),factor)
+ }
  return entry+Math.max(rise,back+hill)
 }
 function place(id,name,x,z,h,vx,vz,tx,tz,pitch,desc,rank=3) {
@@ -74,7 +86,7 @@ export const campuses={
    p('eastwing','东风楼',95,-34,18,73,-13,95,-34,14,'东风楼与光华楼分列在入口广场两侧，靠广场的一端与钟楼相邻。',2),
    p('eclass','丽泽楼',94,-92,20,66,-61,91,-79,13,'从钟楼沿连廊向里，先到丽泽楼，再到更靠北的梅国楼。',1),
    p('emei','梅国楼',91,-189,20,63,-149,94,-172,13,'两栋楼围着一处庭院。从这里往西看，可以望见坡上的道源书院。',2),
-   p('academy','道源书院',-53,-222,13,-53,-188,-53,-220,11,'白墙、灰瓦和起翘的屋檐围出一方小院。从门廊穿进去，能在院里看见正厅和两侧厢房。',0),
+   p('academy','道源书院',-53,-222,13,-53,-193.6,-53,-220,11,'沿台阶走到白色斜墙前，从左、右任一侧上行。回到中间再上最后一段石阶，门廊后就是内庭。',0),
    p('sports','田径场',-199,-62,3,-194,-60,-252,-62,5,'田径场位于校区西侧，跑道内是条纹草坪。西侧看台中部有四个白色膜顶，两侧台阶可以走上去。',0),
    p('stand','西看台',-253,-62,9,-237,-31,-252,-59,10,'从砖红色主席台两侧的台阶登上平台，头顶是白色桁架和四个膜顶。',3),
    p('court','篮球场',-187,-207,3,-142,-181,-192,-215,0,'在田径场后方，红绿相间的球场沿山脚并排展开。',2),

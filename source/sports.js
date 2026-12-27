@@ -64,8 +64,9 @@ function olderHoop(){
 }
 export function basketball(x,z,ang=0,modern=false){
  at(x,z,ang,()=>{
-  const main=modern?'#ce7168':'#96b5a5',end=modern?'#4a9792':'#9cb6a5',surface=modern?'sport':'worn'
-  pad(0,0,modern?18.25:17.61,modern?31.92:31.684,.108,main,surface)
+  const main=modern?'#d47a77':'#96b5a5',end=modern?'#54a298':'#9cb6a5',surface=modern?'sport':'worn'
+  pad(0,0,modern?18.25:17.61,modern?31.92:31.684,.108,modern?end:main,surface)
+  if(modern)pad(0,0,15,28,.115,main,surface)
   mark(0,0,modern?18.25:17.61,modern?31.92:31.68,main,3,.4)
   rectLine(0,0,15,28)
   courtLine([[-7.5,0],[7.5,0]])
@@ -77,15 +78,21 @@ export function basketball(x,z,ang=0,modern=false){
    courtLine(arc(0,8.2,1.8,0,TAU,28))
    courtLine([[6.64,14],[6.64,11.19],...arc(0,12.425,6.75,-.184,-PI+.184,31),[-6.64,14]])
    courtLine(arc(0,12.425,1.25,0,-PI,16))
-   let col=modern?'#165869':'#266048'
+   let col=modern?'#304e9a':'#266048'
    if(!modern)olderHoop()
    else{
    box(0,.38,15.23,1.08,.52,1.33,col)
    box(0,1.78,15.25,.196,3.1,.22,col)
    beam([0,2.71,15.25],[0,3.39,12.94],.093,col)
    beam([0,2.16,15.25],[0,3.13,13.86],.06,col)
-   box(0,3.565,12.914,1.82,1.08,.087,'#d1e3db','flat')
-   box(0,3.57,12.861,1.68,.93,.025,'#699295','flat')
+   box(0,3.565,12.914,1.82,1.08,.063,'#c7e1e0','backboard')
+   for(let s of [-1,1]){
+    box(.921*s,3.565,12.915,.062,1.171,.091,col,'metal')
+    box(0,3.565+s*.546,12.916,1.91,.058,.092,col,'metal')
+    box(.817*s,3.565,12.869,.026,.952,.013,white)
+    box(0,3.565+s*.462,12.869,1.66,.023,.016,white)
+   }
+   box(0,3.163,12.785,.16,.085,.223,'#d85533','metal')
    }
    for(let s of [-1,1]){
     box(s*.3,3.374,12.84,.043,.46,.023,white)
@@ -95,7 +102,10 @@ export function basketball(x,z,ang=0,modern=false){
    for(let j=0;j<16;j++){
     beam([rim[j][0],3.18,rim[j][1]],[rim[j+1][0],3.18,rim[j+1][1]],.022,'#da5127','flat',5)
     if(modern){
-     if(j%2===0)beam([rim[j][0],3.165,rim[j][1]],[rim[j+1][0]*.65,2.755,12.516+(rim[j+1][1]-12.516)*.65],.009,'#faf0da','trim',3)
+     if(j%2===0)for(let step of [-3,3]){
+      const other=rim[(j+step+16)%16]
+      beam([rim[j][0],3.165,rim[j][1]],[other[0]*.71,2.773,12.516+(other[1]-12.516)*.71],.008,'#faf0da','trim',4)
+     }
     }else{
      const knot=(i,k)=>{let t=(i+(k%2)*.5)*TAU/16,r=.225-.062*Math.sin(k*.46);return [r*Math.cos(t),3.165-.088*k,12.516+r*Math.sin(t)]}
      for(let k=0;k<4;k++)for(let s of [0,k%2?1:-1])beam(knot(j,k),knot(j+s,k+1),.0067,k?'#ac4439':'#efe8d7','trim',3)
@@ -215,5 +225,16 @@ export function stadium(x,z,angle,modern){
     })
   }
   zone(modern?'sports':'track',0,0,outer,L+outer,.25)
+ })
+}
+
+export function ballFence(points){
+ const col='#2b5548',h=4.15
+ for(let i=1;i<points.length;i++)seg(points[i-1],points[i],len=>{
+  const span=Math.ceil(len/3.18)
+  for(let k=0;k<=span;k++)box((k/span-.5)*len,2.123,0,.065,h+.07,.065,col,'metal')
+  for(let y of [.14,2.365,h])box(0,y,0,len,.045,.046,col,'metal')
+  face([[-len/2,.14,0],[len/2,.14,0],[len/2,h,0],[-len/2,h,0]],col,'cyclone',[[0,0],[len*2,0],[len*2,8],[0,8]])
+  block(0,0,len,.058,h)
  })
 }

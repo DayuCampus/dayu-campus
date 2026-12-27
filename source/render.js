@@ -1,3 +1,4 @@
+import {nationalFlag,display} from './art/teaching.js'
 import {regions} from './regions.js'
 import {birthday} from './festival.js'
 import * as T from 'three'
@@ -173,17 +174,23 @@ function* layers(w,group) {
    for(let l of entries){
     let {t,p,w,h,col,bg,a,font,vertical,sx,sy,pw,ph}=l
     if(!l.skip){g.save();g.translate(sx,sy)
+    if(font==='flag')nationalFlag(g,pw,ph)
+    else if(font==='lcd')display(g,pw,ph)
+    else{
     if(bg){g.fillStyle=bg;g.fillRect(0,0,pw,ph)}
     let fontsz=Math.floor(Math.min(vertical?pw:pw/t.length,vertical?ph/t.length:ph)*(font==='kai'?.945:.874))
     let face=font==='kai'?'"STXingkai","华文行楷","KaiTi","STKaiti",serif':font==='song'?'"Noto Serif SC","SimSun",serif':'"Microsoft YaHei","PingFang SC",sans-serif'
     g.font='bold '+fontsz+'px '+face
-    if(!bg){g.shadowBlur=2;g.shadowColor='#382b25';g.shadowOffsetY=2;g.shadowOffsetX=1}
+    if(!bg&&!l.horizontal){g.shadowBlur=2;g.shadowColor='#382b25';g.shadowOffsetY=2;g.shadowOffsetX=1}
     g.fillStyle=col
     for(let i=0;i<t.length;i++)g.fillText(t[i],vertical?pw/2:pw*(i+.5)/t.length,vertical?ph*(i+.53)/t.length:ph*.54)
+    }
     g.restore()}
     let u=data.length/3
     for(let [dx,dy] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
-     data.push(p[0]+w*dx*.5*Math.cos(a),p[1]+h*.5*dy,p[2]-w*dx*.5*Math.sin(a))
+     let x=w*dx*.5,y=h*dy*.5,cs=Math.cos(a),sn=Math.sin(a)
+     if(l.horizontal)data.push(p[0]+x*cs-y*sn,p[1],p[2]-x*sn-y*cs)
+     else data.push(p[0]+x*cs,p[1]+y,p[2]-x*sn)
      uv.push((sx+pw*(dx+1)/2)/N,1-(sy+ph*(1-dy)/2)/N)
     }
     ix.push(u,u+1,u+2,u,u+2,u+3)
@@ -199,17 +206,7 @@ function* layers(w,group) {
  performance.mark('signs')
  let flags=[],assetsReady=Promise.resolve()
  if(w.flags.length||w.badges.length){
-  const texture=paper(512,256,(g,w,h)=>{
-   g.fillStyle='#ee2732';g.fillRect(0,0,w,h);g.fillStyle='#ffe06c'
-   g.scale(512/384,1)
-   for(let [x,y,r] of [[5,5,3],[10,2,1],[12,4,1],[12,7,1],[10,9,1]]){
-    g.beginPath()
-    for(let j=0;j<10;j++){
-     let angle=(x===5?-PI/2:Math.atan2(5-y,5-x))+j*PI/5,R=j%2===0?r:.38*r
-     g.lineTo((x+R*Math.cos(angle))*12.8,(y+R*Math.sin(angle))*12.8)
-    }g.fill()
-   }
-  })
+  const texture=paper(576,384,nationalFlag)
   const school=paper(576,384,(g,w,h)=>{
    g.fillStyle='#e4f4ff';g.fillRect(0,0,w,h)
   })

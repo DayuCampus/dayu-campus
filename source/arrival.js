@@ -1,4 +1,4 @@
-import {W,at,block,box,ell,cyl,beam,face,sign,mark,pad,shadow,wall,zone,stair} from './world.js'
+import {W,at,block,box,ell,cyl,beam,face,sign,mark,pad,shadow,wall,zone,stair,medallion} from './world.js'
 import {inscription as mottoRelief} from './art/inscription.js'
 import {motto} from './art/motto.js'
 import {PI,TAU,rng} from './data.js'
@@ -150,6 +150,12 @@ export function rostrum(){
   box(x,8.827,-6.268,1.023,.33,1.273,'#f9f8f2')
   block(x,-6.268,.81,1.144,9.212)
  }
+ // 运动会照片中的横幅与圆形校徽悬在后排立柱前。
+ box(0,6.796,-5.638,30.751,1.425,.07,'#cf3027','silk')
+ for(let y of [6.088,7.511])box(0,y,-5.598,30.779,.032,.032,red)
+ sign('江西省大余中学第六十二届田径运动会',0,6.802,-5.581,28.631,1.127,'#ffcd55','',0,'sans')
+ beam([0,8.764,-5.951],[0,8.764,-4.94],1.218,bright,'paint',52)
+ medallion(0,8.764,-4.913,2.299)
  for(let j=0;j<5;j++){
   let x=j*10-20
   let forward=[x,10.728,7.284]

@@ -31,8 +31,8 @@ export function lampRow(x,y,z,w=1.29){
  for(let k of [-1,1])box(x,y-.304,z+k*.045,w-.04,.038,.043,'#fffcdf','light')
 }
 function desk(x,z,modern,seed,k,withBooks){
- let rng=seed,blue=modern?'#7f9caa':'#4364aa'
- let c=modern?'#e4c89d':['#dcb876','#d3a964','#e0bb70','#eac790'][k%4],lx=x+.365
+ let rng=seed,blue=modern?'#3b6599':'#345ca5'
+ let c=modern?'#dfbf8a':['#dcb876','#d3a964','#e0bb70','#eac790'][k%4],lx=x+.365
  let leg=modern?'#8d9ca3':'#717774'
  box(x,.751,z,.485,.058,.652,blue)
  box(x,.784,z,.463,.014,.607,c,'wood')
@@ -51,7 +51,7 @@ function desk(x,z,modern,seed,k,withBooks){
  box(lx,.442,z,.334,.06,.46,modern?'#8baab6':'#b7a372')
  if(modern)box(lx+.177,.754,z,.056,.206,.476,blue)
  if(withBooks>0){
-  let n=1+Math.floor(rng()*4)
+  let n=1+Math.floor(rng()*(modern?10:4))
   for(let i=0;i<n;i++){
    let a=(rng()-.5)*.241,u=x-.026+rng()*.04
    box(u,.817+i*.034,z+.131,.281,.031,.206,'#f8f4df','flat',a)
@@ -69,7 +69,20 @@ function desk(x,z,modern,seed,k,withBooks){
 }
 function boardAndLight(b,r,variant,seed){
  let L=-r.w/2,R=r.w/2,d=b.front-b.N,co=b.modern?'#f2ead9':'#edeee8',H=b.H
- // 讲台、四块推拉黑板、粉笔槽、挂钟和投影屏。
+ // 讲台、推拉板、粉笔槽、挂钟和电子屏。
+ if(b.modern){
+  box(L+.69,.075,0,1.284,.148,5.74,'#bbb6ad','stone')
+  box(L+1.271,.551,.118,.632,.825,1.452,'#afb5b7','metal')
+  box(L+1.271,.992,.118,.74,.092,1.58,'#dfdbca')
+  for(const k of [-1,1]){
+   for(let i=0;i<7;i++)box(L+1.596,.624+i*.035,.114+k*.433,.016,.014,.385,'#434f56')
+  }
+  for(let i=0;i<4;i++)box(L+1.24,1.062+i*.052,.591,.323,.048,.218,pages[i],'flat',-.015*i)
+  box(L+.191,1.781,0,.12,1.614,5.88,'#242325','metal')
+  for(let s of [-1,1])box(L+.247,1.785,s*2.14,.055,1.495,1.526,'#32332f','board')
+  box(L+.283,1.79,0,.084,1.602,2.79,'#202020')
+  box(L+.308,1.01,0,.051,.031,2.701,'#5c6366','metal')
+ }else{
  box(L+.69,.075,0,1.29,.15,5.71,'#a49079','wood')
  box(L+.72,.16,0,1.292,.035,5.7,'#d7c5aa','wood')
  box(L+1.276,.518,.12,.57,.733,1.39,'#926448','wood')
@@ -78,8 +91,9 @@ function boardAndLight(b,r,variant,seed){
  box(L+1.576,.59,.12,.022,.485,1.19,'#b08056','wood')
  box(L+.183,1.734,0,.143,1.75,5.71,'#80714a','wood')
  for(let i=0;i<4;i++){
-   box(L+.264,1.74,(i-1.5)*1.391,.05,1.596,1.369,i===1&&b.modern?'#26424a':i%2?'#35685c':'#396659','board')
+   box(L+.264,1.74,(i-1.5)*1.391,.05,1.596,1.369,i%2?'#26504a':'#285249','board')
    if(i<3)box(L+.30,1.74,(i-1)*1.391,.035,1.61,.025,'#bfad82','metal')
+ }
  }
  box(L+.301,.883,0,.158,.052,5.75,'#ababa1','metal')
  box(L+.337,.938,-.91,.082,.06,.22,'#d3cdb3')
@@ -91,6 +105,7 @@ function boardAndLight(b,r,variant,seed){
  beam([ax+.08,2.963,0],[ax+.08,2.95,.158],.009,iron)
  for(let k of [-1,1]){
   box(L+.173,3.05,k*3.04,.15,.21,.32,'#454640')
+  if(b.modern)continue
   box(L+.198,3.211,k*1.95,.047,.36,1.63,rust)
   for(let j=0;j<4;j++){
     let z=k*(.533+j*.428)
@@ -107,6 +122,12 @@ function boardAndLight(b,r,variant,seed){
  box(L+.152,1.949,-3.38,.056,.96,.668,'#fffbef')
  box(L+.192,2.375,-3.38,.027,.12,.681,rust)
  for(let i=0;i<8;i++)box(L+.201,1.72+i*.067,-3.38,.02,.012,.52,'#a79580')
+ if(b.modern)for(let s of [-1,1]){
+  const x=L+.873
+  box(x,H-.635,s*1.665,.129,.087,2.31,ivory)
+  box(x,H-.687,s*1.665,.1,.035,2.177,'#fffeeb','light')
+  for(let t of [-1,1])box(x,H-.405,s*1.665+t*.871,.01,.443,.01,iron)
+ }
  for(let j of [-1,1]){
   for(let k of [-1,1])fan(j*r.w*.23,H-.215,k*1.743,'#d9dad3')
   for(let k of [-1,0,1])lampRow(k*r.w*.294,H-.227,j*2.956)
@@ -143,6 +164,13 @@ export function classroom(b,r,f){
  barrier(b,f,x+r.axis*(1.264-r.w/2),z+.12*r.axis,.74,1.6)
  at(x,z,angle,()=>{
  const L=-r.w/2,R=r.w/2,z=0
+ if(modern){
+  sign('五星红旗',L+.206,y+3.475,0,.859,.573,'','',PI/2,'flag')
+  sign('数学课',L+.331,y+1.799,0,2.671,1.47,'','',PI/2,'lcd')
+  for(let [s,lines] of [[1,['二次函数','顶点式','y = (x−1)²−1','顶点 (1, −1)']],[-1,['课后练习','整理错题','复习导数','预习新课']]]){
+   for(let i=0;i<lines.length;i++)sign(lines[i],L+.284,y+2.261-i*.264,s*2.147,Math.min(1.321,lines[i].length*.147),.171,i?'#d8dfd2':'#eddfa8','',PI/2,'kai')
+  }
+ }else{
  for(let k of [-1,1]){
   sign(k<0?'守正出新':'怀朴寻道',L+.227,y+3.212,z+1.95*k,1.44,.285,'#f7e2ae','',PI/2,'kai')
  }
@@ -164,6 +192,8 @@ export function classroom(b,r,f){
      sign(t,L+.305,y+2.233-i*.305,u-t.length*.082,Math.min(1.233,t.length*.184),.204,i===0?'#e8deab':'#e0e5d7','',PI/2,'kai')
     }
    }
+ }
+ if(b.H>=3.76)sign('五星红旗',L+.224,y+3.408,0,.637,.425,'','',PI/2,'flag')
  }
  sign('学习园地',R-.248,y+2.463,z,1.65,.241,'#fbf5dd','',-PI/2,'sans')
  sign('高考倒计时',L+.198,y+2.374,z-3.38,.62,.102,'#f7ecd5','',PI/2,'sans')

@@ -107,3 +107,15 @@ body.steady #fade,body.steady .marker{transition:none}
 body.still #stick{opacity:.82}
 body.still #atlas::backdrop{background:#e7eee7}
 #device #speedWrap[hidden]{display:none}
+
+/* 面对校名和横匾时给画面中间留下整行宽度。 */
+@media(max-width:715px) and (orientation:portrait) and (min-height:550px){
+ body.walking:not(.detail):not(.travelling) #rail{top:auto;bottom:calc(var(--bottom) + 111px);transform:none;flex-direction:row;gap:6px}
+ .walking #rail .vgroup{flex-direction:row;padding:2px}
+ .walking #rail .vgroup .divider{width:1px;height:20px}
+ .walking #rail .vgroup .icon{width:clamp(31px,10vw,43px);height:39px}
+}
+@media(max-width:340px) and (orientation:portrait){
+ body.walking:not(.detail):not(.travelling) #rail{gap:3px}
+ .walking #rail .vgroup .icon{width:30px}
+}

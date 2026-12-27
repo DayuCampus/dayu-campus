@@ -4,11 +4,12 @@ import {gate,flagIsland} from './newGate.js'
 import {inscription as script} from './art/inscription.js'
 import {officeLetters} from './art/office.js'
 import {tree,smallTree,planter,hedge,bench,flowerbed,lamp,flag,fence,street,rowTrees,parking} from './landscape.js'
+import {terrace} from './terrace.js'
 import {links} from './skyway.js'
 import {schoolBlocks} from './school.js'
 import {classroom,utilWing,steps,balustrade,glass,windowRow,paneDoor,pitched,arch,ivory,white,blue,tile,gold,roof,iron,footing} from './architecture.js'
 import {inscription,busStop} from './arrival.js'
-import {stadium,basketball} from './sports.js'
+import {stadium,basketball,ballFence} from './sports.js'
 const brick='#b4614c',brickDeep='#9e4636',pearl='#f7f4ec',gray='#c2c4c0',pave='#ebe6d8',slate='#525c67'
 const gh=(x,z)=>ground(x,z,'new')
 function pillar(x,z,w,d,h,b=0){
@@ -70,7 +71,7 @@ function backCampus(){
  hillsideRoad([[-76,-366],[-16,-366],[37,-366],[55,-331],[44,-310]])
  hillsideRoad([[-144,-142],[-128,-155],[-115,-171],[-109,-190],[-108,-226],[-95,-254],[-73,-270]],7.13)
  hillsideRoad([[43,-139],[20,-151],[9,-176],[9,-206],[23,-231],[33,-264]],6.78)
- hillsideRoad([[-53,-133],[-53,-166],[-53,-195]],9.61,'#ddd4c3','paving')
+ hillsideRoad([[-53,-133],[-53,-145],[-53,-158]],9.61,'#ddd4c3','paving')
  hillsideRoad([[-98,-241],[-58,-258],[-23,-245],[12,-216]],3.37,'#d5c2a3','paving')
  at(-117,-320,.51,()=>{
   W.part='学生食堂'
@@ -150,6 +151,10 @@ export function newSite(){
  W.part='篮球场'
  pad(-191,-202,98,76,.039,'#afbcaa','stone')
  for(let i=0;i<5;i++)for(let j of [-1,1])basketball(-186+(i-2)*18.46,-203+j*16.49,0,true)
+ for(let i of [-1,1]){
+  let z=-203+i*33.64
+  for(let j of [-1,1])ballFence([[-186+j*2.1,z],[-186+j*46.92,z]])
+ }
  zone('court',-186,-204,92,64,.4)
  for(let i=0;i<6;i++)lamp(-232+18.442*i,-202.95,7.737)
  for(let i=0;i<3;i++)tree(-212+i*26,-161,6.28)
@@ -200,9 +205,7 @@ function academy(){
   for(let i of [-1,1])block(15*i,20.81,16,.52,1)
   stair(0,0,47,42,B,B)
   mark(0,0,47,42,'#e9ddc4',2,2)
-  steps(0,24.99,13.98,8.1,3.468,21,6.173,'#c8bdaa')
   for(let j of [-1,1]){
-   beam([j*7,9.81,20.86],[j*7,6.38,29.2],.236,'#ecddc6','stone',6)
    lamp(j*7.58,18.67,3.49,0,B)
   }
   at(0,0,0,()=>{
@@ -252,31 +255,36 @@ function academy(){
      cyl(x,2.788,j,.263,5.482,c,'wood',.213,16)
      cyl(x,.386,j,.487,.592,'#bab2a4','stone',.376,16)
      block(x,j,.76,.76,5.5)
-     ell(x*.815,4.085,j,.413,.541,.413,'#c73e25','light')
+
     }
    }
    pad(0,0,46.85,41.94,.042,'#d3cdc1','paving')
    pad(0,4.526,8.242,28,.064,'#aca7a3','stone')
    for(let j of [12.61,16.71])for(let y of [4.98,5.417])box(0,y,j,16.67,.36,.57,c,'wood')
-   box(0,4.68,16.97,5.6,1.515,.265,'#47352a','wood')
-   sign('道源书院',0,4.72,17.124,4.94,1.26,gold)
-   at(0,14.7,0,()=>chineseRoof(19.28,8.35,5.619,1.83,1.605))
+   // 门廊保留正中通道，左右是白墙与木格长窗。
+   box(0,4.412,15.224,13.198,1.253,.341,whitewashed)
+   for(let s of [-1,1]){
+    wall(4.318*s,15.205,4.594,.402,4.358,whitewashed)
+    box(4.144*s,1.471,15.455,2.095,2.898,.193,c,'wood')
+    box(4.144*s,2.213,15.565,1.806,1.138,.049,'#69828d','glass')
+    for(let dx of [-.567,0,.567])box(4.144*s+dx,1.515,15.619,.054,2.813,.053,c)
+    cyl(s*2.056,2.476,15.541,.131,4.977,c,'wood',.124)
+    for(let z of [15.54,14.667])box(s*2.057,1.595,z,.157,3.17,.885,'#91613c','wood')
+    block(s*2.056,15.081,.25,1.79,3.24)
+    for(let a of [-1,1])beam([s*6.59,4.302,16.754],[s*6.59+a*.823,5.31,16.773],.101,c,'wood',6)
+   }
+   box(0,3.506,15.277,4.04,.646,.18,c,'wood')
+   for(let k=-5;k<=5;k++)box(k*.348,3.496,15.382,.292,.44,.038,'#535e68','glass')
+   at(0,14.7,0,()=>{
+    chineseRoof(19.28,8.35,5.619,1.83,1.605)
+    box(0,7.312,0,10.751,1.357,3.941,'#524541','wood')
+    chineseRoof(12.708,4.26,7.924,1.14,.296)
+   })
    sign('道源书院',0,4.906,-6.48,4.95,1.201,'#e7c884','#462e28')
    mark(0,14.7,15,4.8,'#685f56',4)
   },B)
  })
- // 书院前的台地和中路。
- for(let s of [-1,1]){
-  for(let j=0;j<12;j++){
-   let z=-191.23+j*1.91,dy=gh(-53,z)
-   box(-53,dy+.073,z,62,.331,1.94,'#dbd5c2','stone')
-   box(-53+s*20.4,dy+.233,z,20,.24,1.95,'#bbc0b1','stone')
-  }
-  for(let i=0;i<3;i++){
-   let u=-53+s*18
-   tree(u,-194+i*14,6.515,'regular',gh(u,-194+i*14))
-  }
- }
+ terrace()
 }
 function quadrangle(){
  pad(0,-62,294,144,.032,'#b7c38c','grass',6)
@@ -309,6 +317,7 @@ function quadrangle(){
  street([[-133,-10],[-55,-10],[-39,-8],[40,-8],[60,-10],[138,-10]],7.94,.094,false,true)
  street([[-44,-72],[44,-72]],7.46,.097,false,true)
  street([[-137,-132],[135,-132]],7.414,.087)
+ edgeDrive()
  schoolBlocks()
  links()
  academic(0,-117.9,74,23.6,6,'office','',{office:true})
@@ -653,4 +662,37 @@ function flank(){
   smallTree(x,z,R(5,8.75),gh(x,z))
  }
  for(let k=0;k<2;k++)treeside([33,-276],[77,-286],k*4,7)
+}
+
+function edgeDrive(){
+ const yellow='#efd08b',white='#f4f2e7',y=.106
+ at(136,0,0,()=>{
+  const line=(a,b,color=white,w=.096)=>seg(a,b,l=>box(0,y,0,l,.007,w,color,'line'))
+  for(let z=-18;z>=-126;z-=4)if(z!==-42&&z!==-98)line([0,z-.89],[0,z+.89],yellow,.132)
+  for(let [z,dir] of [[-42,0],[-98,PI]])at(0,z,dir,()=>{
+   for(let i of [-1,1]){
+    line([i*1.29,-1.35],[i*1.29,1.35],yellow)
+    line([-1.336,i*1.35],[1.336,i*1.35],yellow)
+    at(i*2.3,0,i<0?PI:0,()=>{
+     box(0,y,0,.245,.008,1.69,white,'line')
+     face([[-.478,y+.005,-.44],[.478,y+.005,-.44],[0,y+.005,-1.32]],white,'line')
+    })
+   }
+   for(let [s,k] of [['消防',-.59],['通道',.59]])sign(s,0,y+.023,k,2.17,1.07,yellow,'',0,'sans',false,true)
+  })
+  for(let [z,d] of [[-19,0],[-122,PI]])at(0,z,d,()=>{
+   line([0,-.04],[3.17,-.04],white,.13)
+   for(let [p,q] of [[[.92,.72],[2.56,.72]],[[.92,.72],[1.74,2.28]],[[2.56,.72],[1.74,2.28]]])line(p,q,white,.13)
+  })
+  for(let k=0;k<11;k++){
+   let z=-22-1.83*k,x=4.3,c=['#6fbcac','#e09a64','#f0d483','#33a38d'][k%4]
+   box(x,.26,z,.596,.51,1.44,c,'paint')
+   box(x,.518,z,.508,.025,1.347,'#675546','bark')
+   block(x,z,.596,1.44,.524)
+   for(let j=-1;j<=1;j++){
+    cyl(x,.646,z+j*.4,.019,.34,'#6e683e','bark',.019,5)
+    ell(x,.8,z+j*.4,.208,.18+(k+j+1)%3*.053,.225,j?'#809751':'#669045','hedge')
+   }
+  }
+ })
 }
