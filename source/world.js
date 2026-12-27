@@ -1,4 +1,4 @@
-import {PI,TAU,clamp,inside,ground,len,rng} from './data.js'
+import {PI,TAU,clamp,inside,ground,len,rng,oldWalkEdge} from './data.js'
 import {oldHalls} from './dimensions.js'
 export let W
 export function use(name){W=new World(name);return W}
@@ -150,8 +150,7 @@ class World {
   this.a=this.ox=this.oy=this.oz=this.s=0;this.c=1;this.pool=null
   this.bounds=c.bounds.slice();this.edge=c.edge.map(p=>p.slice())
   if(c.id==='old') {
-   this.edge.splice(10,0,[195,-48.9],[210.24,-48.9],[210.24,-21],[216,-21],[216,2],[210.24,2],[210.24,25],[198,25])
-   this.edge.splice(this.edge.findIndex(p=>p[0]===-27)+1,0,[-35,87],[-35,101],[-50,101],[-50,87])
+   this.edge=oldWalkEdge.map(p=>p.slice())
    this.bounds[2]=217;this.bounds[3]=103
   }
   this.repeats={};this.asset=null;this.skipAsset=false

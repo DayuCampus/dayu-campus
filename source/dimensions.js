@@ -13,14 +13,18 @@ export const southBlock={depth:14.13,H:4.02,corridor:3.01,stair:4.38,run:3.86,st
 export const scienceII={x:-111.6,z:30.8,width:51,depth:14,H:4.025,floors:4}
 export const southCourt={x:-42.4,z:31.05,width:47,depth:15.4,H:3.83,floors:4}
 export const pavilion={x:-24.15,z:49.6,width:6.36,depth:6.36,height:5.31}
+// 校友在卫星图上圈出的体育场南侧屋顶，长宽和角度为估算值。
+export const brickHouse={x:-82.85,z:-142.55,width:10.4,depth:17.42,angle:-.115}
 export const oldHalls={
  lab2:scienceII,library:southCourt,
  general:{x:26.48,z:30.1,width:50.4,depth:18.55,H:3.91,floors:5},
  lab1w:{x:69.45,z:20.8,width:30.8,depth:10.14,H:3.84,floors:3},
  lab1e:{x:94.25,z:20.8,width:18.8,depth:10.14,H:3.84,floors:4},
- dining:{x:24.5,z:-72.6,width:45,depth:34,H:4.08,floors:5},
+ dining:{x:24.5,z:-79.1,width:45,depth:34,H:4.08,floors:5},
  dormK:{x:-51.75,z:-92.9,width:46,depth:10.55,H:3.25,floors:4},
  dormL:{x:-50.7,z:-70.65,width:43.7,depth:10.54,H:3.25,floors:4},
  dormN:{x:-13.7,z:-92.9,width:27.4,depth:10.48,H:3.25,floors:4},
- dormM:{x:-52,z:-53.5,width:34.5,depth:9.7,H:3.25,floors:4,uncertain:true}
+ // 高德、Google 卫星图和考点图均见沿河第三座长楼，东段与 K 平齐。
+ // 按 K、L、N 的屋面与地面偏移估计位置。M 的楼高和年代仍待确认。
+ dormM:{x:-49.5,z:-107,width:45,depth:10.5,H:3.25,floors:4,uncertain:true}
 }

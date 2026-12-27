@@ -21,35 +21,64 @@ export function groundBase(c){
   box(0,-4.45,0,1800,1.15,1800,'#819f55','grass')
  }else {
   // 章水沿校园北侧转弯，水面低于两岸。
-  const bank=[[-709,-676],[-464,-564],[-284,-538],[-169,-491],[-91,-378],[-65,-336],[-44,-287],[-20,-231],[13,-183],[49,-131],[72,-108],[112,-86],[164,-71],[230,-43],[306,-21],[371,-23],[453,-59],[540,-107],[735,-131]]
-  const far=[[-709,-800],[-464,-674],[-284,-671],[-169,-610],[-91,-522],[-65,-494],[-44,-446],[-20,-410],[13,-358],[49,-293],[72,-253],[112,-177],[164,-131],[230,-101],[306,-81],[371,-79],[453,-111],[540,-159],[735,-207]]
+  // Google 卫星图以球场和金球配准。分别沿校侧河堤和对岸临河路取点，保留两处弯道。
+  const section=[
+   [-760,-818,-919],[-490,-697,-803],[-320,-610,-692],[-224,-552,-634],[-162,-504,-608],
+   [-128,-461,-588],[-95,-389,-555],[-71,-337,-531],[-47,-289,-499],[-21,-235,-465],
+   [3,-192,-405],[29,-153,-359],[49,-130,-324],[78,-107,-272],[108,-91,-224],
+   [142,-79,-186],[166,-70,-164],[194,-57,-144],[230,-40,-121],[262,-26,-103],
+   [304,-11,-88],[355,-2,-78],[405,1,-65],[457,-5,-61],[512,-9,-68],[580,-15,-73],
+   [628,-18,-71],[672,-15,-61],[757,17,-38]
+  ]
+  const bank=section.map(([x,z])=>[x,z]),far=section.map(([x,,z])=>[x,z])
   for(let i=1;i<bank.length;i++){
     let a=bank[i-1],b=bank[i],u=far[i-1],v=far[i]
-    // 球场低于楼后通道，先在草地剖出场地轮廓，保持四周台阶可见。
+    // 只在运动区细分地表，沿河岸裁切。篮球场内的石坡和四级台阶由 oldCourts 单独铺设。
     const {west,east,north,south}=oldCourt
-    function patch(l,r,t,bottom){
-     if(r-l<.001)return
-     face([[l,0,t],[l,0,bottom],[r,0,bottom],[r,0,t]],'#a7b97c','grass')
+    const grass='#a7b97c'
+    if(b[0]<=-162||a[0]>=29){
+     face([[a[0],0,a[1]],[a[0],0,760],[b[0],0,760],[b[0],0,b[1]]],grass,'grass')
+    }else{
+     const bankZ=x=>mix(a[1],b[1],(x-a[0])/(b[0]-a[0]))
+     for(let l=a[0],r;l<b[0];l=r){
+      // 坡道旁加密。地势不变的连续格合成一块地面。
+      r=Math.min(b[0],l+(l>=-100&&l< -78?.6:2),l<west?west:l<east?east:b[0])
+      const court=l>=west&&r<=east,end=court?north:-100
+      const row=z=>[l,r].map(x=>{
+       const t=Math.max(z,bankZ(x))
+       return [x,ground(x,t,'old'),t]
+      })
+      let top=row(-300),prev=top
+      const draw=(p,q)=>face([p[0],q[0],q[1],p[1]],grass,'grass')
+      if(a[1]< -300||b[1]< -300)draw(row(-800),top)
+      for(let z=-300;z<end;){
+       z=Math.min(end,z+(l> -100&&l< -78&&z> -154?.6:2))
+       const cur=row(z)
+       if(cur[0][1]!==prev[0][1]||cur[1][1]!==prev[1][1]){
+        if(top!==prev)draw(top,prev)
+        draw(prev,cur)
+        top=cur
+       }
+       prev=cur
+      }
+      if(top!==prev)draw(top,prev)
+      const t=court?south:end
+      face([[l,0,t],[l,0,760],[r,0,760],[r,0,t]],grass,'grass')
+     }
     }
-    if(b[0]>west&&a[0]<east){
-     face([[a[0],0,a[1]],[a[0],0,north],[b[0],0,north],[b[0],0,b[1]]],'#a7b97c','grass')
-     patch(a[0],Math.min(b[0],west),north,760)
-     patch(Math.max(a[0],east),b[0],north,760)
-     patch(Math.max(a[0],west),Math.min(b[0],east),south,760)
-    }else face([[a[0],0,a[1]],[a[0],0,760],[b[0],0,760],[b[0],0,b[1]]],'#a7b97c','grass')
     face([[u[0],0,-1050],[u[0],0,u[1]],[v[0],0,v[1]],[v[0],0,-1050]],'#98ab75','grass')
     for(let [m,n] of [[a,b],[u,v]])seg(m,n,L=>{
       box(0,-1,0,L+.35,2.3,2,'#908974','block')
       box(0,.21,0,L+.3,.3,2.3,'#d2be9b','stone')
     })
   }
-  box(0,-1.87,-267,1510,.25,1210,'#6ab9ae','water')
+  box(0,-1.87,-354,1520,.25,1320,'#517b7a','water')
   polyMark(bank.concat(far.slice().reverse()),'#8bcac8',2)
   for(let i=1;i<bank.length;i++){
    let a=bank[i-1],b=bank[i],u=far[i-1],v=far[i]
    for(let j=0;j<24;j++){
     let t=R(.01,.99),z=mix(mix(a[1],b[1],t),mix(u[1],v[1],t),R(.04,.95))
-    box(mix(a[0],b[0],t),-1.73,z,R(.4,5),.012,R(.04,.18),choose(['#b7dacf','#97cabc','#ddeddb']),'water',R(-.09,.09))
+    box(mix(a[0],b[0],t),-1.73,z,R(.4,5),.012,R(.04,.18),choose(['#789997','#6e8c8e','#a4b7af']),'water',R(-.09,.09))
    }
    let l=Math.hypot(a[0]-b[0],a[1]-b[1])
    for(let j=0;j<l;j+=R(4,9)){
@@ -63,34 +92,46 @@ export function groundBase(c){
   let bridge=(x,z,length,wide,ang)=>at(x,z,ang,()=>{
     box(0,.15,0,wide,.9,length,'#bcb7ab','asphalt')
     for(let side of [-1,1]){
-     box(side*wide*.49,.98,0,.42,1,length,'#ebdfca')
+     box(side*wide*.49,.82,0,.34,.44,length,'#c4c1b4')
+     box(side*wide*.49,1.488,0,.113,.128,length,'#e7e4d5')
+     for(let j=-length/2;j<length/2;j+=2.72)box(side*wide*.49,1.22,j,.135,.59,.142,'#deded6')
      box(side*wide*.32,.63,0,.16,.04,length,'#ffefc1','line')
     }
     for(let j=-length/2;j<length/2;j+=15)box(0,-1.4,j,wide*.68,2.6,1.1,'#b4a995','stone')
     mark(0,0,wide,length,'#e9dfcb',3)
   })
-  bridge(292,-53,107,14,-.19);bridge(243,-71,83,3,-.18);bridge(-41.58,-372.47,120.24,13.92,-1.017)
+  bridge(371,-38.6,94,16.9,-.26);bridge(314.6,-48.4,93,3.6,-.249)
+  bridge(604,-45,76,14,-.138);bridge(-40.6,-373.4,127,13.92,-1.002)
   // 校园内树列与建筑材料使用单独的随机序列，避免河岸细分影响庭院里的物件。
-  W.rand=rng(1659633351)
   cityBlocks()
+  W.rand=rng(2358671640)
  }
  mountains(cx,cz,modern)
  if(modern)forest();else oppositeBank()
 }
 export function tree(x,z,h=8,style='regular',dy=0) {
- const historic=style==='old',pop=style==='pop',c=h*(historic?.54:pop?.155:R(.28,.4)),tr=h*(historic?.32:pop?.37:.43)
- const [X,Z]=pos(x,z),base=W.oy+dy
+ const historic=style==='old',pop=style==='pop'
+ const camphor=style==='camphor',banyan=style==='banyan',elaeocarpus=style==='elaeocarpus'
+ const broad=camphor||banyan
+ const c=h*(historic?.54:pop?.155:banyan?.53:camphor?.448:elaeocarpus?.251:R(.28,.4))
+ const tr=h*(historic||broad?.32:pop?.37:.43)
+ const [X,Z]=pos(x,z)
+ if(W.data.id==='old'&&W.oy===0)dy+=ground(X,Z,'old')
  if(!historic&&W.trees.some(t=>Math.hypot(X-t[0],Z-t[1])<Math.min(c,t[2])*1.25))return
  if(W.solid(X,Z,.46))return
- W.trees.push([X,Z,c]);let trunk=choose(bark),r=h*(historic?.055:pop?.016:.024)
+ W.trees.push([X,Z,c]);let trunk=choose(bark),r=h*(historic?.055:broad?.034:pop?.016:.024)
  at(x,z,R(0,TAU),()=>{
   let lean=R(-.26,.4)
   beam([0,.05,0],[lean,tr+.35,0],r,trunk,'bark',historic?16:8,r*.62)
   cyl(0,.39,0,r*1.36,.7,trunk,'bark',r)
+  if(W.data.id==='old'&&Z>6&&Z<15&&X<120){
+   cyl(0,.44,0,r*1.38,.72,'#e7e5d9','bark',r*1.04)
+   beam([lean*.09,.73,0],[lean*.26,1.536,0],r*1.064,'#e7e5d9','bark',12,r*.98)
+  }
   block(0,0,r*1.92,r*1.92,h*.55)
   shadow(0,0,c*3.1,c*2.8,.67,.16)
   shadow(0,0,r*7+1.2,r*7+1.2,.94,.17)
-  let n=historic?12:pop?5:7
+  let n=historic?12:broad?10:pop?5:7
   if(historic)for(let i=0;i<8;i++){
    let a=i*TAU/8
    beam([0,R(.7,1.5),0],[Math.cos(a)*R(1.4,2.9),.15,Math.sin(a)*R(1.4,2.9)],r*.56,trunk,'bark',9,r*.15)
@@ -103,10 +144,18 @@ export function tree(x,z,h=8,style='regular',dy=0) {
    let y=h*(i<n?R(.52,.76):.855)
    let w=c*R(.49,.74),height=h*R(.14,.223)
    if(pop){height*=1.5;w*=1.15;y=h*(.48+i*.063)}
+   if(elaeocarpus){height*=1.38;y=h*(.43+i*.058)}
+   if(broad&&i<n){u*=1.18;v*=1.18;height*=.85}
    if(i<n){
     let p1=[lean,tr*R(.6,.94),0],p2=[u*.6+lean*.4,tr+(y-tr)*.32,v*.5],p3=[u,y-.24*height,v]
     beam(p1,p2,r*.51,trunk,'bark',6,r*.32)
     beam(p2,p3,r*.33,trunk,'bark',6,.034)
+    if(banyan&&i%2===0){
+     for(let j=0;j<3;j++){
+      const root=[p2[0]+.117*j,p2[1],p2[2]]
+      beam(root,[root[0]+.071,.21+j*.83,root[2]-.16],.032,trunk,'bark',5,.015)
+     }
+    }
     if(historic){
      let ang=a+.9
      let tip=[p2[0]+Math.cos(ang)*c*.5,p2[1]+h*.22,p2[2]+Math.sin(ang)*c*.54]
@@ -251,7 +300,7 @@ export function parking(x,z,w,d,a=0,dy=0,count=.34,islands=[]){
   }
  },dy)
 }
-function car(x,z,a){
+export function car(x,z,a){
  at(x,z,a,()=>{
   let c=choose(['#f3f4ee','#535c62','#202d38','#ececec','#5c7184','#8c4240','#e1e1da'])
   box(0,.685,0,1.83,.74,4.32,c)
@@ -277,12 +326,22 @@ function mountains(cx,cz,modern){
     if(!k)h=-18
     else h=h*(.76+.19*Math.cos(a*4.83+k*.36)+.18*Math.sin(a*7.92-k*.65)+.08*Math.cos(a*22+k*.2)+R(-.085,.085))+Math.max(0,k-6)*22
     if(modern&&x>-251&&x<205&&z>-622&&z<96)h=-16
+    if(!modern&&k){
+     // 大余县城沿河谷展开，西北侧西华山一带的山脊更高。雾层内用压缩距离的轮廓表示。
+     const ridge=(centre,width)=>Math.exp(-(((a-centre)/width)**2))
+     const west=ridge(3.93,.51),peak=ridge(4.082,.13)+.61*ridge(3.73,.11)
+     const shoulder=.43*ridge(2.74,.47)+.35*ridge(5.86,.43)
+     const profile=[0,.15,.53,.79,1,.84,.92,1,.87,.74][k]
+     h=h*(.23+shoulder)+profile*(93*west+53*peak+8*Math.sin(a*28+k*.36)+5*Math.sin(a*49))
+     if(k<3&&z< -310&&x> -255||k<3&&x>305&&z<66)h=-14
+    }
     row.push([x,h,z])
   }grid.push(row)
  }
  for(let k=1;k<grid.length;k++)for(let j=0;j<ang;j++){
   let next=(j+1)%ang,a=grid[k-1][j],b=grid[k-1][next],c=grid[k][next],d=grid[k][j]
   let col=k>6?choose(['#5f837b','#547d77','#658677']):choose(['#698954','#608359','#6d8a53','#537650','#608756'])
+  if(!modern&&k>=3)col=['#496959','#48695b','#405f52','#4b6a60'][(j+k*3)%4]
   face([a,b,c],col,'grass');face([a,c,d],col,'grass')
   if(k<5)for(let q=0;q<4;q++){
     let u=R(),v=R();let [x,h,z]=a.map((p,i)=>mix(mix(p,b[i],u),mix(d[i],c[i],u),v))
@@ -293,101 +352,4 @@ function mountains(cx,cz,modern){
   }
  }
 }
-function cityBlocks(){
- // 周边以低层街坊表示，不对应具体住户和门牌。
-  const district=rng(51087)
- let roof=['#916664','#74848c','#928c7c','#7998a3','#877f7b','#ac9780','#84736a']
- let wallColors=['#e0d4c3','#d0cbc1','#b1b2b2','#ce9e83','#ede7dc','#ccc4b9','#d3c1b3']
- let row=(x,z,a,n,depth=13,high=false,dist=false)=>at(x,z,a,()=>{
-  for(let i=0,px=0;i<n;i++){
-   let w=R(9,18),d=depth*R(.82,1.15),h=Math.floor(R(2.8,high?10:5.9))*3.1,x=px+w/2,z=R(-1,1)
-   px+=w+R(.9,4)
-       let rnd=district,pattern=rnd()
-    box(x,h/2,z,w,h,d,choose(wallColors),dist?'ground':'cream')
-   box(x,h+.16,z,w+.48,.4,d+.4,choose(roof),'slate')
-       // 街坊上方的坡瓦、混凝土围边、蓝色遮阳顶和屋顶水箱只作为远景。
-    let hut=R()>.33, hutColor=hut?choose(wallColors):null
-    if(pattern<.32){
-      let A=w*.5+.31,B=d*.5+.297,u=h+.369,v=u+1.77+rnd()*.86
-      let shade=['#6e7479','#615953','#765e53','#8a7770','#867468','#7a6861'][Math.floor(rnd()*6)]
-      for(let k of [-1,1]){
-       face([[x-A,u,z+k*B],[x+A,u,z+k*B],[x+A*.76,v,z],[x-A*.76,v,z]],shade,'slate')
-       face([[x+k*A,u,z-B],[x+k*A,u,z+B],[x+k*A*.76,v,z]],shade,'slate')
-      }
-      if(!dist){
-       box(x,v,z,A*1.55,.156,.21,'#796e64')
-       if(rnd()<.37)box(x+A*.4,h+1.79,z-B*.481,.694,2.893,.882,'#b6a390','brick')
-      }
-    }else{
-      if(hut){
-       let px=x+w*(rnd()-.5)*.42
-       box(px,h+.977,z,w*.34,2,d*.436,hutColor,'ground')
-       box(px,h+2.014,z,w*.37,.172,d*.47,pattern>.85?'#5489ad':'#928a83','slate')
-      }
-      if(!dist){
-       let rim='#aba59a'
-       for(let s of [-1,1]){
-         box(x,h+.561,z+s*(d/2-.113),w,.414,.224,rim,'ground')
-         box(x+s*(w/2-.102),h+.561,z,.204,.42,d,rim,'ground')
-       }
-       let u=x-w*.316,v=z+d*.294
-       if(pattern>.78){
-        for(let s of [-1,1])box(u+s*.836,h+1.274,v,.081,1.94,1.904,'#8d8c7c')
-        box(u,h+2.31,v,3.363,.126,2.059,'#507a9b','metal')
-       }else if(pattern>.48){
-        cyl(u,h+1.334,v,.713,1.694,'#b2b2a9','metal',.713,11)
-        for(let j=0;j<3;j++)cyl(u,h+.843+j*.579,v,.742,.062,'#948f83','metal',.742,10)
-       }
-      }
-    }
-   for(let side of [-1,1])for(let y=1.99;y<h;y+=3.12){
-    box(x+side*(w/2+.05),y,z,.16,1.52,d*.67,'#bbcacb','glass')
-    if(!dist)box(x+side*(w/2+.12),y-.819,z,.38,.14,d*.72,'#dad3c5','trim')
-   }
-   if(dist){
-    for(let side of [-1,1])for(let y=2;y<h;y+=3.09)box(x,y,z+side*(d/2+.05),w*.79,1.45,.13,'#b3c4c6','glass')
-    continue
-   }
-   for(let side of [-1,1])for(let y=2;y<h;y+=3.1){
-     let z0=z+side*(d/2+.07)
-     for(let j=-1;j<=1;j++)box(x+j*w*.3,y,z0,w*.18,1.32,.14,choose(['#d1d3ca','#ddd5c7','#a7acaa']),'glass')
-           let trim=R()<.43
-      if(pattern>.6&&y>2.1){
-       let u=x+(pattern>.84?-1:1)*w*.246
-       box(u,y-.905,z0+side*.367,w*.471,.189,1.238,'#c6bca8','ground')
-       box(u,y-.475,z0+side*.982,w*.47,.645,.097,'#b1a496','ground')
-       for(let a of [-1,1])box(u+a*w*.231,y-.455,z0+side*.457,.088,.729,1.027,'#c9bfb1')
-       box(u,y-.051,z0+side*.968,w*.484,.076,.081,'#807a70')
-      }else if(trim)box(x,y-.68,z0,w*.85,.258,.76,'#dacfc0','ground')
-      if(y<2.1&&pattern>.33){
-       let dx=x-w*.258
-       box(dx,1.355,z0+.13*side,2.503,2.738,.185,'#747a72','glass')
-       box(dx,2.861,z0+.541*side,3.56,.188,1.273,pattern>.82?'#4c85a3':'#9d6a5c')
-      }
-      if(y>2.1&&pattern<.424&&rnd()>.461){
-        let u=x+w*.137
-        box(u,y-.518,z0+side*.288,.833,.573,.445,'#d5d2c8')
-        box(u,y-.513,z0+side*.517,.466,.385,.049,'#7d8280')
-      }
-   }
-  }
- })
- for(let k=0;k<8;k++)row(-270,133+26*k,.045,37,18,false,k>=2)
- row(-211,-229,-PI/2,22,16,true);row(-172,-116,-PI/2,11,14)
- row(-173,48,-.85,5);row(-299,-352,-.97,13,12,true)
- row(212,60,.25,14);row(223,14,.15,6)
- row(57,-254,-.76,11,14,true);row(190,-160,-.34,18,17,false)
- for(let i=0;i<6;i++){
-  row(-125,-456-i*43,-.32,38,18,true,true)
-  row(-404+i*28,-376+i*24,-1.54,29,17,false,true)
- }
- for(let i=0;i<50;i++){smallTree(-250+R(-12,12),-290+i*8,R(5,15));smallTree(-184+R(-7,7),-215+i*6,R(7,14))}
- for(let i=0;i<47;i++)smallTree(-196+i*11,110+R(-3,2),R(6,11))
- // 章水对岸的城市道路与邻校。
- strip([[-300,110],[-140,108],[-30,103],[16,95],[185,58],[208,48],[350,30]],13,.05,'#96928b','asphalt')
- for(let n of [0,1,2]){
-   let z=-12+20*n
-   box(260,7,z,63,14,13,'#e1dfd7','cream')
-   for(let i=0;i<4;i++)box(260,2.1+i*3.36,z+6.54,60,1.8,.13,'#c7d1d1','glass')
- }
-}
+import {cityBlocks} from './oldTown.js'

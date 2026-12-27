@@ -63,7 +63,7 @@ function choose(b,i,keep=false){
  update(keep)
 }
 function message(m,a,b){
- if(a.uncertain||b.uncertain)return '宿舍南排的形状和位置来自推测。涉及这排楼的间距也随之变化。'
+ if(a.uncertain||b.uncertain)return '沿河宿舍按卫星图上的屋顶轮廓估算，楼间距会受拍摄角度影响。'
  if(m.edge<.05)return '东西两段共用一条分界线，最近间距记为 0。中心距按两段各自的中点计算。'
  const k=[a.key,b.key].sort().join('')
  if(k==='BF')return '从丽泽楼穿堂出发，隔着主干道就是图书馆背面。绕到南门一侧，才到图书馆正面。'

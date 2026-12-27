@@ -1,6 +1,6 @@
 import {oldBlocks} from '../decks.js'
 import {flagCourt,trackSite,campuses} from '../data.js'
-import {oldHalls,pavilion} from '../dimensions.js'
+import {oldHalls,pavilion,brickHouse} from '../dimensions.js'
 import meters from './measurements.json'
 const ids=['A','B','C','D']
 const front=[
@@ -16,10 +16,10 @@ const rows=[
  ['H东','lab1e','第一实验楼东段','physics','四层，转角有竖向窗框。与西段相接，两段在模型中共享一条分界线。','H'],
  ['G','general','综合楼','faculty','中央有蓝顶和斜撑，层高取主楼，屋顶构架另计。'],
  ['J','dining','食堂','riversky','按临河航拍可见的五层体量绘制。首层保留打饭窗口和桌椅。','J','canteen'],
- ['K','dormK','宿舍北排','northrow','靠河一排。以搬迁前航拍为准，宿舍名称和内部房间仍需补充。','K','dorm1'],
- ['L','dormL','宿舍中排','dorms','外廊中央有浅色遮阳板，楼檐为暗红色。','L','dorm2'],
- ['M','dormM','宿舍南排','northrow','考点图另标一排，早期航拍辨认不清。所处年代、层数和形状均为推测。','M',null],
- ['N','dormN','宿舍东段','riversky','位于北排以东，靠近食堂。与北排是否有室内联系还待确认。','N','dorm3']
+ ['K','dormK','宿舍中排','northrow','与东侧短楼平齐，位于沿河长楼和南侧宿舍之间。','K','dorm1'],
+ ['L','dormL','宿舍南排','dorms','靠教学楼，外廊中央有浅色遮阳板。东端钢梯和院墙位置按实拍推演。','L','dorm2'],
+ ['M','dormM','宿舍沿河排','northrow','高德和 Google 卫星图均能看到河侧长楼，与考点图的北排对应。层数和建成年代待核。','M',null],
+ ['N','dormN','宿舍东段','riversky','位于中排以东，靠近食堂。与中排是否有室内联系还待确认。','N','dorm3']
 ]
 export function buildings(){
  const data=oldBlocks.map(({id,name,x,z,width,d,H,n},i)=>({
@@ -31,4 +31,4 @@ export function buildings(){
  }
  return data.sort((a,b)=>a.key[0].localeCompare(b.key[0]))
 }
-export const reference={flagCourt,pavilion,trackSite,angle:campuses.old.angle}
+export const reference={flagCourt,pavilion,brickHouse,trackSite,angle:campuses.old.angle}

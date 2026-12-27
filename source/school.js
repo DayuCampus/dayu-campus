@@ -3,7 +3,7 @@ import {PI,TAU,mix,clamp,rng} from './data.js'
 import {arch,pitched,glass,footing} from './architecture.js'
 import {initDecks,barrier} from './storey.js'
 import {classroom,stacks,lampRow} from './interior.js'
-import {guangRear,liDetails,yingDetail} from './details.js'
+import {cooling,guangRear,liDetails,yingDetail} from './details.js'
 import {floorLabel,firstRise} from './decks.js'
 const tile='#f3f3f0',old='#eeefea',white='#fffdf6',edge='#d1cfca',gray='#7b7e7f',metal='#6f7979',blue='#5f7d80',red='#9c4036',brick='#ac5142',ink='#553b3d'
 function slab(a,b,c,d,y,h=.201,col='#dddcd6',m='floor'){
@@ -58,6 +58,13 @@ function windowBand(b,f,l,r,z,kind='rear'){
    }
    face([[a,bottom,p],[a,top,p],[v,top,p],[v,bottom,p]],g?'#364c53':'#42626a','veil')
    box((a+v)*.5,bottom-.059,z-.128,v-a+.132,.093,.135,'#c7c8c0')
+   // 由食堂南窗看向萤竹楼。只沿教室后窗布置，楼梯和背门留空。
+   if(b.id==='ying'&&x<61){
+    box(x+inset*.45,y+h/2,z-.154,.238,h,.174,'#dbdad1','cream')
+    if(f>0&&!(i===1&&f%3===1))cooling((a+v)/2,y+.48,z-.325,PI)
+    for(let j=1;j<12;j++)box(mix(a,v,j/12),y+(base+head)/2,z-.152,.025,head-base,.031,'#7b827f','metal')
+    for(const dy of [.48,1.45])box((a+v)/2,bottom+dy,z-.152,v-a,.046,.048,'#767e78','metal')
+   }
   }
   for(let j=0;j<=4;j++){
    let cx=mix(a,v,j/4)
@@ -178,7 +185,7 @@ function academicRoom(b,r,f){
       arch(x+k*2.694,z,.795,y+2.147,y+H-.151,.379,old,'cream',.036)
     }
     arch(x,z,1.466,y+1.803,y+H-.146,.416,tile,'cream',.075)
-    cyl(x,y+3.173,z+.027,.189,.268,'#b83926')
+    if(b.id!=='li')cyl(x,y+3.173,z+.027,.189,.268,'#b83926')
    }
    // B103 穿堂。设施沿墙布置，三条纵向通道保持贯通。
    if(b.id==='li')for(let side of [-1,1]){
@@ -529,6 +536,31 @@ function build(b){
   }
   for(let k of [-1,1]){
     let x=k<0?l.left:l.right,depth=b.front-b.N
+    if(b.id==='li'&&f===0)at(x,b.hall,k*PI/2,()=>{
+     const half=(b.F-b.front)/2
+     arch(0,0,half-.221,y+2.264,y+b.H-.164,.295,tile,'cream',.038)
+     for(const side of [-1,1]){
+      box(side*(half-.109),y+1.169,0,.222,2.338,.294,tile,'cream')
+      box(side*(half-.109),y+.561,0,.232,1.122,.309,gray)
+     }
+     box(-half+.033,y+1.72,0,.532,3.44,.319,tile)
+     box(-half+.033,y+.552,0,.544,1.104,.33,gray)
+     sign('丽泽楼',-half+.033,y+2.091,.176,.422,1.225,'#ffe275','#bc3327',0,'kai',true)
+     box(0,y+3.248,.159,3.07,.046,.053,metal,'metal')
+     box(-half-.108,y+3.242,.221,.171,.149,.362,white)
+     box(-half-.108,y+3.242,.408,.134,.123,.017,metal)
+     if(k===1)for(const [j,z] of [-2.58,-1.94,-3.36].entries()){
+      const u=half-.27,h=[.47,.32,.39][j]
+      cyl(u,y+h/2,z,.184,h,j===1?'#545754':'#984d37','flat',.124,10)
+      block(u,z,.35,.35,h)
+      for(let m=0;m<8;m++){
+       const dx=.131*Math.cos(m*2.4),dz=.17*Math.sin(m*2.4),v=y+h+.23+.105*(m%4)
+       beam([u,y+h,z],[u+dx,v,z+dz],.012,'#4d6636','flat',5)
+       ell(u+dx,v-.068,z+dz,.096,.152,.084,m%2?'#768844':'#567039','hedge','bush')
+       if(j===1)ell(u+dx,v+.064,z+dz,.052,.046,.063,'#db8494')
+      }
+     }
+    })
     wall(b,f,x,(b.N+b.front)/2,.236,depth,tile)
     if(f===0)box(x,y+.546,(b.N+b.front)/2,.259,1.098,depth,gray)
     let joined=f<5&&(k===1&&b.id==='ying'||k===-1&&b.id==='mei')

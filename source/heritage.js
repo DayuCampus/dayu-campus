@@ -4,6 +4,8 @@ import {tree,smallTree,planter,hedge,bench,flowerbed,lamp} from './landscape.js'
 import {glass,windowRow,paneDoor,pitched,arch,archWindow,ivory,white,red,brick,blue,tile,gold,roof,iron,footing} from './architecture.js'
 import {oldHalls,scienceII} from './dimensions.js'
 import {cooling} from './details.js'
+import {inscription} from './art/inscription.js'
+import {labScript} from './art/oldPlaques.js'
 const shade='#99998d',emboss='#a2a09c',edge='#696b69',full='#f3f2ed',deep='#5d605a',warm='#d9cbbd'
 function roundOpening(x,y,z,r){
  item('cyl26_1','flat',shade,loc(x,y,z),[r+.081,.061,r+.081],0,[W.s,0,W.c])
@@ -205,10 +207,17 @@ export function labI(){
  }
  box(mid,3.864,F+2.49,11.42,.387,5.31,full,'cream')
  box(mid,4.147,F+5.06,11.53,.25,.26,tiled,'cream')
- box(mid,4.557,F+4.898,6.06,.057,.068,metal)
- for(let n=-2;n<=2;n++){
-  box(mid+1.15*n,4.36,F+4.867,.054,.696,.072,metal)
-  sign('第一实验楼'[n+2],mid+n*1.15,4.818,F+5.041,.893,.985,'#6d5535')
+ // 檐口上五块独立字板，背后以斜撑固定。
+ for(const [i,letter] of labScript.entries()){
+  const u=mid+(i-2)*2.208
+  box(u,5.147,F+4.78,1.456,1.639,.122,'#b8b4a9','stone')
+  for(const dx of [-.512,.512]){
+   box(u+dx,4.253,F+4.76,.062,.401,.072,metal)
+   beam([u+dx,5.761,F+4.708],[u+dx,4.058,F+3.33],.029,'#434a49','metal')
+  }
+  inscription(u,5.147,F+4.85,1.38,1.566,.102,0,letter,['#29232a','#1c1e22','#40393c'])
+  box(u+.517,4.357,F+5.084,.245,.196,.127,iron,'metal')
+  box(u+.517,4.361,F+5.157,.209,.147,.025,'#dfded1')
  }
  for(let j=0;j<3;j++)box(mid,.26-j*.068,F+5+j*.319,9.68,.108,.361,'#bdb7af','stone')
 }
@@ -275,13 +284,146 @@ export function comprehensive(){
   }
  })
 }
+// 3567 的右端可见钢梯和带编号的平台。按南廊朝向推演为南排东端，仅还原外观。
+function dormFireEscape(H,n){
+ const steel='#959fa3',tread='#666b6b',top=(n-1)*H+1.1
+ block(1.43,-1.85,2.86,6.1,top)
+ for(const x of [.12,1.43,2.74])for(const z of [-4.84,1.12])
+  box(x,top/2,z,.115,top,.115,steel,'metal')
+ function rail(a,b){
+  for(const h of [.11,.85,1.02])beam([a[0],a[1]+h,a[2]],[b[0],b[1]+h,b[2]],.031,steel,'metal',6)
+  const count=Math.ceil(Math.hypot(b[0]-a[0],b[2]-a[2])/.19)
+  for(let i=0;i<=count;i++)box(mix(a[0],b[0],i/count),mix(a[1],b[1],i/count)+.51,mix(a[2],b[2],i/count),.029,1.02,.029,steel,'metal')
+ }
+ for(let j=1;j<n;j++){
+  const y=j*H+.1
+  for(const [z,h] of [[.5,y],[-4.22,y-H/2]]){
+   box(1.43,h-.084,z,2.74,.163,1.31,tread,'metal')
+   const edge=z+(z>0?.62:-.62)
+   rail([.12,h,edge],[2.74,h,edge])
+   rail([2.74,h,z-.62],[2.74,h,z+.62])
+  }
+  for(let k=0;k<2;k++){
+   const x=k?.775:2.085,z=k?-3.56:-.14,dz=k?3.42:-3.42,h=y-H+k*H/2
+   for(let t=0;t<10;t++)box(x,h+(t+1)*H/20-.041,z+dz*(t+.5)/10,1.29,.082,.353,tread,'metal')
+   for(const side of [-1,1]){
+    const u=x+side*.622
+    beam([u,h,z],[u,h+H/2,z+dz],.093,steel,'metal')
+    rail([u,h,z],[u,h+H/2,z+dz])
+   }
+  }
+  for(const u of [1.43,2.74])beam([u,y-H,1.12],[4.17-u,y,1.12],.034,steel,'metal')
+  sign(String(j+1),.415,y+2.1,.967,.291,.313,white,'#943332',0,'sans')
+ }
+}
+// 两期影像的屋顶不同，河侧这一排有浅色女儿墙、东端横向凸起和两组屋面设备。
+function riversideRoof(w,d,h){
+ const side=w/2-8.5
+ box(side,h+.909,0,2.69,1.36,d-.54,'#dfded6','cream')
+ box(side,h+1.612,0,2.97,.157,d-.32,'#a6a59d','stone')
+ box(-w/2+3.52,h+.831,-d/2+1.74,6.45,1.148,2.89,'#dedacf','cream')
+ for(let i of [-1,0,1]){
+  let u=-w/2+10.82+i*1.272
+  box(u,h+.793,.13,1.241,.856,1.634,'#eeeee6','metal')
+  cyl(u,h+1.242,.13,.472,.037,'#595c5d','metal',.461,10)
+ }
+ for(let [u,r] of [[6,1.166],[8.2,.657]]){
+  cyl(u,h+1.214,-1.644,r,1.765,'#cecfca','metal',r,16)
+  for(let y of [.523,1.745,2.132])cyl(u,h+y,-1.644,r+.034,.074,'#f6f4e8','metal',r+.034,16)
+ }
+}
+// 生活区东端的折角墙参照卫星图，外廊前的暗红栏杆、石柱与圆头柱帽参照 3567。
+// 按校友标线从灰砖堡向南折回，在南排东端与食堂之间留出院门。
+function dormCourt(){
+ W.part='宿舍 · 院墙与门柱'
+ const K=oldHalls.dormK,L=oldHalls.dormL
+ const east=L.x+L.width/2,north=K.z+K.depth/2,south=L.z-L.depth/2
+ pad(L.x,(north+south)/2,49,south-north+.28,.066,'#c4c0b6','paving')
+ const back=K.z-K.depth/2,bank=oldHalls.dormM.z+oldHalls.dormM.depth/2
+ pad(K.x,(back+bank)/2,51,back-bank+.24,.068,'#c4c0b6','paving')
+ const stone='#696964',pale='#d5d4cb',red='#813f41'
+ function pier(x,z){
+  wall(x,z,.584,.584,2.124,stone,'stone')
+  box(x,2.148,z,.757,.14,.757,'#74746f','stone')
+  for(let i=0;i<4;i++)at(x,z,i*PI/2,()=>face([[-.378,2.218,.378],[.378,2.218,.378],[.145,2.454,.145],[-.145,2.454,.145]],'#85847e'))
+  cyl(x,2.473,z,.146,.066,stone,'stone')
+  ell(x,2.632,z,.174,.174,.174,'#b2b4ae','stone')
+ }
+ function partition(a,b){
+  seg(a,b,len=>{
+   wall(0,0,len,.245,1.913,'#e3dfd4','cream')
+   box(0,1.945,0,len+.065,.116,.34,pale,'stone')
+   mark(0,0,len,.37,'#8c8882',4.1)
+  })
+ }
+ const u=east-.35
+ partition([u-4.14,north],[u-4.14,north+2.84])
+ partition([u-4.14,north+2.84],[u,north+2.84])
+ partition([u,north+2.84],[u,north+6.2])
+ partition([u,south-2.03],[u,south])
+ pier(u,north+6.2);pier(u,south-2.03)
+ const front=L.z+L.depth/2+1.39
+ const west=[[-74.54,-136.61],[-75.52,-119.41],[-76.22,-85.15],[-75.89,front]]
+ for(let i=1;i<west.length;i++)partition(west[i-1],west[i])
+ const gateL=-20.29,gateR=-12.99
+ for(let [x0,x1] of [[-75.89,-56.27],[-56.27,-36.12],[-36.12,gateL],[gateR,-3.16]]){
+  const x=(x0+x1)/2,len=x1-x0
+  box(x,.266,front,len,.531,.236,pale,'stone')
+  for(let y of [.61,1.56,1.664])box(x,y,front,len,.079,.115,red,'metal')
+  const count=Math.ceil(len/.192)
+  for(let i=0;i<count;i++)box(x0+i*len/count,1.09,front,.029,1.094,.036,red,'metal')
+  for(let i=0;i<=4;i++){
+   const px=x0+i*len/4
+   box(px,.913,front,.115,1.815,.135,red,'metal')
+   ell(px,1.857,front,.088,.088,.088,red,'metal')
+  }
+  block(x,front,len,.243,1.71)
+  mark(x,front,len,.31,'#935a58',4.1)
+ }
+ pier(gateL,front);pier(gateR,front);pier(-75.89,front)
+ for(let x of [-69.3,-61.92,-54.54,-45.48,-38.1]){
+  const z=front-.306
+  cyl(x,1.818,z,.049,3.624,white,'metal',.043,8)
+  beam([x,3.612,z],[x,3.958,z+.22],.046,white,'metal')
+  beam([x,3.958,z+.22],[x,4.038,z+1.139],.045,white,'metal')
+  box(x,4.041,z+1.126,.19,.068,.47,pale,'metal')
+  box(x,4.005,z+1.126,.144,.032,.422,'#fff7db','light')
+  block(x,z,.115,.115,3.622)
+ }
+}
+// 斜挑板外缘有窄立边，每跨中间还可见一道高出板面的斜肋。
+function dormShade(u,y,z,width,last){
+ const l=u-width/2,r=u+width/2
+ face([[l,y+1.34,z+.11],[r,y+1.34,z+.11],[r,y+.349,z+.634],[l,y+.349,z+.634]],'#e9e7df')
+ box(u,y+.135,z+.301,width,.44,.746,'#dad8d0')
+ for(const x of last?[l,u,r]:[l,u]){
+  const left=x-.079,right=x+.079
+  for(const edge of [left,right])face([[edge,y+.01,z+.774],[edge,y+.508,z+.774],[edge,y+1.61,z+.091],[edge,y+.015,z+.091]],'#e4e3db')
+  face([[left,y+.508,z+.774],[right,y+.508,z+.774],[right,y+1.61,z+.091],[left,y+1.61,z+.091]],white)
+  box(x,y+.254,z+.788,.159,.508,.036,white)
+ }
+}
 export function dorm({x,z,width:w,depth:d,H,floors:n},name){
+ if(name==='dormL')dormCourt()
  at(x,z,0,()=>{
-  let h=n*H,col='#e1dad6',rust='#974846'
-  W.part='宿舍 · '+({dormK:'北排',dormL:'中排',dormM:'南排',dormN:'北排东段'})[name]
+  const riverside=name==='dormM',southern=name==='dormL'
+  const h=n*H,col=southern?'#e7e6df':'#e1dad6',rust=riverside?'#d7d5cc':'#974846'
+  W.part='宿舍 · '+({dormK:'中排',dormL:'南排',dormM:'沿河排',dormN:'中排东段'})[name]
   if(name==='dormK')zone('dorm',0,0,w,d,h)
   floorplan(w,d);footing(w,d)
   wall(0,-.763,w,d-1.526,h,col)
+  if(southern){
+   at(w/2,d/2-.891,0,()=>dormFireEscape(H,n))
+   for(let s of [-1,1]){
+    wall(s*(w/2-.68),d/2-.147,1.36,.316,h,white,'cream')
+    cyl(s*(w/2-.137),h/2,d/2+.136,.076,h,'#b9b8b1','metal',.076,8)
+   }
+   ell(w/2-.723,H*1.86,d/2+.031,.288,.417,.025,'#31363c')
+   sign('1',w/2-.723,H*1.86,d/2+.063,.257,.469,white,'',0,'sans')
+   box(0,3.265,d/2+1.179,5.12,.344,2.72,'#dddcd5','cream')
+   box(0,3.53,d/2+1.179,5.22,.199,2.79,'#a39f93','stone')
+   for(const side of [-1,1])wall(side*2.11,d/2+.87,.294,.289,3.16,white,'cream')
+  }
   for(let j=0;j<n;j++){
    let y=H*j
    at(0,-d/2-.031,PI,()=>windowRow(w-.841,Math.round(w/3.784),y+1.864,0,1.586,2.096))
@@ -293,15 +435,9 @@ export function dorm({x,z,width:w,depth:d,H,floors:n},name){
     if(j){
      box(u,y+.55,d/2-.062,w/k,.972,.168,col,'cream')
      box(u,y+1.034,d/2-.062,w/k,.094,.232,'#b7afaa','stone')
-     const shade=name==='dormL'&&Math.abs(u)<w*.248
-     if(shade){
-      let a=w/k*.5
-      face([[u-a,y+H-.316,d/2],[u+a,y+H-.316,d/2],[u+a,y+H-1.417,d/2+1.046],[u-a,y+H-1.417,d/2+1.046]],i%2?'#e0d9ac':'#ece8d2')
-      for(let m of [-1,1])beam([u+m*a,y+H-.268,d/2],[u+m*a,y+H-1.416,d/2+1.043],.076,'#997043','metal',6)
-      box(u,y+H-1.432,d/2+1.054,w/k,.068,.085,'#b5a480')
-     }
-     if(!shade&&i%2===0)cooling(u+.58,y+.568,d/2+.251,0)
-     if(i%3===j%3){
+     if(southern&&Math.abs(u)<w*.305)dormShade(u,y,d/2,w/k,u+w/k>=w*.305)
+     if(!southern&&i%2===0)cooling(u+.58,y+.568,d/2+.251,0)
+     if(!southern&&i%3===j%3){
       box(u,y+H-.605,d/2-.619,w/k-.16,.036,.047,iron,'metal')
       for(let m of [-1,0,1]){
        let tint=['#343c52','#f0ecde','#6289ac','#a1828d'][(j+1+m+i)%4]
@@ -310,12 +446,12 @@ export function dorm({x,z,width:w,depth:d,H,floors:n},name){
       }
      }
     }
-    wall(u-w/(k*2),d/2-.157,.265,.267,H,white,'cream',y)
+    if(!(southern&&j===0&&i===k/2))wall(u-w/(k*2),d/2-.157,.265,.267,H,white,'cream',y)
    }
    box(0,y,d/2-.658,w,.219,1.765,white)
    for(let s of [-1,1]){
     glass(s*(w/2+.014),y+1.763,-1.262,2.194,1.728,s*PI/2)
-    if(w>20)cooling(s*(w/2+.284),y+1.178,.966,s*PI/2)
+    if(w>20&&!(southern&&s>0))cooling(s*(w/2+.284),y+1.178,.966,s*PI/2)
    }
   }
   box(0,h+.057,0,w+.491,.258,d+.468,white)
@@ -323,7 +459,8 @@ export function dorm({x,z,width:w,depth:d,H,floors:n},name){
   for(let j of [-1,1]){
    box(0,h+.641,j*d/2,w+.26,.785,.244,rust,'block')
    box(j*w/2,h+.618,0,.286,.738,d,rust,'block')
-   box(0,h+.982,j*d/2,w+.241,.055,.278,'#77463c')
+   box(0,h+.982,j*d/2,w+.241,.055,.278,riverside?'#aaa8a0':'#77463c')
   }
+  if(riverside)riversideRoof(w,d,h)
  })
 }

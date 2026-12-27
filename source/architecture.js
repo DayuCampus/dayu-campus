@@ -11,13 +11,34 @@ export function glass(x,y,z,w,h,a=0,lit=false,trim=true) {
  })
 }
 import {southCourt} from './dimensions.js'
+import {inscription} from './art/inscription.js'
+import {libraryScript} from './art/oldPlaques.js'
+import {cooling} from './details.js'
+
+// 南面正中一组四扇，左右各三扇。楼名在两排窗之间。
+function libraryEntrance(){
+ const frame='#d8d9d5'
+ for(const [x,width,panes] of [[-4.05,2.76,3],[0,4.21,4],[4.05,2.76,3]]){
+  box(x,4.81,7.89,width+.18,1.35,.46,'#d9d7d0','cream')
+  for(const y of [6.54,10.79]){
+   box(x,y,7.74,width,2.16,.14,'#526681','glass')
+   for(let j=0;j<=panes;j++)box(x+width*(j/panes-.5),y,7.86,.063,2.18,.075,frame,'metal')
+   for(const dy of [-1.08,.56,1.08])box(x,y+dy,7.866,width+.08,.066,.074,frame,'metal')
+  }
+ }
+ inscription(0,8.675,7.71,7.81,1.88,.098,0,libraryScript,['#382e30','#201e22','#594d4c'])
+ cooling(-5.16,5.83,8.115)
+ for(const x of [-5.87,5.87])cyl(x,6.23,7.95,.072,11.91,'#acaea8','metal')
+ for(let j=-15;j<=15;j++)box(j,12.244,10.55,.019,.036,5.46,'#999992')
+ for(let j=8;j<=13;j++)box(0,12.244,j,30.84,.036,.019,'#999992')
+}
 export function library(){
  const {width:w,depth:d}=southCourt,h=15.42
  at(southCourt.x,southCourt.z,PI,()=>{
   W.part='图书馆'
   zone('library',0,0,w,d,h+4);floorplan(w,d,0,0,'#9b856c')
-  footing(w,d);through(12,d,4,tile,.09,true)
-  sign('阅览室',-5.172,2.874,0,1.66,.41,white,'#31645d',PI/2,'sans')
+  footing(w,d)
+  libraryColonnade(d)
   at(-12,0,PI,()=>{readingRoom();services()})
   W.part='图书馆'
   wall(-20.75,0,5.5,d,h,tile)
@@ -38,19 +59,21 @@ export function library(){
   })
   // 阅览室仍在东翼。双拱、门廊、楼名与庭院统一朝南。
   at(0,0,PI,()=>{
-  for(let i=1;i<=2;i++)windowRow(12,4,2.04+i*3.74,7.72,2.06,2.73)
-  sign('图书馆',20.5,9.32,8.854,1.67,7.52,'#262827','',0,'kai',true)
+  libraryEntrance()
   pad(0,9.84,30.4,6.62,.184,'#dfded3','stone')
   for(let side of [-1,1])for(let j of [0,1]){
     let u=side*(11.78+j*2.36)
     box(u,14.69,12.961,2.16,1.316,.145,'#466777','glass')
     box(u,14.69,13.04,.055,1.37,.064,'#b4bcc3')
   }
-  for(let side of [-1,1])for(let j of [8.36,13.34]){
+  for(let side of [-1,1])for(let j of [5.52,9.68]){
    let x=side*j
-   cyl(x,6.18,11.94,.526,12.05,'#859994','metal',.501,28)
-   cyl(x,.57,11.94,.791,.83,'#dad5c4','stone',.72,16)
-   cyl(x,11.9,11.94,.54,1.315,'#90a29c','metal',1.063,28)
+   cyl(x,6.18,11.94,.53,12.05,'#c9ccca','metal',.53,28)
+   box(x,.68,11.94,1.45,1.09,1.45,'#d7d4c8','stone')
+   box(x,1.25,11.94,1.63,.15,1.63,white,'stone')
+   for(const y of [4.72,8.34])cyl(x,y,11.94,.547,.046,'#969b9b','metal',.547,28)
+   cyl(x,11.64,11.94,.53,.95,'#d3d5d4','metal',1.39,28)
+   cyl(x,12.15,11.94,1.396,.135,'#9ba09f','metal',1.394,28)
    block(x,11.94,1.22,1.22,13)
    shadow(x,11.94,3,3,.85,.191)
   }
@@ -373,20 +396,48 @@ export function steps(x,z,w,d,height,n,base=0,c='#c3bdb3'){
   mark(0,0,w,d,'#d1c7b8',3)
  })
 }
-export function through(w,d,h=3.9,finish=tile,lip=.09,sideDoor=false) {
+function arcade(w,d,h,finish,lip){
  let openings=[[-4.17,1.02],[0,1.61],[4.17,1.02]],edge=-w/2
  for(let [u,r] of openings){
   let delta=u-r-edge
-  if(delta>0){
-   if(sideDoor&&u<=0){
-    for(let s of [-1,1])wall(edge+delta/2,s*(d+2.36)/4,delta,(d-2.36)/2,h,finish,'cream')
-    box(edge+delta/2,(h+2.564)/2,0,delta,h-2.564,2.36,finish,'cream')
-   }else wall(edge+delta/2,0,delta,d,h,finish,'cream')
-  }
+  if(delta>0)wall(edge+delta/2,0,delta,d,h,finish,'cream')
   arch(u,0,r,2.14,h,d,finish,'cream',lip)
   edge=u+r
  }
  wall((edge+w/2)*.5,0,w/2-edge,d,h,finish,'cream')
+}
+function libraryColonnade(d){
+ // 前后两排拱券落在柱墩上。中间是平顶明柱，柱距按两端开间推定。
+ pad(0,0,12,d+.6,.182,'#c9c7be','floor')
+ for(const x of [-2.38,2.38])box(x,3.74,0,.506,.349,d-.98,tile)
+ for(const side of [-1,1]){
+  at(0,side*(d/2-.25),0,()=>arcade(12,.5,3.93,tile,.077))
+  for(const x of [-2.38,2.38]){
+   const z=side*d/6
+   wall(x,z,.662,.678,3.91,tile)
+   box(x,.727,z,.681,1.16,.699,'#77797a')
+   box(x,3.574,z,.899,.297,.893,tile)
+  }
+  box(0,3.718,side*d/6,12,.394,.48,tile)
+  for(const x of [-1.61,1.61,-3.15,3.15,-5.19,5.19]){
+   const trim=x+Math.sign(x)*(Math.abs(x)===3.15?-.068:.068)
+   box(trim,1.16,side*(d/2+.053),.131,1.965,.075,'#909191','metal')
+  }
+  box(0,3.794,side*d/3,1.249,.159,.203,'#abadab')
+  box(0,3.703,side*d/3,1.144,.034,.144,'#fffce8','light')
+  for(const x of [-5.59,-2.38,2.38,5.59]){
+   box(x,.744,side*(d/2+.025),Math.abs(x)>5?.8:1.53,1.15,.065,'#797975')
+  }
+  box(0,3.95,side*(d/2+.12),.184,.127,.32,'#e0ded4')
+  box(0,3.939,side*(d/2+.29),.123,.087,.037,'#333735')
+  box(-1.13,3.868,side*(d/2+.048),.45,.178,.051,'#e4c84a')
+ }
+ cooling(2.11,4.87,d/2+.346)
+ box(-2.308,.934,-d/2-.083,.746,.426,.058,'#383839')
+ for(let i=0;i<3;i++)box(-2.308,1.041-i*.108,-d/2-.117,.591,.016,.014,'#b0af9f')
+}
+export function through(w,d,h=3.9,finish=tile,lip=.09) {
+ arcade(w,d,h,finish,lip)
  pad(0,0,w,d+.6,.182,'#d5cdbf','floor')
  for(let j of [-1,1])for(let u of [-2.1,2.1]){
    box(u,1.48,j*(d*.5+.041),1.13,1.07,.103,'#5a5549')
@@ -525,7 +576,7 @@ function services(){
  })
  // F103 靠墙留两台设备，中间三道门保持畅通。
  for(let i=0;i<2;i++){
-  const x=-10.96,z=-4.89+i*1.53
+  const x=-6.58,z=-4.89+i*1.53
   wall(x,z,.748,1.22,1.337,'#878f8b')
   box(x-.39,.937,z,.035,.472,1.041,'#4f625f')
   for(let j=-2;j<=2;j++)box(x-.421,.916+j*.057,z,.02,.023,.77,'#adbbb6')

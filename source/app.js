@@ -20,7 +20,8 @@ import {club} from './people/club.js'
 import {codeOf,arrive,cellInfo} from './rooms/doors.js'
 import {byCode} from './rooms/catalog.js'
 let companions
-const usePersonal=true
+// 仅本地快速检查页跳过校牌，不读取或写入个人档案。
+const usePersonal=!document.documentElement.hasAttribute('data-local-review')
 let student=null,userState=null,waiting=false
 const el=id=>document.getElementById(id), body=document.body, canvas=el('view')
 const on=(id,f)=>el(id).addEventListener('click',f), set=(id,s)=>el(id).textContent=s
@@ -184,7 +185,7 @@ async function loadSite(id,opening=null){
   syncFestival()
   set('mapTitle',c.name+'　'+c.short)
   pressed('old',id==='old');pressed('new',id==='new')
-  document.title='大余中学 · '+c.name+'漫游'
+  document.title='大余中学 · '+c.name+'漫游｜基于 JelsonWang/dayu-campus'
   el('mini').classList.toggle('folded',innerHeight<490||innerWidth<390)
   buildPins();buildList();refresh()
   if(!opening&&admission?.ticket&&viewer)jump(points.get(c.id==='old'?'east':'main'),false)
@@ -374,6 +375,13 @@ function mapState(){
  let u=walk()?foot:air,route=guide?.route,path=route?[[u.x,u.z],...route.slice(guide.cursor)]:[]
  return {x:u.x,z:u.z,yaw:u.yaw,walk:walk(),active:el('atlas').open?chosen?.id:(guide?.p?.id||info?.id||current?.id),path}
 }
+function walkPlaceName(){
+ if(current)return current.name
+ // 取景点可能比实际拍摄的地标更靠近另一栋楼。
+ const shot=foot.shot
+ if(shot&&Math.hypot(foot.x-shot.x,foot.z-shot.z)<2)return shot.name
+ return nearestPlace().name
+}
 function drawHUD(){
  if(!shown||viewer?.pass?.visible||!loaded&&!points)return
  el('needle').style.transform='rotate('+(c.angle+(walk()?foot.yaw:air.yaw))+'rad)'
@@ -382,7 +390,7 @@ function drawHUD(){
  if(repaintMap){
   if(!el('mini').classList.contains('folded')&&el('mini').offsetWidth>0)plan.draw(el('smallMap'),mapState())
   if(el('atlas').open)plan.draw(el('bigMap'),mapState(),true)
-  let name=loc|| (walk()?(current||nearestPlace()).name:air.title|| (air.d<185?nearestPlace().name+'附近':'全校鸟瞰'))
+  let name=loc|| (walk()?walkPlaceName():air.title|| (air.d<185?nearestPlace().name+'附近':'全校鸟瞰'))
   if(el('miniName').textContent!==name)set('miniName',name)
   repaintMap=false
  }
@@ -769,7 +777,7 @@ function selectList(p,scroll=false){
 }
 function filterList(){
  let query=el('query').value.trim().toLowerCase(),first=null,count=0
- let alias={sports:'运动场操场足球场跑道',track:'运动场操场足球场跑道',east:'东门校门入口',south:'南门校门',main:'校门正门入口大门',academy:'书院道源',res:'宿舍学生公寓寝室',li:'丽泽楼过道拱门',class:'光华楼教室',reading:'图书馆阅览室',room:'萤竹楼教室',office:'行政楼办公楼芷宾楼芷賓樓',court:'球场',tree:'樟树香樟',sculpt:'水池雕像金球'}
+ let alias={dining:'饭堂餐厅老食堂',canteen:'饭堂餐厅售饭窗口',sports:'运动场操场足球场跑道',track:'运动场操场足球场跑道',east:'东门校门入口',south:'南门校门',main:'校门正门入口大门',academy:'书院道源',res:'宿舍学生公寓寝室',li:'丽泽楼过道拱门',class:'光华楼教室',reading:'图书馆阅览室',room:'萤竹楼教室',office:'行政楼办公楼芷宾楼芷賓樓',court:'球场',tree:'樟树香樟',sculpt:'水池雕像金球'}
  for(let [i,b] of [...el('list').querySelectorAll('button')].entries()){
   let p=points.get(b.dataset.key)
   let ok=!query||[p.name,alias[p.id]||'',String(i+1).padStart(2,'0'),p.rank===4?'室内':''].some(t=>t.includes(query))
@@ -1031,7 +1039,7 @@ function positionShot(key,flash=true){
   // 竖屏从更远的落脚点入景，以免把横排题字截断。
   let [x,z,yaw,pitch,fov]=q.portrait&&innerWidth/innerHeight<.84?q.portrait:q.walk
   let level=floorY(w,x,z)
-  foot={x,z,level,y:level+eye,yaw,pitch,fov,ground:true}
+  foot={x,z,level,y:level+eye,yaw,pitch,fov,ground:true,shot:{x,z,name:q.name}}
   mode='walk'
  }else if(q.room){
   let [block,f,unit,x,dir]=q.room,b=w.buildings.find(o=>o.id===block)

@@ -1,5 +1,5 @@
 const fs=require('node:fs'),esp=require('esbuild'),path=require('node:path'),{pathToFileURL}=require('node:url'),pw=require('playwright-core')
-const mock=fs.readFileSync('app.js','utf8').replace('const usePersonal=true','const usePersonal=false')+`
+const mock=fs.readFileSync('app.js','utf8')+`
 window.art={
  viewset:()=>shots, position:k=>positionShot(k,false),
  jump:(id,f,unit,pitch=null)=>{let b=w.buildings.find(q=>q.id===id);if(b&&f){let r=b.levels[f-1].rooms.find(o=>o.index+1===unit);jump(r?roomPose(b,f-1,r):hallPose(b,f-1),false)}else jump(points.get(id),false);if(pitch!==null)foot.pitch=pitch;markDirty()},
@@ -17,7 +17,7 @@ window.art={
 `
 function write(){
  const js=esp.buildSync({stdin:{contents:mock,resolveDir:__dirname,loader:'js'},bundle:true,minify:false,legalComments:'none',charset:'utf8',write:false,format:'iife',target:['es2020']}).outputFiles[0].text
- const code=fs.readFileSync('index.html','utf8').replace('/*STYLE*/',()=>fs.readFileSync('style.css','utf8')+fs.readFileSync('floor.css','utf8')+fs.readFileSync('people/issue.css','utf8')+fs.readFileSync('controls.css','utf8')+fs.readFileSync('people/club.css','utf8')).replace('/*APP*/',()=>js.replace(/<\/script/gi,'<\\/script'))
+ const code=fs.readFileSync('index.html','utf8').replace('<html ', '<html data-local-review ').replace('/*STYLE*/',()=>fs.readFileSync('style.css','utf8')+fs.readFileSync('floor.css','utf8')+fs.readFileSync('people/issue.css','utf8')+fs.readFileSync('controls.css','utf8')+fs.readFileSync('people/club.css','utf8')).replace('/*APP*/',()=>js.replace(/<\/script/gi,'<\\/script'))
  fs.mkdirSync('captures',{recursive:true});fs.writeFileSync('captures/dev.html',require('./art/brand.cjs')(code))
 }
 async function run(fn,opt={}){

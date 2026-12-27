@@ -139,6 +139,19 @@ function makeTile(key,paper,rng){
   rect(0,N-5,N,5,'#243744');rect(0,N-2,N,2,'#bebfbe')
   grain(4);return
  }
+ if(key==='greyBrick'){
+  // 灰砖的浅色灰缝、错缝与局部泛白。
+  rect(0,0,N,N,'#d3d0c7')
+  for(let row=0;row<24;row++)for(let col=-1;col<8;col++){
+   const x=col*64+row%2*32,y=row*N/24
+   const shade=rnd(91,163)+Math.sin(row*.64+col)*12
+   rect(x+.91,y+1,62.1,N/24-1.94,mono(shade))
+   rect(x+1,y+1,62,1.4,mono(shade+27))
+   for(let i=0;i<13;i++)circ(x+rnd(0,64),y+rnd(0,21),rnd(.36,2.35),'#eee7d947')
+  }
+  grain(44,.025)
+  return
+ }
  if(['brick','cream','block','paving','floor','slate'].includes(key)){
   let [w,h,offset,dust,noise]=({brick:[64,22.26,.5,18,13],cream:[32,64,0,7,4],block:[128,64,.5,25,24],paving:[128,128,0,11,13],floor:[128,128,0,8,6],slate:[32,74,0,13,15]})[key]
   rect(0,0,N,N,key==='brick'?'#ffe8d6':key==='slate'?'#7e7e7e':'#bcbab7')
@@ -243,7 +256,7 @@ export function beginTextures(){
  return backgroundTask
 }
 export function makeMat(key,meshFaces=false,outdoor=null) {
- let metre={strips:1.48,pebble:3.34,board:3,brick:2,cream:2.4,block:3.4,paving:3.1,floor:2.5,slate:4.2,bark:2.9,wood:3.4,grass:5.2,canopy:5.2,hedge:2.5,asphalt:6.1,sport:6.8,stone:3.2,water:18,worn:9.82,tar:7.89}[key]
+ let metre={strips:1.48,pebble:3.34,board:3,brick:2,greyBrick:2.36,cream:2.4,block:3.4,paving:3.1,floor:2.5,slate:4.2,bark:2.9,wood:3.4,grass:5.2,canopy:5.2,hedge:2.5,asphalt:6.1,sport:6.8,stone:3.2,water:18,worn:9.82,tar:7.89}[key]
  let flat=['blade','backboard','veil','flat','trim','metal','unlit','light','paint','ground','line','flag','silk','brass'].includes(key)
  let opt={side:meshFaces||key==='leaves'?T.DoubleSide:T.FrontSide}
  if(!flat)opt.map=tile(key)
