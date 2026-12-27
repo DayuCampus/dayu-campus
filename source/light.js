@@ -1,0 +1,79 @@
+import {indoor} from './bounce.js'
+import * as T from 'three'
+import {clamp,rng,TAU} from './data.js'
+const keys=new Set(['cream','worn','block','brick','paving','asphalt','grass','ground','sport','stone','flat','trim','wood','floor','water','glass','lampglass','canopy','hedge','metal','paint','bark','pebble','board'])
+// 把静态物体附近的遮蔽、路灯照明和草地色差合在一张俯视纹理中，切换光照无需重新生成模型。
+export function lightfield(w){
+ const cv=document.createElement('canvas'),n=1536,width=812,x0=-406,z0=w.data.id==='new'?-663:-486
+ cv.width=cv.height=n
+ let g=cv.getContext('2d',{alpha:false})
+ g.fillStyle='rgb(0,0,96)';g.fillRect(0,0,n,n)
+ g.scale(n/width,n/width);g.translate(-x0,-z0);g.globalCompositeOperation='lighter'
+ function circle(x,z,r,red,green,blue){
+  let grad=g.createRadialGradient(x,z,0,x,z,r),rgb=[red,green,blue].join(',')
+  grad.addColorStop(0,'rgba('+rgb+',1)')
+  grad.addColorStop(.48,'rgba('+rgb+',0.43)')
+  grad.addColorStop(1,'rgba('+rgb+',0)')
+  g.fillStyle=grad;g.fillRect(x-r,z-r,r*2,r*2)
+ }
+ const seed=rng(104)
+ for(let i=0;i<470;i++)circle(x0+seed()*width,z0+seed()*width,12+seed()*51,0,0,Math.floor(27+seed()*45))
+ for(let p of w.plan){
+   if(!p.x||p.layer<4||!p.d||p.d<4||p.w<3)continue
+   g.save();g.translate(...p.x);g.rotate(-p.r)
+   g.lineJoin='round'
+   for(let [u,v] of [[15,16],[9,32],[4.7,49],[2.4,49],[1,32]]){
+    g.lineWidth=u;g.strokeStyle='rgb('+v+','+Math.round(v*.23)+',0)'
+    g.strokeRect(-p.w/2,-p.d/2,p.w,p.d)
+   }
+   g.restore()
+ }
+ for(let [x,z,r] of w.trees)circle(x,z,r*1.77,126,0,0)
+ for(let o of w.obs){
+  let a=Math.max(o.w,o.d)
+  if(a<.7&&o.h>.95)circle(o.x,o.z,Math.max(1.07,3.28*a),87,0,0)
+ }
+ for(let [p,size] of w.flares){
+  circle(p[0],p[2],size*1.6,0,190,0)
+  if(size>10)circle(p[0],p[2],41,0,44,0)
+ }
+ for(let p of w.data.points){
+  if(p.id==='main'||p.id==='south'||p.id==='east'||p.id==='clock'||p.id==='sculpt'||p.id==='office'||p.id==='academy')circle(p.x,p.z,17,0,115,0)
+ }
+ const map=new T.CanvasTexture(cv)
+ map.colorSpace=T.NoColorSpace;map.flipY=false;map.anisotropy=2
+ const dark={value:0},rooms=indoor(w)
+ function shade(m){
+  let k=m.userData.key
+  if(!keys.has(k))return
+  let on=m.onBeforeCompile,prev=m.customProgramCacheKey
+  const lawn=k==='grass'||k==='canopy'||k==='hedge',ground=['floor','paving','asphalt','grass','stone','sport','ground'].includes(k),window=k==='glass'||k==='lampglass'
+  m.onBeforeCompile=function(shader,r){
+    on.call(this,shader,r)
+    shader.uniforms.lightfield={value:map};shader.uniforms.deskMap={value:rooms.texture}
+    shader.uniforms.nightFactor=dark
+    shader.vertexShader='varying vec3 vField;\n'+shader.vertexShader.replace('#include <project_vertex>',[
+     '#include <project_vertex>',
+     'vec4 tmpFI=vec4(transformed,1.);',
+     '#ifdef USE_INSTANCING',
+     'tmpFI=instanceMatrix*tmpFI;',
+     '#endif',
+     'vField=(modelMatrix*tmpFI).xyz;'
+    ].join('\n'))
+    shader.fragmentShader='uniform sampler2D lightfield;uniform sampler2D deskMap;uniform float nightFactor;varying vec3 vField;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',[
+      'vec2 mUv=(vField.xz-vec2('+x0+'.0,'+z0+'.0))/'+width+'.0;',
+      'vec3 bounce=texture2D(lightfield,mUv).rgb;',
+      'float heightFactor=1.-smoothstep(.5,7.,vField.y);',
+      'float groundFactor='+(ground&&!['floor','stone'].includes(k)?'1.0':'heightFactor')+';',
+      'outgoingLight*=1.-0.53*bounce.r*groundFactor;',
+      lawn?'outgoingLight*=mix(vec3(.78,.84,.85),vec3(1.21,1.12,.98),smoothstep(.341,.87,bounce.b));':'',
+      k==='water'?'outgoingLight*=.88+.25*bounce.b;':'',
+      window?'':'outgoingLight+=diffuseColor.rgb*vec3(.67,.401,.164)*nightFactor*bounce.g*(.2+.8*groundFactor);',
+      lawn||['water','sport','asphalt','ground','paving','bark','pebble'].includes(k)?'':rooms.terms,
+      '#include <opaque_fragment>'
+    ].join('\n'))
+  }
+  m.customProgramCacheKey=()=>prev()+'_field'
+ }
+ return {shade,map,dark,rooms}
+}

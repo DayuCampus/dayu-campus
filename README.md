@@ -2,6 +2,10 @@
 
 这是一个由校友记忆和公开影像共同完善的非官方校园复原项目。
 
+**[打开 3D 漫游 · 手机和电脑通用](https://jelsonwang.github.io/dayu-campus/scene.html)**
+
+首次进入选择新校服或老校服，领取一张纪念校牌。手机点「收起校牌」后，左手推摇杆，右手滑动画面。电脑用 WASD，点击步行画面后转动鼠标，按 Esc 释放。点右上角「操作」可切换方式和调节灵敏度。随时按 I 举牌，按 P 保存照片。照片和校牌在本机处理，清除本地数据会丢失。
+
 [打开手机标注页](https://jelsonwang.github.io/dayu-campus/rooms.html) · [老校区教学楼正面图](docs/print/facades.png) · [主路南侧正面图](docs/print/labs.png) · [食堂和宿舍](docs/print/living.png) · [老校区逐楼打印版](docs/print/old.pdf) · [双校区打印版](docs/print/campuses.pdf)
 
 [新校区直接填写](https://jelsonwang.github.io/dayu-campus/new-rooms.html) · [萤竹楼和丽泽南楼](docs/print/new-a.png) · [丽泽北楼和梅国楼](docs/print/new-b.png) · [广场三栋楼](docs/print/new-front.png) · [道源书院、食堂和地标](docs/print/new-public.png) · [生活区前四排](docs/print/new-life1.png) · [生活区后三排](docs/print/new-life2.png) · [新校区 19 页](docs/print/new.pdf)
@@ -24,6 +28,6 @@
 
 ## 本地构建
 
-安装 Node.js 和 Chrome，在 `source` 下执行 `npm ci`、`npm run rooms`、`npm run test:rooms`。使用 Edge 时设置环境变量 `BROWSER_CHANNEL=msedge`。生成的网页、简图和表格在 `outputs` 内。
+安装 Node.js 和 Chrome，在 `source` 下执行 `npm ci`、`npm run build`、`npm run rooms`、`npm run test:rooms`。使用 Edge 时设置环境变量 `BROWSER_CHANNEL=msedge`。生成的网页、简图和表格在 `outputs` 内。
 
 代码采用 [MIT](LICENSE)，项目作者原创的模型和图像采用 [CC BY 4.0](LICENSE-ASSETS.md)。

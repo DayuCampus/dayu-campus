@@ -1,0 +1,182 @@
+import {W,at,box,cyl,beam,ell,item,loc,sign,face,block,shadow,wall} from './world.js'
+import {PI,TAU} from './data.js'
+import {glass,arch} from './architecture.js'
+const white='#f1f0e9',edge='#c1bdb6',mid='#847f77',iron='#576561'
+export function cooling(x,y,z,a=0){
+ at(x,z,a,()=>{
+  box(0,y,0,.941,.658,.359,'#e3e1d9')
+  item('cyl14_1','flat','#485252',loc(-.131,y,.183),[.262,.018,.262],0,[W.s,0,W.c])
+  for(let k=-2;k<=2;k++)box(-.131+k*.09,y,.204,.014,.472,.014,'#aeb6ae')
+  box(.322,y+.189,.191,.16,.046,.022,'#8a3832')
+  box(.326,y-.069,.19,.15,.281,.012,'#cbc9bc')
+  for(let j of [-1,1])box(j*.317,y-.375,-.012,.075,.084,.539,mid)
+  beam([.39,y-.14,-.129],[.617,y-.275,-.179],.027,'#ece4d4')
+ })
+}
+function upperWindow(x,y,z,w,h=1.953,back=false){
+ let r=w/2
+ at(x,z,back?PI:0,()=>{
+  box(0,y-.191,0,w,h-.37,.097,'#aac3ce','glass')
+  for(let i=0;i<14;i++){
+   let a=i*PI/14,b=a+PI/14
+   face([[0,y+.421,.046],[Math.cos(a)*r,y+.421+Math.sin(a)*.982,.046],[Math.cos(b)*r,y+.421+Math.sin(b)*.982,.046]],'#5f727d')
+   beam([Math.cos(a)*r,y+.421+Math.sin(a)*.982,.071],[Math.cos(b)*r,y+.421+Math.sin(b)*.982,.071],.04,mid,'metal',6)
+  }
+  for(let j of [-1,1])box(j*r,y-.34,.08,.068,1.66,.051,iron)
+  box(0,y+.421,.082,w,.065,.061,iron)
+  box(0,y-.226,.082,w,.056,.067,iron)
+  box(0,y+.099,.082,.064,2.568,.066,iron)
+  for(let j of [-1,1])box(j*r*.52,y-.33,.084,.054,1.514,.061,iron)
+ })
+}
+export function guangRear(b){
+ const z=b.N-.25
+ for(let r of b.slots){
+  let n=r.index===0||r.index===4?4:3
+  for(let f=0;f<b.n;f++)for(let j=0;j<n;j++){
+   let x=r.l+(j+.5)*r.w/n
+   // 由球场往南看，画面左侧是东端。毕业短片 00′19″ 至 00′21″ 可分辨各排外机的间隔。
+   let eastIndex=[13,10,7,4,0][r.index]+n-1-j
+   const occupied=f?[0,1,3,4,6,7,9,10,12,13,15,16]:[0,1,4,6,7,9,10,12,13,15,16]
+   if(occupied.includes(eastIndex))cooling(x+(j%2?.092:-.075),b.y(f)+(f?.494:.537),z-.081,PI)
+  }
+  for(let i=0;i<=n;i++){
+   if(i!==0&&i!==n&&n!==4)continue
+   if(n===4&&(i===1||i===3))continue
+   let u=r.l+i*r.w/n
+   box(u,b.y(2.5),z+.139,.205,b.n*b.H-.012,.188,white)
+   if(i!==0&&i<n){
+    cyl(u+.05,b.y(2.5),z-.008,.056,b.n*b.H-.355,'#aeb2ad','metal',.056,8)
+    for(let f=0;f<b.n;f++)cyl(u+.05,b.y(f)+1.422,z-.008,.078,.076,mid,'metal',.078,8)
+   }
+  }
+ }
+ for(let s of b.stairs){
+  box(s.x,b.y(2.5),z-.066,3.587,b.n*b.H-.088,.649,white,'cream')
+  for(let f=0;f<4;f++)glass(s.x,b.y(f+.5)+1.587,z-.407,2.013,1.893,PI)
+  for(let dx of [-1,1]){
+   box(s.x+dx*1.613,b.y(2.49),z-.447,.214,b.n*b.H-.186,.222,edge)
+   cyl(s.x+dx*1.931,b.y(2.49),z-.299,.068,b.n*b.H-.136,mid,'metal',.068,8)
+  }
+  box(s.x,1.317,z-.431,2.76,2.519,.123,'#475655','glass')
+  for(let dx of [-1,0,1])box(s.x+dx*1.362,1.32,z-.514,.075,2.59,.077,iron)
+  // 北门的半圆雨棚只向球场一侧悬挑，楼梯平台一侧没有穿墙的圆盘。
+  for(let j=0;j<16;j++){
+   let a=j*PI/16,b=(j+1)*PI/16
+   const pt=(u,y,r)=>[s.x+r*Math.cos(u),y,z-.421-r*Math.sin(u)]
+   for(let [y,h,r,c] of [[2.68,.333,1.841,edge],[3.01,.131,1.905,white]]){
+    face([pt(a,y,r),pt(b,y,r),pt(b,y+h,r),pt(a,y+h,r)],c)
+    for(let h0 of [y,y+h])face([pt(0,h0,0),pt(a,h0,r),pt(b,h0,r)],c)
+   }
+  }
+ }
+}
+export function liDetails(b){
+ let x=b.x,z=b.F,y=b.y(4)
+ for(let j=-2;j<=2;j++){
+  let u=x+j*3.374
+  box(u,y+1.782,z+.183,3.385,3.775,.324,white,'cream')
+  upperWindow(u,y+1.967,z+.367,2.113)
+  if(Math.abs(j)===2){
+   box(u,y-1.903,z+.178,3.383,3.746,.322,white,'cream')
+   upperWindow(u,y-1.805,z+.369,2.107)
+   box(u,y+4.535,z-1.37,3.031,1.673,2.968,white,'cream')
+   box(u,y+5.424,z-1.37,3.182,.105,3.096,mid)
+  }
+ }
+ for(let s of [-1,1]){
+  for(let f=1;f<4;f++){
+   let u=x+s*5.753,n=b.N-1.154
+   box(u,b.y(f)+1.937,n,2.332,2.28,.054,'#7c92b0','glass')
+   for(let j of [-1,0,1])box(u+1.166*j,b.y(f)+1.937,n-.043,.077,2.363,.077,white)
+   box(u,b.y(f)+2.487,n-.044,2.341,.082,.087,white)
+   for(let j of [-1,1]){
+    let dx=u+j*1.44
+    box(dx,b.y(f)+1.926,n+.263,.862,2.255,.133,'#7c95b5','glass',j*.82)
+    box(dx,b.y(f)+.477,n+.269,.91,1.02,.174,white,'cream',j*.82)
+    box(dx,b.y(f)+3.383,n+.261,.91,.712,.178,white,'cream',j*.82)
+   }
+  }
+  let a=x+s*1.932
+  box(a,1.027,b.front+.375,.38,1.75,.445,'#777773')
+  box(a,1.058,b.N-.097,.54,1.87,.296,'#7e7b78')
+  sign(s<0?'江西省大余中学':'大余中学',a,2.02,b.N-.254,.397,1.815,'#463834','#e3dbbf',PI,'kai',true)
+  for(let j=0;j<6;j++)box(x+s*(4.46+j*.29),1.734,b.N-1.003,.028,1.176,.074,'#4e5c5f')
+  box(x+s*5.182,1.741,b.N-1,1.753,1.234,.027,'#627779','glass')
+  box(x+s*5.664,.709,b.N-.186,3.329,1.399,1.631,'#777674')
+  box(x+s*2.698,1.848,z+.383,.57,.745,.064,s===1?'#467d83':'#335579')
+  for(let j=0;j<4;j++)box(x+s*2.698,2.058-j*.127,z+.428,.418,.017,.013,'#d9d9c8')
+ }
+ cooling(x+2.396,4.722,b.N-.394,PI)
+ cooling(x+4.994,4.359,z+.811)
+ beam([x+5.634,4.368,z+.897],[x+5.634,.198,z+.897],.058,edge)
+ box(x+4.928,3.764,z+.212,2.686,.148,1.713,mid,'metal')
+ for(let [p,t] of [[z+.348,2.847],[b.N-.332,3.006]]){
+  ell(x,t,p,.215,.273,.21,'#cb2e21','flat','ball')
+  cyl(x,t-.349,p,.025,.201,'#de8042')
+ }
+}
+function westWall(b){
+ const x=b.left,z=b.F,N=b.N,F=b.front
+ let alabaster='#f0efea',dark='#5e666a',glaze='#97b0b7',metal='#828c90'
+ const h=b.H*b.n
+ box(x-.13,b.y(0)+h/2,(N+F)/2,.049,h,F-N,alabaster,'cream')
+ box(x-.165,.721,(N+F)/2,.061,1.097,F-N,'#696968')
+ cyl(x-.266,h*.5,N+.135,.073,h+.297,'#bdbdb2','metal',.074,9)
+ for(let f=0;f<b.n;f++){
+  let y=b.y(f)
+  for(let [p,wide,t,mid,n,k] of [[F-2.229,3.127,.55,2.453,4,1],[N+2.013,1.14,1.713,1.839,4,6]]){
+   at(x-.187,p,-PI/2,()=>{
+    box(0,y+mid,.034,wide+.149,t+.145,.073,dark)
+    box(0,y+mid,.082,wide,t,.033,k>1?'#abc3bf':glaze,k>1?'flat':'glass')
+    for(let i=0;i<=n;i++)box(-wide*.5+i*wide/n,y+mid,.105,.032,t,.036,k>1?'#dedfdb':metal)
+    for(let i=0;i<=k;i++)box(0,y+mid-t*.5+i*t/k,.104,wide,.034,.033,k>1?'#e5ebe8':metal)
+    box(0,y+mid-t/2-.104,.048,wide+.297,.087,.342,'#cfcec6','stone')
+   })
+  }
+  box(x-.161,y-.079,(N+F)/2,.067,.126,F-N,'#dbdcd5')
+  box(x-.151,y+.646,F-.058,.099,1.286,.192,'#b9b9b4')
+  if(!f)continue
+  box(x-.22,y-.097,b.hall,.721,.201,z-F+.461,alabaster,'cream')
+  box(x-.041,y+1.083,b.hall,.361,.091,z-F+.216,'#cbcbc5')
+  if(f===b.n-1){
+   for(let i=0;i<4;i++)box(x-.051,y+2.393,F+.34+.596*i,.464,2.761,.106,alabaster,'cream')
+  }
+ }
+ for(let v of [N,F,z]){
+  box(x,b.y(0)+h/2,v,.461,h,.397,alabaster,'cream')
+  box(x,.706,v,.493,1.12,.412,'#62645f')
+ }
+ box(x-.154,b.y(b.n)+.148,b.z,.478,.445,b.d+.426,'#f5f3eb','cream')
+}
+export function yingDetail(b){
+ westWall(b)
+ const x=b.x,z=b.F
+ for(let k of [-1,0,1]){
+  let u=x+k*5.26
+  box(u,b.y(2)+.632,z+.367,1.448,1.488,.155,white)
+  sign('萤竹楼'[k+1],u,b.y(2)+.645,z+.469,1.226,1.237,'#923e3f')
+ }
+ for(let j of [-1,1])for(let k of [-1,1]){
+   let u=x+j*2.149+k*1.196
+   box(u,1.52,z+.03,.098,2.819,.152,iron)
+   box(u,1.535,z-.422,.067,2.653,.898,iron)
+   box(u,1.54,z-.41,.089,2.458,.789,'#c8e0dd','glass')
+   box(u-.097*k,1.313,z-.706,.063,.626,.083,white,'metal')
+   block(u,z-.422,.113,.918,2.8)
+ }
+ box(x+4.469,2.038,z+.235,.872,2.185,.06,'#868a84','metal')
+ for(let [t,y] of [['大余',2.617],['中学',2.199],['阅览室',1.346]])sign(t,x+4.469,y,z+.277,.811,.421,'#fdf7ef','',0,'kai')
+ for(let k of [-1,1]){
+  for(let f=1;f<5;f++){
+    const v=b.y(f)
+    for(let i=0;i<5;i++){
+     const a=x+k*(3.841+i*6.674)
+     let t=(i+f)%3===1?.48:0
+     box(a,v+1.132,z+.496,3.69-t,.176,1.129,white,'cream')
+     box(a,v+1.011,z+.657,3.71-t,.068,.854,'#bcbab6')
+     box(a,v+.945,z+.241,3.675-t,.118,.462,'#d4d4cc')
+    }
+  }
+ }
+}

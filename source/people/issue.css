@@ -1,0 +1,128 @@
+#issue{outline:0;max-width:none;max-height:calc(100dvh - 32px);width:min(880px,calc(100vw - 32px));border:none;background:#fffdf7;overflow:auto;border-radius:22px}
+#issue::backdrop{background:linear-gradient(90deg,#062d29ba,#14373185);backdrop-filter:blur(4px)}
+#idDesk{display:grid;grid-template-columns:41% minmax(0,1fr);min-height:min(605px,90dvh)}
+#stageBox{display:flex;position:relative;background:radial-gradient(ellipse at 50% 54%,#f7f8e8 10%,#d0e7d8 72%,#bcdac9 105%);flex-direction:column;align-items:center;justify-content:space-between;padding:24px 0 23px;overflow:hidden;isolation:isolate}
+#stageBox:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background-image:linear-gradient(#25654c0c 1px,transparent 1px),linear-gradient(90deg,#25654c0c 1px,transparent 1px);background-size:24px 24px}
+#studioTop{display:flex;gap:9px;align-items:center;position:relative;width:100%;padding:0 25px}
+#studioTop svg{width:37px;height:37px}
+#studioTop b{font:800 23px var(--song);letter-spacing:.09em}
+#studioTop span{color:#46665b;font-size:13px;letter-spacing:.2em;border-left:1px solid #264e4629;padding-left:12px}
+#stageMount{position:relative;display:flex;flex:auto;width:100%;align-items:center;justify-content:center;min-height:386px}
+#personView{cursor:ew-resize;width:100%;height:100%;inset:0;position:absolute;object-fit:contain;touch-action:none;filter:drop-shadow(3px 8px 4px #103d3221)}
+#stageMount:has(#passView[hidden]):before{content:"";position:absolute;bottom:3%;height:3%;width:38%;background:radial-gradient(ellipse,#16392b45,transparent 71%);border-radius:50%}
+#passView{width:76%;height:auto;max-height:92%;object-fit:contain;position:absolute;filter:drop-shadow(5px 13px 12px #0e301f3d);transform:rotate(3deg)}
+#turnHint{font-size:12px;color:#3a6156;letter-spacing:.08em}
+#makeID{padding:36px 40px 31px;display:flex;flex-direction:column;min-width:0}
+#steps{display:flex;gap:21px;font-size:12px;color:#72807c}
+#steps .sel{color:#af4a2e;font-weight:800;position:relative}
+#steps .sel:after{content:'';position:absolute;bottom:-7px;height:2px;background:#bd603999;left:0;right:0}
+#idTitle{margin:26px 0 24px;font:800 clamp(24px,3vw,32px)/1.24 var(--song);letter-spacing:.03em}
+#appearance,#information,#checkPass{display:grid;gap:18px;flex:auto;align-content:start}
+#issue b,.idField,#crop label{font-weight:600}
+#makeID button,#makeID select,#makeID input{font:500 14px var(--ui)}
+#makeID button{background:#f0f1ea;padding:11px 12px;gap:6px;color:#234c42;min-height:40px}
+#makeID :is(select,input:not([type=range])){border:1px solid #b6c9be;color:#183d35;border-radius:10px;background:#fffefa;width:100%;height:42px;padding:4px 10px;min-width:0}
+#makeID input[type=range]{width:100%;padding:0;margin:0;accent-color:#136457;cursor:pointer}
+#makeID select{cursor:pointer}
+#makeID button[aria-pressed=true]{box-shadow:inset 0 0 0 1.45px #216958;background:#e4f1e6;color:#104b40;font-weight:650}
+#makeID button.primary{background:var(--green);color:white;box-shadow:none;font-size:15px;font-weight:700}
+#makeID button:hover{filter:brightness(.965)}
+#makeID .idGroup{display:grid;grid-template-columns:50px 1fr;align-items:center;gap:7px 8px}
+#makeID .idGroup>div,.idPair,#buildWrap,#confirmBar,#crop{display:flex;align-items:center;gap:8px}
+#makeID .idField{display:grid;gap:7px;min-width:0}
+#makeID #buildWrap small{color:var(--dim);font-size:12px;white-space:nowrap}
+#makeID .idGroup>div>button,.idPair>*{min-width:0;flex:1}
+#makeID .infoFields .idField:first-child{flex:1.4}
+#makeID .infoFields .idField:last-child{flex:.96}
+#makeID .infoFields input{font-size:16px}
+#makeID .affix{position:relative}
+#makeID .affix input{padding-right:22px}
+#makeID .affix span{position:absolute;right:9px;top:11px;font-size:14px;font-weight:400;color:var(--dim)}
+#makeID #warmSet{grid-column:2}
+#makeID #warmSet button{font-size:13px;min-height:32px;padding:7px 2px}
+#makeID .swatch button{background:transparent;padding:7px 1px;flex-direction:column;gap:4px;font-size:12px}
+#makeID .swatch i{width:23px;height:23px;display:block;border-radius:50%;background:var(--paint);box-shadow:inset 0 0 0 1px #25291a18}
+#makeID .swatch button[aria-pressed=true]{background:#eef4ec}
+#crop{display:grid;gap:4px;margin-top:-7px}
+#makeID #crop button{font-size:12px;background:transparent;min-height:25px;padding:3px}
+#crop label{font-size:12px}
+#makeID #crop input{display:block;margin-top:6px}
+#makeID #forget{color:#a2482f}
+#readBack{display:grid;border-radius:14px;background:#f0f3eb;padding:9px 18px}
+#readBack div{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:11px 0}
+#readBack div+div{border-top:1px solid #cee0d4}
+#readBack span{color:#567065;font-size:13px}
+#readBack strong{font-size:16px}
+#checkPass{gap:10px}
+#checkPass p,#privatenote,#idError{font-size:13px;line-height:1.68;margin:0;color:#566e64}
+#checkPass p:first-of-type{color:#984129;font-weight:650}
+#privatenote{margin:13px 0 9px}
+#makeID #idError{color:#af4123;font-weight:650;margin-bottom:7px}
+#confirmBar{margin-top:auto;gap:11px}
+#confirmBar button{padding:10px 21px;min-height:47px}
+#idNext{flex:1}
+#idBtn,#friendsBtn{height:39px;gap:6px;padding:0 14px;border-radius:28px;color:var(--green);font-size:13px}
+#idBtn svg,#friendsBtn svg{width:19px;height:19px}
+#holding{position:fixed;display:flex;gap:4px;align-items:center;top:var(--top);right:var(--right);padding:4px;z-index:5;border-radius:24px}
+#holding button{height:39px;padding:0 15px;font-size:14px;border-radius:21px}
+#holding .primary{padding-inline:20px}
+#holding .icon{width:39px;padding:0}
+#holding button:hover{background-color:#1568591c}
+#holding .primary:hover{background:#174d40}
+.holding #ui>:not(#stick):not(#toast),.holding #pins{visibility:hidden}
+.holding #mini,.holding #showui{display:none!important}
+.holding #stick{opacity:.42}
+.holding #toast{z-index:6}
+.no3d #idBtn,.no3d #friendsBtn{display:none}
+@media(max-width:1160px),(max-height:660px){#moments :is(#idBtn,#friendsBtn,#openViews,#festival){padding:0;width:38px;height:38px}#moments button span{display:none}}
+@media(max-width:780px){#makeID{padding:25px 21px}#idDesk{grid-template-columns:36% minmax(0,1fr)}#studioTop{padding:0 17px}#studioTop span{display:none}}
+@media(max-width:660px) and (orientation:portrait){
+ #issue{border-radius:16px;width:calc(100vw - 22px);max-height:calc(100dvh - 22px)}
+ #idDesk{display:flex;flex-direction:column}
+ #stageBox{padding:7px;min-height:180px;height:clamp(180px,32dvh,340px);overflow:hidden}
+ #studioTop{position:absolute;top:16px;left:12px;gap:5px;padding:0}
+ #studioTop svg{height:24px;width:24px}
+ #studioTop b{font-size:16px}
+ #stageMount{min-height:0}
+ #passView{max-height:95%;width:68%;transform:rotate(2deg)}
+ #turnHint{font-size:11px;letter-spacing:0}
+ #showPass{display:none}
+ #makeID{padding:18px 17px 17px}
+ #appearance,#information{gap:13px}
+ #idTitle{margin:18px 0 15px;font-size:23px}
+ #makeID .idGroup{grid-template-columns:37px minmax(0,1fr);gap:6px}
+ #makeID button{padding:9px 6px;font-size:13px;min-height:37px}
+ #makeID #kitSet button{font-size:12px}
+ #makeID .swatch i{height:19px;width:19px}
+ #privatenote{font-size:12px;margin:11px 0 3px}
+ #makeID .idField{gap:5px}
+ #issue[data-page="2"] #stageBox{height:clamp(210px,39dvh,410px)}
+ #idDesk:has(#crop:not([hidden])) #stageBox{position:sticky;top:0;z-index:2;height:200px}
+ #confirmBar button{min-height:43px}
+ #makeID :is(input,select){font-size:16px}
+ #readBack div{padding:8px 0}
+ #readBack strong{font-size:14px}
+ #checkPass p,#privatenote{line-height:1.52}
+}
+@media(max-height:610px) and (orientation:landscape){
+ #idDesk{grid-template-columns:34% minmax(0,1fr)}
+ #stageBox{height:calc(100dvh - 32px);position:sticky;top:0;padding:12px 0}
+ #stageMount{min-height:0}
+ #studioTop b{font-size:17px}
+ #studioTop svg{width:28px;height:28px}
+ #stageBox #turnHint{font-size:10px}
+ #makeID{padding:16px 15px}
+ #idTitle{font-size:22px;margin:18px 0}
+ #makeID .idGroup{grid-template-columns:35px minmax(0,1fr)}
+ #makeID #kitSet button{font-size:12px}
+}
+@media(max-width:380px){#makeID{padding:16px 11px}#makeID #kitSet button{font-size:11px;padding-inline:1px}#makeID .idGroup>div{gap:4px}#studioTop b{font-size:14px}#makeID .infoFields input{padding-inline:5px}#makeID .infoFields .affix input{padding-right:19px}}
+@media(max-width:715px),(max-height:540px){
+ #holding{left:50%;right:auto;transform:translateX(-50%)}
+ #holding button,#holding button.primary{height:37px;font-size:13px;padding:0 12px}
+ #moments :is(#idBtn,#friendsBtn,#openViews,#festival){width:35px;height:35px}
+}
+
+.holding:not(.rightHand) #stick{left:auto;right:var(--right);bottom:var(--bottom)}
+.holding #stick{bottom:var(--bottom)}
+#faceClose{border:1px solid #43735b47;background:#ffffff68;padding:6px 10px;font-weight:650}

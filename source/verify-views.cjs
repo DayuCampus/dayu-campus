@@ -1,0 +1,119 @@
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
+const {pathToFileURL}=require('node:url'),{chromium}=require('playwright-core')
+const file=path.resolve(process.env.CAMPUS_HTML||'../outputs/大余中学·双校区漫游3.0.html')
+const root=pathToFileURL(file).href
+fs.mkdirSync('test-images',{recursive:true})
+async function check(){
+ const browser=await chromium.launch({headless:true,channel:process.env.BROWSER_CHANNEL||'chrome'})
+ const problems=[]
+ function log(p){
+  p.on('pageerror',e=>problems.push(e.message))
+  p.on('console',m=>{if(m.type()==='error')problems.push(m.text().slice(0,310))})
+  p.on('request',r=>{if(/^https?:/.test(r.url()))problems.push(r.url())})
+  p.setDefaultTimeout(35000)
+ }
+ const wait=p=>p.waitForSelector('#loading[hidden]',{state:'attached',timeout:50000})
+ try{
+ let p=await browser.newPage({offline:true,viewport:{width:1280,height:780},deviceScaleFactor:1})
+ log(p)
+ const c=s=>p.click('#'+s),menu=s=>p.locator(s).click(), text=s=>p.innerText('#'+s), key=k=>p.keyboard.press(k)
+ const shot=async id=>{await p.waitForTimeout(358);await p.screenshot({path:'test-images/view_'+id+'.jpg',quality:91})}
+ await require('./people/fixture.cjs')(p)
+ await p.goto(root+'#old/view/north');await wait(p)
+ assert.equal(await p.getAttribute('#old','aria-pressed'),'true')
+ await p.waitForFunction(()=>document.querySelector('#miniName').textContent==='光华楼 · 球场上空')
+ await shot('north')
+ await key('j');await shot('gallery')
+ let count=0
+ for(let site of ['old','new']){
+  let expected=site==='old'?27:11
+  if(site==='new') await c('viewNew')
+  let ids=await p.locator('[data-view]').evaluateAll(bs=>bs.map(b=>b.dataset.view))
+  assert.equal(ids.length,expected)
+  await p.waitForFunction(()=>Array.from(document.querySelectorAll('#thumbnails img')).every(i=>i.naturalWidth>=250))
+  assert.equal(await p.locator('#thumbnails img').count(),expected)
+  assert.equal(await p.locator('#thumbnails a[href^="https:"]').count(),expected)
+  for(let id of ids){
+    await menu('[data-view="'+id+'"]')
+    await wait(p)
+    await p.waitForTimeout(284)
+    assert.equal(await p.getAttribute('#'+site,'aria-pressed'),'true')
+    assert(!await p.locator('body').evaluate(e=>e.classList.contains('no3d')))
+    if(id==='arcade'){
+      assert.equal(await p.getAttribute('#festival','aria-pressed'),'true')
+      await key('c');assert.equal(await p.getAttribute('#festival','aria-pressed'),'false')
+      await c('festival')
+      await shot('anniversary')
+    }
+    if(id==='lesson'){
+     assert((await text('locationText')).includes('303'))
+     await key('e')
+     await p.waitForFunction(()=>document.querySelector('#sit').textContent==='起身')
+     await shot('sit')
+     await p.keyboard.down('a');await p.waitForTimeout(243);await p.keyboard.up('a')
+     await p.waitForFunction(()=>document.querySelector('#sit').textContent==='坐下')
+     await c('sit');await key('Escape')
+     await p.waitForFunction(()=>document.querySelector('#sit').textContent==='坐下')
+    }
+    if(id==='corridor')assert((await text('locationText')).includes('走廊'))
+    if(id==='stage')await shot('rostrum')
+    await c('openViews')
+    count++
+  }
+ }
+ console.log('PASS',count,'offline viewpoints and switch')
+ await c('closeHelp')
+ await p.goto(root+'#new/eclass/2/1')
+ await p.waitForFunction(()=>document.querySelector('#locationText').textContent.includes('201'))
+ await wait(p)
+ const toNorth=async()=>{
+   await c('floors');await menu('[data-block="eclassN"]');await menu('[data-level="2"]');await menu('[data-unit="201"]')
+   await c('walkHere')
+   await p.waitForSelector('#travel',{state:'visible'})
+ }
+ await toNorth()
+ await c('speed');await c('speed')
+ await p.waitForFunction(()=>document.querySelector('#locationText').textContent.includes('二层连廊'),null,{timeout:44000})
+ await p.waitForTimeout(1958);await key('Escape')
+ assert((await text('locationText')).includes('连廊'))
+ await shot('bridge')
+ await toNorth()
+ await p.waitForSelector('#travel[hidden]',{state:'attached',timeout:80000})
+ assert.equal(await text('locationText'),'丽泽楼北楼 · 二层 · 201')
+ console.log('PASS cross the bridge, stop and choose a classroom again')
+ await p.close()
+ let m=await browser.newPage({offline:true,viewport:{width:375,height:800},deviceScaleFactor:1,hasTouch:true,isMobile:true})
+ log(m)
+ const tap=id=>m.tap('#'+id)
+ await require('./people/fixture.cjs')(m)
+ await m.goto(root+'#old/view/lesson');await wait(m)
+ await tap('sit');await m.waitForFunction(()=>document.querySelector('#sit').textContent==='起身')
+ await m.screenshot({path:'test-images/phone_seat.jpg',quality:86})
+ await tap('sit');await m.waitForFunction(()=>document.querySelector('#sit').textContent==='坐下')
+ await tap('openViews')
+ for(let [width,height] of [[320,710],[393,835],[694,376],[812,375],[910,685]]){
+   await m.setViewportSize({width,height})
+   await m.waitForTimeout(205)
+   let q=await m.evaluate(()=>Array.from(document.querySelectorAll('#about,#views,#thumbnails,#pages')).map(x=>[x.id,x.scrollWidth-x.clientWidth,x.getBoundingClientRect().width,innerWidth]))
+   assert(!q.some(([,a,b,c])=>a>1||b>c),JSON.stringify(q))
+   if(width===393||width===694)await m.screenshot({path:'test-images/gallery_'+width+'.jpg',quality:90})
+ }
+ await m.setViewportSize({width:375,height:812})
+ await tap('viewNew');await m.tap('[data-view="tent"]')
+ await m.waitForFunction(()=>document.querySelector('#new').getAttribute('aria-pressed')==='true')
+ await wait(m)
+ await tap('floors')
+ await m.tap('[data-block="emeiN"]');await m.tap('[data-level="5"]');await m.tap('[data-unit="505"]')
+ await m.screenshot({path:'test-images/new_selection.jpg',quality:89})
+ await tap('visitNow');await m.waitForTimeout(749)
+ assert.equal(await m.innerText('#locationText'),'梅国楼北楼 · 五层 · 505')
+ await tap('sit')
+ await m.waitForFunction(()=>document.querySelector('#sit').textContent==='起身')
+ await tap('sit')
+ console.log('PASS phone gallery, seating and north building')
+ await m.close()
+ assert.deepEqual(problems,[])
+ console.log('PASS no unexpected requests, JS or shader errors')
+ }finally{await browser.close()}
+}
+check().catch(e=>{console.error(e);process.exitCode=1})

@@ -1,0 +1,239 @@
+import * as T from 'three'
+import {rng,PI,TAU,clamp} from './data.js'
+const cache=new Map()
+export function paper(w,h,paint,tile=false) {
+ let cv=document.createElement('canvas');cv.width=w;cv.height=h
+ let ctx=cv.getContext('2d');paint(ctx,w,h)
+ let map=new T.CanvasTexture(cv);map.colorSpace=T.SRGBColorSpace
+ if(tile)map.wrapS=map.wrapT=T.RepeatWrapping
+ map.anisotropy=4
+ return map
+}
+export function tile(key) {
+ if(cache.has(key))return cache.get(key)
+ let seed=rng(8311),rnd=(a,b)=>a+(b-a)*seed(),pick=a=>a[Math.floor(a.length*seed())]
+ const shape=key==='radial'||key==='halo'||key==='leaves'||key==='hedge'
+ const size=key==='radial'||key==='halo'?128:key==='glass'||key==='lampglass'?256:512
+ let tex=paper(size,size,(g,N,H)=>{
+ const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)}
+ const mono=x=>'rgb('+[x,x,x].join(',')+')'
+ const circ=(x,z,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,z,r,0,TAU);g.fill()}
+ const ln=(x,y,u,v,w,c)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke()}
+ function grain(amt,groove=0) {
+  let img=g.getImageData(0,0,N,H),d=img.data
+  for(let i=0;i<d.length;i+=4) {let v=(seed()+seed()-1)*amt;if(groove&&seed()<groove)v-=rnd(22,87)
+   d[i]+=v;d[i+1]+=v;d[i+2]+=v
+  }
+  g.putImageData(img,0,0)
+ }
+ if(key==='radial'||key==='halo'){
+  let gr=g.createRadialGradient(N/2,H/2,0,N/2,H/2,N/2),halo=key==='halo'
+  for(let i=0;i<=32;i++){let t=i/32
+   gr.addColorStop(t,'rgba(255,255,255,'+(halo?Math.pow(1-t,3.6):Math.min(.87,(1-t*t)**2.1))+')')}
+  rect(0,0,N,N,gr);return
+ }
+ if(key==='leaves'||key==='hedge'){
+  if(key==='hedge')rect(0,0,N,N,'#999')
+  function branch(x,y,a,s,d){
+   let u=x+Math.cos(a)*s,v=y+Math.sin(a)*s
+   ln(x,y,u,v,1+d,'#776f5f')
+   for(let i=0;i<8;i++){
+    let t=rnd(.1,1.05),angle=a+(i%2===0?-1:1)*rnd(.5,1.2),l=rnd(12,26)
+    let b=195+rnd(-39,53)
+    g.fillStyle='rgb('+b+','+b+','+(b*.89)+')'
+    g.beginPath();g.ellipse(x+(u-x)*t+Math.cos(angle)*l*.75,y+(v-y)*t+Math.sin(angle)*l*.75,l,rnd(6,13),angle,0,TAU);g.fill()
+   }
+   if(d>0)for(let k=-1;k<=1;k++)branch(u,v,a+k*.7+rnd(-.3,.3),s*rnd(.52,.78),d-1)
+  }
+  if(key==='leaves')for(let k=0;k<13;k++)branch(256,256,k/13*TAU,rnd(65,101),2)
+  else for(let k=0;k<110;k++)branch(rnd(-30,552),rnd(-30,548),rnd(0,TAU),30,1)
+  return
+ }
+ rect(0,0,N,N,'#f7f7f7')
+ if(key==='pebble'){
+  rect(0,0,N,N,'#8b8980')
+  let dot=(x,y,a,b,angle,c)=>{
+    for(let u of [-N,0,N])for(let v of [-N,0,N]){
+      if(x+u< -11||x+u>N+11||y+v< -10||y+v>N+11)continue
+      g.beginPath();g.ellipse(x+u,y+v,a,b,angle,0,TAU);g.fillStyle=c;g.fill()
+    }
+  }
+  for(let j=0;j<48;j++)for(let i=0;i<42;i++){
+    let x=(i+.5*(j%2)+rnd(-.17,.17))*N/42,y=(j+rnd(-.16,.16))*N/48
+    let t=Math.hypot(x-256,y-256),a=rnd(4.56,6.25),b=rnd(2.63,4.94),d=rnd(0,3)
+    let h=pick(['#a6a49c','#cfc8b4','#ebe8dc','#918f86','#817f7b','#e8dcc3','#b8b6ac','#6e6d67'])
+    if(t%136<18||Math.min(i,42-i)<2)h='#e8e6d9'
+    dot(x,y+1,a+.6,b+.64,d,'#68665e');dot(x,y,a,b,d,h);dot(x+.19,y-1.6,a*.54,b*.47,d,'#f9f5ee4f')
+  }
+  grain(22);return
+ }
+ if(key==='board'){
+  rect(0,0,N,N,'#ebebeb')
+  for(let i=0;i<750;i++){
+   let x=rnd(-58,N+32),y=rnd(0,N)
+   ln(x,y,x+rnd(24,129),y+rnd(-33,42),rnd(1,17),pick(['#56565609','#ffffff13','#f9eee80d','#21252407']))
+  }
+  grain(10);return
+ }
+ if(key==='windows'){
+  rect(0,0,N,N,'#f8f8f8')
+  for(let i=0;i<4;i++)for(let j=0;j<4;j++){
+   let x=i*128+19,y=j*128+15
+   rect(x,y,89,76,pick(['#567075','#6c797c','#455860','#5d6767']))
+   rect(x+39,y,4,76,'#ccc')
+   rect(x-4,y+76,97,8,'#999')
+  }
+  return
+ }
+ if(key==='glass'||key==='lampglass'){
+  let gr=g.createLinearGradient(0,0,0,N)
+  ;['#586678','#88a7bd','#abc6d0','#557275','#2a454f','#394b56'].forEach((c,i)=>gr.addColorStop([0,.08,.42,.6,.74,1][i],c))
+  rect(0,0,N,N,gr)
+  for(let i=0;i<32;i++)circ(rnd(0,N),rnd(146,184),rnd(8,46),'rgba(30,57,56,0.24)')
+  for(let i=0;i<24;i++)rect(rnd(0,N),0,rnd(2,14),N,'rgba(255,255,255,.035)')
+  for(let i=0;i<3;i++)ln(i*131-46,246,i*131+64,1,rnd(7,19),'rgba(224,250,255,.11)')
+  rect(0,0,N,10,'#314555');rect(0,0,N,3,'#e6e6e4')
+  for(let i of [0,84,168,252]){rect(i,0,5,N,'#243f4b');rect(i+1,0,1.75,N,'#e7eee9')}
+  rect(0,56,N,5,'#253840');rect(0,55,N,2,'#e0e3dc')
+  rect(0,N-5,N,5,'#243744');rect(0,N-2,N,2,'#bebfbe')
+  grain(4);return
+ }
+ if(['brick','cream','block','paving','floor','slate'].includes(key)){
+  let [w,h,offset,dust,noise]=({brick:[64,22.26,.5,18,13],cream:[32,64,0,7,4],block:[128,64,.5,25,24],paving:[128,128,0,11,13],floor:[128,128,0,8,6],slate:[32,74,0,13,15]})[key]
+  rect(0,0,N,N,key==='brick'?'#ffe8d6':key==='slate'?'#7e7e7e':'#bcbab7')
+  for(let j=0;j*h<N;j++)for(let i=-1;i*w<N;i++){
+   let x=i*w+(j%2)*offset*w,y=j*h,v=rnd(248-dust,251)
+   rect(x+1,y+1,w-1.5,h-1.5,mono(v))
+   rect(x+1,y+1,w-1.5,1,mono(key==='brick'?v*.88:255))
+   if(key==='slate'){
+    rect(x+2,y,4,h,mono(180));rect(x+6,y,4,h,mono(218));rect(x+10,y,2,h,'white')
+    rect(x,y+h-6,w,3,mono(143))
+   }
+  }
+  grain(noise);return
+ }
+ if(key==='wood'||key==='bark'){
+  let bark=key==='bark'
+  for(let k=0;k<460;k++){
+   let x=rnd(-40,544),w=rnd(1,8),y=rnd(-120,455)
+   for(let j=0;j<4;j++){
+    let v=x+rnd(-7,7),h=rnd(35,135)
+    ln(x,y,v,y+h,w,'rgba(86,71,54,'+rnd(.04,bark?.31:.11)+')');x=v;y+=h
+   }
+  }
+  grain(bark?53:8);return
+ }
+ if(key==='grass'||key==='canopy'){
+  let leafy=key==='canopy'
+  for(let i=0;i<700;i++)circ(rnd(-20,530),rnd(-20,530),rnd(3,28),'rgba(103,108,55,.025)')
+  for(let i=0;i<(leafy?20000:49000);i++){
+   let x=rnd(0,512),y=rnd(0,512),v=rnd(leafy?130:172,277)
+   if(leafy) {g.fillStyle=mono(v);g.beginPath();g.ellipse(x,y,rnd(2,6),rnd(1,4),rnd(0,6.28),0,TAU);g.fill()}
+   else ln(x,y,x+rnd(-2,2),y-rnd(1,5),rnd(.3,1.6),mono(v))
+  }
+  grain(leafy?24:31);return
+ }
+ if(key==='tar'){
+  rect(0,0,N,N,'#e1dfde')
+  for(let j=0;j<1270;j++){
+   let x=rnd(-16,528),y=rnd(-16,528)
+   g.beginPath();g.fillStyle=pick(['#fcf8f21d','#3135310d','#564c360b'])
+   g.ellipse(x,y,rnd(5,44),rnd(3,19),rnd(-.12,.12),0,TAU);g.fill()
+  }
+  for(let i=0;i<7;i++)ln(0,N*i/7,N,N*i/7,1.6,'#433c3b2f')
+  for(let i=0;i<9;i++){
+   let x=rnd(8,510),y=rnd(0,500)
+   for(let j=0;j<12;j++){let a=x+rnd(-7,8),b=y+rnd(3,12);ln(x,y,a,b,.77,'#362a1833');x=a;y=b}
+  }
+  grain(28,.032);return
+ }
+ if(key==='worn'){
+  rect(0,0,N,N,'#ecece9')
+  for(let i=0;i<1050;i++){
+    let x=rnd(0,N),y=rnd(0,N),r=rnd(.9,38),c=pick(['#5f614b0c','#f4eee82a','#7e71690d','#484c4910','#a4adac10'])
+    for(let dx of [-N,0,N])for(let dy of [-N,0,N]){
+     if(x+dx>=-r&&x+dx<=N+r&&y+dy>=-r&&y+dy<=N+r)circ(x+dx,y+dy,r,c)
+    }
+  }
+  for(let j=0;j<29;j++){
+    let x=rnd(-50,530),y=rnd(-50,530)
+    for(let i=0;i<110;i++){
+     circ(x+rnd(-41,41),y+rnd(-19,19),rnd(.3,4),pick(['#50443238','#4338292d','#6452532d','#fcf9ee40']))
+     x+=rnd(-2,5);y+=rnd(-2,2)
+    }
+  }
+  for(let i=0;i<33;i++){
+    let x=rnd(0,520),y=rnd(0,520);ln(x,y,x+rnd(-32,28),y+rnd(-27,36),rnd(.2,1.37),'#4c504132')
+  }
+  grain(39,.017);return
+ }
+ if(key==='water'){
+  for(let i=0;i<10000;i++){
+   let x=rnd(-15,520),y=rnd(0,512)
+   ln(x,y,x+rnd(1,28),y+rnd(-2,2),rnd(.5,2.6),mono(rnd(170,267)))
+  }grain(8);return
+ }
+ if(key==='asphalt'||key==='sport'||key==='stone') {
+  for(let i=0;i<955;i++)circ(rnd(-8,522),rnd(-8,522),rnd(1,9),'rgba(99,84,75,.04)')
+  grain(key==='stone'?43:key==='asphalt'?46:18,key==='sport'?.002:.025)
+ }else grain(8)
+ },!shape||key==='hedge')
+ cache.set(key,tex);return tex
+}
+export function makeMat(key,meshFaces=false,outdoor=null) {
+ let metre={pebble:3.34,board:3,brick:2,cream:2.4,block:3.4,paving:3.1,floor:2.5,slate:4.2,bark:2.9,wood:3.4,grass:5.2,canopy:5.2,hedge:2.5,asphalt:6.1,sport:6.8,stone:3.2,water:18,worn:9.82,tar:7.89}[key]
+ let flat=['blade','backboard','veil','flat','trim','metal','unlit','light','paint','ground','line','flag','silk','brass'].includes(key)
+ let opt={side:meshFaces||key==='leaves'?T.DoubleSide:T.FrontSide}
+ if(!flat)opt.map=tile(key)
+ let mat
+ if(key==='unlit')mat=new T.MeshBasicMaterial(opt)
+ else if(['glass','lampglass','metal','water','brass'].includes(key)){
+  mat=new T.MeshPhongMaterial({...opt,specular:new T.Color(key==='brass'?0xecd48b:key==='water'?0x6a8795:0x77878e),shininess:key==='water'?36:45})
+ }else mat=new T.MeshLambertMaterial(opt)
+ mat.vertexColors=true
+ if(key==='veil'){
+   // 走廊窗面只在室外产生浅反射，室内望向操场仍能看到前景。
+   mat.side=T.FrontSide;mat.transparent=true;mat.depthWrite=false;mat.opacity=.56
+   mat.onBeforeCompile=shader=>{
+     shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',[
+      'vec3 eyeDir=normalize(vViewPosition);',
+      'float fr=1.0-abs(dot(normal,eyeDir));',
+      'float reflectTone=0.5+0.5*smoothstep(0.02,0.41,-eyeDir.y+0.04*sin(13.0*eyeDir.x));',
+      'outgoingLight=mix(outgoingLight,vec3(0.18,0.31,0.36)*reflectTone,0.32*fr+0.02);',
+      'diffuseColor.a=opacity+0.27*fr;',
+      '#include <opaque_fragment>'
+     ].join('\n'))
+   }
+ }
+ if(key==='blade'){
+   // 每个叶片绕自身所属的电机轴旋转，扇轴、吊杆和天花板均保持不动。
+   const spin=mat.userData.spin={value:0}
+   mat.onBeforeCompile=shader=>{
+    shader.uniforms.spin=spin
+    shader.vertexShader='uniform float spin;\n'+shader.vertexShader
+    .replace('#include <beginnormal_vertex>',[
+      '#include <beginnormal_vertex>',
+      'mat2 fanR=mat2(cos(spin),sin(spin),-sin(spin),cos(spin));',
+      'objectNormal.xz=fanR*objectNormal.xz;'
+    ].join('\n'))
+    .replace('#include <begin_vertex>',[
+      '#include <begin_vertex>',
+      'vec2 unitScale=vec2(length(instanceMatrix[0].xyz),length(instanceMatrix[2].xyz));',
+      'vec2 offset=vec2(unitScale.x>0.3?0.412:0.167,0.);',
+      'transformed.xz=(fanR*(transformed.xz*unitScale+offset)-offset)/unitScale;'
+    ].join('\n'))
+   }
+ }
+ if(key==='backboard'){mat.transparent=true;mat.opacity=.326;mat.depthWrite=false}
+ if(key==='leaves'){mat.alphaTest=.52;mat.shadowSide=T.DoubleSide}
+ if(key==='line'||key==='paint'){mat.polygonOffset=true;mat.polygonOffsetFactor=-.25;mat.polygonOffsetUnits=-1}
+ if(metre) {
+   if(meshFaces){opt.map.repeat.set(1/metre,1/metre)}
+   else mat.onBeforeCompile=s=>{
+    s.vertexShader=s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\n#ifdef USE_MAP\nvec3 sc=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));vMapUv=uv*(abs(normal.y)>0.7?sc.xz:(abs(normal.x)>0.7?sc.zy:sc.xy))/'+metre.toFixed(2)+';\n#endif')
+   }
+ }
+ mat.customProgramCacheKey=()=>key+'_'+meshFaces
+ mat.userData.key=key;mat.userData.period=metre
+ return mat
+}

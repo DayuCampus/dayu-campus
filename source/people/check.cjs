@@ -1,0 +1,76 @@
+const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs'),{pathToFileURL}=require('node:url')
+const target=pathToFileURL(path.resolve('../outputs/大余中学·双校区漫游3.0.html')).href
+const root='test-images/';fs.mkdirSync(root,{recursive:true})
+async function check(){
+ const b=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome',headless:true})
+ const errors=[]
+ try{
+ for(let w of (process.argv.includes('quick')?[1280]:[1280,390,320,753])){
+  const mobile=w!==1280
+  const context=await b.newContext({offline:true,viewport:{width:w,height:w===320?610:w===753?380:mobile?844:800},deviceScaleFactor:1,hasTouch:mobile,isMobile:mobile})
+  const p=await context.newPage();p.setDefaultTimeout(26000)
+  p.on('pageerror',e=>{errors.push(e.stack);console.error(e.message)})
+  p.on('console',m=>{if(m.type()==='error'||m.text().includes('校牌未载入')){console.log(m.text().slice(0,320));errors.push(m.text().slice(0,300))}})
+  p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push('联网 '+r.url())})
+  p.on('dialog',dlg=>dlg.dismiss())
+  const $=s=>p.locator(s),press=k=>p.keyboard.press(k),click=s=>mobile?$(s).tap():$(s).click()
+  const shot=async n=>{await p.waitForTimeout(260);await p.screenshot({path:root+'card-'+w+'-'+n+'.jpg',quality:94})}
+  const fit=async()=>{const v=await $('#issue').evaluate(e=>e.scrollWidth-e.clientWidth);assert(v<2,'overflow '+w+':'+v)}
+  await p.goto(target+(w===390?'#new/westclass/3/3':w===753?'#old/guang/3/3':''))
+  await $('#issue[open]').waitFor();await fit()
+  await press('Escape');assert(await $('#issue').isVisible())
+  await click('#styleSet button:nth-child(2)')
+  await $('#idGlasses').selectOption('2')
+  await $('#slim').fill('70')
+  await click('#kitSet button:nth-child('+(mobile?1:2)+')')
+  await shot('figure')
+  await click('#idNext');await fit();await click('#idNext')
+  assert((await $('#idError').innerText()).includes('昵称'))
+  await $('[name=nickname]').fill('小满')
+  await $('[name=entry]').fill('2020')
+  await $('[name=group]').fill('16')
+  if(mobile){
+   await click('#boardSet button:nth-child(2)')
+   await click('#shellSet button:nth-child(4)')
+   if(w===390){
+    const png=await p.evaluate(()=>{let cv=document.createElement('canvas');cv.width=530;cv.height=400;let c=cv.getContext('2d');c.fillStyle='#2b7267';c.fillRect(0,0,530,400);c.fillStyle='white';c.font='bold 42px sans-serif';c.fillText('TEST',205,210);return cv.toDataURL().split(',')[1]})
+    await $('#passport').setInputFiles({name:'synthetic.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')})
+    await $('#crop').waitFor();await $('#magnify').fill('127')
+    await $('#horiz').fill('7');await fit()
+   }
+  }
+  await shot('edit');await click('#idNext')
+  await fit();assert((await $('#readBack').textContent()).includes('2020级16班'))
+  await click('#idBack');await click('#idNext');await shot('verify')
+  await click('#idNext')
+  await $('#holding').waitFor()
+  await p.waitForTimeout(1040)
+  await shot('gate')
+  const snap=p.waitForEvent('download');await click('#captureID');const q=await snap
+  assert(q.suggestedFilename().includes('校牌合影'));await q.saveAs(root+'card-photo-'+w+'.png')
+  await click('#changeHand');await click('#enlargeID');await shot('close')
+  if(mobile)await click('#putAway')
+  else await press('i')
+  assert(await $('#holding').isHidden());await shot('walk')
+  if(w===1280||w===390){
+   await p.reload()
+   await $('#idBtn').waitFor();assert(!await $('#issue').isVisible())
+   assert(!await $('#holding').isVisible())
+   const q0=await p.evaluate(()=>new Promise(ok=>{const db=indexedDB.open('dayu-personal');db.onsuccess=()=>{let r=db.result.transaction('saved').objectStore('saved').get('student');r.onsuccess=()=>ok(r.result)}}))
+   assert.equal(q0.year,'2020');assert.equal(q0.look.kit,mobile?0:1);assert.equal(q0.name,'小满')
+   assert.equal(!!q0.photo,mobile);assert.equal(q0.kind,mobile?1:0)
+   await click('#idBtn');await $('#holding').waitFor()
+   await p.waitForTimeout(850);await shot('reloaded')
+   await click('#putAway')
+   if(!mobile){
+    await press('2');await p.waitForSelector('#loading[hidden]',{state:'attached'})
+    await press('i');await $('#holding').waitFor();await press('Escape')
+    assert(await $('#holding').isHidden());assert(!await $('#issue').isVisible())
+   }
+  }
+  console.log('校牌',w,'OK');await context.close()
+ }
+ assert.deepEqual(errors,[])
+ }finally{await b.close()}
+}
+check().catch(e=>{console.error(e.stack);process.exitCode=1})
