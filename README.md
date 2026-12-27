@@ -6,6 +6,10 @@
 
 [定点看景 · 丽泽楼](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#old/view/archway) · [东门石墙](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#old/view/gateway) · [三面旗](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#old/view/flagcourt) · [图书馆前院](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#old/view/southcourt)
 
+[老校区楼距和立面对照](https://jelsonwang.github.io/dayu-campus/atlas.html) · [下载 91 组楼距](https://jelsonwang.github.io/dayu-campus/building-distances.csv)
+
+点选两栋楼，可以对照立面和位置。第一实验楼分西、东两段。最近间距按主体外墙计算，走到门口的路程还要考虑绕行。地图在本地绘制，点“卫星图”或“标准图”后才连接高德。
+
 容易晕 3D 时，可以从「定点看景」进入，在「影像视点」里选位置。默认步行速度较慢，视线高度保持平稳。按空格打开校区平面图，或从「操作」切换移动模式。
 
 [石桌和卵石路](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#old/view/stonebench) · [图书馆小亭](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#old/view/pavilion) · [楼后的单车场](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#old/view/rear) · [第一实验楼](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#old/view/physics) · [沿河食堂与宿舍](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#old/view/riversky)

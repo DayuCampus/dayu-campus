@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#154d42">
+<title>建桂街旧校园 · 楼距和影像对照</title>
+<style>/*SHEET*/</style>
+</head>
+<body><main>
+<header><a class="brand toScene" href="scene.html#old"><img src="__SCHOOL_EMBLEM__" alt=""><span>江西省大余中学<small>建桂街 · 校友复原</small></span></a>
+<nav><a href="#list">逐栋数据</a><a href="#references">估算方法</a><a class="main toScene" href="scene.html#old">回到校园 <span aria-hidden="true">↗</span></a></nav></header>
+<div class="intro"><div><h1>隔着主干道，两栋楼相距多远？</h1><p>点选两栋楼，对照位置、间距和正面。图上方通往操场。</p></div><button id="export">导出楼距表</button></div>
+<section class="focus" id="measure">
+<div class="sheet">
+ <div class="mapHead"><strong>建桂街校区</strong>
+ <div class="mapBar"><button id="fit" title="对准两栋楼">看选中楼</button><button id="whole" title="含操场与河岸">全校</button><button id="reset">复位</button></div></div>
+ <div class="map" id="map">
+  <canvas id="canvas" aria-label="老校区平面图，点楼栋可替换下方选中的楼，拖动画面平移。也可用楼名选单。"></canvas>
+  <div id="compass"><span>北</span><svg viewBox="0 0 20 27" aria-hidden="true"><path d="M10 1 17 15 10 12 3 15Z" fill="#b85535"/><path d="M10 26 3 15 10 12 17 15Z" fill="#225e50"/></svg></div>
+  <div class="zum"><button id="plus" aria-label="放大">＋</button><button id="minus" aria-label="缩小">−</button></div>
+ </div>
+ <div class="footer"><span id="edit"></span><span class="hint">虚线表示推测轮廓</span></div>
+</div>
+<aside aria-label="测量楼距">
+ <div class="slots">
+ <div class="slot"><button data-slot="0" aria-label="从图上选替换的第一栋">甲</button><select id="origin" aria-label="第一栋"></select></div>
+ <div class="slot"><button data-slot="1" aria-label="从图上选替换的第二栋">乙</button><select id="target" aria-label="第二栋"></select></div>
+ </div>
+ <div class="results" aria-live="polite">
+  <div><label>楼体最近间距</label><b id="edge"></b></div>
+  <div><label>中心距</label><b id="centre"></b></div>
+ </div>
+ <p id="note"></p>
+ <div class="presets"><button data-set="BF">丽泽与图书馆</button><button data-set="CD">萤竹与梅国</button><button data-set="AE">光华与二实</button><button data-set="CJ">萤竹与食堂</button></div>
+ <a href="#amap" class="toMap" id="compare">用高德地图对照 <span>↓</span></a>
+</aside>
+</section>
+<div id="facades"></div>
+<section id="amap" class="paper">
+ <div><h2>高德地图对照</h2><p id="locnote"></p></div>
+ <div class="mapActions"><button data-map="satellite" class="main">卫星图</button><button data-map="roadmap">标准图</button><button id="dismiss" hidden>收起地图</button><a href="#" id="newWindow" rel="noopener noreferrer" target="_blank">新窗口打开 ↗</a></div>
+ <div id="mapPane" hidden></div>
+ <p class="tip">点开后联网加载高德地图。图中可能显示现校名“大余中学初中部”。如果卫星图没有显示，可在新窗口查看。楼距计算使用本页的复原轮廓。</p>
+</section>
+<section id="list" class="paper">
+ <div class="sectionHead"><h2>逐栋估算</h2><div><button id="exportPairs">导出楼距表</button> <button id="exportBlocks">导出楼栋表</button></div></div>
+ <p>单位为米。模型高度取层数乘层高。表中屋顶读数来自影像拟合，受屋面边缘、女儿墙和透视影响。点楼名可在图上替换一栋。</p>
+ <div class="scroll" tabindex="0"><table><thead><tr><th>楼栋</th><th>层数</th><th>楼宽</th><th>进深</th><th>层高</th><th>模型高度</th><th>屋顶读数</th><th>查看</th></tr></thead><tbody id="rows"></tbody></table></div>
+ <p class="tip">丽泽楼中部五层，两端四层。第一实验楼分西段和东段。南排宿舍的年代和范围不明确，按推定轮廓表示。</p>
+</section>
+<section id="references" class="paper">
+<h2>这些尺寸是怎么来的</h2>
+<div class="method">
+<div><h3>平面位置</h3><p>以主干道为横轴，结合 <a href="https://livingatlas.arcgis.com/wayback/" target="_blank" rel="noopener">Esri 历史影像</a> 中两期屋顶边界和 <a href="https://ygteacher.com/article/90db555a7907ebe15fe106047338a68a.html" target="_blank" rel="noopener">2024 年考点图</a> 确认相对位置。以 2019 年 11 月影像为主，2011 年 8 月影像只用来核对当时已存在的楼。萤竹楼采用较晚的外形。</p></div>
+<div><h3>高度和层级</h3><p>对照 <a href="https://www.bilibili.com/video/BV1mJ41157Eq/" target="_blank" rel="noopener">老校区航拍</a> 里的窗列、屋檐、退台和楼角，估算相机位置和楼高。光华楼是定标参照之一。影像读数和模型共用部分参照点，无法当作两次独立测量。没有可靠读数的地方保留空缺。</p></div>
+<div><h3>两栋楼的距离</h3><p>在俯视平面上取两个矩形最近的一对点。若横向有重叠，量两条平行边间的距离。若相互错开，量最近两角的直线距离。挑檐、门廊、连廊和道路均不计入外框。实际步行要沿门口和通道绕行。</p></div>
+</div>
+<p class="tip">高德地图用于认地标和看街区。<a href="https://lbs.amap.com/api/uri-api/guide/embedded-map/map-view" target="_blank" rel="noopener">地图入口</a>按金球附近的参照点及校园方向估算中心。学校地点查询未给出逐栋高度。所有尺寸仅用于校园复原，保留一位小数是为了便于比较。</p>
+</section>
+<footer>建桂街 · 搬迁前的校园　<a href="https://github.com/JelsonWang/dayu-campus" target="_blank" rel="noopener">开源项目 ↗</a></footer>
+</main>
+<dialog id="zoom" aria-label="正面示意图"><form method="dialog"><button>关闭大图</button></form><div class="enlarge" tabindex="0"></div></dialog>
+<script id="atlas" type="application/json">/*DATA*/</script><script>/*CODE*/</script>
+</body></html>
