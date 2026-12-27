@@ -116,7 +116,7 @@ async function main(){
   await m.frameLocator('#frame-role').locator('#readBtn').waitFor()
   await m.tap('[data-page=scene]');await a('#clubClose').tap()
   await a('#help').tap();await a('#touchGuide').waitFor()
-  await a('#speedLook').fill('130');await a('#closeHelp').tap()
+  await a('#speedMove').fill('1.7');await a('#speedLook').fill('130');await a('#closeHelp').tap()
   await m.waitForTimeout(400)
   for(const width of [390,320,721]){
    const height=width===390?844:width===320?630:385
@@ -130,7 +130,7 @@ async function main(){
   assert(!fs.readFileSync(dest,'utf8').includes('小林试用'))
   await m.reload({waitUntil:'domcontentloaded'});await a('#idBtn').waitFor()
   assert(await a('#issue').isHidden())
-  await a('#help').tap();assert.equal(await a('#speedRead').textContent(),'130%')
+  await a('#help').tap();assert.equal(await a('#speedRead').textContent(),'130%');assert.equal(await a('#moveRead').textContent(),'1.7×')
   await a('#closeHelp').tap()
   assert.deepEqual(err,[])
   console.log('OK mobile WebGL, nested origin, first profile, controls, role switch, reload and private export')

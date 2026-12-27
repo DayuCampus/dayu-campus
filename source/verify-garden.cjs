@@ -14,7 +14,7 @@ import {riverDeck,historicBank} from './riverWalls.js'
 import {arrive,groupNames} from './rooms/doors.js'
 import {byCode} from './rooms/catalog.js'
 import {recollections} from './rooms/memories.js'
-import {stepY,floorY,route3} from './storey.js'
+import {stepY,floorY,route3,stairFlight} from './storey.js'
 import {homeY,roomPose} from './decks.js'
 let failures=[]
 const check=(v,...message)=>{if(!v)failures.push(message)}
@@ -52,7 +52,7 @@ function test(id){
  // 按步行的碰撞半径双向试走，不只比较模型和地图上的端点。
  function traverse(pts,title,limit=.26){
   for(const path of [pts,pts.slice().reverse()]){
-   let y=floorY(w,...path[0])
+   let y=path[0][2]??floorY(w,...path[0])
    for(let j=1;j<path.length;j++){
     const [x,z]=path[j-1],dx=path[j][0]-x,dz=path[j][1]-z,n=Math.ceil(Math.hypot(dx,dz)/.1)
     for(let k=1;k<=n;k++){
@@ -116,6 +116,18 @@ function test(id){
  assert(Math.abs(li.levels[0].rooms.find(r=>r.kind==='P').x-dormAxis)<1e-6)
  assert(Math.abs(li.stairs[1].x-li.x-5.70)<.1&&Math.abs(li.stairs[0].x-li.x+5.70)<.1)
  for(let d of [0,-2.694,2.694])pass(li.x+d,li.N-2,li.F+1,'B103')
+ for(const s of li.stairs){
+  check(!w.clear([s.x,li.F+1],[s.x,li.hall],BODY),'solid wall in front of stair',s.x)
+  const first=stairFlight(li,s,0),upper=stairFlight(li,s,1)
+  assert.equal(first.filter((p,i)=>i&&p[2]>first[i-1][2]).length,2,'exactly two ascending flights')
+  assert.equal(first[1][1],first[2][1])
+  assert(first[1][1]>li.B&&first[1][1]<li.front,'first flight beside the front corridor')
+  traverse([[s.l,li.hall],[s.r,li.hall]],'clear corridor alongside handrails')
+  assert((first[2][0]-first[1][0])*(s.x-li.x)>0&&first[2][2]>first[1][2])
+  assert(upper[1][0]===upper[2][0]&&upper[2][1]<upper[1][1])
+  traverse([[li.x,li.F+2],[li.x,first[0][1]],...first],'lateral stair from centre passage')
+  check(!w.walk(s.x,li.front,BODY),'cannot cross corridor handrail')
+ }
  for(let l of li.levels)for(let r of l.rooms)if(r.kind==='C'){
   const dir=[-1,1,-1,-1,1][r.index]
   assert.equal(Math.sign(r.boardX-r.x),dir)

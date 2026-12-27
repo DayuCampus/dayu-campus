@@ -26,7 +26,7 @@ export const shots=[
  {id:'bikeyard',name:'车棚与食堂前的弯道',source:'校友标线与卫星影像',desc:'从高处看，车棚分成两段，靠东的棚头沿弯道逐排缩短。道路从食堂南门通往东门。',pivot:2,air:[72,-19,.01,-1.255,96,51]},
  {id:'bendstones',name:'梅国楼后 · 弯道景石',source:'校友现场指认',desc:'银灰车棚以东，树下的景石沿梅国楼后侧排列。石块数量、尺寸按圈注范围估算。',walk:[128.86,-35.52,1.886,-.042,67]},
  {id:'rear',name:'楼后 · 自行车场',source:'校友回忆',link:'./rooms.html#D',desc:'贴着萤竹楼后墙的小路通往梅国楼，单车沿银灰棚的两侧停放，中间留出推车的过道。',walk:[31,-21.54,1.24,.042,73]},
- {id:'archway',name:'丽泽楼 · 双梯与穿堂',source:'校友回忆',link:'./rooms.html#B',desc:'三道拱门的两侧各有一座楼梯，靠梯教室的讲台朝楼梯。',walk:[schoolAxis,5.27,0,.352,68],portrait:[schoolAxis,16.45,0,.252,72]},
+ {id:'archway',name:'丽泽楼 · 双梯与穿堂',source:'校友现场指认与校庆相册',link:album,desc:'从正面进入穿堂，两座楼梯紧挨一楼走廊，沿走廊一侧只设扶手。从中间向左右起步，转一次弯上二楼。平台和踏步数为估算。',walk:[schoolAxis,-8.84,0,-.064,70],portrait:[schoolAxis,-5.46,0,-.023,90]},
  {id:'southcourt',name:'图书馆 · 南门方向',source:'校友回忆',link:'./rooms.html#F',desc:'面朝图书馆，左手是水池，右手是小亭。',walk:[schoolAxis,71.26,0,.245,64],portrait:[schoolAxis,79.25,0,.138,74]},
  {id:'mei',name:'梅国楼 · 白栏外廊',source:'校庆相册 10:53',link:album,desc:'一层的柱列、上层细栏与校庆条幅。',party:true,walk:[80.37,1.564,-1.148,.336,69]},
  {id:'lab',name:'第二实验楼',source:'校庆相册 10:45',link:album,desc:'两座圆窗梯塔与转角窗，底层为内凹入口。',walk:[-111.63,53.9,0,.363,64]},

@@ -12,7 +12,7 @@ window.art={
  still:()=>{viewer.frame(camera(),performance.now()/1000);drawHUD();dirty=false},
  time:i=>{time=i;viewer.setTime(i);refresh()},
  site:id=>loadSite(id),
- session:()=>({c,w,viewer,foot,points,guide,buildings:w.buildings,moveBy,route3,enterPath,pose,jump,tickTrip,drawHUD,stepY,roomPose,hallPose,inspectFloor,syncLevel,markDirty,camera,refresh})
+ session:()=>({c,w,viewer,foot,points,guide,buildings:w.buildings,moveBy,route3,enterPath,pose,jump,tickTrip,tickManual,drawHUD,stepY,roomPose,hallPose,inspectFloor,syncLevel,markDirty,camera,refresh})
 }
 `
 function write(){

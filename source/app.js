@@ -12,7 +12,7 @@ import {seatNear,roomPose,hallPose,floorLabel,roomByExam} from './decks.js'
 import {shots} from './viewpoints.js'
 import {thumbs} from './thumbs.js'
 import {Plan} from './map.js'
-import {controls,steady,still,locked,releaseMouse,mouseFollows,recentlyUnlocked,speedFactor,isTouch} from './controls.js'
+import {controls,steady,still,locked,releaseMouse,mouseFollows,recentlyUnlocked,manualSpeed,speedFactor,isTouch} from './controls.js'
 import {personal} from './people/vault.js'
 import {issueCard,prepareCard} from './people/issue.js'
 import {holder as makeHolder} from './people/holder.js'
@@ -472,8 +472,8 @@ function orient(){
  else animateAir({...air,yaw:-c.angle})
  markDirty()
 }
-function pan(x,y){
- let k=air.d*.85/innerHeight,ca=Math.cos(air.yaw),sa=Math.sin(air.yaw)
+function pan(x,y,scale=manualSpeed()){
+ let k=air.d*.85*scale/innerHeight,ca=Math.cos(air.yaw),sa=Math.sin(air.yaw)
  let a=x*k,b=y*k/Math.max(.33,Math.sin(air.pitch))
  air.title=null;air.x-=ca*a+sa*b;air.z-=ca*b-sa*a
  let [l,t,r,d]=w.bounds
@@ -490,7 +490,7 @@ function rotate(dx,dy){
   if(steady()){
    // 限制久未渲染时积压的输入，同一帧内不回放多余的转角。
    if(turnStamp!==lastRender){turnStamp=lastRender;turnX=turnY=0}
-   const quota=clamp((now-lastRender)*.0033,.072,.148)
+   const quota=clamp((now-lastRender)*.0033,.072,.148)*manualSpeed()
    const a=clamp(turnX+dx*k*.875,-quota,quota),b=clamp(turnY+dy*k*.577,-quota*.75,quota*.75)
    u.yaw-=a-turnX;u.pitch=clamp(u.pitch-(b-turnY),-76*D,76*D)
    turnX=a;turnY=b
@@ -694,7 +694,7 @@ function tickManual(dt,now){
  let fast=has('ShiftLeft')||has('ShiftRight')
  if(walk()){
   if(rotate){
-   foot.yaw+=rotate*dt*(steady()?(fast?1.22:.86):fast?2.56:1.61)
+   foot.yaw+=rotate*dt*manualSpeed()*(steady()?(fast?1.22:.86):fast?2.56:1.61)
    lastRotate=now;markDirty()
   }
   if(moving>.07){
@@ -702,7 +702,7 @@ function tickManual(dt,now){
    if(info)closeCard()
    const inside=wingAt(w,foot.x,foot.z)
    const pace=steady()?(inside?(fast?2.06:1.32):(fast?3.35:1.78)):inside?(fast?5.15:2.34):fast?9.2:joy.x||joy.z?4.9:3.82
-   let k=pace*dt/Math.max(1,moving)
+   let k=pace*dt*manualSpeed()/Math.max(1,moving)
    let ca=Math.cos(foot.yaw),sa=Math.sin(foot.yaw),prev=[foot.x,foot.z]
    moveBy((x*ca+z*sa)*k,(z*ca-x*sa)*k)
    let traveled=len(prev,[foot.x,foot.z])
@@ -714,7 +714,7 @@ function tickManual(dt,now){
   let h=foot.level+eye
   if(!guide&&Math.abs(h-foot.y)>.0005){foot.y=mix(foot.y,h,1-Math.exp(-dt*20));markDirty()}
  }else {
-  if(rotate){air.yaw+=rotate*dt*(steady()?.74:1.21);focusMotion=null;markDirty()}
+  if(rotate){air.yaw+=rotate*dt*manualSpeed()*(steady()?.74:1.21);focusMotion=null;markDirty()}
   if(moving>.07)pan(-x*dt*innerHeight*(fast?.82:.35),-z*dt*innerHeight*(fast?.82:.35))
  }
 }
@@ -901,7 +901,14 @@ function targetCell(){
  if(!r||r.kind==='S'){
   let x=r?.x??b.x
   let q=hallPose(b,fPick,x,x>b.x?-1:1)
-  if(r){q.name=b.name+' · '+floorLabel(fPick)+r.label+'口';q.tx=r.x+r.dir*(fPick===b.n-1?-1.06:1.06);q.tz=b.B;q.vx=q.tx;q.pitch=fPick===b.n-1?-.32:.12}
+  if(r){
+   q.name=b.name+' · '+floorLabel(fPick)+r.label+'口'
+   if(r.entry&&fPick===0){
+    q.vx=r.entry.start+r.dir*1.16;q.vz=q.tz=r.entry.z;q.tx=r.entry.end;q.pitch=.21
+   }else{
+    q.tx=r.x+r.dir*(fPick===b.n-1?-1.06:1.06);q.tz=b.B;q.vx=q.tx;q.pitch=fPick===b.n-1?-.32:.12
+   }
+  }
   return q
  }
  return roomPose(b,fPick,r)
@@ -966,7 +973,7 @@ function goUnit(method){
 }
 function walkFromEntry(b,d,flash=true){
    let s=b.stairs.slice().sort((m,n)=>Math.abs(m.x-d.vx)-Math.abs(n.x-d.vx))[0]
-  let x=s.x+s.dir*1.06,z=b.F+3.8,src=w.safe(x,z,4,.4)
+  let x=s.entry?b.x:s.x+s.dir*1.06,z=b.F+3.8,src=w.safe(x,z,4,.4)
   if(!src)src=[x,b.hall]
   jump({vx:src[0],vz:src[1],tx:x,tz:b.B,pitch:.04,id:'entry_'+b.id,block:b.id,name:b.name+'楼前'},flash)
    routeTo(null,d)
@@ -1086,7 +1093,7 @@ function pointerMove(e){
   let last=gesture;adoptGesture()
   if(gesture&&last.d>0&&gesture.d>0){
    zoom(last.d/gesture.d)
-   if(!walk())pan(gesture.x-last.x,gesture.y-last.y)
+   if(!walk())pan(gesture.x-last.x,gesture.y-last.y,1)
   }
   return
  }

@@ -4,7 +4,7 @@
 
 **[下载增补版离线漫游](https://github.com/HankQuan669/dayu-campus/raw/refs/heads/main/preview/dayu-campus.html)**　·　[原项目](https://github.com/JelsonWang/dayu-campus)　·　[原版在线漫游](https://jelsonwang.github.io/dayu-campus/)
 
-用 Chrome 或 Edge 打开下载好的 HTML 文件。首次进入会先制作纪念校牌，已有校牌在本机自动读取。按 J 看 92 个取景点，按 M 打开校园地图。电脑用 WASD 移动，手机用左侧摇杆移动、右侧滑动转向。
+用 Chrome 或 Edge 打开下载好的 HTML 文件。首次进入会先制作纪念校牌，已有校牌在本机自动读取。按 J 看 92 个取景点，按 M 打开校园地图。电脑用 WASD 移动，手机用左侧摇杆移动、右侧滑动转向。在「操作」里可把移动速度调到 1～2 倍，默认 1.3 倍，每次调节 0.1 倍。浏览器会记住设置，自动导览单独调速。
 
 ![车棚、楼后小路、弯道景石和食堂南门](preview/yard.jpg)
 
@@ -12,6 +12,7 @@
 
 - 食堂南门外的车道沿车棚弯向东门。车棚延伸到萤竹楼和梅国楼背后，靠墙只留一条约两米宽的步行过道。
 - 调整了食堂内的东侧档口、卷帘门和桌椅过道，补充了图书馆、丽泽楼的柱廊和树下景石。
+- 丽泽楼一楼的三道拱门两侧恢复白色实墙和深灰墙裙，两个梯口在穿堂两侧相对，从中间向左右上楼。第一跑紧挨一楼走廊，走廊一侧只设扶手。转过平台，沿第二跑上到二楼。二楼以上保留原有双跑楼梯。首层踏步数和转角位置按空间估算。
 - 从南门沿中轴穿过图书馆、丽泽楼和宿舍院门，可以走到最后一栋宿舍。宿舍院墙为实心墙，院门和穿堂沿用教学楼中间的单个圆拱，尺寸按回忆估算。
 - 根据卫星图调整了三排宿舍的间距。蓝顶小屋东边的围墙接到食堂西南角，西边的路口敞开。小屋临路有两扇窗，西侧有一扇窗和一扇门，尺寸为估算。
 - 田径场、乒乓球区和篮球场在同一高度，比校道低一米。修正了四级台阶、弯坡和田径场旁的舞台。
@@ -19,7 +20,7 @@
 
 ![沿中轴从宿舍院门看向最后一栋宿舍](preview/dorm.jpg)
 
-[从南门和宿舍两端核对中轴](preview/axis.jpg)　·　[查看蓝顶小屋和宿舍间距](preview/bluehouse.jpg)
+[丽泽楼正面与双梯](preview/lize.jpg)　·　[从南门和宿舍两端核对中轴](preview/axis.jpg)　·　[查看蓝顶小屋和宿舍间距](preview/bluehouse.jpg)
 
 参考了[校庆相册](https://www.meipian.cn/4wzeleq9)、[校园图集](https://www.meipian.cn/563uzcws)、[东门附近的现场照片](https://www.meipian.cn/5p7dj4z8)、[历史影像](https://www.meipian.cn/4d19pvaj)和[老校区航拍](https://www.bilibili.com/video/BV1mJ41157Eq/)。
 
