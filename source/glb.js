@@ -86,14 +86,14 @@ function site(id){
  plinth(id)
  return w
 }
-const matNames={tar:'防水面层',worn:'旧篮球场涂层',backboard:'透明玻璃板',blade:'扇叶',veil:'透光外窗',pebble:'卵石地',board:'黑板',grass:'草地',brick:'砖墙',glass:'玻璃',lampglass:'窗玻璃',asphalt:'沥青',flat:'基础饰面',ground:'背景构件',wood:'木作',cream:'浅色瓷砖',trim:'边框',line:'场地线',stone:'石材',paint:'涂层',slate:'屋瓦',metal:'金属',brass:'黄铜',leaves:'枝叶',canopy:'树冠',hedge:'灌木',bark:'树干',block:'砌石',sport:'运动面层',paving:'铺砖',floor:'室内地砖',light:'照明',water:'水面',silk:'灯笼',flag:'旗帜',sign:'校名和楼牌'}
+const matNames={marble:'校训石纹',tar:'防水面层',worn:'旧篮球场涂层',backboard:'透明玻璃板',blade:'扇叶',veil:'透光外窗',pebble:'卵石地',board:'黑板',grass:'草地',brick:'砖墙',glass:'玻璃',lampglass:'窗玻璃',asphalt:'沥青',flat:'基础饰面',ground:'背景构件',wood:'木作',cream:'浅色瓷砖',trim:'边框',line:'场地线',stone:'石材',paint:'涂层',slate:'屋瓦',metal:'金属',brass:'黄铜',leaves:'枝叶',canopy:'树冠',hedge:'灌木',bark:'树干',block:'砌石',sport:'运动面层',paving:'铺砖',floor:'室内地砖',light:'照明',water:'水面',silk:'灯笼',flag:'旗帜',crest:'校徽',sign:'校名和楼牌'}
 function getStandard(material,key,cache){
- let map=material.map,name=key+(key==='sign'?map.uuid:'')
+ let map=material.map,name=key+(['sign','flag','crest'].includes(key)?map.uuid:'')
  if(cache.has(name))return cache.get(name)
  if(map){
   map=map.clone();map.repeat.set(1,1);map.offset.set(0,0);map.needsUpdate=true
   map.name=matNames[key]||key
-  if(!['flag','sign','leaves'].includes(key))map.userData.mimeType='image/jpeg'
+  if(!['flag','crest','sign','leaves'].includes(key))map.userData.mimeType='image/jpeg'
  }
  let params={name:matNames[key]||key,vertexColors:true,map,side:T.DoubleSide,roughness:key==='metal'||key==='brass'?.34:key.includes('glass')?.27:.84,metalness:key==='metal'||key==='brass'?.35:0}
  if(key==='sign'||key==='leaves')params.alphaTest=key==='leaves'?.48:.23
@@ -169,6 +169,7 @@ function labelMeshes(ob){
 }
 async function pack(id){
  let w=site(id),base=new T.Group(),data=surface(w,base),scene=new T.Scene()
+ if(!(await data.assetsReady))throw new Error('导出前无法读取校徽')
  scene.name='大余中学 · '+w.data.name
  let groups=new Map(),materials=new Map()
  for(let ob of base.children.flatMap(labelMeshes)){

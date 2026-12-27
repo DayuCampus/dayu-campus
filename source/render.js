@@ -197,8 +197,8 @@ function* layers(w,group) {
   if(w.collect)mesh.userData.sections=entries.map(l=>l.part)
  }
  performance.mark('signs')
- let flags=[]
- if(w.flags.length){
+ let flags=[],assetsReady=Promise.resolve()
+ if(w.flags.length||w.badges.length){
   const texture=paper(512,256,(g,w,h)=>{
    g.fillStyle='#ee2732';g.fillRect(0,0,w,h);g.fillStyle='#ffe06c'
    g.scale(512/384,1)
@@ -213,14 +213,41 @@ function* layers(w,group) {
   const school=paper(576,384,(g,w,h)=>{
    g.fillStyle='#e4f4ff';g.fillRect(0,0,w,h)
   })
-  const stamp=new Image()
-  stamp.onload=()=>{
-   const ctx=school.image.getContext('2d')
-   ctx.drawImage(stamp,166,70,244,244)
-   school.needsUpdate=true
+  const medallions=new Map()
+  for(let {p,diameter,a,gilt,part} of w.badges){
+   if(!medallions.has(gilt))medallions.set(gilt,paper(384,384,(g,x,y)=>{
+    g.fillStyle=gilt?'#5b8368':'#42bfbb';g.fillRect(0,0,x,y)
+   }))
+   const mt=new T.MeshLambertMaterial({map:medallions.get(gilt)})
+   mt.userData={free:true,key:'crest'}
+   const disc=add(new T.Mesh(new T.CircleGeometry(diameter/2,64),mt),false,true)
+   disc.name=part;disc.position.fromArray(p);disc.rotation.y=a
   }
   const crest=document.querySelector('#emblem')?.getAttribute('href')
-  if(crest?.startsWith('data:'))stamp.src=crest
+  if(crest?.startsWith('data:'))assetsReady=new Promise(resolve=>{
+   const stamp=new Image()
+   stamp.onerror=()=>resolve(false)
+   stamp.onload=()=>{
+    const ctx=school.image.getContext('2d')
+    ctx.drawImage(stamp,166,70,244,244)
+    school.needsUpdate=true
+    for(const [gilt,map] of medallions){
+     const g=map.image.getContext('2d')
+     g.drawImage(stamp,0,0,384,384)
+     if(gilt){
+      const pattern=g.getImageData(0,0,384,384),pixels=pattern.data
+      for(let i=0;i<pixels.length;i+=4){
+       const v=Math.min(1,Math.max(0,(pixels[i]-85)/155))
+       pixels[i]=66+v*182;pixels[i+1]=112+v*100;pixels[i+2]=89+v*51
+      }
+      g.putImageData(pattern,0,0)
+     }
+     map.needsUpdate=true
+    }
+    resolve(true)
+   }
+   stamp.src=crest
+  })
   const flagData=w.flags
   for(let [p,w,h,yaw,kind] of flagData){
    let geo=new T.PlaneGeometry(w,h,18,6).translate(w/2,0,0)
@@ -235,7 +262,7 @@ function* layers(w,group) {
  for(let [p,sz] of w.flares){
   let sp=new T.Sprite(glowMat);sp.scale.setScalar(sz);sp.position.fromArray(p);group.add(sp)
  }
- return {materials,flags,glowMat,field,zones,geos}
+ return {materials,flags,glowMat,field,zones,geos,assetsReady}
 }
 const skyV='varying vec3 vSky;void main(){vSky=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.99999;}'
 const skyF=`
@@ -321,6 +348,7 @@ export class Viewer{
    else if(globalThis.scheduler?.yield)await scheduler.yield()
    else if(step.value!==.3)await new Promise(res=>setTimeout(res,0))
   }
+  await this.context.assetsReady
   this.scene.add(this.model)
   this.festival=null
   this.zones=w.zones.map(o=>{let ob=new T.Box3(new V(-o.w/2,-o.h/2,-o.d/2),new V(o.w/2,o.h/2,o.d/2))

@@ -23,7 +23,7 @@ function makeTile(key,paper,rng){
  let seed=rng(8311),rnd=(a,b)=>a+(b-a)*seed(),pick=a=>a[Math.floor(a.length*seed())]
  const shape=key==='radial'||key==='halo'||key==='leaves'||key==='hedge'
  const size=key==='radial'||key==='halo'?128:key==='glass'||key==='lampglass'?256:512
- return paper(size,size,(g,N,H)=>{
+ return paper(key==='marble'?1024:size,key==='marble'?224:size,(g,N,H)=>{
  const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)}
  const mono=x=>'rgb('+[x,x,x].join(',')+')'
  const circ=(x,z,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,z,r,0,TAU);g.fill()}
@@ -64,6 +64,26 @@ function makeTile(key,paper,rng){
   return
  }
  rect(0,0,N,N,'#f7f7f7')
+ if(key==='marble'){
+  // 多层平滑噪声弯折矿物条带，整块景石共享同一片纹理坐标。
+  const patch=Float32Array.from({length:65536},()=>seed()*2-1)
+  function noise(x,y){
+   const u=Math.floor(x),v=Math.floor(y),p=x-u,q=y-v
+   const a=p*p*(3-2*p),b=q*q*(3-2*q),l=(v&255)<<8,h=((v+1)&255)<<8
+   return (1-b)*(patch[l+(u&255)]*(1-a)+patch[l+((u+1)&255)]*a)+b*(patch[h+(u&255)]*(1-a)+patch[h+((u+1)&255)]*a)
+  }
+  const surface=g.createImageData(N,H),d=surface.data
+  for(let i=0;i<N*H;i++){
+   let x=(i%N)*15/N,y=Math.floor(i/N)*2.81/H
+   const u=x+.615*noise(x,y)+.089*noise(3*x,4*y)
+   const v=y+.49*noise(.84*x,.95*y+8.6)+.069*noise(3*x+3.1,4*y)
+   const vein=4.38*u-2.83*v+1.83*noise(u*2.37,v*2.11)+.188*noise(x*13,y*19)
+   const c=212+33*noise(u,v)+13*noise(x*14,y*19)+8*noise(x*53,y*54)+12*Math.sin(vein*3.61)+21*Math.sin(vein)-47*Math.pow(Math.abs(Math.cos(vein*1.98)),17)+rnd(-14,14)
+   d[i*4]=c;d[i*4+1]=c-.5;d[i*4+2]=c+3;d[i*4+3]=255
+  }
+  g.putImageData(surface,0,0)
+  return
+ }
  if(key==='pebble'){
   rect(0,0,N,N,'#8b8980')
   let dot=(x,y,a,b,angle,c)=>{
@@ -193,7 +213,7 @@ function makeTile(key,paper,rng){
  }else grain(8)
  },!shape||key==='hedge')
 }
-// 三张绘制路径最多的纹理由同一套程序预先绘制。浏览器无法解码时按原算法回退。
+// 绘制耗时较长的纹理由同一套程序预先绘制。浏览器无法解码时按原算法回退。
 let backgroundTask
 export function beginTextures(){
  if(backgroundTask)return backgroundTask

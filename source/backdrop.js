@@ -57,9 +57,30 @@ function mound(sign){
   }
  }
 }
+// 从中轴回望，庾岭大道对面是连绵的低山，沿横向增加两层山脊。
+function southRange(){
+ for(let layer=0;layer<2;layer++){
+  const base=layer?170:95
+  let last
+  for(let k=-84;k<=84;k++){
+   const x=k*4.47
+   const peak=layer?36+7.7*Math.sin(x*.046+.87)+5.45*Math.sin(x*.103+2.4):12+3.14*Math.sin(.037*x)+2.17*Math.cos(.083*x)
+   const row=[0,14,27,45,58].map((r,j)=>[x+R(-1.15,1.15),-4.6+peak*[0,.34,.68,1,.82][j]+R(-.94,.94),base+r*(layer?1.395:1)+5.12*Math.sin(x*.029)])
+   if(last)for(let i=1;i<5;i++){
+    let c=choose(layer?dark:bank)
+    face([last[i-1],row[i-1],row[i],last[i]],c,'grass')
+   }
+   for(let i=1;i<4;i++){
+    const [a,b,c]=row[i]
+    ell(a,b,c,R(3,6),R(2.6,6),R(3.88,6.27),choose(i===3||layer?dark:leaf),'canopy','grove',R(0,TAU))
+   }
+   last=row
+  }
+ }
+}
 export function forest(){
  let rand=W.rand;W.rand=rng(162216)
- mound(1);mound(-1)
+ mound(1);mound(-1);southRange()
  W.rand=rand
 }
 function urbanTree(x,z,r=4){

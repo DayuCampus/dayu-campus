@@ -1,7 +1,7 @@
 // 用现有模型的程序材质制作可直接解码的小贴图。移动端不再逐像素重画。
 const {chromium}=require('playwright-core'),fs=require('node:fs'),path=require('node:path'),es=require('esbuild')
 process.chdir(path.resolve(__dirname,'..'))
-const keys=['grass','canopy','water']
+const keys=['grass','canopy','water','marble']
 async function go(){
  const browser=await chromium.launch({headless:true,channel:process.env.BROWSER_CHANNEL||'chrome'})
  try{
@@ -12,7 +12,7 @@ async function go(){
     const set={},ms={}
     for(let k of keys){
       const t=performance.now(),cv=draw(k);ms[k]=Math.round(performance.now()-t)
-      const quality=k==='grass'?.68:k==='canopy'?.72:.6
+      const quality=k==='grass'?.68:k==='canopy'?.72:k==='marble'?.78:.6
       set[k]=cv.toDataURL('image/webp',quality)
     }
     return [set,ms]

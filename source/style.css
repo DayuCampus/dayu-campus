@@ -337,3 +337,5 @@ noscript{position:fixed;inset:25%;z-index:99;background:white;padding:32px}
  .walking #stick{bottom:var(--bottom)}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+#thumbnails .photoCredit{color:#64746c;text-decoration:none;cursor:default}

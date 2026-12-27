@@ -1,10 +1,12 @@
 import {W,random as R,choose,loc,pos,at,mark,polyMark,lineMark,block,curb,item,box,ell,cyl,beam,face,sign,seg,strip,arc,rounded,pad,shadow,wall,zone,floorplan,stair} from './world.js'
 import {TAU,PI,D,clamp,mix,rng,inside,ground} from './data.js'
-import {inscription as schoolName} from './art/inscription.js'
+import {gate,flagIsland} from './newGate.js'
+import {inscription as script} from './art/inscription.js'
+import {officeLetters} from './art/office.js'
 import {tree,smallTree,planter,hedge,bench,flowerbed,lamp,flag,fence,street,rowTrees,parking} from './landscape.js'
 import {links} from './skyway.js'
 import {schoolBlocks} from './school.js'
-import {classroom,utilWing,steps,balustrade,glass,windowRow,paneDoor,pitched,arch,archWindow,ivory,white,blue,tile,gold,roof,iron,footing} from './architecture.js'
+import {classroom,utilWing,steps,balustrade,glass,windowRow,paneDoor,pitched,arch,ivory,white,blue,tile,gold,roof,iron,footing} from './architecture.js'
 import {inscription,busStop} from './arrival.js'
 import {stadium,basketball} from './sports.js'
 const brick='#b4614c',brickDeep='#9e4636',pearl='#f7f4ec',gray='#c2c4c0',pave='#ebe6d8',slate='#525c67'
@@ -325,9 +327,7 @@ function quadrangle(){
  pad(90,-195,71,24,.036,'#d6d0bb','paving')
  planter(90,-195,48,12,4.35)
  for(let k=-2;k<=2;k++)tree(92+k*9,-195,R(5,8))
- for(let i=0;i<3;i++)flag((i-1)*2.73,-68,i===1?15.92:14,i===1?'national':'school')
- flowerbed(0,-63.73,10.6,1.84)
- flowerbed(0,-56.45,6.65,1.68)
+ flagIsland()
  // 校训石朝向门外。
  inscription()
 }
@@ -386,8 +386,13 @@ function academic(x,z,w,d,n,id,name,opt={}){
     for(let c of [-1,1])box(x+c*2.715,h/2,F+.594,.461,h,.48,pearl)
     for(let i=0;i<n;i++)glass(x,H*(i+.58),F+.686,2.76,2.754,0,false,true)
     for(let y of [.61,H,h-H,h-.142])box(x,y,F+.69,6.53,.407,.852,white)
-    box(x,h+.75,F-.86,6.562,1.42,4.291,pearl,'cream')
-    box(x,h+1.5,F-.849,7.274,.211,4.649,white)
+    if(e){
+     box(x,h-H/2,F+.786,6.466,H,1.018,pearl,'cream')
+     at(x,F+1.325,0,()=>windowRow(6,3,h-H/2,0,2.118,1.544,false,false))
+    }else{
+     box(x,h+.75,F-.86,6.562,1.42,4.291,pearl,'cream')
+     box(x,h+1.5,F-.849,7.274,.211,4.649,white)
+    }
    }
    if(room&&j===0){
     box(0,3.8,F-1.12,w,.372,2.91,pearl)
@@ -423,12 +428,18 @@ function academic(x,z,w,d,n,id,name,opt={}){
      box(13.378*s,14.59,Z,4.79,.457,4.24,white)
      box(13.378*s,15.058,Z,5.231,.456,4.62,white)
      for(let x of [5.924,9.731])pillar(x*s,Z,1.04,1.155,8.52,4.07)
-     sign(s===1?'戴月披星酬夙愿':'培桃育李铸师魂',s*13.378,9.197,Z+1.712,1.752,8.96,'#f9d584','#a32923',0,'kai',true)
+     sign(s===1?'戴月披星酬夙愿':'培桃育李铸师魂',s*13.378,9.197,Z+1.712,1.752,8.96,'#a26729','#e1ded8',0,'kai',true)
     }
     box(0,13.491,d/2+3.482,23.443,2.569,7.126,brickDeep,'brick')
     box(0,14.728,d/2+3.482,23.67,.337,7.384,pearl)
     box(0,12.226,d/2+3.482,23.537,.268,7.73,pearl)
-    sign('江西省大余中学',0,13.59,d/2+7.079,18.3,1.773,'#efb14f','#512725',0,'song')
+    box(0,13.518,d/2+7.081,18.47,1.632,.154,'#252329')
+    box(0,17.31,d/2+2.843,21.584,4.737,5.369,'#383434')
+    for(let s of [-1,1])box(s*10.833,17.29,d/2+2.857,.29,4.75,5.718,white)
+    for(let i=0;i<6;i++)glass((i-2.5)*3.544,17.281,d/2+5.565,3.366,4.438,0,false,false)
+    box(0,17.27,d/2+5.713,21.35,.104,.155,pearl)
+    for(let s of [-1,0,1])box(s*4.407,16.287,d/2+5.893,1.958,2.037,.154,'#702532')
+    script(0,16.31,d/2+5.99,10.7,2.016,.072,0,officeLetters)
     steps(0,d/2+12.779,21.5,11.521,4.004,24,.085,'#bcb8b1')
     for(let j of [-1,1])for(let k=0;k<4;k++){
       let y=1.009*k+.7
@@ -438,7 +449,12 @@ function academic(x,z,w,d,n,id,name,opt={}){
     }
     block(0,Z,22,2.36,15)
   }
-  pitched(w,d,h+.464,2.537,slate,1.112)
+  pitched(w,d,h+.464,e?3.877:2.537,slate,e?2.158:1.112)
+  if(e){
+   box(0,h+4.496,0,61.92,.895,.966,white)
+   box(0,h+4.976,0,62.13,.148,1.177,pearl)
+   for(let side of [-1,1])box(side*30.716,h+4.673,0,.918,1.577,1.233,white)
+  }
   for(let s of [-1,1]){
    box(s*w*.285,h+1.675,-1.853,6.51,3.14,4.28,ivory,'cream')
    box(s*w*.285,h+3.365,-1.853,6.93,.26,4.729,pearl)
@@ -506,70 +522,6 @@ function tower(x,z,w,d,h,name,clock=false){
   pitched(w,d,h+.45,clock?2.553:1.7,slate,.96)
   if(clock)zone('clock',0,0,w,d,h+2.5)
  })
-}
-function gate(){
- zone('main',0,0,71,6,15)
- const stone='#d7d9d8'
- for(let k of [-1,1]){
-  at(k*18.43,0,0,()=>{
-   wall(0,0,7.47,7.96,13.92,stone,'block')
-   floorplan(7.48,7.95,0,0,'#b09a84')
-   for(let j of [0,1,2,3])at(0,0,PI*j/2,()=>{
-    let z=j%2?3.77:4.03,w=j%2?7.91:7.48
-    box(0,7.64,z,5.06,12.95,.16,brickDeep,'brick')
-    archWindow(0,.54,z+.124,3.43,5.51,brick)
-    glass(0,9.2,z+.149,3.33,3.27)
-    for(let s of [-1,1]){
-     box(s*(w/2-.56),6.99,z+.18,.79,13.96,.495,pearl,'block')
-     box(s*(w/2-.56),2.44,z+.267,.927,4.821,.698,stone,'block')
-    }
-    box(0,6.43,z+.22,w+.117,.389,.552,pearl)
-    box(0,11.7,z+.21,w+.117,.385,.613,white)
-    box(0,12.8,z+.275,w*.636,1.04,.415,'#243944','glass')
-   })
-   box(0,13.85,0,8.5,.59,8.53,white);pitched(7.8,7.83,14.383,1.61,slate,1.1)
-  })
-  at(28.64*k,0,0,()=>{
-    wall(0,0,13.31,5.17,6.286,pearl,'block');floorplan(13.34,5.17)
-    box(0,6.24,0,13.44,.523,5.52,white)
-    box(0,6.57,0,13.77,.217,5.66,slate)
-    for(let j of [0,PI])at(0,0,j,()=>{
-     box(0,3.05,2.62,13,5.41,.152,brickDeep,'brick')
-     for(let i of [-1,1])archWindow(i*3.13,.3,2.724,4.51,4.93,pearl)
-     for(let i of [-1,0,1])pillar(i*6.31,2.76,.51,.46,6.03)
-    })
-  })
-  for(let j of [0,PI])at(0,0,j,()=>{
-   pillar(k*13.24,1.94,.713,.74,7.24);pillar(k*10.25,1.94,.65,.7,7.03)
-   box(k*11.75,6.7,1.87,2.9,1.21,.72,brick,'brick')
-   box(k*11.75,.27,1.9,2.89,.37,.74,pearl)
-  })
-  block(k*11.73,0,3.54,4.83,7.38)
-  box(k*31.27,.89,4.85,3.52,1.52,.45,stone,'cream')
- }
- box(0,8.935,0,32.61,3.92,4.31,brick,'brick')
- for(let y of [7.16,10.95])box(0,y,0,31.91,.437,5.174,pearl)
- box(0,11.25,0,33,.193,5.44,slate)
- for(let j of [0,PI])at(0,0,j,()=>{
-  for(let i=-8;i<=8;i++)box(i*1.773,10.52,2.3,.24,.339,.458,ivory)
-  if(!j)schoolName(0,8.91,2.17,21.35,1.53,.094)
-  else for(let i=-8;i<=8;i++){
-   box(i*1.344,8.934,2.16,.541,1.27,.073,'#e6dfdc','stone')
-   box(i*1.344,8.934,2.207,.48,1.19,.052,'#1a303e','glass')
-   for(let v=-2;v<3;v++)box(i*1.344,8.934+v*.19,2.24,.46,.024,.019,'#373f48')
-  }
- })
- for(let s of [-1,1])for(let i=0;i<9;i++){
-  let x=s*(14.31-i*.22)
-  box(x,1.01,.45,.07,1.64,.26,'#777f81','metal')
-  box(x,1.01,-.45,.07,1.64,.26,'#777f81','metal')
- }
- steps(0,21.5,20.9,17,3.6,24,-3.53,'#d9c7aa')
- for(let j of [-1,1]){
-   for(let k=0;k<23;k++)box(j*10.66,-3.55+(24-k)*.076,13+k*.748,.39,(24-k)*.153,.78,pearl,'stone')
-   beam([j*10.61,.29,12.96],[j*10.61,-3.29,30.09],.172,pearl,'stone',8)
-   lamp(j*11.44,10.1,5.1,2)
- }
 }
 function entranceParking(){
  busStop()

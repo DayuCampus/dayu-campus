@@ -72,6 +72,10 @@ export function sign(t,x,y,z,w,h,col='#e9c982',bg='',a=0,font='kai',vertical=fal
  if(!W.render)return
  W.signs.push({t,p:loc(x,y,z),w,h,col,bg,a:a+W.a,font,vertical,part:W.part})
 }
+// 校徽与校旗共享图样，直径和旋转角按实物分别设置。
+export function medallion(x,y,z,diameter,angle=0,gilt=false){
+ if(W.render)W.badges.push({p:loc(x,y,z),diameter,a:angle+W.a,gilt,part:W.part})
+}
 export const seg=(a,b,fn)=>{
  let x=b[0]-a[0],z=b[1]-a[1],l=Math.hypot(x,z)
  if(l>.00001)at(a[0]+x/2,a[1]+z/2,-Math.atan2(z,x),()=>fn(l))
@@ -142,7 +146,7 @@ function trimPlants(w){
 }
 class World {
  constructor(c) {
-  this.data=c; this.rand=rng(c.id==='old'?821053:73928);this.batches={};this.faces={};this.plan=[];this.signs=[];this.zones=[];this.spatial={};this.obs=[];this.steps=[];this.shades=[];this.flags=[];this.flares=[];this.trees=[];this.drawings=[];this.render=true
+  this.data=c; this.rand=rng(c.id==='old'?821053:73928);this.batches={};this.faces={};this.plan=[];this.signs=[];this.zones=[];this.spatial={};this.obs=[];this.steps=[];this.shades=[];this.flags=[];this.badges=[];this.flares=[];this.trees=[];this.drawings=[];this.render=true
   this.a=this.ox=this.oy=this.oz=this.s=0;this.c=1;this.pool=null
   this.bounds=c.bounds.slice();this.edge=c.edge.map(p=>p.slice())
   if(c.id==='old') {

@@ -747,7 +747,7 @@ function selectList(p,scroll=false){
 }
 function filterList(){
  let query=el('query').value.trim().toLowerCase(),first=null,count=0
- let alias={sports:'运动场操场足球场跑道',track:'运动场操场足球场跑道',east:'东门校门入口',south:'南门校门',main:'校门正门入口大门',academy:'书院道源',res:'宿舍学生公寓寝室',li:'丽泽楼过道拱门',class:'光华楼教室',reading:'图书馆阅览室',room:'萤竹楼教室',office:'行政楼办公楼',court:'球场',tree:'樟树香樟',sculpt:'水池雕像金球'}
+ let alias={sports:'运动场操场足球场跑道',track:'运动场操场足球场跑道',east:'东门校门入口',south:'南门校门',main:'校门正门入口大门',academy:'书院道源',res:'宿舍学生公寓寝室',li:'丽泽楼过道拱门',class:'光华楼教室',reading:'图书馆阅览室',room:'萤竹楼教室',office:'行政楼办公楼芷宾楼芷賓樓',court:'球场',tree:'樟树香樟',sculpt:'水池雕像金球'}
  for(let [i,b] of [...el('list').querySelectorAll('button')].entries()){
   let p=points.get(b.dataset.key)
   let ok=!query||[p.name,alias[p.id]||'',String(i+1).padStart(2,'0'),p.rank===4?'室内':''].some(t=>t.includes(query))
@@ -983,7 +983,9 @@ function drawGallery(site){
     if(q.site!==c.id)loadSite(q.site,'view/'+q.id)
     else positionShot(q.id,true)
   })
-  a.href=q.link;a.target='_blank';a.rel='noopener noreferrer';a.textContent=q.source
+  if(q.link){a.href=q.link;a.target='_blank';a.rel='noopener noreferrer'}
+  else a.className='photoCredit'
+  a.textContent=q.source
   item.append(b,a);wall.appendChild(item)
  }
  el('views').scrollTop=0

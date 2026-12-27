@@ -1,4 +1,6 @@
 import {W,at,block,box,ell,cyl,beam,face,sign,mark,pad,shadow,wall,zone,stair} from './world.js'
+import {inscription as mottoRelief} from './art/inscription.js'
+import {motto} from './art/motto.js'
 import {PI,TAU,rng} from './data.js'
 import {steps} from './architecture.js'
 
@@ -15,22 +17,21 @@ export function inscription(){
    }
    face(Array.from({length:N},(_,i)=>p(i)),col,mat)
   }
-  bed(.678,.663,9.674,4.212,'#d0c7ba','stone')
-  bed(.715,.068,9.685,4.239,'#e4ddd0','stone')
-  bed(.743,.036,9.503,4.047,'#597635','grass')
+  bed(.515,.5,9.674,4.212,'#d0c7ba','stone')
+  bed(.556,.068,9.685,4.239,'#e4ddd0','stone')
+  bed(.584,.036,9.503,4.047,'#597635','grass')
   for(let j=0;j<3;j++)for(let i=0;i<122;i++){
    let a=TAU*(i+j*.42)/122
-   ell(Math.cos(a)*(9.05-j*.73),.827+.086*rand(),Math.sin(a)*(3.722-.777*j),.291+rand()*.08,.17+rand()*.156,.367,['#688448','#798d3c','#5a7a33','#8c9e51'][i%4],'hedge','bush')
+   ell(Math.cos(a)*(9.05-j*.73),.663+.057*rand(),Math.sin(a)*(3.722-.777*j),.291+rand()*.08,.142+rand()*.067,.367,['#688448','#798d3c','#5a7a33','#8c9e51'][i%4],'hedge','bush')
   }
   const n=108,m=28
   function front(u,v){
-    let x=(u-.5)*13.108*(1-.124*v**4-.016*v),y=.731+v*(2.059-.154*(u*2-1)**2+.064*Math.cos(x*1.6)+.023*Math.cos(x*5.74))
+    let x=(u-.5)*13.108*(1-.124*v**4-.016*v),y=.591+v*(2.059-.154*(u*2-1)**2+.064*Math.cos(x*1.6)+.023*Math.cos(x*5.74))
     let f=v+.106*Math.sin(x*1.59+2.5*v)+.065*Math.cos(x*1.32-2.64*v)+.034*Math.sin(x*4+v*2.3)
     let g=f*43+Math.sin(x*2.5)
     let z=1.321-.637*Math.abs(u*2-1)**14-.323*v**15+.041*Math.sin(g)+.018*Math.cos(g*2.441)
     return [x,y,z]
   }
-  const palette=['#606760','#7a8280','#a4a8a4','#bdc3c1','#898b86','#666b68','#838d8b','#a2aca7','#818987','#a3a59f','#c3c1b7','#777c7b']
   let last=[]
   for(let i=0;i<=n;i++){
     let u=i/n, row=Array.from({length:m+1},(_,j)=>front(u,j/m))
@@ -39,17 +40,14 @@ export function inscription(){
      if(i===0||i===n)face([p,q,[q[0],q[1],-q[2]],[p[0],p[1],-p[2]]],'#848b82','stone',[[0,p[1]],[0,q[1]],[2.4,q[1]],[2.4,p[1]]])
      if(!i)continue
      let pts=[last[j],p,q,last[j-1]]
-     let phase=p[1]*11.864+.634*Math.cos(p[0]*3.57+p[1]*3.269)+1.755*Math.cos(p[0]*2.33-p[1]*4.57)+.26*Math.cos(p[0]*21)
-     let c=palette[Math.floor(2.277*phase+rand()*.5+84)%12]
-     face(pts,c,'stone',pts.map(([x,y])=>[x,y]))
+     face(pts,'#fbf9f6','marble',pts.map(([x,y])=>[.5+x/13.512,(y-.54)/2.48]))
      let flip=([x,y,z])=>[x,y,-z]
      if(j===m)face([last[j],p,flip(p),flip(last[j])],'#9da19c','stone')
      if(j%4===0)face([last[j],p,row[j-4],last[j-4]].map(flip),'#858983','stone',[[0,0],[.121,0],[.121,.32],[0,.32]])
     }
     last=row
   }
-  sign('怀朴寻道　守正出新',0,1.839,1.456,9.592,1.076,'#612824')
-  sign('怀朴寻道　守正出新',-.021,1.873,1.468,9.592,1.076,'#ab2425')
+  mottoRelief(0,1.77,1.438,9.74,1.158,.052,0,motto,['#ad282d','#68191b','#ce5953'])
   zone('rock',0,0,17.45,8.44,2.94)
   for(let i=-8;i<=8;i++)block(i*1.106,0,1.245,8.38*Math.sqrt(1-(i/8.9)**2),1.006)
   mark(0,0,19.38,8.38,'#849d5a',4,4.169)
