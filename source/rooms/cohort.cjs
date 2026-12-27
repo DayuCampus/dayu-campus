@@ -1,0 +1,63 @@
+const fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('node:url'),assert=require('node:assert/strict'),{chromium}=require('playwright-core')
+const {zipSync}=require('fflate')
+const esbuild=require('esbuild')
+const bundle=esbuild.buildSync({stdin:{contents:"export * from './rooms/memories.js';export * from './rooms/replies.js'",resolveDir:process.cwd()},bundle:true,write:false,format:'cjs'})
+const {recollections:rows,clean,csv,locationOf,readJSON}=new Function('module',bundle.outputFiles[0].text+';return module.exports')({exports:{}})
+const root=path.resolve('../outputs'),folder=path.join(root,'2019级房间回忆'),url=pathToFileURL(path.join(root,'大余中学·房间回忆标注.html')).href+'?year=2019'
+const json=JSON.stringify({schema:'dayu.rooms.1',rows},null,2)
+const archive={},write=(k,v)=>{fs.writeFileSync(path.join(folder,k),v);archive[k]=Buffer.from(v)}
+;(async()=>{
+ fs.mkdirSync(folder,{recursive:true})
+ for(let r of rows)assert.deepEqual(clean(r),r)
+ assert.equal(readJSON(json).length,rows.length)
+ assert.equal(new Set(rows.map(r=>r.id)).size,rows.length-1)
+ console.log(rows.length,'entries',new Set(rows.map(r=>r.id)).size,'positions')
+ write('2019级·房间回忆.json',json);write('2019级·房间回忆.csv',csv(rows))
+ let b=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome',headless:true})
+ try{
+ const p=await b.newPage({offline:true,viewport:{width:1250,height:780},acceptDownloads:true}),issues=[]
+ p.on('pageerror',e=>issues.push(e.message))
+ await p.goto(url+'#B')
+ for(let k of 'BCEFG'){
+  await p.selectOption('#which',k)
+  let items=rows.filter(r=>r.id.startsWith(k)),cells=new Set(items.map(x=>x.id))
+  assert.equal(await p.locator('#paper [data-id].done').count(),cells.size,k+' done')
+  if(k==='B'){
+   await p.locator('[data-id=B202]').first().click()
+   assert.match(await p.innerText('#theirWords'),/高一2班[\s\S]*2班（理科）/)
+   assert.equal(await p.inputValue('input[name=usage]'),'')
+   await p.keyboard.press('Escape')
+   await p.selectOption('#drawYear','2019 年入学')
+   assert.equal(await p.locator('#paper [data-id].done').count(),1)
+   await p.selectOption('#drawYear','')
+  }
+  await p.click('#saveView')
+  await p.waitForSelector('#savePic:visible')
+  let [dl]=await Promise.all([p.waitForEvent('download'),p.click('#savePic')])
+  let name=locationOf(items[0].id).building.name
+  let png=fs.readFileSync(await dl.path())
+  assert(png.length>50000)
+  write(k+'·'+name+'.png',png)
+  console.log(k,name,png.length)
+  await p.keyboard.press('Escape')
+ }
+ assert.equal(await p.locator('#mine button').count(),0)
+ await p.click('#alumni')
+ assert.equal(await p.locator('#paper [data-id].done').count(),0)
+ await p.goto(url+'#C504')
+ assert.match(await p.innerText('#theirWords'),/教师办公室？/)
+ await p.keyboard.press('Escape')
+ await p.setViewportSize({width:390,height:844})
+ await p.selectOption('#which','B')
+ assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2))
+ await p.locator('[data-id=B103]').first().click()
+ await p.fill('[name=usage]','自填记录');await p.locator('#editor button[type=submit]').click()
+ assert.equal(await p.locator('#mine .record').count(),1)
+ assert.equal(await p.locator('#paper [data-id].done').count(),1)
+ await p.click('#alumni')
+ assert.equal(await p.locator('#mine .record').count(),1)
+ assert.deepEqual(issues,[])
+ fs.writeFileSync(path.join(root,'大余中学·2019级房间回忆.zip'),zipSync(archive,{level:6}))
+ console.log('PASS isolated alumni view and personal edits')
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

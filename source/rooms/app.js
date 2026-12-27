@@ -1,3 +1,4 @@
+import {recollections} from './memories.js'
 import {labelRoom,makePicture} from './annotate.js'
 import {sections,groups,byCode,floorCN} from './catalog.js'
 import {head,strip,compass,diagram,keyline} from './diagram.js'
@@ -6,7 +7,9 @@ import {parse,readJSON,line,csv,variants,clean,unique,locationOf,idOf} from './r
 const $=k=>document.getElementById(k),on=(k,fn)=>$(k).onclick=fn, text=(k,v)=>$(k).textContent=v
 const find=k=>sections.find(b=>b.code===k)
 let drawBatch=false,drawYear='',picURL
-const entries=()=>drawBatch?batch:items
+let showAlumni=new URLSearchParams(location.search).get('year')==='2019'
+const alumniMode=()=>showAlumni&&!drawBatch&&current?.site==='old'
+const entries=()=>drawBatch?batch:alumniMode()?recollections:items
 const printPages={
  old:[['facades','四栋教学楼'],['labs','主路南侧'],['living','食堂宿舍']],
  new:[['new-a','教学楼上'],['new-b','教学楼下'],['new-front','校前广场'],['new-public','书院食堂'],['new-life1','生活区前四排'],['new-life2','生活区后三排']]
@@ -28,6 +31,10 @@ function store(){
 function render(){
  let b=current
  if(!b)return
+ $('alumni').hidden=b.site!=='old'||drawBatch
+ $('alumni').setAttribute('aria-pressed',String(alumniMode()))
+ text('alumni',alumniMode()?'回到我的标注':'看 2019 级回忆')
+ $('alumniIntro').hidden=!alumniMode()
  const years=Array.from(new Set(entries().filter(r=>locationOf(r.id)?.b===b.code&&r.year).map(r=>r.year)))
  if(!years.includes(drawYear))drawYear=''
  $('drawYear').hidden=!years.length
@@ -62,7 +69,7 @@ function render(){
  }
  const rail=paper.querySelector('.strip'),a=rail.querySelector('.here')
  if(a)rail.scrollLeft=Math.max(0,a.offsetLeft-rail.offsetLeft-rail.clientWidth*.42)
- text('figure',(drawBatch?'汇总 · ':'')+'本图记下 '+n+' 格')
+ text('figure',(drawBatch?'汇总 · ':alumniMode()?'校友回忆 · ':'')+'本图记下 '+n+' 格')
  $('mine').replaceChildren()
  items.forEach((row,i)=>{
   let btn=document.createElement('button'),lab=document.createElement('b'),s=document.createElement('span'),ed=document.createElement('i')
@@ -104,6 +111,10 @@ function open(code,i=-1){
  cursor=i;edited=c.id;text('editorCode',c.id)
  text('title',c.building.name+' · '+(c.extra?'补画位置':floorCN(c.f)+(c.label?' '+c.label:'')))
  text('sub',c.legacy?'这是旧图编号，已另行保留。请注明当年的位置或方向。':c.extra?'请写哪一层、哪个方向，或最靠近图上的哪一格。':i>=0?'编辑这条。其他年份的记录保持原样。':items.some(v=>v.id===c.id)?'这里已填过。可再添一个年份，也可回到下面的列表改原记录。':c.loose?'这格是大致区域。可以连写它有几间、分别作什么用。':'按当时的记忆填。图中编号只用来定位。')
+ const theirs=alumniMode()?recollections.filter(r=>r.id===c.id&&(!drawYear||r.year===drawYear)):[]
+ $('theirWords').hidden=!theirs.length
+ text('theirWords',theirs.map(r=>[r.year,r.usage+(r.guess?'？':''),r.detail].filter(Boolean).join('　')).join('\n'))
+ if(theirs.length)text('sub','下方可另写一条自己的记忆，两份记录分别保留。')
  f.year.value=row.year??lastYear
  for(let k of ['usage','detail'])f[k].value=row[k]||''
  f.guess.checked=!!row.guess;text('editorError','')
@@ -117,6 +128,7 @@ $('editor').onsubmit=e=>{
  if(!obj){text('editorError','请写一下班级、用途或位置补充。');return}
  if(items.some((a,i)=>i!==cursor&&JSON.stringify(a)===JSON.stringify(obj))){text('editorError','这一条已在下面的列表里。');return}
  if(cursor>=0)items[cursor]=obj;else items.push(obj)
+ if(alumniMode()){showAlumni=false;drawYear='';syncURL()}
  lastYear=obj.year;$('edit').close();store();notify('已记下 '+edited+'，还可以点其他位置')
 }
 on('remove',()=>{
@@ -186,7 +198,7 @@ on('saveView',async()=>{
  $('saveView').disabled=true
  const b=current
  try{
-  const blob=await makePicture(b,entries(),drawYear)
+  const blob=await makePicture(b,entries(),drawYear,alumniMode()?'2019 级 · 2022 届':'')
   if(picURL)URL.revokeObjectURL(picURL)
   picURL=URL.createObjectURL(blob)
   $('preview').src=picURL;$('savePic').download='大余中学·'+b.code+'-'+b.name+'房间标注.png';$('savePic').href=picURL
@@ -196,14 +208,29 @@ on('saveView',async()=>{
 })
 on('showBatch',()=>{
  if(!batch.length)return
- drawBatch=true;drawYear='';$('merge').close()
+ showAlumni=false;syncURL();drawBatch=true;drawYear='';$('merge').close()
  choose(batch.some(r=>locationOf(r.id).b===current.code)?current.code:locationOf(batch[0].id).b)
  notify('已显示整理的回复，点保存标注图即可导出。新增记录会保存到个人列表。')
 })
 on('backMine',()=>{drawBatch=false;drawYear='';render()})
+function syncURL(){
+ try{
+  let u=new URL(location.href)
+  if(showAlumni)u.searchParams.set('year','2019')
+  else u.searchParams.delete('year')
+  history.replaceState(null,'',u.href)
+ }catch{}
+}
+on('alumni',()=>{
+ showAlumni=!showAlumni
+ drawYear=''
+ syncURL()
+ if(showAlumni&&!recollections.some(r=>r.id.startsWith(current.code)))choose('B')
+ else render()
+})
 function boot(){
  let id=location.hash.slice(1).toUpperCase()
- if(!find(id)&&!locationOf(id))id=document.documentElement.dataset.default||'A'
+ if(!find(id)&&!locationOf(id))id=showAlumni?'B':document.documentElement.dataset.default||'A'
  choose(find(id)?id:locationOf(id).b,false)
  if(locationOf(id))open(id)
 }

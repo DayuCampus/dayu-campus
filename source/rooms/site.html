@@ -18,9 +18,9 @@
 </div>
 <section class="board">
  <div class="switch"><div id="sites"><button data-site="old">老校区</button><button data-site="new">新校区</button></div><label class="select"><select id="which" aria-label="选择楼栋"></select></label></div>
- <div id="paper"></div>
+ <section id="alumniIntro" hidden><strong>2019 入学，2022 毕业</strong>　<span>点红色门牌看回忆。可以另写自己的记录，保存后回到个人图。</span></section><div id="paper"></div>
  <div class="actions">
-  <button id="backMine" hidden>退出汇总图</button><button class="accent" id="saveView">保存标注图</button><select id="drawYear" aria-label="按年份看图" hidden></select>
+  <button id="alumni" aria-pressed="false">看 2019 级回忆</button><button id="backMine" hidden>退出汇总图</button><button class="accent" id="saveView">保存标注图</button><select id="drawYear" aria-label="按年份看图" hidden></select>
   <button class="light" id="extra">＋ 补一处没画的</button>
   <button id="zoom">放大看图</button><button id="styleToggle">切到简表</button><button id="hideNo">隐藏编号</button>
   <span id="figure"></span>
@@ -42,7 +42,7 @@
 <dialog id="edit">
 <form id="editor">
  <div class="row"><span class="chip" id="editorCode"></span><button type="button" class="close" aria-label="关闭" data-close>×</button></div>
- <h2 id="title"></h2><p id="sub"></p>
+ <h2 id="title"></h2><aside id="theirWords" hidden></aside><p id="sub"></p>
  <label>哪年，或哪一届 <input name="year" maxlength="32" autocomplete="off" placeholder="如 2021 秋、2023 届，记不清可空着"></label>
  <label>班级、用途或门牌 <input name="usage" maxlength="90" autocomplete="off" placeholder="高一（　）班、办公室、化学准备室……"></label>
  <label>位置或分间的补充 <textarea name="detail" maxlength="220" placeholder="例如，这格其实有两间，西边是……东边是……"></textarea></label>

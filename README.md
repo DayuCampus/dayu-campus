@@ -14,6 +14,12 @@
 
 [新校区直接填写](https://jelsonwang.github.io/dayu-campus/new-rooms.html) · [萤竹楼和丽泽南楼](docs/print/new-a.png) · [丽泽北楼和梅国楼](docs/print/new-b.png) · [广场三栋楼](docs/print/new-front.png) · [道源书院、食堂和地标](docs/print/new-public.png) · [生活区前四排](docs/print/new-life1.png) · [生活区后三排](docs/print/new-life2.png) · [新校区 19 页](docs/print/new.pdf)
 
+## 2019 年入学，2022 年毕业
+
+[翻看这一届的房间回忆](https://jelsonwang.github.io/dayu-campus/rooms.html?year=2019#B) · [丽泽楼](docs/class19/b.png) · [萤竹楼](docs/class19/c.png) · [第二实验楼](docs/class19/e.png) · [图书馆](docs/class19/f.png) · [综合楼](docs/class19/g.png) · [下载记录](docs/class19/rooms.json)
+
+52 个位置，53 条回忆。入学、分班和后来返校的记忆分开保留，个别班名沿用同学的昵称。点红色门牌能看详情，也可以另写自己记得的版本。常规标注页默认只显示自己的记录。
+
 ## 想起哪一间，就补哪一间
 
 先认楼的正面和左右地标。看教学楼时站在主路上，看南排的实验楼、图书馆和综合楼时站在楼南侧。两组图都面向北，左西右东。旧图的 H401 至 H403 和宿舍五层编号仍可查找，不会套用到其他位置。

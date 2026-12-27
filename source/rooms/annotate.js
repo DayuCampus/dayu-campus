@@ -7,9 +7,10 @@ export function labelRoom(cell,rows){
  if(!plate||!rows.length)return
  const x=Number(plate.getAttribute('x')),w=Number(plate.getAttribute('width')),y=Number(plate.getAttribute('y')),h=Number(plate.getAttribute('height'))
  const p=plate.parentNode, code=cell.dataset.id
- const line=rows.length!==1?rows.length+' 条记录':(rows[0].usage||'见补充')+(rows[0].guess?'？':'')
+ const admission=rows.length===2&&rows.some(q=>q.id==='B202'&&q.year==='2019 年入学')&&rows.some(q=>q.id==='B202'&&q.year==='2019 级 · 分班图')
+ const line=admission?'高一2班·理2':rows.length!==1?rows.length+' 条记录':(rows[0].usage||'见补充')+(rows[0].guess?'？':'')
  const compact=line.replace(/([一二三四五六])\s*[(（]\s*(\d{1,3})\s*[)）]\s*班/g,'$1$2班')
- const count=Array.from(compact).length,limit=Math.max(4,Math.floor((w-8)/15))
+ const count=Array.from(compact).length,limit=Math.max(4,Math.floor((w-8)/12))
  const short=count>limit?Array.from(compact).slice(0,limit-1).join('')+'…':compact
  plate.setAttribute('fill','#983e26')
  plate.setAttribute('stroke','#fff8cf')
@@ -42,7 +43,7 @@ function layout(c,s,max){
  return list
 }
 // 仅把当前楼、选定学年的公开字段放上图。不把浏览器数据、文件名或来源图写入图片。
-export async function makePicture(b,source,filter){
+export async function makePicture(b,source,filter,heading=''){
  const rows=source.filter(r=>locationOf(r.id)?.b===b.code&&(!filter||r.year===filter))
  if(rows.length>100)throw Error('这栋楼记录较多，请选一个学年再出图。')
  const temp=document.createElement('div');temp.innerHTML=elevation(b,false,'save')
@@ -64,7 +65,7 @@ export async function makePicture(b,source,filter){
  c.fillStyle='#f8f6ee';c.fillRect(0,0,1504,h)
  c.font='700 34px '+song;c.fillStyle='#144e40';c.fillText(title(b),38,52)
  c.textAlign='right';c.fillStyle='#9e462b';c.font='700 25px '+sans
- c.fillText(filter||'房间回忆　/　定位编号',1465,49,720)
+ c.fillText(filter||heading||'房间回忆　/　定位编号',1465,49,720)
  c.textAlign='left'
  c.drawImage(a,32,78,1440,724)
  let y=843

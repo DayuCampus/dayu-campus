@@ -187,3 +187,8 @@ dialog textarea{resize:vertical}
 #savePic{display:inline-block;border-radius:9px;background:#124e43;color:#fff;padding:12px 20px;text-decoration:none}
 #backMine{color:#9b482d}
 #merge .row.end{flex-wrap:wrap}
+
+#alumni[aria-pressed=true]{color:#fff;background:#91422d;border-color:#91422d}
+#alumniIntro,#theirWords{padding:11px 14px;border-left:3px solid #b77848;margin:10px 0;background:#fbf3e3;color:#663722;font-size:14px;line-height:1.6;border-radius:4px}
+#theirWords{white-space:pre-wrap}
+#alumniIntro span{color:#705d4f}
