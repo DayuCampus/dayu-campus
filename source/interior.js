@@ -121,9 +121,10 @@ function lozenge(x,y,z){
 export function classroom(b,r,f){
  let x=r.x,z=r.cz,y=b.y(f),L=r.l,R=r.r,modern=b.modern
  // 留出一间毕业影像中清桌后的教室。其余班级保留书堆、笔和黑板上的练习。
- let variant=b.id==='guang'&&r.index===2&&f===2?3:(r.index+f*2)%3
+ let variant=(b.id==='guang'&&r.index===2&&f===2||b.id==='ying'&&f===5)?3:(r.index+f*2)%3
  const {n,columns,first,last}=deskRows(b,r)
- repeat(b.id+'-课桌-'+r.w.toFixed(3)+'-'+variant,x,y,z,()=>{
+ const angle=r.axis<0?PI:0
+ repeat(b.id+'-课桌-'+r.w.toFixed(3)+'-'+variant+'-'+r.axis,x,y,z,()=>at(0,0,angle,()=>{
    let seed=rng(248+variant*13+b.id.length)
    boardAndLight(b,r,variant,seed)
    for(let row=0;row<n;row++){
@@ -133,13 +134,15 @@ export function classroom(b,r,f){
       desk(px,columns[k],modern,seed,k+row,variant===3?-1:how)
     }
    }
- },y)
+ }))
  // 两侧门前及四列课桌之间留出连续通道。
  for(let i=0;i<4;i++){
   let z0=(columns[i*2]+columns[i*2+1])/2
-  barrier(b,f,x+(first+last)*.5+.166,z+z0,last-first+.894,1.344)
+  barrier(b,f,x+r.axis*((first+last)*.5+.166),z+r.axis*z0,last-first+.894,1.344)
  }
- barrier(b,f,L+1.264,z+.12,.74,1.6)
+ barrier(b,f,x+r.axis*(1.264-r.w/2),z+.12*r.axis,.74,1.6)
+ at(x,z,angle,()=>{
+ const L=-r.w/2,R=r.w/2,z=0
  for(let k of [-1,1]){
   sign(k<0?'守正出新':'怀朴寻道',L+.227,y+3.212,z+1.95*k,1.44,.285,'#f7e2ae','',PI/2,'kai')
  }
@@ -164,6 +167,7 @@ export function classroom(b,r,f){
  }
  sign('学习园地',R-.248,y+2.463,z,1.65,.241,'#fbf5dd','',-PI/2,'sans')
  sign('高考倒计时',L+.198,y+2.374,z-3.38,.62,.102,'#f7ecd5','',PI/2,'sans')
+ })
  // 开向外廊的两扇门，向内敞开后贴墙。
  for(let k of [-1,1]){
    let xx=x+k*(r.w/2-.31),zz=b.front-.74

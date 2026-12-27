@@ -8,17 +8,13 @@
 <meta name="theme-color" content="#154e43">
 <meta name="color-scheme" content="light">
 <title>大余中学 · 双校区漫游 3.0</title>
-<meta name="description" content="江西省大余中学建桂街老校区与黄龙镇新校区的三维步行地图。切换两座校园，沿着主干道与教学楼廊下漫步。">
+<meta name="description" content="江西省大余中学建桂街老校区与黄龙镇新校区的三维步行地图。切换两座校园，沿主干道和教学楼外廊漫步。">
 <style>/*STYLE*/</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
- <defs><symbol id="badge" viewBox="0 0 52 52">
-  <circle cx="26" cy="26" r="25" fill="#15584c"/><circle cx="26" cy="26" r="22" fill="none" stroke="#e0c88e" stroke-width=".95"/>
-  <g fill="none" stroke="#fff8e8" stroke-linejoin="round" stroke-width="1.55" stroke-linecap="round">
-   <path d="M15 30V18.5L26 14l11 4.5V30M13 19l13-5.6L39 19M15 22h22M22 31v-3.3a4 4 0 0 1 8 0V31M18 25v4m16-4v4"/>
-   <path d="M11.5 31c5 .1 10.8 1.5 14.5 4 3.7-2.5 9.5-3.9 14.5-4M13.5 35.3c4 .3 9 1.5 12.5 4.1 3.5-2.6 8.5-3.8 12.5-4.1" stroke="#eed19a"/>
-  </g><circle cx="26" cy="18.6" r="1.5" fill="#f4d28e"/>
+ <defs><symbol id="badge" viewBox="0 0 280 280">
+  <image id="emblem" x="0" y="0" width="280" height="280" href="__SCHOOL_EMBLEM__"/>
  </symbol></defs>
 </svg>
 <main id="scene" aria-label="校园三维地图">
@@ -174,7 +170,7 @@
  </footer>
 </dialog>
 <dialog id="about" aria-label="使用说明与资料来源">
- <div class="windowTop"><h2>大余中学 · 双校区漫游</h2><button class="icon" id="closeHelp" aria-label="关闭说明" title="关闭说明"><i data-icon="close"></i></button></div>
+ <div class="windowTop"><h2><svg class="manualBadge" aria-hidden="true"><use href="#badge"/></svg>大余中学 · 双校区漫游</h2><button class="icon" id="closeHelp" aria-label="关闭说明" title="关闭说明"><i data-icon="close"></i></button></div>
  <nav id="pages"><button id="manualTab" aria-pressed="true">操作指南</button><button id="viewsTab" aria-pressed="false">影像视点</button><button id="sourceTab" aria-pressed="false">建模依据</button></nav>
  <section id="views" class="prose" hidden>
  <header><div><button id="viewOld" aria-pressed="true">老校区</button><button id="viewNew" aria-pressed="false">新校区</button></div><span>点击画面进入模型</span></header>
@@ -184,6 +180,8 @@
  <section id="manual" class="prose">
   <div id="device">
    <div><strong id="inputName">自动识别</strong><select id="inputScheme" aria-label="操作方式"><option value="auto">自动识别</option><option value="touch">触屏摇杆</option><option value="mouse">键盘和鼠标</option></select></div>
+   <label class="motionPick">漫游方式<select id="motion"><option value="stable">舒适步行</option><option value="still">定点看景</option><option value="classic">原速步行</option></select></label>
+   <div id="motionChoice"><span id="motionNote"></span><button id="restMap">静止地图</button></div>
    <div id="mouseSettings"><label>步行视角<select id="turnStyle"><option value="free">跟随鼠标</option><option value="drag">按住鼠标拖动</option></select></label><button id="startMouse" class="primary">开始鼠标跟随</button></div>
    <div id="speedWrap"><label>转向快慢<input type="range" min="35" max="180" id="speedLook" step="5"><span id="speedRead">100%</span></label><button id="resetLook">恢复</button></div>
   </div>
@@ -210,7 +208,7 @@
    <b><kbd>N</kbd> 校园同学录</b><b><kbd>K</kbd> 对话</b>
    <b><kbd>I</kbd> 举牌或收起</b><b><kbd>P</kbd> 保存照片</b>
    <b><kbd>1</kbd><kbd>2</kbd> 切换校区</b><b><kbd>G</kbd> 自动导览</b>
-   <b><kbd>空格</kbd> 暂停导览</b><b><kbd>J</kbd> 影像视点</b>
+   <b><kbd>空格</kbd> 暂停或看地图</b><b><kbd>J</kbd> 影像视点</b>
    <b><kbd>T</kbd> 切换时段</b><b><kbd>C</kbd> 百年校庆</b>
    <b><kbd>L</kbd> 地点标注</b><b><kbd>H</kbd> 收起界面</b>
    <b><kbd>R</kbd> 初始视角</b><b><kbd>F</kbd> 全屏</b>
@@ -276,7 +274,7 @@
   <p class="soft">页面采用 Three.js 绘制，所有模型与材质均随文件保存。离线即可漫游，打开以上外部资料时需要联网。</p>
  </section>
 </dialog>
-<div id="loading">
+<div id="loading" role="status" aria-live="polite">
  <svg class="badge" aria-hidden="true"><use href="#badge"/></svg><h1>大余中学</h1><span id="loadText">正在打开校园</span>
  <div class="progress"><b></b></div>
 </div>

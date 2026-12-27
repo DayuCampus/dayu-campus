@@ -11,7 +11,7 @@ import {seatNear,roomPose,hallPose,floorLabel,roomByExam} from './decks.js'
 import {shots} from './viewpoints.js'
 import {thumbs} from './thumbs.js'
 import {Plan} from './map.js'
-import {controls,locked,releaseMouse,mouseFollows,recentlyUnlocked,speedFactor,isTouch} from './controls.js'
+import {controls,steady,still,locked,releaseMouse,mouseFollows,recentlyUnlocked,speedFactor,isTouch} from './controls.js'
 import {personal} from './people/vault.js'
 import {issueCard,prepareCard} from './people/issue.js'
 import {holder as makeHolder} from './people/holder.js'
@@ -45,7 +45,7 @@ function toast(msg,delay=2450){
  toastTimer=setTimeout(()=>t.classList.remove('active'),delay)
 }
 function transition(){
- if(lowMotion)return
+ if(steady())return
  const f=el('fade')
  f.classList.add('jump')
  requestAnimationFrame(()=>requestAnimationFrame(()=>f.classList.remove('jump')))
@@ -65,8 +65,8 @@ function pose(p){
  return {x:p.vx,z:p.vz,level,y:level+eye,yaw:Math.atan2(p.vx-p.tx,p.vz-p.tz),pitch:p.pitch,fov:68,ground:true}
 }
 function camera(){
- if(walk()&&foot.seat)return {...foot,...foot.seat,fov:foot.fov*(innerWidth/innerHeight<.84?1.08:.886)}
- if(walk())return {...foot,y:foot.y+(lowMotion?0:Math.sin(phase)*foot.bob||0),fov:foot.fov+(innerWidth/innerHeight<.84?12:0)}
+ if(walk()&&foot.seat)return {...foot,...foot.seat,fov:steady()?foot.fov+(innerWidth/innerHeight<.84?12:0):foot.fov*(innerWidth/innerHeight<.84?1.08:.886)}
+ if(walk())return {...foot,y:foot.y+(steady()?0:Math.sin(phase)*foot.bob||0),fov:foot.fov+(innerWidth/innerHeight<.84?12:0)}
  let {x,z,yaw,pitch,d}=air
  let radius=d*Math.cos(pitch)
  return {x:x+radius*Math.sin(yaw),z:z+radius*Math.cos(yaw),y:Math.max(27.6,(air.pivot??w.height(x,z))+Math.sin(pitch)*d),yaw,pitch:-pitch,fov:air.fov?Math.min(80,air.fov*(innerWidth/innerHeight<1?1.55:1)):46,ground:false}
@@ -113,7 +113,7 @@ function start(path=location.hash.slice(1)||document.querySelector('meta[name="c
 async function loadSite(id,opening=null){
  if(busy||!['old','new'].includes(id))return
  if(loaded&&c?.id===id&&!opening)return
- releaseMouse();busy=true;resetInput();focusMotion=null;guide=null;current=null;info=null;chosen=null
+ performance.mark('site-start');releaseMouse();busy=true;resetInput();focusMotion=null;guide=null;current=null;info=null;chosen=null
  if(modal()){el('atlas').close();el('about').close();el('levels').close();el('club').close()}
  el('toast').classList.remove('active')
  const loader=el('loading')
@@ -129,13 +129,13 @@ async function loadSite(id,opening=null){
     viewer=new Viewer(canvas);viewer.stillFans=lowMotion
    }catch(e){console.warn('WebGL 2 unavailable',e);body.classList.add('no3d')}
   }
-  w=use(c)
+  performance.mark('renderer');w=use(c)
   groundBase(c)
   if(id==='old')oldSite();else newSite()
-  plan=new Plan(w)
+  performance.mark('layout');plan=new Plan(w)
   points=new Map(c.points.map(p=>[p.id,p]))
   viewer?.load(w,time)
-  if(usePersonal&&student&&viewer)companions.world(w,viewer)
+  performance.mark('materials');if(usePersonal&&student&&viewer)companions.world(w,viewer)
   mode='air';air=defaultAir();foot=pose(c.points[0]);tags=true
   syncFestival()
   set('mapTitle',c.name+'　'+c.short)
@@ -161,13 +161,13 @@ async function loadSite(id,opening=null){
   }
   if(viewer){
     view=camera()
-    viewer.frame(view,performance.now()/1000)
+    performance.mark('pre-draw');viewer.frame(view,performance.now()/1000);performance.mark('draw')
     drawHUD()
   }else{render2d();openAtlas()}
   loaded=true;dirty=true;lastTick=performance.now()
   await raf();await raf()
   busy=false
-  loader.classList.add('ready')
+  performance.mark('campus');loader.classList.add('ready')
   setTimeout(()=>{if(!busy)loader.hidden=true},420)
   if(viewer&&usePersonal&&!student&&!waiting)await identity(opening)
   if(!viewer)toast('浏览器未启用 WebGL 2，已打开平面地图',5400)
@@ -225,8 +225,11 @@ function refresh(){
  el('card').hidden=!info||touring
  el('time').innerHTML=icon(['sun','sunset','moon'][time])+'<span>'+times[time].name+'</span>'
  el('time').setAttribute('aria-label','当前'+times[time].name+'，切换时段')
- set('hint',!viewer?'三维漫游需要支持 WebGL 2 的浏览器，当前为平面地图':walking?
-   (isTouch()?'左手摇杆移动　·　右手滑动转向':locked()?'WASD 移动　·　Esc 放开鼠标　·　? 操作':mouseFollows()?'WASD 移动　·　点击画面跟随鼠标　·　? 操作':'WASD 移动　·　按住拖动转向　·　? 操作'):
+ el('tour').querySelector('span').textContent=still()?'逐站看景':'自动导览'
+ el('tour').title=still()?'用上一站和下一站切换地点  G':'从校门出发，按路线自动步行  G'
+ if(still()&&viewer)set('hint',isTouch()?'点地点直接到达　·　滑动松手换方向':'定点看景　·　方向键转身　·　空格看地图')
+ else set('hint',!viewer?'三维漫游需要支持 WebGL 2 的浏览器，当前为平面地图':walking?
+   (isTouch()?'左手摇杆移动　·　右手滑动转向':locked()?'WASD 移动　·　Esc 放开鼠标　·　空格看地图':mouseFollows()?'WASD 移动　·　点击画面跟随鼠标　·　空格看地图':'WASD 移动　·　按住拖动转向　·　? 操作'):
    (isTouch()?'拖动旋转　·　双指缩放　·　点地标查看':'拖动旋转　·　滚轮缩放　·　双击地面步行'))
  if(touring)transport()
  if(info)cardContent()
@@ -361,8 +364,8 @@ function land(pos){
  resetInput();refresh()
 }
 function animateAir(target){
- focusMotion=lowMotion?null:{a:{...air},b:target,t:0,duration:.63}
- if(lowMotion)air=target
+ focusMotion=steady()?null:{a:{...air},b:target,t:0,duration:.63}
+ if(steady())air=target
  markDirty()
 }
 function overhead(p=null){
@@ -409,11 +412,22 @@ function pan(x,y){
  air.x=clamp(air.x,l,r);air.z=clamp(air.z,t,d)
  focusMotion=null;markDirty()
 }
+let turnStamp=-1,turnX=0,turnY=0,stepped=false
 function rotate(dx,dy){
  let u=walk()?foot:air
+ if(still())return
  let k=(locked()?.00325:clamp(3.24/Math.min(innerWidth,innerHeight),.0028,.007))*speedFactor()
  if(walk()){
-  u.yaw-=dx*k*.875;u.pitch=clamp(u.pitch-dy*k*.72,-76*D,76*D);lastRotate=performance.now()
+  const now=performance.now()
+  if(steady()){
+   // 限制久未渲染时积压的输入，同一帧内不回放多余的转角。
+   if(turnStamp!==lastRender){turnStamp=lastRender;turnX=turnY=0}
+   const quota=clamp((now-lastRender)*.0033,.072,.148)
+   const a=clamp(turnX+dx*k*.875,-quota,quota),b=clamp(turnY+dy*k*.577,-quota*.75,quota*.75)
+   u.yaw-=a-turnX;u.pitch=clamp(u.pitch-(b-turnY),-76*D,76*D)
+   turnX=a;turnY=b
+  }else{u.yaw-=dx*k*.875;u.pitch=clamp(u.pitch-dy*k*.72,-76*D,76*D)}
+  lastRotate=now
  }else{
   focusMotion=null;u.yaw-=dx*k;u.pitch=clamp(u.pitch+dy*k*.73,Math.max(16*D,Math.asin(28/air.d)),87.5*D)
  }
@@ -424,7 +438,7 @@ function makeTour(index=0){
  if(!viewer)return
  let p=points.get(c.tour[index])
  jump(p)
- guide={tour:true,i:index,p,route:null,wait:5.9,age:0,paused:false,cursor:1}
+ guide={tour:true,i:index,p,route:null,wait:5.9,age:0,paused:still(),cursor:1}
  lastRotate=0;refresh()
 }
 function nextLeg(){
@@ -451,6 +465,7 @@ function routeTo(target,p=null){
  let from=walk()?[foot.x,foot.z,foot.level]:[c.points[0].vx,c.points[0].vz]
  let dest=p?(p.fy==null?[p.vx,p.vz]:[p.vx,p.vz,p.fy]):target?.length===3?target:w.safe(...target,3.8,.38)
  if(!dest){toast('请在校园内选择能到达的地面');return}
+ if(still()&&p){jump(p,false);return}
  if(len(from,dest)<.52&&Math.abs((from[2]??floorY(w,...from))-(dest[2]??floorY(w,...dest)))<.32){
   if(p)jump(p)
   else toast('已在这里')
@@ -459,6 +474,11 @@ function routeTo(target,p=null){
  let route=route3(w,from,dest)
  if(!route){toast('这里没有可通行的路线，请换个落点');return}
  if(!walk())jump(c.points[0])
+ if(still()){
+  const [x,z,h]=route.at(-1),level=h??floorY(w,x,z)
+  foot={...foot,x,z,level,y:level+eye,seat:null,bob:0};current=null;guide=null;info=null;resetInput();refresh()
+  return
+ }
  enterPath(route,p)
 }
 function endTrip(){
@@ -466,7 +486,7 @@ function endTrip(){
  guide=null;refresh()
 }
 function pause(){
- if(!guide)return
+ if(!guide||still())return
  guide.paused=!guide.paused
  transport();markDirty()
 }
@@ -474,6 +494,7 @@ function transport(){
  let g=guide
  if(!g)return
  let tour=g.tour,p=g.p
+ el('pause').hidden=el('speed').hidden=still()
  set('travelNo',tour?String(g.i+1).padStart(2,'0')+' / '+c.tour.length:'步行')
  set('travelName',(g.route&&p?'前往':'')+(p?.name||'选定位置'))
  el('travelText').hidden=!!g.route||!p
@@ -490,23 +511,32 @@ function travelLive(){
  if(!g)return
  let fraction=g.route?g.traveled/Math.max(.01,g.len):1
  if(g.tour)fraction=(g.i+fraction)/c.tour.length
- let msg=g.paused?'已暂停':g.route?'约 '+Math.ceil(Math.max(0,g.len-g.traveled))+' 米':g.i===c.tour.length-1?'终点':'停留中'
+ let msg=still()?'定点看景':g.paused?'已暂停':g.route?'约 '+Math.ceil(Math.max(0,g.len-g.traveled))+' 米':g.i===c.tour.length-1?'终点':'停留中'
  if(el('travelDist').textContent!==msg)set('travelDist',msg)
  el('travelTrack').firstElementChild.style.width=clamp(fraction*100,0,100)+'%'
 }
-function lookAt(yaw,pitch,k){
- foot.yaw+=delta(foot.yaw,yaw)*k
- foot.pitch=mix(foot.pitch,pitch,k)
+function lookAt(yaw,pitch,k,dt){
+ const max=steady()?dt*1.07:PI
+ foot.yaw+=clamp(delta(foot.yaw,yaw)*k,-max,max)
+ foot.pitch+=clamp((pitch-foot.pitch)*k,-max*.52,max*.52)
 }
 function tickTrip(dt,now){
  let g=guide
- if(!g||g.paused)return
+ if(!g||g.paused||still())return
  let canLook=now-lastRotate>1300||lastRotate===0
+ if(g.arriving){
+  const dest=pose(g.p)
+  if(canLook)lookAt(dest.yaw,dest.pitch,1-Math.exp(-dt*4.2),dt)
+  if(!canLook||Math.abs(delta(foot.yaw,dest.yaw))+.5*Math.abs(foot.pitch-dest.pitch)<.019){
+   endTrip();toast('已到达'+g.p.name,1650)
+  }
+  markDirty();return
+ }
  if(!g.route){
   g.wait-=dt*(speed>=2?1.33:1);g.age+=dt
   if(canLook){
    let aim=pose(g.p)
-   lookAt(aim.yaw+(lowMotion?0:.067*Math.sin(.84*g.age)),aim.pitch,1-Math.exp(-dt*3.1))
+   lookAt(aim.yaw+(steady()?0:.067*Math.sin(.84*g.age)),aim.pitch,1-Math.exp(-dt*3.1),dt)
   }
   if(g.wait<=0)nextLeg()
   markDirty();return
@@ -524,16 +554,16 @@ function tickTrip(dt,now){
  let remaining=g.len-g.traveled
  let k=clamp(.21+remaining*.22,.25,1)*clamp(1.26-turn*.49,.085,1)
  if(canLook){
-  let pitch=clamp((inner?-.085:.012)+slope*.7,-.43,.29)
+  let pitch=clamp((inner?-.085:.012)+slope*(steady()?.24:.7),-.43,.29)
   let finalRange=inner?2.45:4.6
   if(remaining<finalRange&&g.p){
    let aim=pose(g.p),t=smooth(1-remaining/finalRange)
    facing+=delta(facing,aim.yaw)*t;pitch=mix(pitch,aim.pitch,t)
    k=clamp(.45+remaining*.145,.37,1)
   }
-  lookAt(facing,pitch,1-Math.exp(-dt*4.5))
+  lookAt(facing,pitch,1-Math.exp(-dt*4.5),dt)
  }
- let step=dt*(g.tour?5.68:inner?Math.abs(slope)>.19?1.67:2.31:4.12)*k*speed
+ let step=dt*(steady()?(inner?1.21:g.tour?2.68:2.08):g.tour?5.68:inner?Math.abs(slope)>.19?1.67:2.31:4.12)*k*speed
  if(canLook&&turn>2.2&&remaining>5)step*=.25
  g.traveled=Math.min(g.len,g.traveled+step)
  while(g.cursor<r.length&&g.dist[g.cursor]<=g.traveled)g.cursor++
@@ -547,7 +577,8 @@ function tickTrip(dt,now){
   }else{
    if(g.p){
     let dest=pose(g.p)
-    if(canLook){foot.yaw=dest.yaw;foot.pitch=dest.pitch}
+    if(canLook&&!steady()){foot.yaw=dest.yaw;foot.pitch=dest.pitch}
+    else if(canLook&&Math.abs(delta(foot.yaw,dest.yaw))>.03){g.arriving=true;g.traveled=g.len;markDirty();return}
    }
    endTrip();toast('已到达'+(g.p?.name||'选定位置'),1650)
   }
@@ -574,7 +605,19 @@ function moveBy(u,v){
   if(!attempt(x,z)&&!(dx&&attempt(x,foot.z))&&dz)attempt(foot.x,z)
  }
 }
+function takeStep(x,z,turn=0){
+ if(guide)endTrip()
+ if(info)closeCard()
+ const u=walk()?foot:air
+ if(turn){u.yaw+=turn*PI/6;lastRotate=performance.now()}
+ else if(walk()){
+  const a=Math.cos(u.yaw),b=Math.sin(u.yaw),k=.96/Math.max(.1,Math.hypot(x,z))
+  moveBy((x*a+z*b)*k,(z*a-x*b)*k);foot.y=foot.level+eye;current=null
+ }else pan(-x*innerHeight*.06,-z*innerHeight*.06)
+ markDirty()
+}
 function tickManual(dt,now){
+ if(still())return
  const has=code=>keys.has(code)?1:0
  let x=has('KeyD')-has('KeyA')+joy.x
  let z=has('KeyS')+has('ArrowDown')-has('KeyW')-has('ArrowUp')+joy.z
@@ -583,31 +626,33 @@ function tickManual(dt,now){
  let fast=has('ShiftLeft')||has('ShiftRight')
  if(walk()){
   if(rotate){
-   foot.yaw+=rotate*dt*(fast?2.56:1.61)
+   foot.yaw+=rotate*dt*(steady()?(fast?1.22:.86):fast?2.56:1.61)
    lastRotate=now;markDirty()
   }
   if(moving>.07){
    if(guide)endTrip()
    if(info)closeCard()
-   let k=(wingAt(w,foot.x,foot.z)?(fast?5.15:2.34):fast?9.2:joy.x||joy.z?4.9:3.82)*dt/Math.max(1,moving)
+   const inside=wingAt(w,foot.x,foot.z)
+   const pace=steady()?(inside?(fast?2.06:1.32):(fast?3.35:1.78)):inside?(fast?5.15:2.34):fast?9.2:joy.x||joy.z?4.9:3.82
+   let k=pace*dt/Math.max(1,moving)
    let ca=Math.cos(foot.yaw),sa=Math.sin(foot.yaw),prev=[foot.x,foot.z]
    moveBy((x*ca+z*sa)*k,(z*ca-x*sa)*k)
    let traveled=len(prev,[foot.x,foot.z])
    phase+=traveled*3.5
-   foot.bob=traveled>.002?.029:0
+   foot.bob=!steady()&&traveled>.002?.029:0
    if(current&&Math.hypot(current.vx-foot.x,current.vz-foot.z)>5)current=null
    markDirty()
   }else if(foot.bob){foot.bob=0;markDirty()}
   let h=foot.level+eye
   if(!guide&&Math.abs(h-foot.y)>.0005){foot.y=mix(foot.y,h,1-Math.exp(-dt*20));markDirty()}
  }else {
-  if(rotate){air.yaw+=rotate*dt*1.21;focusMotion=null;markDirty()}
+  if(rotate){air.yaw+=rotate*dt*(steady()?.74:1.21);focusMotion=null;markDirty()}
   if(moving>.07)pan(-x*dt*innerHeight*(fast?.82:.35),-z*dt*innerHeight*(fast?.82:.35))
  }
 }
 function step(now){
  requestAnimationFrame(step)
- let dt=clamp((now-lastTick)/1000,0,.083);lastTick=now
+ let dt=clamp((now-lastTick)/1000,0,steady()?.056:.083);lastTick=now
  if(!loaded||!viewer||busy||document.hidden||modal())return
  if(focusMotion){
   let {a,b,duration}=focusMotion
@@ -694,7 +739,7 @@ function sit(){
   const {b,r,f}=a
   let desk=seatNear(b,r,foot.x,foot.z)
   foot.seat={x:desk[0],z:desk[1],y:b.y(f)+1.211}
-  foot.yaw=Math.atan2(desk[0]-r.l-.33,desk[1]-r.cz)
+  foot.yaw=Math.atan2(desk[0]-r.boardX,desk[1]-r.cz)
   foot.pitch=Math.atan2(.538,Math.hypot(desk[0]-r.l,desk[1]-r.cz));foot.bob=0
  }
  refresh()
@@ -788,7 +833,7 @@ function targetCell(){
  if(!r||r.kind==='S'){
   let x=r?.x??b.x
   let q=hallPose(b,fPick,x,x>b.x?-1:1)
-  if(r){q.name=b.name+' · '+floorLabel(fPick)+r.label+'口';q.tx=r.x+(fPick===b.n-1?1.06:-1.06);q.tz=b.B;q.vx=q.tx;q.pitch=fPick===b.n-1?-.32:.12}
+  if(r){q.name=b.name+' · '+floorLabel(fPick)+r.label+'口';q.tx=r.x+r.dir*(fPick===b.n-1?-1.06:1.06);q.tz=b.B;q.vx=q.tx;q.pitch=fPick===b.n-1?-.32:.12}
   return q
  }
  return roomPose(b,fPick,r)
@@ -853,13 +898,15 @@ function goUnit(method){
 }
 function walkFromEntry(b,d,flash=true){
    let s=b.stairs.slice().sort((m,n)=>Math.abs(m.x-d.vx)-Math.abs(n.x-d.vx))[0]
-  let x=s.x-1.06,z=b.F+3.8,src=w.safe(x,z,4,.4)
+  let x=s.x+s.dir*1.06,z=b.F+3.8,src=w.safe(x,z,4,.4)
   if(!src)src=[x,b.hall]
   jump({vx:src[0],vz:src[1],tx:x,tz:b.B,pitch:.04,id:'entry_'+b.id,block:b.id,name:b.name+'楼前'},flash)
    routeTo(null,d)
 }
 function openAtlas(){
  releaseMouse()
+ focusMotion=null
+ if(guide&&!guide.paused)pause()
  if(busy&&viewer||!plan||el('atlas').open)return
  resetInput()
  el('query').value='';filterList()
@@ -940,7 +987,7 @@ function mapTap(e){
 }
 
 function resetInput(){
- keys.clear();pointers.clear();gesture=null
+ keys.clear();pointers.clear();gesture=null;stepped=false;turnStamp=-1;turnX=turnY=0
  joy.x=joy.z=0;stickId=null
  el('thumb').style.transform=''
 }
@@ -949,7 +996,7 @@ function adoptGesture(){
  if(v.length<2){gesture=null;return}
  let [a,b]=v
  gesture={x:(a.x+b.x)*.5,y:(a.y+b.y)*.5,d:Math.hypot(a.x-b.x,a.y-b.y)}
- a.moved=b.moved=true
+ a.moved=b.moved=a.multi=b.multi=true
 }
 function pointerDown(e){
  if(!loaded||busy||!viewer||modal())return
@@ -973,13 +1020,23 @@ function pointerMove(e){
  }
  if(!p.moved&&len(p.start,[p.x,p.y])>4)p.moved=true
  if(!p.moved)return
+ if(still())return
  if(p.pan&&!walk())pan(dx,dy);else rotate(dx,dy)
 }
 let lastTap=null
 function pointerUp(e){
  let p=pointers.get(e.pointerId)
  if(!p)return
+ const multi=!!gesture
  pointers.delete(e.pointerId);adoptGesture()
+ if(still()&&e.type==='pointerup'&&p.moved&&!multi&&!p.multi){
+  let dx=p.x-p.start[0],dy=p.y-p.start[1],u=walk()?foot:air
+  if(Math.max(Math.abs(dx),Math.abs(dy))<18)return
+  if(p.pan&&!walk())pan(dx,dy)
+  else if(Math.abs(dx)>=Math.abs(dy))takeStep(0,0,-Math.sign(dx))
+  else u.pitch=walk()?clamp(u.pitch-Math.sign(dy)*PI/12,-1.31,1.31):clamp(u.pitch+Math.sign(dy)*PI/12,.32,1.54)
+  markDirty();return
+ }
  if(e.type!=='pointerup'||p.moved||p.pan||performance.now()-p.t>670||guide||locked())return
  if(walk()&&e.pointerType==='mouse'&&!e.altKey&&!e.shiftKey&&!info&&inputUI.capture())return
  if(viewer.pass?.visible||!shown)return
@@ -1012,10 +1069,11 @@ function stickMove(e){
  if(e.pointerId!==stickId)return
  let b=el('stick').getBoundingClientRect(),x=e.clientX-b.left-b.width/2,z=e.clientY-b.top-b.height/2,r=b.width*.34,h=Math.max(r,Math.hypot(x,z))
  joy.x=x/h;joy.z=z/h
+ if(still()&&!stepped&&Math.hypot(joy.x,joy.z)>.42){stepped=true;takeStep(joy.x,joy.z)}
  el('thumb').style.transform='translate('+joy.x*r+'px,'+joy.z*r+'px)'
 }
 function stopStick(e){
- if(stickId===e.pointerId){stickId=null;joy.x=joy.z=0;el('thumb').style.transform=''}
+ if(stickId===e.pointerId){stepped=false;stickId=null;joy.x=joy.z=0;el('thumb').style.transform=''}
 }
 function hideUI(){
  if(!viewer)return
@@ -1070,6 +1128,13 @@ function keydown(e){
  }
  if(!viewer&&!['Digit1','Digit2','KeyM','Slash'].includes(code))return
  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyA','KeyW','KeyS','KeyD','ShiftLeft','ShiftRight'].includes(code)){
+  if(still()){
+   if(!e.repeat){
+    const step={KeyA:[-1,0],KeyD:[1,0],KeyW:[0,-1],KeyS:[0,1],ArrowLeft:[0,0,1],ArrowRight:[0,0,-1],ArrowUp:[0,-1],ArrowDown:[0,1]}[code]
+    if(step)takeStep(...step)
+   }
+   e.preventDefault();return
+  }
   keys.add(code);e.preventDefault();return
  }
  if(e.repeat)return
@@ -1080,7 +1145,7 @@ function keydown(e){
   KeyL:()=>{tags=!tags;refresh()},Slash:showHelp,Digit1:()=>loadSite('old'),Digit2:()=>loadSite('new'),
   Equal:()=>zoom(.83),Minus:()=>zoom(1.205),NumpadAdd:()=>zoom(.83),NumpadSubtract:()=>zoom(1.205)
  }
- if(guide&&code==='Space'){e.preventDefault();pause();return}
+ if(code==='Space'&&!e.target.matches('button:focus-visible,select,input')){e.preventDefault();if(guide&&!still())pause();else openAtlas();return}
  if(funcs[code]){e.preventDefault();funcs[code]()}
 }
 function bind(){
@@ -1095,7 +1160,7 @@ function bind(){
   on('friendsBtn',()=>companions.show())
   on('memoButton',()=>{el('levels').close();companions.show(true)})
  }
- inputUI=controls({walking:walk,reset:resetInput,canLock:()=>loaded&&!!viewer&&walk()&&!guide&&!info&&!busy&&!modal(),refresh:()=>{if(loaded&&!busy)refresh()},rotate,toast,help:()=>showHelp(0)})
+ inputUI=controls({onMotion:()=>{guide=null;focusMotion=null;speed=1;if(foot){foot.bob=0;foot.y=foot.level+eye}},bounceMap:openAtlas,walking:walk,reset:resetInput,canLock:()=>loaded&&!!viewer&&walk()&&!guide&&!info&&!busy&&!modal(),refresh:()=>{if(loaded&&!busy)refresh()},rotate,toast,help:()=>showHelp(0)})
  // 移动端在一次滑动后可能只派发触摸事件。仅接管单指短按，列表滚动和地图的多指手势仍交给原控件。
  let tapButton=null
  document.addEventListener('touchstart',e=>{

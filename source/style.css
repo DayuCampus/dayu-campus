@@ -158,7 +158,11 @@ dialog::backdrop{background:#142d2a6e;backdrop-filter:blur(5px)}
 kbd{background:#f2f5ef;color:#25463b;border:1px solid #d2ded4;box-shadow:0 1px 0 #baccc2;border-radius:5px;padding:1px 6px;font:600 12px "Segoe UI",monospace}
 .shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13px;margin-top:19px}
 #loading{background:#f6f6ed;z-index:12;display:flex;align-items:center;justify-content:center;flex-direction:column;transition:opacity .36s}
-#loading .badge{width:71px;height:71px;margin-bottom:17px}
+#loading .badge{width:108px;height:108px;margin-bottom:20px;filter:drop-shadow(0 7px 14px #186b7222)}
+#about .manualBadge{height:1.56em;width:1.56em;vertical-align:middle;margin:-3px .52em 0 0}
+#loading{background:radial-gradient(ellipse at 50% 40%,#fcfdf7,#e6f1eb)}
+#loading .progress b{background:#3dabaa}
+@media(max-width:368px){#about .manualBadge{height:1.25em;width:1.25em;margin-right:.33em}}
 #loading h1{font-size:30px;margin:0 0 16px;letter-spacing:.2em;text-indent:.2em}
 #loadText{color:#567368;letter-spacing:.1em;font-size:13px}
 .progress{background:#dbe6da;margin-top:20px;width:140px;height:3px;border-radius:2px;overflow:hidden}
@@ -166,7 +170,7 @@ kbd{background:#f2f5ef;color:#25463b;border:1px solid #d2ded4;box-shadow:0 1px 0
 @keyframes slide{from{transform:translateX(-50px)}to{transform:translateX(130px)}}
 #loading.ready{opacity:0;pointer-events:none}
 #loading.quick{background:#f6f6edf2}
-#loading.quick h1,#loading.quick .badge{display:none}
+#loading.quick .badge{width:78px;height:78px}
 .no3d #bar button:not(#places),.no3d #rail,.no3d #utilities button:not(#help),.no3d #utilities .divider,.no3d #mini,.no3d #picked .actions,.no3d #pins{display:none}
 .no3d #hint{white-space:normal;text-align:center}
 .no3d #view{cursor:pointer}

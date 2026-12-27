@@ -139,7 +139,7 @@ export function club({open,close,travel,person,viewHere,mark,notify}){
    if(!r||r.kind==='S')r=b.levels[f].cells.filter(c=>c.key==='r'&&c.kind!=='-').sort((a,b2)=>Math.abs(a.x-info.x)-Math.abs(b2.x-info.x))[0]
    if(r){
     mine.room=codeOf(b,f,r)
-    mine.spot=a.r?.open&&a.r.kind!=='P'?(info.x<r.x?3:2):1
+    mine.spot=a.r?.open&&a.r.kind!=='P'?((info.x-r.x)*r.axis<0?3:2):1
     if(mine.room)mine.point=byCode(mine.room).building.point
    }
   }

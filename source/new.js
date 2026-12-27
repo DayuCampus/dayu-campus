@@ -1,5 +1,6 @@
 import {W,random as R,choose,loc,pos,at,mark,polyMark,lineMark,block,curb,item,box,ell,cyl,beam,face,sign,seg,strip,arc,rounded,pad,shadow,wall,zone,floorplan,stair} from './world.js'
 import {TAU,PI,D,clamp,mix,rng,inside,ground} from './data.js'
+import {inscription as schoolName} from './art/inscription.js'
 import {tree,smallTree,planter,hedge,bench,flowerbed,lamp,flag,fence,street,rowTrees,parking} from './landscape.js'
 import {links} from './skyway.js'
 import {schoolBlocks} from './school.js'
@@ -324,7 +325,7 @@ function quadrangle(){
  pad(90,-195,71,24,.036,'#d6d0bb','paving')
  planter(90,-195,48,12,4.35)
  for(let k=-2;k<=2;k++)tree(92+k*9,-195,R(5,8))
- for(let i=0;i<3;i++)flag((i-1)*2.73,-68,i===1?15.92:14,i===1)
+ for(let i=0;i<3;i++)flag((i-1)*2.73,-68,i===1?15.92:14,i===1?'national':'school')
  flowerbed(0,-63.73,10.6,1.84)
  flowerbed(0,-56.45,6.65,1.68)
  // 校训石朝向门外。
@@ -551,7 +552,12 @@ function gate(){
  box(0,11.25,0,33,.193,5.44,slate)
  for(let j of [0,PI])at(0,0,j,()=>{
   for(let i=-8;i<=8;i++)box(i*1.773,10.52,2.3,.24,.339,.458,ivory)
-  sign(j?'怀朴寻道　守正出新':'江西省大余中学',0,8.91,2.2,21.46,2.02,'#f3cf79')
+  if(!j)schoolName(0,8.91,2.17,21.35,1.53,.094)
+  else for(let i=-8;i<=8;i++){
+   box(i*1.344,8.934,2.16,.541,1.27,.073,'#e6dfdc','stone')
+   box(i*1.344,8.934,2.207,.48,1.19,.052,'#1a303e','glass')
+   for(let v=-2;v<3;v++)box(i*1.344,8.934+v*.19,2.24,.46,.024,.019,'#373f48')
+  }
  })
  for(let s of [-1,1])for(let i=0;i<9;i++){
   let x=s*(14.31-i*.22)

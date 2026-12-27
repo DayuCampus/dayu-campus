@@ -55,7 +55,7 @@ export function indoor(w){
  for(let {b,levels} of w.decks||[])area(b.left,b.right,b.N,b.F,b.H,b.n,f=>levels[f].obs)
  if(w.data.id==='old'){
   area(-2.49,38.4,-95.42,-61.604,4.266,1,()=>w.obs)
-  area(-36.02,-23.92,21.336,36.62,3.737,1,()=>w.obs)
+  area(-36.42,-24.32,23.386,38.67,3.737,1,()=>w.obs)
  }
  const texture=new T.CanvasTexture(cv);texture.flipY=false;texture.colorSpace=T.NoColorSpace
  texture.minFilter=T.LinearFilter;texture.generateMipmaps=false

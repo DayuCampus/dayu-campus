@@ -4,6 +4,10 @@
 
 **[打开 3D 漫游 · 手机和电脑通用](https://jelsonwang.github.io/dayu-campus/scene.html)**
 
+[定点看景 · 丽泽楼](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#old/view/archway) · [东门石墙](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#old/view/gateway) · [三面旗](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#old/view/flagcourt) · [图书馆前院](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#old/view/southcourt)
+
+容易晕 3D 时，可以从「定点看景」进入，在「影像视点」里选位置。默认步行速度较慢，视线高度保持平稳。按空格打开校区平面图，或从「操作」切换移动模式。
+
 首次进入选择新校服或老校服，领取一张纪念校牌。手机点「收起校牌」后，左手推摇杆，右手滑动画面。电脑用 WASD，点击步行画面后转动鼠标，按 Esc 释放。点右上角「操作」可切换方式和调节灵敏度。随时按 I 举牌，按 P 保存照片。照片和校牌在本机处理，清除本地数据会丢失。
 
 [打开手机标注页](https://jelsonwang.github.io/dayu-campus/rooms.html) · [老校区教学楼正面图](docs/print/facades.png) · [主路南侧正面图](docs/print/labs.png) · [食堂和宿舍](docs/print/living.png) · [老校区逐楼打印版](docs/print/old.pdf) · [双校区打印版](docs/print/campuses.pdf)

@@ -1,7 +1,7 @@
 import {use,W,random as R,choose,loc,pos,at,mark,polyMark,lineMark,block,curb,item,box,ell,cyl,beam,face,sign,seg,strip,arc,rounded,pad,shadow,wall,zone,floorplan,stair} from './world.js'
-import {TAU,PI,D,clamp,mix,rng,inside,trackSite} from './data.js'
+import {TAU,PI,D,clamp,mix,rng,inside,trackSite,flagCourt} from './data.js'
 import {tree,smallTree,planter,hedge,bench,flowerbed,lamp,flag,fence,street,rowTrees,parking} from './landscape.js'
-import {shadeCourt,libraryGarden,sidelines,labGarden} from './oldGarden.js'
+import {cycleYard,shadeCourt,libraryGarden,sidelines,labGarden} from './oldGarden.js'
 import {labI,labII,comprehensive,dorm} from './heritage.js'
 import {canteen} from './canteen.js'
 import {schoolBlocks} from './school.js'
@@ -143,7 +143,7 @@ export function oldSite(){
  rowTrees([[-77,-101],[-76,-56]],11,7.4)
  rowTrees([[-142,42],[-84,43]],8.6,7.7)
  rowTrees([[150,-37],[175,-31]],7.4,10.2)
- for(let j=0;j<7;j++){tree(11+j*8.4,-31.5,8.6);if(j<3)tree(-146+j*7.2,20,6.9)}
+ for(let j=0;j<3;j++)tree(-146+j*7.2,20,6.9)
  for(let j=0;j<4;j++)tree(179-j*5.5,-24-j*.5,8.78)
  for(let j=0;j<10;j++)tree(-152,-117+j*11,10,'regular')
  rowTrees([[-146,-157],[-147,-21]],10,7.1,'pop')
@@ -152,7 +152,7 @@ export function oldSite(){
  street([[75,-104],[56,-105],[47,-121],[26,-144]],4.9,.075)
  // 门与两排教学建筑。
  eastGate();southGate();sculpture()
- schoolBlocks()
+ schoolBlocks();cycleYard()
  labI();labII();comprehensive()
  library()
  // 北侧宿舍错开布置，食堂临河。
@@ -178,33 +178,44 @@ export function oldSite(){
  parking(10,71,48,9,.14,0,.29)
  parking(-115,53,43,10,0,0,.25)
  // 香樟、树池、南门前院和路边座椅。
- for(let x of [-137,-130,-121,-99,-91,-85,-66,5,20,38,54,71,87,102,119]){
+ for(let x of [-137,-130,-121,-99,-91,-85,-66,5,20,38,54,71,87,102,115.9]){
   let z=x===5?11:x<-80?R(9.35,11.18):R(8.64,11.55),a=x===5
   planter(x,z,a?6:3.9,a?4.67:3.56,.32,0,false)
   tree(x,z,a?16.5:x<-80?R(7.68,10.58):R(8.6,12.1),a?'old':'regular')
  }
- for(let [x,z,scale] of [[8.6,9,1.9],[15,12,1.4],[45,-32,1.93],[128,-24,2.44]]){
+ for(let [x,z,scale] of [[8.6,9,1.9],[15,12,1.4],[130.8,-23.4,2.44]]){
   ell(x,scale*.53,z,scale*.69,scale*.76,scale*.438,'#a99a80','stone','rock2')
   block(x,z,scale*1.17,scale*.76,1.88)
  }
- for(let [x,z] of [[-23,43],[-30,54],[-51,48],[-66,56],[-64,68],[10,43],[49,46],[62,44],[96,40],[127,16],[-88,-27],[-84.45,-32.39],[-7,-20],[84,-51],[98,-53],[56,-67],[74,-75],[26,-109],[104,-31],[173,-30],[152,21],[-71.4,-32]]){
+ for(let [x,z] of [[-66,56],[-64,68],[10,43],[49,46],[62,44],[96,40],[130.67,16.73],[-88,-27],[-84.45,-32.39],[-7,-20],[84,-51],[98,-53],[56,-67],[74,-75],[26,-109],[173,-30],[152,21],[-71.4,-32]]){
    tree(x,z,R(8,14))
  }
  for(let x of [-68,-53,-31,-16]){
-   hedge(x,63.5,2.3,27,.67)
-   for(let j=0;j<5;j++)tree(x,51+j*5.7,6,'pop')
+   hedge(x,69.5,2.3,15,.67)
+   for(let j=0;j<3;j++)tree(x,63+j*5.7,6,'pop')
  }
  for(let x of [-133,-96,-58,-27,5,42,69,94,117,158]){
    lamp(x,6.44,4.57,1)
-   if(x<122&&x!==-58)bench(x+6,7.46,PI)
+   if(x<113&&x!==-58)bench(x+6,7.46,PI)
  }
  for(let j=0;j<4;j++)lamp(-83.34,-52.24-j*23.52,6)
  for(let x of [-67,-16,0,34,74,106,162])lamp(x,-36,4.84,0)
- for(let z of [50,67,81])for(let i of [-1,1])lamp(-42+i*(z===81?11.4:5.226),z,4.37,1)
+ for(let z of [55,67,81])for(let i of [-1,1])lamp(-42+i*(z===81?11.4:5.226),z,4.37,1)
  for(let x of [50,79,112])flowerbed(x,16.6,7,1.38)
  for(let j=0;j<4;j++)planter(121+j*6,32,4.19,6,1.83)
- flag(25,52,13.6)
- for(let j of [-1,1])flowerbed(25+4.37*j,51.8,5.8,1.91)
+ // 从金球往第一实验楼看，升旗台在主路另一侧的香樟之间。
+ W.part='升旗台'
+ const {x:fx,z:fz,spacing}=flagCourt
+ at(fx,fz,0,()=>{
+  zone('flags',0,0,11.75,3.6,15.55)
+  pad(0,.45,16,10.8,.105,'#cfc7b9','paving')
+  for(let j=0;j<3;j++)box(0,.18+j*.148,0,11.84-j*.54,.149,3.76-j*.55,j===2?'#dbcebc':'#974841','stone')
+  block(0,0,11.36,3.51,.56)
+  for(const i of [-1,0,1])flag(i*spacing,0,i===0?15.54:13.93,i===0?'national':'school',.544)
+  for(let j of [-1,1])flowerbed(6.98*j,.04,1.87,3.62)
+  mark(0,0,11.84,3.76,'#be644c',5)
+ })
+ W.part='道路与绿化'
  for(let k=0;k<4;k++)bench(-62+k*14,-33,PI)
  fence([[-169,-253],[-144,-174],[-151,-109],[-155,6],[-151,45],[-142,65],[-110,90],[-56,87]],1.93,iron,'#b6a38b',0,false)
  fence([[-28,87],[34,78],[119,52],[192,43],[190,5.4]],1.86,iron,'#bf9a78')

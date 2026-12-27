@@ -10,9 +10,10 @@ export function glass(x,y,z,w,h,a=0,lit=false,trim=true) {
   if(w>3&&trim)box(0,y-h/2-.111,.1,w+.36,.106,.41,ivory,'trim')
  })
 }
+import {southCourt} from './dimensions.js'
 export function library(){
- const w=47,d=15.4,h=15.42
- at(-42,29,PI,()=>{
+ const {width:w,depth:d}=southCourt,h=15.42
+ at(southCourt.x,southCourt.z,PI,()=>{
   W.part='图书馆'
   zone('library',0,0,w,d,h+4);floorplan(w,d,0,0,'#9b856c')
   footing(w,d);through(12,d,4,tile,.09,true)
@@ -32,12 +33,18 @@ export function library(){
     box(side*20,h*.56,6.43,5.14,h*1.12,4.72,tile,'cream')
     for(let i=0;i<4;i++)glass(side*23.54,i*3.82+2.1,0,5.86,2.03,side*PI/2)
    }
-   if(j===1){for(let i=1;i<4;i++)windowRow(12.1,4,2.1+i*3.8,7.74,1.83,2.82)}
+   if(j===0){for(let i=1;i<4;i++)windowRow(12.1,4,2.1+i*3.8,7.74,1.83,2.82)}
   })
+  // 阅览室仍在东翼。双拱、门廊、楼名与庭院统一朝南。
+  at(0,0,PI,()=>{
   for(let i=1;i<=2;i++)windowRow(12,4,2.04+i*3.74,7.72,2.06,2.73)
-  sign('图 书 馆',0,7.651,7.82,7.823,1.559,'#2e2c29')
-  sign('图书馆',-20,9.7,8.854,1.526,6.72,'#262827','',0,'kai',true)
-  sign('图书馆',20,9.7,-8.854,1.526,6.72,'#262827','',PI,'kai',true)
+  sign('图书馆',20.5,9.32,8.854,1.67,7.52,'#262827','',0,'kai',true)
+  pad(0,9.84,30.4,6.62,.184,'#dfded3','stone')
+  for(let side of [-1,1])for(let j of [0,1]){
+    let u=side*(11.78+j*2.36)
+    box(u,14.69,12.961,2.16,1.316,.145,'#466777','glass')
+    box(u,14.69,13.04,.055,1.37,.064,'#b4bcc3')
+  }
   for(let side of [-1,1])for(let j of [8.36,13.34]){
    let x=side*j
    cyl(x,6.18,11.94,.526,12.05,'#859994','metal',.501,28)
@@ -48,23 +55,33 @@ export function library(){
   }
   box(0,12.55,10.08,31,.58,6.8,ivory,'cream')
   box(0,14.71,9.81,30.6,4.04,6.23,tile,'cream')
-  windowRow(28.42,10,14.69,12.952,2.52,2.788,false,false)
+  windowRow(20.06,8,14.69,12.952,2.52,2.493,false,false)
   box(0,15.56,0,w+.67,.43,d+.6,tile)
   box(0,15.93,0,w-.7,.48,d-1,'#a3a29b','stone')
-  for(let i=0;i<28;i++){
-   let a=i*PI/28,b=a+PI/28
-   beam([15*Math.cos(a),16.34+Math.sin(a)*5.73,12.62],[15*Math.cos(b),16.34+Math.sin(b)*5.73,12.62],.459,white,'cream',10)
+  // 门楣上半径不同的两道白色拱圈，在弦梁上方留出透空区。
+  for(let [radius,rise,size]of [[14.4,6.12,.398],[10.41,4.79,.29]]){
+   for(let i=0;i<32;i++){
+    let arcPoint=t=>[radius*Math.cos(t),16.58+rise*Math.sin(t),12.64]
+    beam(arcPoint(i*PI/32),arcPoint((i+1)*PI/32),size,white,'cream',10)
+   }
   }
-  box(0,18.515,12.617,27.888,.594,.823,white,'cream')
-  box(0,19.49,12.618,.812,5.361,.745,white,'cream')
-  for(let j=0;j<25;j++){
-   let a=j*PI/25,b=a+PI/25
-   beam([9.024*Math.cos(a),16.742+Math.sin(a)*4.951,12.636],[9.024*Math.cos(b),16.742+Math.sin(b)*4.951,12.636],.346,white,'cream',10)
+  box(0,18.5,12.62,27.55,.61,.81,white,'cream')
+  for(let dir of [-1,1])box(dir*6.48,19.591,12.619,.58,2.19,.62,white,'cream')
+  box(0,19.47,12.62,.827,5.868,.76,white,'cream')
+  box(5.1,17.33,-1.21,5.62,2.81,4.88,tile,'cream')
+  box(5.1,18.754,-1.21,5.95,.212,5.21,white)
+  box(6.33,17.139,1.263,1.27,2.24,.114,'#774c44','wood')
+  for(let dir of [-1,1]){
+    box(0,16.231,dir*7.47,46.93,.665,.177,'#aaa9a0')
+    for(let i=0;i<9;i++)cyl(2.32+i*.695,19.187,-1.21+dir*2.48,.027,.855,'#929c9e','metal')
+    box(5.1,19.627,-1.21+dir*2.48,5.633,.071,.064,'#929c9e','metal')
+    box(5.1+dir*2.76,19.627,-1.21,.065,.071,5.018,'#929c9e','metal')
   }
-  for(let j=-6;j<=6;j++)box(j*2.229,14.649,13.075,.042,2.465,.183,'#d5d7d5')
-  box(0,15.284,13.056,28.731,.089,.193,white)
+  for(let j=-4;j<=4;j++)box(j*2.496,14.649,13.075,.042,2.465,.183,'#d5d7d5')
+  box(0,15.284,13.056,20.24,.089,.193,white)
   box(0,16.69,12.68,31,.56,.87,white)
   for(let j of [-1,1]){flowerbed(j*14,14,5.7,1.34);flowerbed(j*20,10,4.36,1.12)}
+  })
  })
 }
 export function utilWing(x,z,w,d,n,theta=0,id='',name='',type='old',dy=0){

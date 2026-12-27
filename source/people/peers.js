@@ -50,8 +50,8 @@ export function locatePeer(w,q,list=[]){
   let {b,f,r}=c,y=b.y(f)
   if(a.spot>=2&&r.open&&r.kind!=='P'){
    let front=a.spot===3
-   dir=front?Math.PI/2:-Math.PI/2
-   const x=front?r.l+1.61:r.r-1.107
+   dir=r.axis*(front?Math.PI/2:-Math.PI/2)
+   const x=r.x+r.axis*(front?1.61-r.w/2:r.w/2-1.107)
    place=around(w,x,r.cz,y,dir,list,(u,v)=>u>r.l+.36&&u<r.r-.36&&v<b.front-.43&&v>b.N+.47)
   }
   if(!place){

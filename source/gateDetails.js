@@ -1,5 +1,6 @@
 import {W,at,block,curb,box,ell,cyl,beam,face,sign,mark,pad,shadow,wall,zone} from './world.js'
 import {PI,TAU,rng} from './data.js'
+import {inscription} from './art/inscription.js'
 import {tree} from './landscape.js'
 import {arch,iron} from './architecture.js'
 
@@ -21,28 +22,32 @@ export function nameWall(){
  const oldRand=W.rand, r=rng(41039); W.rand=r
  const granite='#513e40', X=-10.49
  let a=-15.37,b=-5.47,t=-6.312,h=2.787
- for(let z of [1.271,-1.04]){
-  face([[a,0,z],[b,0,z],[t,h,z],[a,h,z]],granite,'stone',[[0,0],[10,0],[9,h],[0,h]])
+ const slope=.229, front=y=>1.74-slope*y
+ for(let [lo,hi] of [[front(0),front(h)],[-1.04,-1.04]]){
+  face([[a,0,lo],[b,0,lo],[t,h,hi],[a,h,hi]],granite,'stone',[[0,0],[10,0],[9,h],[0,h]])
  }
- face([[b,0,-1.04],[b,0,1.271],[t,h,1.271],[t,h,-1.04]],'#493b3d','stone')
- box((a+t)/2,h,-.01,t-a+.081,.068,2.64,'#44383b','stone')
- box(a,1.391,0,.09,2.785,2.54,granite,'stone')
- block(-10.356,.078,9.62,2.46,h)
+ for(let [l,u] of [[b,t],[a,a]])face([[l,0,-1.04],[l,0,front(0)],[u,h,front(h)],[u,h,-1.04]],'#493b3d','stone')
+ box((a+t)/2,h,.066,t-a+.081,.068,2.28,'#44383b','stone')
+ block(-10.42,.32,9.9,2.85,h)
  for(let i=1;i<=6;i++){
-  let x=a+i*1.39
-  box(x,1.443,1.278,.009,2.573,.009,'#352e31')
+  let x=a+i*1.31
+  beam([x,0,front(0)],[x,h,front(h)],.006,'#352e31','flat',4)
  }
- for(let i=0;i<3;i++)box(X,.766+i*.83,1.278,i===0?9.347:9.03,.008,.008,'#372a2e')
- sign('大余中学',-9.513,1.736,1.289,6.687,1.183,'#49311b')
- sign('大余中学',-9.53,1.764,1.30,6.687,1.183,'#ffda7b')
- tree(-13.74,2.333,8.79)
+ for(let i=0;i<3;i++){
+  let y=.692+i*.695,r=b+(t-b)*y/h
+  box((a+r)/2,y,front(y)+.002,r-a,.01,.008,'#372a2e')
+ }
+ box((a+t)/2,h+.046,front(h)+.071,t-a+.04,.059,.092,'#6e645c','metal')
+ box((a+t)/2,h+.054,front(h)+.119,t-a,.024,.016,'#fff3db','light')
+ inscription(-10.612,1.752,front(1.752)+.015,8.154,1.043,.069,slope)
+ tree(-15.128,2.553,8.79)
  lantern(-12.471,4.08,2.69,.268);lantern(-13.264,4.46,2.04,.303)
  pad(-10.543,2.968,10.84,3.5,.239,'#d2c7b6','stone',.322)
  pad(-10.543,2.968,10.65,3.264,.262,'#6e8231','grass',.3)
  for(let i=0;i<13;i++){
   let x=-15.36+.835*i
-  if(Math.abs(x+13.74)<.57)continue
-  ell(x,.624,1.859,.456,.485+r()*.116,.42,['#536d28','#50652d','#668438'][i%3],'hedge','bush')
+  if(Math.abs(x+15.128)<.57)continue
+  ell(x,.535,1.816,.46,.354+r()*.085,.437,['#536d28','#50652d','#668438'][i%3],'hedge','bush')
  }
  for(let i=0;i<3;i++) {
   let z=2.969+i*.58, h=.535-i*.055

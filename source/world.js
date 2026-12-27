@@ -1,4 +1,5 @@
 import {PI,TAU,clamp,inside,ground,len,rng} from './data.js'
+import {oldHalls} from './dimensions.js'
 export let W
 export function use(name){W=new World(name);return W}
 export function random(a=0,b=1){return a+W.rand()*(b-a)}
@@ -101,6 +102,44 @@ export function wall(x,z,w,d,h,c,m='cream',b=0) {
 export function zone(id,x,z,w,d,h){
  W.zones.push({id,p:loc(x,h/2,z),w,d,h,a:W.a})
 }
+// 楼体范围包含后窗凸出部分。树干位置固定，只修到碰墙的一侧。
+export function envelopes(w){
+ const areas=(w.buildings||[]).map(b=>[b.left-.44,b.right+.44,b.N-(b.id==='li'?1.46:.43),b.F+.61,b.H*b.n+1])
+ if(w.data.id==='old')for(const b of Object.values(oldHalls))areas.push([b.x-b.width/2-.44,b.x+b.width/2+.44,b.z-b.depth/2-.6,b.z+b.depth/2+.6,b.H*b.floors+1])
+ return areas
+}
+function trimPlants(w){
+ const areas=envelopes(w)
+ let count=0
+ for(let [tag,batch] of Object.entries(w.batches)){
+  const [mesh,type]=tag.split(':')
+  if(!['leaves','canopy','bark'].includes(type))continue
+  const mult=mesh==='plane'?.5:mesh==='tiny'?1:mesh==='leaves'?1.415:mesh==='grove'?1.174:1.133
+  const ratio=type==='bark'?Math.max(1,Number(mesh.split('_')[1])||1):0
+  for(const o of batch){
+   const [p,s,,,q]=o
+   const radius=ratio?s[0]*ratio:mult*(mesh==='plane'?s[0]:Math.max(s[0],s[2]))
+   let rx=radius+(q?Math.abs(q[0])*s[1]/2:0),rz=radius+(q?Math.abs(q[2])*s[1]/2:0)
+   for(const [l,r,n,d,h] of areas){
+    if(p[0]+rx<=l||p[0]-rx>=r||p[2]+rz<=n||p[2]-rz>=d||p[1]-s[1]*mult>=h)continue
+    let shifts=[l-rx-p[0],r+rx-p[0],n-rz-p[2],d+rz-p[2]]
+    let side=0
+    for(let j=1;j<4;j++)if(Math.abs(shifts[j])<Math.abs(shifts[side]))side=j
+    const k=side>1?2:0,dir=side%2?1:-1,delta=shifts[side]+.015*dir
+    if(q){
+      const a=p.map((v,i)=>v-q[i]*s[1]/2),b=p.map((v,i)=>v+q[i]*s[1]/2)
+      const limit=[l,r,n,d][side]+dir*(radius+.015)
+      for(let pt of [a,b])if((pt[k]-limit)*dir<0)pt[k]=limit
+      const length=Math.max(.0001,Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]))
+      for(let i=0;i<3;i++){p[i]=(a[i]+b[i])/2;q[i]=(b[i]-a[i])/length}
+      s[1]=length;rx=radius+Math.abs(q[0])*length/2;rz=radius+Math.abs(q[2])*length/2
+    }else p[k]+=delta
+    count++
+   }
+  }
+ }
+ w.trimCount=count
+}
 class World {
  constructor(c) {
   this.data=c; this.rand=rng(c.id==='old'?821053:73928);this.batches={};this.faces={};this.plan=[];this.signs=[];this.zones=[];this.spatial={};this.obs=[];this.steps=[];this.shades=[];this.flags=[];this.flares=[];this.trees=[];this.drawings=[];this.render=true
@@ -116,6 +155,8 @@ class World {
  }
  // 检查接近人体高度的可见实体，给伸出主体墙面的门柱、窗框和台基补齐碰撞边界。
  seal(){
+  performance.mark('blocks')
+  trimPlants(this)
   const [x0,z0,x1,z1]=this.bounds
   for(let [tag,batch] of Object.entries(this.batches)){
    let box=tag.startsWith('box:'),cyl=tag.startsWith('cyl')

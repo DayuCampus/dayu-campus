@@ -196,7 +196,10 @@ export function flag(x,z,h=13,full=true,dy=0){
   box(0,.23,0,1.18,.42,1.18,'#b1aaa3','stone')
   cyl(0,h/2+.25,0,.095,h,'#d2d7d5','metal',.055,16)
   ell(0,h+.34,0,.12,.12,.12,'#dcb057','brass')
-  if(full)W.flags.push([loc(0,h-1.05,0),3.6,2.4,W.a+.13])
+  if(full){
+   const side=full==='school',w=side?2.72:3.56
+   W.flags.push([loc(0,h+.095-w/3,0),w,w*2/3,W.a+.61,side?'school':'national'])
+  }
   block(0,0,.8,.8,h)
  },dy)
 }

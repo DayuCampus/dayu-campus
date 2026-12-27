@@ -4,7 +4,7 @@ import {arch,pitched,glass,footing} from './architecture.js'
 import {initDecks,barrier} from './storey.js'
 import {classroom,stacks,lampRow} from './interior.js'
 import {guangRear,liDetails,yingDetail} from './details.js'
-import {floorLabel} from './decks.js'
+import {floorLabel,firstRise} from './decks.js'
 const tile='#f3f3f0',old='#eeefea',white='#fffdf6',edge='#d1cfca',gray='#7b7e7f',metal='#6f7979',blue='#5f7d80',red='#9c4036',brick='#ac5142',ink='#553b3d'
 function slab(a,b,c,d,y,h=.201,col='#dddcd6',m='floor'){
  if(b-a>.025&&d-c>.025)box((a+b)/2,y-h/2,(c+d)/2,b-a,h,d-c,col,m)
@@ -70,11 +70,12 @@ function rail(b,f,l,r,z,style='plaster'){
  barrier(b,f,x,z,w,.227)
 }
 function flight(b,s,f){
- const x=s.x,y=b.y(f),ny=b.y(f+1),h=b.H*.5,n=b.steps,depth=(b.B-b.T)/n,d=s.w/2-.213
+ const x=s.x,y=b.y(f),ny=b.y(f+1),rise=firstRise(b,s,f),d=s.w/2-.213
  let gray='#c3beb1',cap='#595a57'
- slab(s.l,s.r,b.N,b.T,y+h,.2,'#dbd7cc','floor')
+ slab(s.l,s.r,b.N,b.T,y+rise,.2,'#dbd7cc','floor')
  for(let a of [-1,1]){
-   let left=a<0,z0=left?b.B:b.T,u=left?-1:1,x0=x+a*(d*.5+.078),low=left?y:y+h
+   let left=a===s.dir,z0=left?b.B:b.T,u=left?-1:1,x0=x+a*(d*.5+.078),low=left?y:y+rise
+    let h=left?rise:b.H-rise,n=s.rear&&f===0?(left?14:9):b.steps,depth=(b.B-b.T)/n
    for(let j=0;j<n;j++){
      let z=z0+(j+.5)*depth*u,t=low+(j+1)*h/n
      box(x0,t-.155,z,d,.31,depth+.013,gray,'stone')
@@ -93,9 +94,9 @@ function flight(b,s,f){
    }
    for(let i of [0,.48])beam([cx,low+1.025-i,ea],[cx,top+1.025-i,ez],i?.022:.049,i?cap:'#88583c','metal',8)
  }
- beam([x-.091,y+h+1.025,b.T],[x+.091,y+h+1.025,b.T],.05,'#85533c','wood')
- let mid=y+h
- box(x,mid+b.H/2,b.N+.042,s.w-.166,b.H+.012,.17,tile,'cream')
+ beam([x-.091,y+rise+1.025,b.T],[x+.091,y+rise+1.025,b.T],.05,'#85533c','wood')
+ let mid=y+rise,backH=b.H+b.H*.5-rise
+ box(x,mid+backH/2,b.N+.042,s.w-.166,backH+.012,.17,tile,'cream')
  glass(x,mid+1.801,b.N+.157,s.w-1,1.964)
  glass(x,mid+1.801,b.N-.069,s.w-1,1.964,PI)
  for(let i=-1;i<=1;i++)box(x+i*.859,mid+1.814,b.N+.285,.043,2.12,.063,metal)
@@ -105,14 +106,29 @@ function flight(b,s,f){
 function landing(b,s,f){
  let z=b.B,x=s.x,y=b.y(f),l=s.l,r=s.r
  slab(l,r,z,b.F,y)
- if(f===0){
+ if(f===0&&s.rear){
+  // 从北侧车场进楼。回梯与平台下净高分别按斜板和梁底计算。
+  slab(l,r,b.N,z,y,.177,'#c8cac7','floor')
+  const span=z-b.N
+  block(x+s.w/4,(b.N+z-.34)/2,s.w*.5,span-.34,b.H)
+  barrier(b,f,x,(b.N+z-.15)/2,.14,span-.15)
+  box(x,y+.524,(b.N+z)/2,.114,1.05,span,'#858d89','metal')
+  box(x,y+1.069,(b.N+z)/2,.16,.073,span,'#596663','metal')
+  box(x,y+1.172,b.N+.044,.144,2.34,.157,'#ced0c9','metal')
+  box(x+s.w/4,y+.536,b.N+.022,s.w/2-.123,1.066,.111,'#778784','metal')
+  for(let j=0;j<=9;j++)box(x+.11+j*(s.w/2-.23)/9,y+1.59,b.N,.033,1.083,.04,'#74807e','metal')
+  box(x,y+2.195,b.N-.069,s.w,.089,.169,'#7f8e8f','metal')
+  for(const a of [-1,1])box(x+a*(s.w/2-.061),y+1.134,b.N-.063,.155,2.27,.162,'#c8cac9','metal')
+  box(x-s.w*.252,y+2.135,b.N+.74,1.059,.068,.152,'#fffae3','light')
+  for(let j of [.29,.62])box(x-s.w*.25,y-.054-(j>.4?.056:0),b.N-j,s.w*.5,.093,.38,'#c4c5bd','stone')
+ }else if(f===0){
   // 平面导航不穿过梯间。楼梯的坡面与平台在三维移动中单独计算。
   block(x,(b.N+z-.34)/2,s.w,z-b.N-.34,b.H)
-  wall(b,f,x+s.w*.25,z-.062,s.w*.5,.154,edge,1.132)
-  box(x+s.w*.25,y+1.298,z-.062,s.w*.5,.082,.128,metal)
+  wall(b,f,x-s.dir*s.w*.25,z-.062,s.w*.5,.154,edge,1.132)
+  box(x-s.dir*s.w*.25,y+1.298,z-.062,s.w*.5,.082,.128,metal)
   box(x,y+.954,b.N+.014,s.w,1.905,.224,tile)
  }else if(f===b.n-1){
-  rail(b,f,l,x,z-.065,'thin')
+  rail(b,f,s.dir<0?l:x,s.dir<0?x:r,z-.065,'thin')
   box(x,y+b.H*.741,b.N,s.w,b.H*.523,.26,tile,'cream')
  }
  if(f<b.n-1)flight(b,s,f)
@@ -139,12 +155,12 @@ function academicRoom(b,r,f){
    for(let z of [N+.13,F+.11]){
     box(x,y+H-.257,z,r.w,.402,.239,tile)
     for(let k of [-1,1]){
-      let u=k*1.971
-      wall(b,f,x+u,z,.531,.44,old)
-      lineWall(b,f,x+(k===1?3.85:-r.w/2),x+(k===1?r.w/2:-3.85),z,.38)
-      arch(x+k*3.035,z,.841,y+2.147,y+H-.151,.379,old,'cream',.036)
+      let u=k*1.683
+      wall(b,f,x+u,z,.432,.44,old)
+      lineWall(b,f,x+(k===1?3.489:-r.w/2),x+(k===1?r.w/2:-3.489),z,.38)
+      arch(x+k*2.694,z,.795,y+2.147,y+H-.151,.379,old,'cream',.036)
     }
-    arch(x,z,1.698,y+1.803,y+H-.146,.416,tile,'cream',.075)
+    arch(x,z,1.466,y+1.803,y+H-.146,.416,tile,'cream',.075)
     cyl(x,y+3.173,z+.027,.189,.268,'#b83926')
    }
    return
@@ -286,12 +302,15 @@ function cabinet(b,f){
  if(b.id==='li'){
   if(f===0){
    for(let a of [-1,1]){
-    let t=x+a*6.126
-    wall(b,f,t,z+.001,3.339,.438,old)
-    box(t,y+.65,z+.052,3.335,1.301,.464,gray)
+    // 门廊与楼梯正对，原来覆盖下层梯口的实墙收成两根边柱。
+    let t=x+a*7.482
+    wall(b,f,t,z+.001,.617,.438,old)
+    box(t,y+.65,z+.052,.639,1.301,.464,gray)
+    box(x+a*5.543,y+3.238,z,3.378,.594,.417,old)
+    sign(a<0?'西  梯':'东  梯',x+a*5.543,y+3.205,z+.218,.88,.272,'#fff9ef','#327769',0,'sans')
    }
    for(let a of [-1,1]){
-    let t=x+a*1.909
+    let t=x+a*1.683
     wall(b,f,t,b.front+.326,.369,.412,old)
    }
   }
@@ -314,7 +333,7 @@ function cabinet(b,f){
    if(f===2||f===3)for(let k of [-1,1])box(x+k*4.16,y+b.H/2,z,.527,b.H,.461,tile)
    if(f===0)liDetails(b)
    if(f===0)for(let k of [-1,1]){
-    let u=x+k*5.753
+    let u=b.stairs[k>0?1:0].x
     box(u,y+b.H*2.092,b.N+.035,3.168,b.H*4.185,1.839,tile,'cream')
     barrier(b,f,u,b.N+.056,3.168,1.899)
     for(let i=1;i<4;i++){
@@ -395,6 +414,13 @@ function roof(b,f){
    for(let k of [-1,1])box(s.x+s.w*.45+k*.186,H+.091,z,.163,.073,b.d,'#555353','stone')
    continue
   }
+  if(b.id==='li'){
+   box(s.x,H+.68,z+.3,s.w-.27,1.36,4.69,old,'cream')
+   box(s.x,H+1.348,z+.3,s.w+.19,.23,5.09,'#94584a')
+   box(s.x,H+1.486,z+.3,s.w+.357,.074,5.293,'#b25846')
+   continue
+  }
+  if(b.id==='mei')continue
   box(s.x,H+.695,z-2.84,s.w+.24,1.39,5.217,old,'cream')
   box(s.x,H+1.512,z-2.84,s.w+.581,.23,5.576,tile,'cream')
   box(s.x,H+1.63,z-2.84,s.w+.123,.075,5.143,'#797b79')

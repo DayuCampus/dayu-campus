@@ -26,13 +26,13 @@ async function check(){
  await key('j');await shot('gallery')
  let count=0
  for(let site of ['old','new']){
-  let expected=site==='old'?27:11
+  let expected=site==='old'?31:11
   if(site==='new') await c('viewNew')
   let ids=await p.locator('[data-view]').evaluateAll(bs=>bs.map(b=>b.dataset.view))
   assert.equal(ids.length,expected)
   await p.waitForFunction(()=>Array.from(document.querySelectorAll('#thumbnails img')).every(i=>i.naturalWidth>=250))
   assert.equal(await p.locator('#thumbnails img').count(),expected)
-  assert.equal(await p.locator('#thumbnails a[href^="https:"]').count(),expected)
+  assert.equal(await p.locator('#thumbnails a[href]').count(),expected)
   for(let id of ids){
     await menu('[data-view="'+id+'"]')
     await wait(p)

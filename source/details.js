@@ -80,13 +80,12 @@ export function liDetails(b){
   if(Math.abs(j)===2){
    box(u,y-1.903,z+.178,3.383,3.746,.322,white,'cream')
    upperWindow(u,y-1.805,z+.369,2.107)
-   box(u,y+4.535,z-1.37,3.031,1.673,2.968,white,'cream')
-   box(u,y+5.424,z-1.37,3.182,.105,3.096,mid)
+
   }
  }
  for(let s of [-1,1]){
   for(let f=1;f<4;f++){
-   let u=x+s*5.753,n=b.N-1.154
+   let u=b.stairs[s>0?1:0].x,n=b.N-1.154
    box(u,b.y(f)+1.937,n,2.332,2.28,.054,'#7c92b0','glass')
    for(let j of [-1,0,1])box(u+1.166*j,b.y(f)+1.937,n-.043,.077,2.363,.077,white)
    box(u,b.y(f)+2.487,n-.044,2.341,.082,.087,white)
@@ -97,7 +96,7 @@ export function liDetails(b){
     box(dx,b.y(f)+3.383,n+.261,.91,.712,.178,white,'cream',j*.82)
    }
   }
-  let a=x+s*1.932
+  let a=x+s*1.683
   box(a,1.027,b.front+.375,.38,1.75,.445,'#777773')
   box(a,1.058,b.N-.097,.54,1.87,.296,'#7e7b78')
   sign(s<0?'江西省大余中学':'大余中学',a,2.02,b.N-.254,.397,1.815,'#463834','#e3dbbf',PI,'kai',true)

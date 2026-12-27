@@ -1,6 +1,7 @@
 import {W,random as R,choose,pos,loc,at,mark,lineMark,block,curb,item,box,ell,cyl,beam,face,sign,seg,strip,arc,pad,shadow,wall,zone,stair} from './world.js'
 import {TAU,PI,D,rng} from './data.js'
 import {tree,smallTree,planter,hedge,bench,flowerbed,lamp,rowTrees} from './landscape.js'
+import {pavilion} from './dimensions.js'
 import {repeat} from './interior.js'
 const iron='#5d6667',field='#a6ac6d',wood='#79533e',bark='#70523c',terracotta='#ba6957',slate='#545d62',pale='#ede8d7',red='#a4392d'
 function ancient(x,z,lean,h,thick=.78){
@@ -20,10 +21,13 @@ function ancient(x,z,lean,h,thick=.78){
   let branch=[trunk[0]+u*.334*d,h*(.317+.13*seed()),z+v*d*.306]
   let high=[trunk[0]+u*.752*d,h*(.518+.231*seed()),z+v*d*.681]
   let leaf=[trunk[0]+u*d,h*(.581+.288*seed()),z+v*d]
+  const bend=p=>{let d=p[2]-z;if(d>0)p[2]=z+3.54*Math.tanh(d/4.8);return p}
+  bend(high);bend(leaf)
   beam(trunk,branch,thick*.633,color,'bark',9,thick*.431)
   beam(branch,high,thick*.432,bark,'bark',9,thick*.236)
   beam(high,leaf,thick*.236,color,'bark',7,.054)
   let end=[high[0]+3.01*v,high[1]+h*.158,high[2]-2.667*u]
+  bend(end)
   beam(branch,end,thick*.248,bark,'bark',8,.075)
   for(let [k,p] of [leaf,high,end].entries()){
    let c=choose(['#6b8b38','#698745','#4e733d','#547538','#658b3a','#799446'])
@@ -64,8 +68,8 @@ export function shadeCourt(){
  }
  pad(-42.168,-30.79,7.198,18.243,.148,'#b0a99a','stone')
  lineMark([[-42.131,-21.96],[-42.144,-43.445]],5.221,'#f7f5e9',2.4)
- ancient(-34.956,-27.175,.914,16.5,.768)
- ancient(-54.36,-28.418,-1.154,17.638,.822)
+ ancient(-34.956,-28.69,.914,16.5,.768)
+ ancient(-54.36,-29.14,-1.154,17.638,.822)
  zone('tree',-34.94,-27.9,25.66,11.224,14.17)
  rock(-30.57,-34.576,3.166,2.071,1.871)
  rock(-38.166,-26.391,1.773,.568,.879)
@@ -143,23 +147,46 @@ function pool(x,z){
 export function libraryGarden(){
  W.part='图书馆庭院'
  // 航拍可见挑檐下的门廊、门前水池及东侧林间小亭，保留中轴的连续步行空间。
- pool(-47.034,10.724)
- planter(-19.316,14.621,9.253,12.582,3.18,0,false)
- at(-18.773,14.58,PI/6,()=>{
+ const {x,z}=pavilion
+ pad(-42.4,49.56,54.8,19.33,.083,'#d7d4c7','stone',2.41)
+ pad(-42.4,63.22,7.71,40.24,.118,'#ddd7cc','paving')
+ pool(-49.48,48.82)
+ planter(x+1.84,z-3.25,10.62,9.46,3.18,0,false)
+ at(x,z,-PI/6,()=>{
    cyl(0,.157,0,3.401,.277,'#cbbb9f','stone',3.252,6)
    gardenRoof()
    zone('pav',0,0,6.197,6.19,4.63)
    mark(0,0,5.195,5.195,'#b95846',4,2.18)
  })
- for(let [x,z] of [[-58.19,9.91],[-54.68,16.661],[-28.134,12.896],[-10.777,12.141],[-17.49,20.53]]){
-   tree(x,z,R(10.231,14.938))
+ for(let [u,v] of [[-57.83,48.94],[-55.6,53.22],[-28.86,46.12],[-18.43,45.41],[-19.3,51.37]]){
+   tree(u,v,R(9.15,13.3))
  }
- for(let x of [-57.332,-26.824]){
-   flowerbed(x,7.812,5.925,1.116)
-   hedge(x,8.816,5.827,.834,.693)
+ for(let u of [-57.332,-26.824]){
+   flowerbed(u,10.72,6.85,1.116)
+   hedge(u,11.69,6.68,.834,.693)
  }
- rock(-11.313,17.198,3.129,2.843,1.472,'立德树人',-.867)
- box(-11.308,.388,17.198,3.725,.695,2.112,'#9a6554','block',-.867)
+ for(let u of [-63.1,-55.4,-29.7,-21.6])tree(u,11.3,9.7)
+ rock(-16.2,47.8,3.129,2.843,1.472,'立德树人',-.867)
+ box(-16.2,.388,47.8,3.725,.695,2.112,'#9a6554','block',-.867)
+ // 图书馆门前的卵石空地、石桌和相邻的樟树树池。
+ pad(-56.94,58.45,18.7,10.6,.131,'#c7bdab','pebble',2.26)
+ for(let [u,v,r] of [[-58.24,51.43,3.48],[-52.256,54.188,2.163]]){
+  cyl(u,.292,v,r,.41,'#aaa59b','stone',r,36)
+  cyl(u,.501,v,r+.037,.089,'#cbc9bd','stone',r+.06,36)
+  cyl(u,.552,v,r-.163,.047,'#899461','grass',r-.163,36)
+  curb(u,v,r-.06,.53)
+ }
+ for(let [u,v]of [[-55.5,56.9],[-28.9,54.1]]){
+  cyl(u,.54,v,.239,.819,'#acaaa3','stone',.211,12)
+  cyl(u,.994,v,.813,.115,'#c2c1ba','stone',.814,20)
+  block(u,v,1.38,1.38,1.08)
+  for(let n=0;n<4;n++){
+   const tx=u+Math.cos(n*1.57+.36)*1.26,tz=v+Math.sin(n*1.57+.36)*1.26
+   cyl(tx,.365,tz,.204,.519,'#a3a7a4','stone',.176,9)
+   cyl(tx,.621,tz,.231,.074,'#bdbfbb','stone',.232,12)
+   block(tx,tz,.4,.4,.642)
+  }
+ }
 }
 function ring(x,y,z,r){
  for(let i=0;i<10;i++){
@@ -175,6 +202,51 @@ function bicycle(x,z,k){
  box(x-.17,.979,z,.243,.074,.14,iron)
  box(x+.413,1.11,z,.089,.044,.418,iron)
  if(k%2===0)box(x+.613,.926,z,.31,.211,.29,'#8c938e','metal')
+}
+export function cycleYard(){
+ W.part='萤竹楼、梅国楼北 · 自行车场'
+ const blocks=W.buildings.filter(b=>b.group==='east')
+ const openings=blocks.flatMap(b=>b.stairs.filter(s=>s.rear).map(s=>s.x-1.06))
+ const trees=[11,19.4,27.8,36.2,44.6,53,61.4,76.1,83.5,96.6,104,110.6,123.3]
+ W.cycleYard={openings,trees}
+ // 铺到车道边缘，东端随道路收窄，保留东西向步行道。
+ const edge=x=>Math.max(-37.97,-37.97+(x-70)*7/57)
+ for(let [a,b] of [[1.24,70],[70,128.4]]){
+  const v=a===70?-18.96:-20.16
+  const poly=[[a,v],[a,edge(a)],[b,edge(b)],[b,v]]
+  face(poly.map(([x,z])=>[x,.098,z]),'#b5b7b6','block')
+  lineMark([[(a+b)/2,v],[(a+b)/2,(edge(a)+edge(b))/2]],b-a,'#c6c6c2',1.2)
+  seg([a,edge(a)],[b,edge(b)],l=>box(0,.11,0,l,.048,.19,'#c1c1b9','stone'))
+ }
+ for(const x of trees){
+   const z=x>77?-30.93+(x-77)*.052:-31.5
+   tree(x,z,x<70?8.6:9.7)
+   for(let k=0;k<4;k++)at(x,z,k*PI/2,()=>{
+     box(0,.19,1.114,2.427,.196,.221,'#aaa9a1','stone')
+     box(0,.301,1.087,2.397,.082,.24,'#d2d0c8','stone')
+   })
+   pad(x,z,1.957,1.957,.157,'#827664','stone')
+   block(x,z,2.407,2.407,.364)
+   mark(x,z,2.387,2.387,'#adb68a',3,.3)
+ }
+ // 自行车在车架内斜放，背门到道路的整条带状空间都留空。
+ for(const [j,z] of [-23.89,-34.96].entries()){
+  for(let i=0;i<29;i++){
+   const x=4.1+i*4.23
+   if(edge(x)>z-1.39||openings.some(u=>Math.abs(x-u)<4.2)||i%9===8)continue
+   if(j===1&&Math.abs(x-34)<3)continue
+   const side=j===0?1:-1
+   const v=z+.761*side
+   for(const y of [.31,.58])box(x,y,v,3.801,.044,.05,'#7d8585','metal')
+   for(let k of [-1,1])box(x+1.826*k,.367,v,.059,.546,.068,'#5f6968','metal')
+   repeat('楼后单车'+(i%4)+'-'+j,x,.031,z,()=>{
+     for(let n=0;n<(i%4===0?3:5);n++)at((n-2)*.792,0,(j===0?-1.28:1.34)+.071*((i+n)%3),()=>bicycle(0,0,i%4+n))
+   })
+   block(x,z,3.929,1.94,1.163)
+   shadow(x,z,4.22,2.26,.63,.115)
+   mark(x,z,3.86,1.8,'#969f9f',2.92,.17)
+  }
+ }
 }
 function racks(x,z,n,wide,blue=true){
  let w=n*4.211

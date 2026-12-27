@@ -61,6 +61,7 @@ function geom(tag) {
 const staticMat=['veil','ground','line','paving','asphalt','sport','paint','floor','grass','water','trim','canopy']
 export function surface(w,group) {
  let materials={},geos={},store={},field=lightfield(w),interiors=[]
+ performance.mark('shadowfield')
  function mat(key,f=false){
    let k=key+(f?'#':'')
    if(!materials[k]){let m=makeMat(key,f);field.shade(m);materials[k]=m}
@@ -103,6 +104,7 @@ export function surface(w,group) {
    }else add(mesh,!staticMat.includes(type)&&type!=='leaves'&&type!=='light',type!=='leaves')
   }
  }
+ performance.mark('objects')
  for(let [raw,parts] of Object.entries(w.faces)){
   let [key,section]=raw.split('|')
   if(!parts.p.length)continue
@@ -126,6 +128,7 @@ export function surface(w,group) {
   add(mesh,false,false)
  }
  // 校名和楼牌统一排进图集，远处用多级纹理过滤。
+ performance.mark('surfaces')
  let labels=[],startX=3,startY=3,line=0,pages=[]
  const grouped=new Map()
  for(let l of w.signs){
@@ -174,6 +177,7 @@ export function surface(w,group) {
   let mesh=add(new T.Mesh(geo,mt),false,false);mesh.renderOrder=3
   if(w.collect)mesh.userData.sections=entries.map(l=>l.part)
  }
+ performance.mark('signs')
  let flags=[]
  if(w.flags.length){
   const texture=paper(512,256,(g,w,h)=>{
@@ -187,10 +191,21 @@ export function surface(w,group) {
     }g.fill()
    }
   })
+  const school=paper(576,384,(g,w,h)=>{
+   g.fillStyle='#e4f4ff';g.fillRect(0,0,w,h)
+  })
+  const stamp=new Image()
+  stamp.onload=()=>{
+   const ctx=school.image.getContext('2d')
+   ctx.drawImage(stamp,166,70,244,244)
+   school.needsUpdate=true
+  }
+  const crest=document.querySelector('#emblem')?.getAttribute('href')
+  if(crest?.startsWith('data:'))stamp.src=crest
   const flagData=w.flags
-  for(let [p,w,h,yaw] of flagData){
+  for(let [p,w,h,yaw,kind] of flagData){
    let geo=new T.PlaneGeometry(w,h,18,6).translate(w/2,0,0)
-   let mt=new T.MeshLambertMaterial({map:texture,side:T.DoubleSide})
+   let mt=new T.MeshLambertMaterial({map:kind==='school'?school:texture,side:T.DoubleSide})
    mt.userData.free=true
    let f=add(new T.Mesh(geo,mt),true,true)
    f.position.fromArray(p);f.rotation.y=yaw

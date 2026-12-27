@@ -1,5 +1,5 @@
 import {passage,skyY,bend,onLink} from './skyway.js'
-import {homeY,allWings,roomPose} from './decks.js'
+import {homeY,allWings,roomPose,firstRise} from './decks.js'
 import {len,clamp,mix} from './data.js'
 import {Navigator,BODY} from './nav.js'
 import {W,block} from './world.js'
@@ -33,7 +33,7 @@ export function barrier(b,f,x,z,w,d){
    (l.spatial[i*4096+j]??=[]).push(o)
 }
 export function stairFlight(b,s,f){
- let left=s.x-pitch,right=s.x+pitch,a=b.B,t=b.T,y=b.y(f),up=y+b.H,h=y+b.H/2
+ let left=s.x+s.dir*pitch,right=s.x-s.dir*pitch,a=b.B,t=b.T,y=b.y(f),up=y+b.H,h=y+firstRise(b,s,f)
  return [[left,b.hall,y],[left,a,y],[left,t,h],[left,t-1.14,h],[right,t-1.14,h],[right,t,h],[right,a,up],[right,b.hall,up]]
 }
 export function wingAt(w,x,z,r=0){
@@ -46,9 +46,13 @@ export function inspectFloor(w,x,z,y,tolerance=.21){
  let f=clamp(Math.round(q),0,b.n-1)
  let s=b.stairs.find(s=>Math.abs(x-s.x)<=s.w/2&&z<b.B-.00001)
  if(s){
-  let side=x<s.x?0:1,t=clamp((b.B-z)/(b.B-b.T),0,1),k=side?1-t*.5:t*.5
-  let j=Math.round(q-k)
-  if(j>=0&&j<b.n-1&&Math.abs(q-j-k)<tolerance)return {b,s,f:j,top:j+k,high:b.y(j+k),side,landing:z<=b.T}
+  let side=(x-s.x)*s.dir>0?0:1,t=clamp((b.B-z)/(b.B-b.T),0,1)
+  // 首层门洞、半层平台和上层梯段投影重叠，按脚底实际高度识别。
+  if(s.rear&&side&&Math.abs(q)<.105)return {b,f:0,high:homeY,under:true}
+  for(let j=Math.max(0,f-1);j<=Math.min(f,b.n-2);j++){
+   const rise=firstRise(b,s,j)/b.H,k=side?1-t*(1-rise):t*rise
+   if(Math.abs(q-j-k)<tolerance)return {b,s,f:j,top:j+k,high:b.y(j+k),side,landing:z<=b.T}
+  }
  }
  if(Math.abs(f-q)>tolerance)return null
  let l=b.levels[f]
@@ -80,6 +84,10 @@ export function stepY(w,x,z,y,r=BODY){
  }
  let s=b.stairs.find(s=>Math.abs(s.x-x)<s.w/2&&z<b.B)
  if(s){
+  if(s.rear&&x<s.x&&Math.abs(y-homeY)<.31){
+    if(x<s.l+r+.118||x>s.x-r-.107)return null
+    return w.walk(x,z,r)?homeY:null
+  }
   if(z<b.N+r+.14||Math.abs(x-s.x)>s.w/2-r-.118)return null
   if(z>b.T-r-.074&&Math.abs(x-s.x)<r+.101)return null
   let a=inspectFloor(w,x,z,y,.082)
@@ -88,8 +96,8 @@ export function stepY(w,x,z,y,r=BODY){
  let f=Math.round((y-homeY)/b.H)
  if(f<0||f>=b.n||Math.abs(b.y(f)-y)>.32)return null
  if(z<b.B+r*.94&&z>=b.B&&b.stairs.some(q=>Math.abs(q.x-x)<r+.08))return null
- if(z<b.B+r&&f===0&&b.stairs.some(q=>x>=q.x&&x<=q.r))return null
- if(z<b.B+r&&f===b.n-1&&b.stairs.some(q=>x>=q.l&&x<=q.x))return null
+ if(z<b.B+r&&f===0&&b.stairs.some(q=>!q.rear&&x>=q.l&&x<=q.r&&(x-q.x)*q.dir<=0))return null
+ if(z<b.B+r&&f===b.n-1&&b.stairs.some(q=>x>=q.l&&x<=q.r&&(x-q.x)*q.dir>=0))return null
  if(f===0)return w.walk(x,z,r)?homeY:null
  return levelWalk(w,b,f,x,z,r)?b.y(f):null
 }
@@ -139,8 +147,8 @@ function exitStair(a,st,goingUp){
   let on=[a[0],Math.min(a[1],b.T-.53),target[2]]
   return [a,on,target,...(goingUp?p.slice(5):p.slice(0,3).reverse())]
  }
- if(!side)return goingUp?[a,[s.x-pitch,a[1],a[2]],...p.slice(2)]:[a,[s.x-pitch,a[1],a[2]],p[1],p[0]]
- return goingUp?[a,[s.x+pitch,a[1],a[2]],p[6],p[7]]:[a,[s.x+pitch,a[1],a[2]],...p.slice(0,6).reverse()]
+ if(!side)return goingUp?[a,[s.x+s.dir*pitch,a[1],a[2]],...p.slice(2)]:[a,[s.x+s.dir*pitch,a[1],a[2]],p[1],p[0]]
+ return goingUp?[a,[s.x-s.dir*pitch,a[1],a[2]],p[6],p[7]]:[a,[s.x-s.dir*pitch,a[1],a[2]],...p.slice(0,6).reverse()]
 }
 function join(a,b){return a&&b?[...a,...b.slice(1)]:null}
 function stack(w,from,to,b,fa,fd,force=null){
@@ -272,10 +280,11 @@ export function roomRay(w,o,dir,y){
   let s=block?.stairs.find(q=>z<=block.B&&x>=q.l&&x<=q.r)
   let f=block?clamp(Math.round((y-homeY)/H),0,block.n-1):0
   let top=block?block.y(f):link?y:floorY(w,x,z)
-  if(s){
-   let u=clamp((block.B-z)/(block.B-block.T),0,1),frac=x<s.x?.5*u:1-u*.5
-   let j=clamp(Math.floor((rayY-homeY)/H-frac+.05),0,block.n-2)
-   top=block.y(j+frac)
+  if(s&&!(s.rear&&x<s.x&&y<.52&&rayY<2.25)){
+   let u=clamp((block.B-z)/(block.B-block.T),0,1),first=(x-s.x)*s.dir>0
+   let j=clamp(Math.floor((rayY-homeY)/H-(first?.5*u:1-.5*u)+.12),0,block.n-2)
+   let rise=firstRise(block,s,j)/H
+   top=block.y(j+(first?u*rise:1-u*(1-rise)))
   }
   if(rayY-top<.041&&last>=-.051&&Math.abs(rayY-top)<.16){
    if(!block&&!link&&y>1.3)return null
