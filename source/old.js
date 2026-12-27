@@ -4,6 +4,7 @@ import {tree,smallTree,planter,hedge,bench,flowerbed,lamp,flag,fence,street,rowT
 import {cycleYard,shadeCourt,libraryGarden,sidelines,labGarden} from './oldGarden.js'
 import {labI,labII,comprehensive,dorm} from './heritage.js'
 import {canteen} from './canteen.js'
+import {oldHalls} from './dimensions.js'
 import {schoolBlocks} from './school.js'
 import {library,utilWing,glass,windowRow,paneDoor,pitched,arch,archWindow,ivory,white,red,brick,blue,tile,gold,roof,iron,footing} from './architecture.js'
 import {nameWall,gateStreet,southGate} from './gateDetails.js'
@@ -48,6 +49,24 @@ function eastGate(){
     if(k<5)for(let v of [-1,1])beam([xx,.91-.64*v,-.51],[xx-s*.28,.91+.64*v,-.51],.035,'#acb4ab','metal',6)
    }
   }
+  // 从校内回望城上路，门口左右各有一座低矮的平顶遮棚。
+  for(let side of [-1,1])at(side*6.18,-8.69,0,()=>{
+   for(let s of [-1,1])for(let t of [-1,1]){
+    wall(s*1.714,t*2.317,.092,.097,2.976,'#737970','metal')
+    beam([s*1.71,2.57,t*2.32],[s*1.17,2.931,t*2.32],.037,'#afb0ac','metal',5)
+   }
+   box(0,3,0,4.745,.156,6.259,'#e9e9dc','metal')
+   for(let k=-10;k<=10;k++)box(.219*k,3.089,0,.042,.04,6.211,'#cfcfc5','metal')
+   for(let k of [-1,1]){
+    box(k*2.381,2.914,0,.076,.228,6.316,'#d1d1c9','metal')
+    box(0,2.885,k*2.324,4.476,.109,.084,'#999a96','metal')
+   }
+   box(side*.931,.808,.06,1.077,.099,2.78,'#948676','stone')
+   for(let k of [-1,1])box(side*.931,.389,k*1.258,.963,.761,.131,'#777a76')
+   block(side*.931,.06,1.077,2.78,.903)
+   mark(0,0,4.745,6.259,'#c5c4be',4)
+   shadow(0,0,7.61,7.19,.64,.21)
+  })
   mark(-8.3,0,8,2.4,'#b05841',5)
   mark(8.35,-.61,6.66,6.4,'#b05841',5)
   shadow(0,0,35,10,.7,.12)
@@ -73,7 +92,7 @@ export function oldSite(){
  pad(33,-53,125,38,.045,pave,'paving')
  pad(167,-31,48,27,.048,pave,'stone')
  street([[-79,80],[-79,-118],[-88,-143]],6.18,.074)
- street([[-4,82],[-4,-58],[9,-58]],6.44,.077)
+ street([[-4,82],[-4,-51.5],[45,-51.5]],6.44,.077)
  street([[-141,56],[-141,73],[-81,74],[-12,69],[49,63],[123,44]],5.5,.07)
  street([[134,0],[150,13],[150,34],[116,47],[112,13]],5.08,.083)
  street([[-84.92,-41],[70,-41],[127,-34],[144,-19]],6.2,.084)
@@ -139,7 +158,7 @@ export function oldSite(){
  }
  rowTrees([[-155,-230],[-132,-176]],9.5,11.6)
  rowTrees([[-118,-139],[-53,-131]],9.5,8.2)
- rowTrees([[105,39],[79,55],[55,57]],12,8.7)
+ rowTrees([[106,41],[93,53],[59,54]],12,8.7)
  rowTrees([[-77,-101],[-76,-56]],11,7.4)
  rowTrees([[-142,42],[-84,43]],8.6,7.7)
  rowTrees([[150,-37],[175,-31]],7.4,10.2)
@@ -148,7 +167,8 @@ export function oldSite(){
  for(let j=0;j<10;j++)tree(-152,-117+j*11,10,'regular')
  rowTrees([[-146,-157],[-147,-21]],10,7.1,'pop')
  street([[-122,-156],[-91,-136.4],[-78,-126],[9,-117],[43,-120]],4.7,.071)
- street([[-17,-58],[-17,-110],[-6,-125],[29,-131]],5.2,.079)
+ street([[-17,-41],[-17,-79],[-6,-82],[1,-82]],5.2,.079)
+ street([[1.337,-82],[1.337,-103],[5,-117],[29,-131]],2.142,.079)
  street([[75,-104],[56,-105],[47,-121],[26,-144]],4.9,.075)
  // 门与两排教学建筑。
  eastGate();southGate();sculpture()
@@ -157,11 +177,10 @@ export function oldSite(){
  library()
  // 北侧宿舍错开布置，食堂临河。
  W.part='学生宿舍'
- dorm(-53,-92,46,12.9,5,'dorm')
- dorm(-55,-69,42.5,11.8,5)
- dorm(-21.6,-92,14.46,12,5)
- dorm(-52,-53.5,34.5,9.7,4)
+ for(const name of ['dormK','dormL','dormN','dormM'])dorm(oldHalls[name],name)
  canteen()
+ pad(-12.52,-68.52,35,40,.058,'#ceccc3','paving')
+ for(let [x,z,h] of [[-23,-79,13.8],[-11,-73,12.2],[-5,-78,12.8],[-8.513,-63.24,12.1],[15,-48,12],[40,-49.63,11.25]])tree(x,z,h)
  W.part='附属用房'
  at(162,-49,-.183,()=>{
    wall(0,0,47,9.2,6.9,'#deceb3','cream')
@@ -201,7 +220,7 @@ export function oldSite(){
  for(let j=0;j<4;j++)lamp(-83.34,-52.24-j*23.52,6)
  for(let x of [-67,-16,0,34,74,106,162])lamp(x,-36,4.84,0)
  for(let z of [55,67,81])for(let i of [-1,1])lamp(-42+i*(z===81?11.4:5.226),z,4.37,1)
- for(let x of [50,79,112])flowerbed(x,16.6,7,1.38)
+ for(let x of [50,111.26])flowerbed(x,16.6,7,1.38)
  for(let j=0;j<4;j++)planter(121+j*6,32,4.19,6,1.83)
  // 从金球往第一实验楼看，升旗台在主路另一侧的香樟之间。
  W.part='升旗台'

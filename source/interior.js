@@ -7,8 +7,8 @@ const pages=['#cee0e1','#eae5cf','#b6cce2','#dfd2c4','#eee7dc','#dddba8','#b86a5
 // 成套桌椅以共享网格引用，室内物件跟随其楼层。独立 GLB 也复用同一份几何。
 export function repeat(key,x,y,z,fn){
  const title='@'+key
- const proto=W.repeats[title]??={o:[x,y,z],copies:[]}
- proto.copies.push({part:W.part,p:[x,y,z]})
+ const p=loc(x,y,z),proto=W.repeats[title]??={o:p,copies:[]}
+ proto.copies.push({part:W.part,p})
  if(proto.copies.length===1){
    W.asset=title
    at(x,z,0,fn,y)
@@ -45,11 +45,15 @@ function desk(x,z,modern,seed,k,withBooks){
   box(x,.043,z+s*.27,.435,.039,.053,leg)
   box(lx+.017,.224,z+s*.218,.039,.415,.046,leg)
   box(lx+.015,.022,z+s*.218,.351,.041,.049,leg)
-  if(modern)box(lx+.178,.566,z+s*.19,.046,.413,.041,leg)
+  box(lx+.173,.568,z+s*.19,modern?.046:.03,.432,.034,leg)
  }
  box(x,.31,z,.045,.035,.532,leg)
  box(lx,.442,z,.334,.06,.46,modern?'#8baab6':'#b7a372')
  if(modern)box(lx+.177,.754,z,.056,.206,.476,blue)
+ else{
+  box(lx+.153,.754,z,.037,.164,.428,'#bf985e','wood')
+  box(lx+.184,.721,z,.033,.043,.406,leg,'metal')
+ }
  if(withBooks>0){
   let n=1+Math.floor(rng()*(modern?10:4))
   for(let i=0;i<n;i++){

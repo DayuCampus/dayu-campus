@@ -21,6 +21,15 @@ function disk(x,y,z,r,c,t=.058){
  item('cyl28_1','flat',c,[x,y,z],[r,t,r],0,[0,0,1])
 }
 // 固定窗的窗框、窗台及高窗。教室内外可透过玻璃开口互望。
+function gatheredCurtain(x,y,z,h,side,tone){
+ const folds=9,sizes=[[0,.369,.143],[.38,.218,.082],[.626,.098,.031],[.652,.096,.032],[1,.298,.119]]
+ // 从横杆一直垂到窗台，系带内收，褶线向下张开。
+ const point=(j,k)=>{
+  const [v,width,dx]=sizes[k],a=j/folds
+  return [x+side*(dx+(a-.5)*width),y-h*v-(k===4?.008*Math.sin(j*2):0),z+.178+Math.sin(j*2.41)*.029*(k===2?.5:1)]
+ }
+ for(let j=0;j<folds;j++)for(let k=0;k<4;k++)face([point(j,k),point(j+1,k),point(j+1,k+1),point(j,k+1)],k===2?'#676c79':tone[(j*5+1)%3])
+}
 function windowBand(b,f,l,r,z,kind='rear'){
  let fore=kind==='front',m=b.modern,y=b.y(f),w=r-l,h=b.H
  let s=fore?1:-1,c=(l+r)/2,shade=m?brick:tile
@@ -41,6 +50,12 @@ function windowBand(b,f,l,r,z,kind='rear'){
   const a=x+inset,v=x+w/n-inset
   if(!fore){
    const p=z-.003,bottom=y+base,top=y+head
+   if(!m){
+    const col=f%3===2?['#9ba6b6','#c7cdd4','#b3bac6']:['#8a96ac','#bcc4d1','#a1afc8']
+    box((a+v)*.5,top+.125,z+.183,v-a+.33,.034,.044,'#adb1b5','metal')
+    gatheredCurtain(a,top+.11,z,head-base+.274,1,col)
+    gatheredCurtain(v,top+.11,z,head-base+.274,-1,col)
+   }
    face([[a,bottom,p],[a,top,p],[v,top,p],[v,bottom,p]],g?'#364c53':'#42626a','veil')
    box((a+v)*.5,bottom-.059,z-.128,v-a+.132,.093,.135,'#c7c8c0')
   }
@@ -93,7 +108,7 @@ function flight(b,s,f){
     let t=i/n
     box(cx,low+t*h+.522,mix(ea,ez,t),.039,1.029,.043,cap,'metal')
    }
-   for(let i of [0,.48])beam([cx,low+1.025-i,ea],[cx,top+1.025-i,ez],i?.022:.049,i?cap:'#88583c','metal',8)
+   for(let i of [0,.48])beam([cx,low+1.025-i,ea],[cx,top+1.025-i,ez],i?.022:.049,i?cap:b.modern?'#88583c':'#484444','metal',8)
  }
  beam([x-.091,y+rise+1.025,b.T],[x+.091,y+rise+1.025,b.T],.05,'#85533c','wood')
  let mid=y+rise,backH=b.H+b.H*.5-rise

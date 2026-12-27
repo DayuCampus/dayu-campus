@@ -108,66 +108,109 @@ export function labII(){
   for(let i=0;i<3;i++)box(0,.12-i*.044,9.778+i*.506,13.727,.221,.697,'#aba59b','stone')
  })
 }
-function exposedStair(x,z,h,n){
- for(let i=0;i<n;i++){
-  let y=i*h
-  for(let j=0;j<13;j++){
-   let u=x-2.27+j*.373,v=y+.25+j*.234
-   box(u,v,z,.38,.269,1.34,'#acaeaa','stone')
-   box(u,v+.436,z+.667,.044,.921,.067,iron,'metal')
-  }
-  beam([x-2.31,y+1.173,z+.69],[x+2.24,y+3.976,z+.69],.047,'#7c6957','metal',8)
- }
-}
+// 第一实验楼的挑檐朝南。西段开敞外廊三层，第四层从楼梯间向东延伸。
 export function labI(){
- let w=43.1,d=14.846,H=3.659
- at(81,27,PI,()=>{
-  W.part='第一实验楼'
-  zone('lab1',0,0,w,d,14.54)
-  floorplan(w,d,0,0,'#b6a490');footing(w,d)
-  wall(0,-1.945,w,d-3.893,3*H,'#e3e2d9')
-  wall(10.764,-.372,21.58,d-1.188,4*H,'#ecede7')
-  box(0,1.641,4.998,6.315,3.249,2.824,'#616964')
-  block(0,4.431,6.311,2.797,3.29)
-  for(let side of [-1,1])at(side*(w/2+.084),-.988,side*PI/2,()=>{
-    for(let i=0;i<(side===1?4:3);i++)windowRow(10.95,3,i*H+2.101,0,1.984,2.489)
-  })
-  for(let i=0;i<4;i++){
-   let y=i*H
-   at(i===3?10.76:0,-7.526,PI,()=>windowRow(i===3?20.889:w-.618,i===3?7:13,y+1.926,0,1.809,2.23))
-   for(let j=0;j<5;j++){
-    let u=2.793+j*4.091
-    glass(u,y+1.938,6.522,2.91,1.905)
-    box(u+1.851,y+1.867,6.81,.426,H,.598,white,'cream')
-   }
-   if(i===3)continue
-   for(let j=0;j<5;j++){
-    let u=-19.558+j*3.13
-    if(j%2===0)paneDoor(u,.144+y,3.579,1.31,2.558)
-    else glass(u,1.897+y,3.585,2.173,1.813)
-   }
-   box(-10.767,y,5.48,21.572,.328,3.938,white)
-   if(i>0)rail(-10.806,y,7.122,21.498,true)
-   for(let j=0;j<=6;j++)wall(-21.224+j*3.464,7.11,.296,.324,H,white,'cream',y)
-  }
-  exposedStair(-3.1,4.61,H,3)
-  block(-3.081,4.721,4.963,1.39,3.3)
+ const A=oldHalls.lab1w,B=oldHalls.lab1e,F=A.z+A.depth/2,N=A.z-A.depth/2,H=A.H
+ const x0=A.x-A.width/2,x1=B.x+B.width/2,landing=82.18
+ const tiled='#e9e6e0',metal='#767c77'
+ W.part='第一实验楼'
+ zone('lab1',(x0+x1)/2,A.z,x1-x0,A.depth,4*H)
+ for(let u of [A,B]){
+  const h=u.H*u.floors
+  floorplan(u.width,u.depth,u.x,u.z,'#b6a490');footing(u.width,u.depth,u.x,u.z)
+  box(u.x,h+.07,u.z,u.width+.37,.446,u.depth+.39,tiled,'cream')
+  box(u.x,h+.311,u.z,u.width-.13,.065,u.depth-.15,'#62615d','tar')
   for(let k of [-1,1]){
-   let x=k*5.307
-   wall(x,10.239,.519,.49,3.852,'#d6d8d2','cream')
-   cyl(x,3.774,10.258,.393,.226,ivory)
-   for(let i=0;i<2;i++)paneDoor(1.271*k+2.347*(i-.5),.26,6.633,1.093,2.661)
+   box(u.x,h+.436,u.z+k*u.depth*.5,u.width+.22,.54,.205,white,'cream')
+   box(u.x+k*u.width*.5,h+.436,u.z,.217,.54,u.depth,tiled,'cream')
   }
-  box(0,3.983,8.114,11.387,.486,4.945,'#deddd2','cream')
-  box(0,4.285,10.477,11.701,.19,.291,'#bbb8ae')
-  sign('第一实验楼',0,3.953,10.617,4.426,.566,'#473932')
-  box(-10.9,H*3,-.039,22.117,.564,15.709,full,'cream')
-  box(-10.9,H*3+.376,-.039,21.83,.209,15.4,edge,'stone')
-  box(10.628,H*4,.118,22.227,.694,15.671,full,'cream')
-  box(10.628,H*4+.361,.118,21.727,.073,15.119,edge,'stone')
-  for(let k of [-1,1])box(10.76+k*10.814,H*4+.51,0,.336,.517,15.317,full)
-  for(let k=0;k<3;k++)box(0,.217-k*.055,10.843+k*.389,10.178,.104,.421,'#bdb7af','stone')
- })
+  at(u===A?x0:x1,u.z,u===A?-PI/2:PI/2,()=>{
+   for(let j=0;j<u.floors;j++){
+    windowRow(7.24,2,j*H+2.047,.042,1.83,2.434)
+    box(3.83,j*H+1.91,.092,.197,H,.195,white)
+   }
+   box(4.3,h*.5,0,1.5,h,.24,tiled,'cream')
+  })
+ }
+ const plinth=(a,b,from,to,lev)=>wall((a+b)/2,(from+to)/2,b-a,to-from,lev*H,tiled,'cream')
+ plinth(x0,80,N,F-2.14,3)
+ plinth(85.11,90.52,N,F-2.14,4)
+ plinth(90.52,x1,N,F,4)
+ for(let i=0;i<4;i++){
+  const y=i*H,n=i<3?11:5,a=i<3?x0:80
+  // 后墙为小开间的连续灰框窗。
+  for(let j=0;j<n;j++){
+   let w=(x1-a)/n,u=a+w*(j+.5)
+   if(u<84.72&&u>80)continue
+   glass(u,y+1.94,N-.04,2.61,1.84,PI)
+   box(u-w*.461,y+H/2,N-.174,.283,H,.343,full,'cream')
+   for(let a=-4;a<=4;a++)box(u+a*.273,y+1.934,N-.194,.023,1.94,.026,'#777c7c','metal')
+   for(let a of [1.184,2.396])box(u,y+a,N-.211,2.656,.051,.052,'#878986','metal')
+   if(i>0&&(i+j)%3===1)cooling(u+.8,y+.69,N-.323,PI)
+  }
+  box((a+x1)*.5,y+.29,N-.082,x1-a,.29,.176,'#ccc8c1')
+  if(i===3)box(82.432,y+H,A.z,5.13,.432,A.depth+.346,white,'cream')
+  // 东头的三大窗列由贯通的白色竖框分开。
+  for(let j=0;j<3;j++){
+   const u=92.7+j*4.33
+   glass(u,y+1.95,F+.012,3.118,2.14)
+   box(u-2.09,y+1.906,F+.103,.389,H,.354,full,'cream')
+   box(u,y+.303,F+.062,4.24,.326,.181,'#d1d0c9','cream')
+  }
+  let start=i===3?80:x0
+  if(i<3)for(let j=0;j<6;j++){
+   let u=x0+2.154+j*4.28
+   if(i===0||j%2===1)glass(u,y+1.96,F-2.116,2.26,1.936)
+   else paneDoor(u,y+.11,F-2.137,1.159,2.653)
+   if(i===0)wall(x0+.2+j*4.28,F-.28,.367,.354,H,full)
+  }
+  paneDoor(86.38,y+.109,F-2.12,1.2,2.572)
+  glass(88.826,y+1.95,F-2.13,1.95,1.88)
+  if(i===0){
+   for(let j=0;j<5;j++)box(56.372+j*4.279,1.685,F-.305,3.904,3.13,.16,'#dfded2','cream')
+   block(64.91,F-.256,21.31,.246,3.397)
+   for(let j=0;j<5;j++)glass(56.36+j*4.279,2.025,F-.177,3.5,1.967)
+  }
+  box((start+90.62)/2,y+.057,F-.97,90.62-start,.292,2.419,white,'cream')
+  if(i>0)rail((start+90.6)/2,y+.124,F+.025,90.6-start,true)
+  if(i<3)box(80.1,y+H/2,A.z,.23,H,A.depth-4.27,white)
+  else box(80.06,y+H/2,A.z-.94,.182,H,A.depth-2,white)
+  box(84.08,y+H/2,A.z,.23,H,A.depth-4.27,white)
+  glass(82.123,y+2.286,N-.046,3.27,2.16,PI)
+  box(82.055,y+H/2,N+.121,4.073,H,.244,full,'cream')
+  if(i<3){
+   for(let side of [-1,1]){
+    const u=landing+side*.89
+    for(let n=0;n<12;n++){
+     let z=A.z-.42+side*(n-5.5)*.329,v=y+.181+(side===1?H/2:0)+(n+.55)*H/24
+     box(u,v-.07,z,1.748,.19,.344,'#aba9a3','stone')
+     box(landing,v+.459,z,.044,.927,.055,metal,'metal')
+    }
+    beam([landing,y+1.118+(side===1?H/2:0),A.z-.425-1.933*side],[landing,y+3.02+(side===1?H/2:0),A.z-.425+1.93*side],.052,'#77564b','wood')
+   }
+   box(landing,y+H/2+.051,A.z-3.41,3.78,.304,2.083,'#bab8b1','stone')
+   box(landing,y+H+.048,A.z+2.485,3.78,.304,1.82,'#bdbcb6','stone')
+  }
+ }
+ block(82.147,A.z-.823,4.13,8.8,15.56)
+ box(84.562,2.074,N+.065,.96,4.151,.21,tiled)
+ // 白色平挑檐，檐顶立字，步行可从两侧进入檐下。
+ const mid=82.19
+ pad(80.48,F+7.91,44.27,16,.082,'#d8cebd','paving')
+ for(let s of [-1,1]){
+  wall(mid+s*5.014,F+4.134,.477,.468,3.81,full)
+  box(mid+s*5.073,4.034,F+1.762,.269,.585,5.8,'#cac9c0')
+  for(let j=0;j<7;j++)box(mid+s*5.03,1.919,F+.805+j*.445,.126,3.62,.119,metal,'metal')
+  block(mid+s*5.014,F+2.25,.237,3.346,3.643)
+ }
+ box(mid,3.864,F+2.49,11.42,.387,5.31,full,'cream')
+ box(mid,4.147,F+5.06,11.53,.25,.26,tiled,'cream')
+ box(mid,4.557,F+4.898,6.06,.057,.068,metal)
+ for(let n=-2;n<=2;n++){
+  box(mid+1.15*n,4.36,F+4.867,.054,.696,.072,metal)
+  sign('第一实验楼'[n+2],mid+n*1.15,4.818,F+5.041,.893,.985,'#6d5535')
+ }
+ for(let j=0;j<3;j++)box(mid,.26-j*.068,F+5+j*.319,9.68,.108,.361,'#bdb7af','stone')
 }
 export function comprehensive(){
  const {width:w,depth:d,H,x,z}=oldHalls.general,h=5*H
@@ -232,10 +275,11 @@ export function comprehensive(){
   }
  })
 }
-export function dorm(x,z,w,d,n,id=''){
+export function dorm({x,z,width:w,depth:d,H,floors:n},name){
  at(x,z,0,()=>{
-  let H=3.373,h=n*H,col='#e0d9c8',rust='#b46150'
-  if(id)zone(id,0,0,w,d,h)
+  let h=n*H,col='#e1dad6',rust='#974846'
+  W.part='宿舍 · '+({dormK:'北排',dormL:'中排',dormM:'南排',dormN:'北排东段'})[name]
+  if(name==='dormK')zone('dorm',0,0,w,d,h)
   floorplan(w,d);footing(w,d)
   wall(0,-.763,w,d-1.526,h,col)
   for(let j=0;j<n;j++){
@@ -246,8 +290,26 @@ export function dorm(x,z,w,d,n,id=''){
     let u=-w/2+w*(i+.5)/k
     glass(u-.661,y+1.862,d/2-1.465,1.303,1.614,0,false,false)
     paneDoor(u+.804,y+.073,d/2-1.451,1.029,2.442,'#3a5454')
-    if(j&&i%4===0)box(u-.487,y+1.84,d/2+.083,w/k-.251,.039,1.18,iron,'metal')
-    if(j)rail(u,y,d/2-.062,w/k,true)
+    if(j){
+     box(u,y+.55,d/2-.062,w/k,.972,.168,col,'cream')
+     box(u,y+1.034,d/2-.062,w/k,.094,.232,'#b7afaa','stone')
+     const shade=name==='dormL'&&Math.abs(u)<w*.248
+     if(shade){
+      let a=w/k*.5
+      face([[u-a,y+H-.316,d/2],[u+a,y+H-.316,d/2],[u+a,y+H-1.417,d/2+1.046],[u-a,y+H-1.417,d/2+1.046]],i%2?'#e0d9ac':'#ece8d2')
+      for(let m of [-1,1])beam([u+m*a,y+H-.268,d/2],[u+m*a,y+H-1.416,d/2+1.043],.076,'#997043','metal',6)
+      box(u,y+H-1.432,d/2+1.054,w/k,.068,.085,'#b5a480')
+     }
+     if(!shade&&i%2===0)cooling(u+.58,y+.568,d/2+.251,0)
+     if(i%3===j%3){
+      box(u,y+H-.605,d/2-.619,w/k-.16,.036,.047,iron,'metal')
+      for(let m of [-1,0,1]){
+       let tint=['#343c52','#f0ecde','#6289ac','#a1828d'][(j+1+m+i)%4]
+       box(u+.66*m,y+H-1.144,d/2-.598,.448,.868,.12,tint)
+       box(u+.66*m,y+H-.796,d/2-.604,.66,.255,.14,tint)
+      }
+     }
+    }
     wall(u-w/(k*2),d/2-.157,.265,.267,H,white,'cream',y)
    }
    box(0,y,d/2-.658,w,.219,1.765,white)
@@ -261,7 +323,7 @@ export function dorm(x,z,w,d,n,id=''){
   for(let j of [-1,1]){
    box(0,h+.641,j*d/2,w+.26,.785,.244,rust,'block')
    box(j*w/2,h+.618,0,.286,.738,d,rust,'block')
-   for(let k=0;k<w/3;k++)box(-w/2+k*2.98,h+.736,j*d/2,.421,1.092,.376,col)
+   box(0,h+.982,j*d/2,w+.241,.055,.278,'#77463c')
   }
  })
 }

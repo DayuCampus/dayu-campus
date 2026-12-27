@@ -1,5 +1,6 @@
 import {W,at,box,cyl,beam,ell,sign,wall,block,shadow,pad,mark,zone,floorplan,random as R} from './world.js'
 import {PI,TAU} from './data.js'
+import {oldHalls} from './dimensions.js'
 import {glass,windowRow,paneDoor,pitched} from './architecture.js'
 import {repeat,lampRow} from './interior.js'
 const ivory='#faf8f3',green='#96bf48',light='#c8d986',dark='#41474b',iron='#7e8384',timber='#c9a889'
@@ -53,11 +54,16 @@ function fan(x,z){
  for(let k=0;k<3;k++)at(x,z,k*TAU/3+.492,()=>box(.368,3.423,0,.64,.026,.121,'#d6d9d2'))
 }
 export function canteen(){
+ const {width:w,depth:d,x:cx,z:cz,H,floors:n}=oldHalls.dining
  W.part='食堂 · 一层'
- zone('dining',18,-78.5,41,34,10)
- floorplan(41,34,18,-78.5,'#b4a48d')
- pad(18,-78.5,41,34,.153,'#a49e91','floor')
- shadow(18,-78.5,43,36,.48,.119)
+ zone('dining',cx,cz,w,d,H*n)
+ floorplan(w,d,cx,cz,'#b4a48d')
+ pad(cx,cz,w,d,.153,'#a49e91','floor')
+ shadow(cx,cz,w+2,d+2,.48,.119)
+ at(cx-18,cz+78.5,0,groundHall)
+ at(cx,cz,0,()=>upperHall(w,d,H,n))
+}
+function groundHall(){
  // 西侧备餐区和北侧档口，给两列餐桌之间留一条纵向过道。
  wall(-.28,-78.5,4.44,34,4.51,ivory)
  wall(18,-93.81,41,3.38,4.48,ivory)
@@ -132,17 +138,71 @@ export function canteen(){
  }
  for(let x of [6.172,15.944,26.205,35.418])box(x,.167,-76.714,.084,.018,25.263,'#d7bb42')
  box(18,4.407,-78.5,41.283,.285,34.158,ivory,'cream')
- W.part='食堂 · 二层'
- box(18,6.407,-78.5,41,3.763,34,ivory,'cream')
- for(let s of [-1,1]){
-  at(18,-78.5,s>0?0:PI,()=>{windowRow(39.697,12,6.441,17.061,2.17,2.82)})
-  at(18,-78.5,s*PI/2,()=>windowRow(32.483,9,6.441,20.54,2.16,3.094))
- }
  box(18,4.321,-60.24,20.73,.385,2.818,'#d7ccbf','stone')
  box(18,4.556,-58.91,13.332,1.065,.328,ivory)
  sign('食　堂',18,4.595,-58.72,3.995,.873,'#933931')
  for(let x of [8.056,27.944])wall(x,-59.293,.451,.467,4.308,ivory)
- box(18,8.443,-78.5,41.764,.417,34.677,ivory)
- box(18,8.705,-78.5,40.709,.181,33.941,'#868482','stone')
- for(let i=0;i<4;i++)box(8.494+i*6.236,9.002,-74.285,1.031,.674,4.071,'#c1cbce','metal')
+}
+// 西南角为开敞转角平台，三面水平长窗。高起的外框从一楼直至顶层。
+function upperHall(w,d,H,n){
+ const x=w/2,z=d/2,y0=4.55,h=H*n,bay=(h-y0)/(n-1)
+ const cream='#eee9da',pearl='#f9f5e5',metal='#798987'
+ W.part='食堂 · 上部楼层'
+ for(let s of [-1,1]){
+  wall(s*(x-1.02),-1.55,2.12,d-3.18,y0,cream)
+  for(let a of [-1,1])wall(s*(x-1),z-1.61+a*1.38,1.95,.245,y0,cream)
+  glass(s*(x+.028),2.35,z-1.83,1.735,1.938,s*PI/2)
+  box(s*(x-.495),h*.5,z-3.55,.978,h,.643,cream,'cream')
+  box(s*(x-3.24),h*.5,z+.31,1.39,h+.035,1.25,pearl,'cream')
+  box(s*(x-5.185),(h-3.22)/2,z+.168,1.473,h-3.22,.843,cream,'cream')
+  box(s*(x-4.158),h*.5,z+.012,.272,h-.221,.334,'#706f66')
+  for(let i=0;i<6;i++){
+   glass(s*(x+.02),2.19,-14.079+4.361*i,3.387,2.241,s*PI/2)
+  }
+ }
+ box(0,h-.246,z+.314,w-5.345,1.249,1.264,pearl,'cream')
+ box(0,h-3.512,z+.213,w-9.34,1.01,1.041,pearl,'cream')
+ box(0,(h+y0)/2,-1.036,w-4.492,h-y0,d-2.084,cream,'cream')
+ for(let side of [-1,1])box(side*(x-2.34),h*.53,z-1.95,.305,h-.64,4.03,'#73746b','cream')
+ const roof='#8a8b86'
+ for(let j=1;j<n;j++){
+  let y=y0+(j-1)*bay
+  for(let k=0;k<10;k++){
+   let u=(k-4.5)*3.366
+   glass(u,y+1.927,z-2.05,3.153,j===n-1?1.975:2.315,0,false,false)
+   box(u+1.642,y+1.793,z-1.946,.163,3.53,.276,pearl,'cream')
+  }
+  box(0,y+.09,0,w,.23,d,cream,'cream')
+  box(0,y+.712,z-.41,w-6.26,1.17,.259,cream,'cream')
+  box(0,y+.562,z-.21,w-6.421,.072,.24,'#cecfbc')
+  for(let side of [-1,1]){
+   at(side*x,0,side*PI/2,()=>{
+    box(0,y+.451,-.048,d,.782,.18,cream,'cream')
+    box(0,y+bay-.112,-.032,d,.38,.247,pearl,'cream')
+    for(let k=0;k<=5;k++){
+     let u=side*(13.52-4.453*k)
+     glass(u,y+1.931,-2.207,4.221,2.061,0,false,false)
+     if(k>=3||k===0)box(u+side*2.185,y+1.97,-1.055,.334,bay,2.349,cream,'cream')
+    }
+    box(-side*8.372,y+bay/2,-.934,.463,bay,2.11,cream,'cream')
+   })
+   box(side*(x-1.38),y+.69,z-.091,2.782,1.214,.185,pearl,'cream')
+   for(let k=0;k<3;k++){
+    let a=x-2.566+k*.831
+    box(side*a,y+1.392,z-.077,.049,.241,.063,metal,'metal')
+   }
+   box(side*(x-1.38),y+1.491,z-.084,2.765,.046,.052,metal,'metal')
+  }
+  at(0,-z-.022,PI,()=>windowRow(w-5,12,y+1.976,0,2.166,2.944))
+ }
+ box(0,h-.056,0,w+.053,.315,d+.11,ivory,'cream')
+ box(0,h+.125,0,w-.367,.108,d-.377,roof,'tar')
+ for(let s of [-1,1]){
+  box(0,h+.336,s*z,w,.652,.25,cream,'cream')
+  box(s*x,h+.337,0,.227,.65,d,cream,'cream')
+ }
+ box(-11.33,h+1.015,-4.231,7.24,1.832,14.85,ivory,'cream')
+ box(-11.336,h+2.067,-4.23,7.768,.341,15.334,'#c2c5bf','slate')
+ for(let k=0;k<8;k++)for(let s of [-1,1])cyl(-3.31+k*3.09,h+.779,s*10.72,.093,1.21,metal,'metal',.112,7)
+ cyl(-17.8,h+1.078,-12.17,.945,1.849,'#e2e2d6','metal',.945,16)
 }

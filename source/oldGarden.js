@@ -4,16 +4,17 @@ import {tree,smallTree,planter,hedge,bench,flowerbed,lamp,rowTrees} from './land
 import {pavilion} from './dimensions.js'
 import {repeat} from './interior.js'
 const iron='#5d6667',field='#a6ac6d',wood='#79533e',bark='#70523c',terracotta='#ba6957',slate='#545d62',pale='#ede8d7',red='#a4392d'
-function ancient(x,z,lean,h,thick=.78){
+function ancient(x,z,lean,h,thick=.78,well=true){
  // 老樟树的树干带白灰、外露树根和向外倾斜的粗枝。树冠沿四周分叉而非竖直排列。
  const seed=rng(Math.round((x+200)*121+(z+50)*17))
  const base=[x,.16,z],low=[x+lean*.236,1.59,z+.163],trunk=[x+lean*1.357,h*.261,z-.336]
  let paint='#e4e1d1',color=choose(['#634633','#835b3c','#6b5340'])
  beam(base,low,thick*1.16,paint,'bark',14,thick*.94)
- beam(low,trunk,thick*.963,color,'bark',14,thick*.821)
+ beam([low[0],low[1]-.145,low[2]],trunk,thick*.965,color,'bark',14,thick*.821)
+ ell(...trunk,.91*thick,1.143*thick,.88*thick,color,'bark')
  for(let j=0;j<11;j++){
   let a=j*2.398+.166
-  beam([x+.148*lean,1.136,z+.1],[x+Math.cos(a)*(1.12+.8*seed()),.205,z+Math.sin(a)*1.621],thick*.53,paint,'bark',8,.081)
+  beam([x+.148*lean,well?1.136:.879,z+.1],[x+Math.cos(a)*(1.12+.8*seed()),.205,z+Math.sin(a)*1.621],thick*(well?.53:.419),paint,'bark',8,.081)
  }
  for(let j=0;j<9;j++){
   let a=j*2.404+.5*seed(),u=Math.cos(a),v=Math.sin(a)
@@ -26,6 +27,7 @@ function ancient(x,z,lean,h,thick=.78){
   beam(trunk,branch,thick*.633,color,'bark',9,thick*.431)
   beam(branch,high,thick*.432,bark,'bark',9,thick*.236)
   beam(high,leaf,thick*.236,color,'bark',7,.054)
+  ell(...branch,thick*.445,thick*.523,thick*.488,bark,'bark')
   let end=[high[0]+3.01*v,high[1]+h*.158,high[2]-2.667*u]
   bend(end)
   beam(branch,end,thick*.248,bark,'bark',8,.075)
@@ -41,8 +43,10 @@ function ancient(x,z,lean,h,thick=.78){
  }
  ell(trunk[0],h*.81,trunk[2],h*.317,h*.203,h*.302,'#638b39','canopy','crown2')
  W.trees.push([x,z,h*.498])
+ if(well){
  cyl(x,.213,z,2.236,.325,'#caa589','stone',2.285,42)
  cyl(x,.374,z,2.081,.064,'#85865b','grass',2.065,42)
+ }
  curb(x+lean*.22,z+.073,thick*1.29,4.87)
  shadow(x,z,8.55,7.463,.893,.379)
  mark(x,z,4.348,4.348,'#8caa6b',3,2.15)
@@ -99,32 +103,63 @@ function gardenRoof(){
    const p=(a,d,y)=>[Math.cos(a)*d,y,Math.sin(a)*d]
    let prev=null
    for(let i=0;i<=8;i++){
-    let t=i/8,d=.012+3.657*t,h=5.016-1.725*t+.21*t*t
+    let t=i/8,d=.012+3.657*t,h=3.44+1.69*(1-t)**2.12
     let row=[]
     for(let j=0;j<=12;j++){
      let u=j/12,r=2*Math.abs(u-.5)
-     row.push([d*((1-u)*Math.cos(a)+u*Math.cos(b)),h+.628*(r*t)**3,d*((1-u)*Math.sin(a)+u*Math.sin(b))])
+     row.push([d*((1-u)*Math.cos(a)+u*Math.cos(b)),h+.963*(r*t)**3.52,d*((1-u)*Math.sin(a)+u*Math.sin(b))])
     }
     if(prev)for(let j=1;j<=12;j++){
-      face([prev[j-1],row[j-1],row[j],prev[j]],j%2?'#b84938':'#be5540')
-      if(j%2)beam(prev[j],row[j],.035,'#cf6a57','flat',6)
+      face([prev[j-1],row[j-1],row[j],prev[j]],j%2?'#c74337':'#c95740')
+      if(j<12)beam(prev[j],row[j],.047,'#df6455','flat',6)
     }
-    if(prev)beam(prev[0],row[0],.09,'#7c2a28')
-    if(i===8)for(let j=1;j<=12;j++)beam(row[j-1],row[j],.081,'#a72824')
+    if(prev)beam(prev[0],row[0],.098,'#b02d30')
+    if(i===8)for(let j=0;j<12;j++){
+      beam(row[j],row[j+1],.074,'#a72824')
+      if(j)beam(row[j],[row[j][0]*1.035,row[j][1]-.028,row[j][2]*1.035],.069,'#d45343','flat',7)
+    }
     prev=row
    }
    let [x,y,z]=p(a,2.63,0)
-   cyl(x,1.928,z,.128,3.486,'#a43c2d','flat',.118,14)
+   cyl(x,1.844,z,.144,3.184,'#ad3432','flat',.134,14)
    cyl(x,.395,z,.194,.418,'#b1987f','stone',.185,10)
-   block(x,z,.32,.323,3.659)
-   beam(p(a,2.634,3.491),p(b,2.634,3.491),.148,'#b53b2e','flat',8)
+   block(x,z,.322,.323,3.659)
+   for(let [y,w,h,c] of [[2.85,.172,.117,'#cc9a5b'],[3.114,.166,.434,'#273669'],[3.385,.192,.106,'#148083']])cyl(x,y,z,w,h,c)
+   const ca=(a+b)/2
+   at(0,0,PI*.5-ca,()=>{
+    const z=2.277
+    box(0,3.451,z,2.737,.157,.255,'#1e3e76')
+    box(0,3.134,z,2.403,.538,.137,'#823736')
+    for(let s of [-1,1]){
+     box(0,3.134+s*.269,z,2.52,.105,.184,'#30517f')
+     box(0,3.134+s*.223,z+.086,2.421,.022,.034,'#dbaf76')
+     box(s*1.123,3.134,z+.096,.037,.437,.027,'#d6b36d')
+     box(s*1.026,3.134,z+.097,.067,.421,.052,'#b17052')
+     beam([s*1.238,2.635,z],[s*.847,2.879,z],.052,'#197575','flat',7)
+    }
+    // 蓝地彩梁和金色花饰。题字在参考画面上过小，保留装饰位置。
+    for(let i=-1;i<=1;i++){
+      const c=i*.567
+      box(c,3.137,z+.078,.371,.272,.032,k%2?'#235d76':'#8b2d32')
+      for(let n=0;n<5;n++){
+       const angle=n*TAU/5
+       ell(c+.073*Math.sin(angle),3.138+.073*Math.cos(angle),z+.106,.054,.047,.017,'#efd59c')
+      }
+      ell(c,3.135,z+.119,.044,.048,.023,'#e3a650')
+    }
+    for(let n=-5;n<=5;n++)box(n*.202,2.867,z+.108,.083,.041,.021,n%2?'#e8b677':'#4f9c99')
+    beam([0,3.425,.1],[0,3.382,3.192],.078,'#8b3428','flat',7)
+   })
+   beam(p(a,2.5,3.44),p(a,3.554,4.17),.093,'#233957','flat')
+   beam(p(a,3.536,4.187),p(a,3.74,4.628),.086,'#c7423a','flat',7,.04)
    if(k!==2&&k!==5){
     beam(p(a,2.628,.669),p(b,2.628,.669),.207,'#9c412e','wood',5)
     let x0=p(a,2.631,0),x1=p(b,2.631,0)
     seg([x0[0],x0[2]],[x1[0],x1[2]],l=>block(0,0,l,.423,.833))
    }
  }
- cyl(0,5.237,0,.227,.538,'#945345','flat',.043,10)
+ cyl(0,5.206,0,.172,.425,'#9a3730','flat',.081,10)
+ ell(0,5.397,0,.106,.114,.106,'#c45942')
 }
 function pool(x,z){
  at(x,z,0,()=>{
@@ -158,7 +193,7 @@ export function libraryGarden(){
    zone('pav',0,0,6.197,6.19,4.63)
    mark(0,0,5.195,5.195,'#b95846',4,2.18)
  })
- for(let [u,v] of [[-57.83,48.94],[-55.6,53.22],[-28.86,46.12],[-18.43,45.41],[-19.3,51.37]]){
+ for(let [u,v] of [[-28.86,46.12],[-18.43,45.41],[-19.3,51.37]]){
    tree(u,v,R(9.15,13.3))
  }
  for(let u of [-57.332,-26.824]){
@@ -169,7 +204,10 @@ export function libraryGarden(){
  rock(-16.2,47.8,3.129,2.843,1.472,'立德树人',-.867)
  box(-16.2,.388,47.8,3.725,.695,2.112,'#9a6554','block',-.867)
  // 图书馆门前的卵石空地、石桌和相邻的樟树树池。
- pad(-56.94,58.45,18.7,10.6,.131,'#c7bdab','pebble',2.26)
+ pad(-56.94,58.32,18.7,11.01,.131,'#aea08f','pebble',2.26)
+ ancient(-59.54,52.12,-1.024,13.4,.576,false)
+ ancient(-56.97,51.84,.71,14.5,.528,false)
+ ancient(-52.26,54.19,.914,15.34,.63,false)
  for(let [u,v,r] of [[-58.24,51.43,3.48],[-52.256,54.188,2.163]]){
   cyl(u,.292,v,r,.41,'#aaa59b','stone',r,36)
   cyl(u,.501,v,r+.037,.089,'#cbc9bd','stone',r+.06,36)
@@ -177,13 +215,18 @@ export function libraryGarden(){
   curb(u,v,r-.06,.53)
  }
  for(let [u,v]of [[-55.5,56.9],[-28.9,54.1]]){
-  cyl(u,.54,v,.239,.819,'#acaaa3','stone',.211,12)
-  cyl(u,.994,v,.813,.115,'#c2c1ba','stone',.814,20)
+  box(u,.512,v,.392,.742,.429,'#aba9a6','stone')
+  box(u,.927,v,1.548,.11,1.13,'#b9b8b3','stone')
   block(u,v,1.38,1.38,1.08)
   for(let n=0;n<4;n++){
    const tx=u+Math.cos(n*1.57+.36)*1.26,tz=v+Math.sin(n*1.57+.36)*1.26
-   cyl(tx,.365,tz,.204,.519,'#a3a7a4','stone',.176,9)
-   cyl(tx,.621,tz,.231,.074,'#bdbfbb','stone',.232,12)
+   if(n===2){
+    cyl(tx,.365,tz,.167,.445,'#a3a7a4','stone',.137,9)
+    cyl(tx,.59,tz,.202,.069,'#bdbfbb','stone',.197,12)
+   }else{
+    box(tx,.356,tz,.291,.445,.322,'#8f928e','stone')
+    box(tx,.571,tz,.346,.059,.372,'#aaa8a5','stone')
+   }
    block(tx,tz,.4,.4,.642)
   }
  }

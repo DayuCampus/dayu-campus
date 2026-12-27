@@ -8,6 +8,8 @@
 
 容易晕 3D 时，可以从「定点看景」进入，在「影像视点」里选位置。默认步行速度较慢，视线高度保持平稳。按空格打开校区平面图，或从「操作」切换移动模式。
 
+[石桌和卵石路](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#old/view/stonebench) · [图书馆小亭](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#old/view/pavilion) · [楼后的单车场](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#old/view/rear) · [第一实验楼](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#old/view/physics) · [沿河食堂与宿舍](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#old/view/riversky)
+
 [黄龙校门与大台阶](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#new/view/atgate) · [校训石](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#new/view/inscription) · [校徽与旗台](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#new/view/seal) · [芷宾楼](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#new/view/office)
 
 [教学楼走廊](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#new/view/woodhall) · [东侧校道](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#new/view/eastlane) · [田径运动会](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#new/view/sportsday) · [山脚球场](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#new/view/courtline) · [书院台阶](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#new/view/hillfront)
