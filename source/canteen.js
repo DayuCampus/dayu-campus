@@ -1,6 +1,6 @@
 import {W,at,box,cyl,ell,sign,wall,block,shadow,pad,zone,floorplan} from './world.js'
 import {PI,TAU} from './data.js'
-import {oldHalls} from './dimensions.js'
+import {oldHalls,diningWestBay,diningWestZ} from './dimensions.js'
 import {glass,windowRow} from './architecture.js'
 import {repeat} from './interior.js'
 const ivory='#faf8f3',green='#a9c752',light='#c8d986',dark='#41474b',iron='#7e8384',timber='#c9a889'
@@ -117,10 +117,10 @@ export function canteen(){
  floorplan(w,d,cx,cz,'#b4a48d')
  pad(cx,cz,w,d,.153,'#a49e91','floor')
  shadow(cx,cz,w+2,d+2,.48,.119)
- at(cx-18,cz+78.5,0,groundHall)
+ at(cx-18,cz+78.5,0,()=>groundHall(diningWestZ-(cz+78.5)))
  at(cx,cz,0,()=>upperHall(w,d,H,n))
 }
-function groundHall(){
+function groundHall(westZ){
  // 2023 年校庆图集从西向东拍到北侧连续的售饭窗和宽过道。
  wall(18,-93.72,45,3.56,4.48,ivory)
  stall(13.05,-91.71,27.1,9)
@@ -133,8 +133,8 @@ function groundHall(){
  }
  // 东侧卷帘门和档口同处外墙面，门外直接接院子。
  at(40.32,-76.4,-PI/2,eastCounters)
- // 宿舍院面向食堂西侧偏北的入口，门口正对北侧过道。
- at(-4.32,-86.35,PI/2,()=>{
+ // 西门对着宿舍院，门扇、雨篷、平台与门洞一起定位。局部横轴朝北。
+ at(-4.32,westZ,PI/2,()=>{
   for(const s of [-1,1]){
    wall(s*2.32,0,.502,.52,4.41,ivory)
    box(s*2.014,1.754,0,.115,3.232,.343,iron,'metal')
@@ -145,14 +145,14 @@ function groundHall(){
   box(0,3.078,0,4.01,.443,.217,'#52766f','glass')
   box(0,3.534,-.975,6.407,.241,2.158,'#d2cec2','stone')
   pad(0,-1.277,5.772,2.718,.142,'#bdb6a9','stone')
-  wall(4.12,0,3.13,.341,4.406,ivory)
-  for(let j=0;j<5;j++){
-   const x=-4.774-j*4.407
-   wall(x,0,4.41,.338,1.066,ivory)
-   wall(x-2.118,0,.19,.383,4.41,ivory)
-   box(x,3.873,0,4.41,1.153,.344,ivory)
+  wall(4.12+diningWestBay,0,3.13,.341,4.406,ivory)
+  for(const bay of [1,-1,-2,-3,-4]){
+   const side=Math.sign(bay),x=side*(2.571+(Math.abs(bay)-.5)*diningWestBay)
+   wall(x,0,diningWestBay,.338,1.066,ivory)
+   wall(x+side*2.118,0,.19,.383,4.41,ivory)
+   box(x,3.873,0,diningWestBay,1.153,.344,ivory)
    for(let k=-3;k<=3;k++)box(x+.616*k,2.18,0,.054,2.279,.089,dark,'metal')
-   for(const y of [1.07,2.72,3.287])box(x,y,0,4.411,.064,.092,dark,'metal')
+   for(const y of [1.07,2.72,3.287])box(x,y,0,diningWestBay,.064,.092,dark,'metal')
   }
  })
  // 南面只有雨篷下的正门，其余开间均为格窗。

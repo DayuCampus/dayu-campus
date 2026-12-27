@@ -9,7 +9,7 @@ import {groundBase} from './landscape.js'
 import {BODY,Navigator} from './nav.js'
 import {use,envelopes} from './world.js'
 import {campuses,trackRoad,courtEast,oldCourt,ground,trackSite,diningRoad,oldEdge,inside} from './data.js'
-import {brickHouse,oldHalls} from './dimensions.js'
+import {brickHouse,oldHalls,diningWestZ} from './dimensions.js'
 import {riverDeck,historicBank} from './riverWalls.js'
 import {arrive,groupNames} from './rooms/doors.js'
 import {byCode} from './rooms/catalog.js'
@@ -90,7 +90,9 @@ function test(id){
  traverse([[-68,-99.8],[-35,-99.8]],'riverside dorm gap')
  traverse([[-73,-57.32],[8,-57.32]],'outside dorm wall')
  traverse([[-16.64,-57.32],[-16.64,-61.12],[-10,-61.12],[-4,-62.31]],'gate house side door')
- traverse([[-16.64,-66],[-1,-66],[-1,-86.62],[6,-86.62]],'courtyard to dining west door')
+ traverse([[-16.64,-63.6],[-13,-79],[-6,diningWestZ],[6,diningWestZ],[6,-86.62],[44.5,-86.62]],'courtyard to dining west door and north aisle')
+ check(!w.walk(2.18,-86.95,BODY),'former west entrance closed by window')
+ for(const dz of [-1.45,0,1.45])traverse([[-4,diningWestZ+dz],[7,diningWestZ+dz]],'west entrance clearance')
  for(let x=-19.8;x<=-13.04;x+=.2)check(w.clear([x,-58],[x,-64.6],BODY),'open beside gate house',x)
  for(let x=-12.5;x<=2.2;x+=.1)check(!w.clear([x,-58],[x,-64.6],BODY),'gap beside gate house',x)
  check(!w.walk(-12.52,-62.67,BODY),'west window of gate house')
@@ -139,9 +141,8 @@ function test(id){
  for(const [x,n] of yardRoofs)if(x<=47)check(n+59.66>=6,'canopy clearance',x,n)
  for(const x of [10.9,38.1])check(!w.walk(x,-62.244,BODY),'south window open',x)
  for(const s of stalls)check(s.p[0]>46.4,'counter recessed behind corridor',s.t)
- for(const [a,b] of [[[-4,-86.62],[44.5,-86.62]],[[24.5,-77],[53,-77]]])
-  check(w.clear(a,b,BODY),'dining passage',a,b)
- check(route3(w,[-6,-86.6],[51,-77]),'west entrance to east courtyard')
+ check(w.clear([24.5,-77],[53,-77],BODY),'east dining passage')
+ check(route3(w,[-6,diningWestZ],[51,-77]),'west entrance to east courtyard')
  for(const x of [52,56.5,57.4])pass(x,-77,-56.5,'open yard outside east door')
  // 同一片棚下的车列应始终留出中线。13 号有实拍的树池，绕行走邻棚。
  traverse(diningRoad,'food hall to east gate')

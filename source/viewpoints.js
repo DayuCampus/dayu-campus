@@ -1,6 +1,6 @@
 // 取景数据。空拍采用拟合的相机位置，行走视点固定在可通行表面。
 // 俯仰和水平角以弧度记录，末项为垂直视场角。取景参考链接只在手动访问时联网。
-import {schoolAxis} from './dimensions.js'
+import {schoolAxis,diningWestZ} from './dimensions.js'
 const album='https://www.meipian.cn/4wzeleq9'
 const original='https://www.meipian.cn/563uzcws'
 const campus='https://www.bilibili.com/video/BV1mJ41157Eq/?t='
@@ -69,7 +69,7 @@ export const shots=[
  {id:'bigcamphor',name:'球场东边 · 大樟树',source:'校友圈注与卫星影像',desc:'宿舍院西南的路口，一棵大樟树越过球场边道。树冠按圈出的范围估算。',walk:[-78,-35,-.26,.345,54],portrait:[-78,-35,-.26,.395,66]},
  {id:'rampart',name:'宿舍背后 · 老城墙',source:'校友圈注与卫星影像',desc:'从沿河宿舍背后看向体育场，墙线沿树荫通向灰砖堡。墙体宽度和残高为估算。',walk:[-39,-116,1.13,.18,54]},
  {id:'oldstage',name:'田径场 · 舞台',source:'校友指认 · 影像推演',desc:'舞台在直道西侧，台口面向运动场。卫星图拍摄时还在施工，檐口和顶棚为估算。',walk:[-96,-201,1.99,.116,45]},
- {id:'westmeal',name:'食堂西门 · 窗前过道',source:'校庆相册 11:08 与校友指认',link:album,desc:'西门开向宿舍院。从这里进来，左边是一排窗口，前方是通向座位和东侧档口的宽过道。',walk:[5.37,-87.12,-1.49,.04,65]},
+ {id:'westmeal',name:'食堂西门 · 窗前过道',source:'校庆相册 11:08 与校友指认',link:album,desc:'西门开向宿舍院。进门左转是北侧售饭窗，沿窗前的宽过道可走到东侧档口。',walk:[-9.95,diningWestZ+4.14,-1.112,.11,56]},
  {id:'waterside',name:'章水河湾 · 远望西华山',source:'卫星影像 · 远景推演',desc:'沿章水向西北看，河堤在田径场旁转弯。远处按西华山方向勾勒山脊，街区和山形为概略还原。',pivot:0,air:[165,9,.875,-.332,104,49]},
  {id:'courtsteps',name:'光华楼后 · 四级台阶',source:'校友现场指认',desc:'站在篮球场的东南角，四级台阶从宿舍一侧折向光华楼背后。',walk:[-99.6,-38.5,-2.27,-.237,69]},
  {id:'trackbend',name:'灰砖堡旁 · 下坡',source:'校友圈注与卫星影像',desc:'沿砖堡拐弯，下坡一米。坡底、乒乓球区和跑道齐平。',walk:[-80,-128.7,1.105,-.114,58]},

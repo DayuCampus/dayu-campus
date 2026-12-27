@@ -31,3 +31,6 @@ export const oldHalls={
  // 按 K、L、N 的屋面与地面偏移估计位置。M 的楼高和年代仍待确认。
  dormM:{x:-49.5,z:-107.65,width:45,depth:10.5,H:3.25,floors:4,uncertain:true}
 }
+// 食堂西门向南移一跨，门北一扇格窗、南侧四扇。门心和宿舍院铺装共用同一南北坐标。
+export const diningWestBay=4.407
+export const diningWestZ=oldHalls.dining.z-7.85+diningWestBay

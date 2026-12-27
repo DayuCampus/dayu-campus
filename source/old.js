@@ -7,7 +7,7 @@ import {labI,labII,comprehensive,dorm} from './heritage.js'
 import {canteen} from './canteen.js'
 import {annexes} from './oldAnnexes.js'
 import {riverWalls} from './riverWalls.js'
-import {oldHalls,schoolAxis} from './dimensions.js'
+import {oldHalls,schoolAxis,diningWestZ} from './dimensions.js'
 import {schoolBlocks} from './school.js'
 import {library,iron} from './architecture.js'
 import {gateStreet} from './gateDetails.js'
@@ -116,7 +116,7 @@ export function oldSite(){
  pad(55,-74,16,29,.064,'#d4cdb9','paving')
  street([[-78.5,-57.32],[-16,-57.32],[-4,-57.2]],4.42,.091,true)
  street([[-10,-29],[-10,-57.32]],5.2,.079)
- strip([[-16.64,-57.32],[-16.64,-63.6],[-13,-79],[-6,-82],[1,-82]],2.78,.103,'#c9c3b8','paving')
+ strip([[-16.64,-57.32],[-16.64,-63.6],[-13,-79],[-6,diningWestZ],[1,diningWestZ]],2.78,.103,'#c9c3b8','paving')
  // 门与两排教学建筑。
  eastGate();southGate();sculpture()
  schoolBlocks();cycleYard()
