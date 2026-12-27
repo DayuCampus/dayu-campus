@@ -1,0 +1,96 @@
+// 核对整套待发静态页。默认不联网，传入 --live 时检查正式 Pages 和离线重开。
+const {chromium}=require('playwright-core')
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
+const {readManifest,sha256}=require('./stage.cjs')
+const config=require('./channel.json'),folder=path.resolve(__dirname,'../../docs')
+const site='https://'+config.owner.toLowerCase()+'.github.io/'+config.repo+'/'
+const live=process.argv.includes('--live')
+const id=readManifest(folder,config)
+const tmp=path.resolve(__dirname,'../test-images')
+fs.mkdirSync(tmp,{recursive:true})
+const uri=site+'?still=1&v='+id.revision+'#old/view/archway'
+;(async()=>{
+ for(let [k,t]of Object.entries(id.files)){
+  let data=fs.readFileSync(path.join(folder,k+'.html'))
+  assert.equal(sha256(data),t.sha256,k)
+  assert.equal(data.length,t.bytes,k)
+ }
+ const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome'})
+ try{
+  const c=await browser.newContext({viewport:{width:1366,height:878},serviceWorkers:live?'allow':'block'})
+  if(!live)await c.route(/^https?:/,r=>{
+    const href=r.request().url(),u=new URL(href)
+    const raw='https://raw.githubusercontent.com/'+config.owner+'/'+config.repo+'/'+config.branch+'/docs/'
+    if(!href.startsWith(site)&&!href.startsWith(raw))return r.abort()
+    const file=u.pathname.split('/').pop()||'index.html'
+    if(!/^(?:channel\.json|(?:scene|guide|role|atlas|index)\.html|sw\.js)$/.test(file))return r.abort()
+    return r.fulfill({path:path.join(folder,file),headers:{'Access-Control-Allow-Origin':'*','Cache-Control':'no-store'}})
+  })
+  const p=await c.newPage(),errors=[]
+  p.setDefaultTimeout(live?85000:32000)
+  p.on('pageerror',e=>{console.log(e.message);errors.push(e.message)})
+  await p.goto(uri,{waitUntil:'domcontentloaded'})
+  const frame=k=>p.frameLocator('#frame-'+k),q=s=>frame('scene').locator(s)
+  const open=k=>p.click('[data-page='+k+']')
+  const capture=async name=>{
+   await p.waitForTimeout(600)
+   await p.screenshot({path:path.join(tmp,'release'+(live?'-live':'')+'-'+name+'.jpg'),quality:92})
+  }
+  await q('#issue[open]').waitFor()
+  await capture('first')
+  assert.equal(await q('#motion').inputValue(),'still')
+  await q('#idNext').click()
+  await q('[name=nickname]').fill('校友测试')
+  await q('[name=entry]').fill('2019')
+  await q('[name=group]').fill('2')
+  await q('#idNext').click();await q('#idNext').click()
+  await q('#putAway').click()
+  await q('#loading').waitFor({state:'hidden'})
+  await capture('lize')
+  await open('atlas')
+  const a=s=>frame('atlas').locator(s)
+  await a('.toMap').click()
+  assert.equal(await a('#edge').textContent(),'33.5')
+  await a('.facade .links a').nth(2).click()
+  await q('#idBtn').waitFor()
+  await capture('library')
+  await open('guide')
+  const g=s=>frame('guide').locator(s)
+  await g('a[href="#look"]').first().click()
+  await g('[data-id=party]').click()
+  assert.equal(await g('#cards article').count(),10)
+  await capture('album')
+  await g('.cardFoot a[href$="/view/reunion"]').click()
+  await q('#idBtn').waitFor()
+  await capture('party')
+  await open('guide')
+  await g('#atlas').click();await a('#edge').waitFor()
+  await open('role');await frame('role').locator('#readBtn').waitFor()
+  await p.setViewportSize({width:390,height:844})
+  await open('scene');await capture('phone')
+  await p.click('#versions')
+  await p.locator('#log').filter({hasText:/已是本机可用的最新版本/}).waitFor()
+  await capture('version')
+  assert.equal(await p.locator('#version').textContent(),'v'+id.version)
+  if(live){
+   await p.evaluate(()=>navigator.serviceWorker.ready.then(()=>true))
+   await p.waitForFunction(()=>!!navigator.serviceWorker.controller)
+  }
+  await c.setOffline(true)
+  if(!live){
+   await c.unrouteAll({behavior:'wait'})
+   await c.route(site+'**',r=>r.request().isNavigationRequest()?r.fulfill({path:path.join(folder,'index.html')}):r.abort())
+  }
+  await p.reload({waitUntil:'domcontentloaded'})
+  await q('#idBtn').waitFor()
+  assert(await q('#issue').isHidden())
+  await open('guide')
+  await g('#cards article').first().waitFor()
+  assert.equal(await g('#cards article').count(),59)
+  await open('atlas');await a('#edge').waitFor()
+  await capture('atlas')
+  await open('scene');await capture('offline')
+  assert.deepEqual(errors,[])
+  console.log(live?'Pages + Service Worker':'Staged build',id.version,id.revision,'OK profile, still mode, measured buildings, guide, night preset, roles, update status, offline cached guide')
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

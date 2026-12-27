@@ -2,7 +2,11 @@
 
 这是一个由校友记忆和公开影像共同完善的非官方校园复原项目。
 
-**[打开 3D 漫游 · 手机和电脑通用](https://jelsonwang.github.io/dayu-campus/scene.html)**
+**[回到校园 · 网页和离线自动更新版](https://jelsonwang.github.io/dayu-campus/)**　·　[只开 3D 漫游](https://jelsonwang.github.io/dayu-campus/scene.html)　·　[静看 59 个视点](https://jelsonwang.github.io/dayu-campus/guide.html#look)
+
+在主页右上角点版本号，可以保存单文件自动更新版。浏览器首次打开时可离线使用内置的漫游、楼距图和角色卡。联网发现新版会先下载并校验，下一次打开时切换。也可以手动切换、暂时保留上一版。影像对照首次查看需要联网，标注页另开。
+
+主页与独立漫游在同一浏览器的同一网站下共用校牌。从网页切换到下载的文件时，浏览器可能使用另一份本机存档。校牌照片、导入角色和个人标注不会随校园更新上传到仓库。
 
 [定点看景 · 丽泽楼](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#old/view/archway) · [东门石墙](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#old/view/gateway) · [三面旗](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#old/view/flagcourt) · [图书馆前院](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#old/view/southcourt)
 
@@ -60,6 +64,14 @@
 
 ## 本地构建
 
-安装 Node.js 和 Chrome，在 `source` 下执行 `npm ci`、`npm run build`、`npm run roles`、`npm run rooms`、`npm run test:rooms`、`npm run test:players`。使用 Edge 时设置环境变量 `BROWSER_CHANNEL=msedge`。生成的网页、简图和表格在 `outputs` 内。
+安装 Node.js 和 Chrome，在 `source` 下执行 `npm ci`。已有渲染缩略图时，`npm run build` 可以直接生成离线漫游。完整构建使用 `npm run build:all`，它会用本地浏览器生成 59 个视点，再构建漫游和影像对照。使用 Edge 时设置环境变量 `BROWSER_CHANNEL=msedge`。生成的网页和表格保存在项目根目录的 `outputs` 内。
+
+- `npm run test:atlas` 检查 14 个楼体、全部两两距离、地图交互与 CSV 导出。
+- `npm run test:guide` 核对 98 个标记、另一帧的 83 个窗心、74 个考场入口和自动上楼路线。
+- `npm test`、`npm run test:rooms`、`npm run test:players` 和 `npm run test:ui` 分别检查校园几何与通行、房间标注、个人角色和漫游界面。
+- `npm run export` 和 `npm run validate` 导出两份独立 GLB，在浏览器中重新导入并用 glTF Validator 检查。文件保存在 `source/models`。
+- `npm run test:release` 用临时测试密钥演练更新、离线重开与回退。`npm run test:pages` 可离线核对仓库里的整套签名网页。常规构建和这些测试都不需要项目的发布私钥。
+
+独立部署与版本发布详见[发布说明](PUBLISH.md)。
 
 代码采用 [MIT](LICENSE)，项目作者原创的模型和图像采用 [CC BY 4.0](LICENSE-ASSETS.md)。

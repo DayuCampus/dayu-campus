@@ -1,0 +1,46 @@
+# 构建、离线使用和发布
+
+## 使用者
+
+直接[打开校园](https://jelsonwang.github.io/dayu-campus/)。容易晕 3D 的同学可以从[定点看景](https://jelsonwang.github.io/dayu-campus/?still=1#old/view/archway)或[静态影像](https://jelsonwang.github.io/dayu-campus/guide.html#look)开始。
+
+主页面右上角是版本号。选择“保存自动更新版”，即可把当前漫游、楼距图和校园角色卡带走。单文件可在断网时打开，首次查看完整的影像册需要联网，也可下载对照册。浏览器清除网站数据或处于无痕模式时，本地存档与离线缓存可能不会保留。
+
+主页和自动更新文件在打开、恢复联网或长时间停留时检查版本。完整网页需要通过项目签名和散列校验后才能作为新版启用。下载时不会打断当前漫游，重新打开时切换。版本菜单里可以提前切换、回到已保留的上一版或恢复自动切换。旧版只有在本机已有存档时才可回退。浏览器不支持更新所需的接口时仍可使用文件内置版。
+
+独立的 `scene.html` 只包含漫游。校牌使用浏览器的本地存储，与更新包分开。每台设备和浏览器各有自己的存档。角色可以自行导出，房间标注请保留 JSON 备份。更新服务只读取站点的版本清单和对应页面。
+
+## 复原项目
+
+在项目的 `source` 目录用 Node.js 运行以下命令。建议使用 Node.js 24 和本机 Chrome，或通过环境变量 `BROWSER_CHANNEL=msedge` 选择 Edge，硬件或软件渲染需能创建 WebGL 2 上下文。
+
+```sh
+npm ci
+npm run build:all
+npm test
+npm run test:atlas
+npm run test:rooms
+npm run test:guide
+npm run test:players
+npm run test:ui
+npm run test:release
+npm run test:pages
+```
+
+完整构建先生成房间表、角色卡、楼距图，再离屏渲染两个校区的视点，刷新 `thumbs.js` 并打包离线漫游与影像对照。浏览器字体和图形驱动会影响渲染结果。若只想改动并查看漫游，`npm run build` 可以复用仓库内的模型缩略图。用 `npm run export` 可生成标准 GLB，`npm run validate` 检查导出文件。
+
+`npm run test:release` 在临时目录验证下载、回退和异常处理。`npm run test:pages` 使用本地静态目录演练正式页面间的切换，包含两种浏览方式、楼距、校庆、角色卡、更新和离线打开。
+
+## 维护发布
+
+1. 发布渠道由 `source/release/channel.json` 中的账号、仓库名、分支和公钥确定。私钥只在维护者设备上，用 `npm run release:check` 核对。代码和独立网页的构建都不依赖私钥。
+2. 更新 `source/package.json`、锁文件的版本号和 `source/release/notes.json` 的简短说明。完整构建并通过测试后，在 `source` 下运行 `npm run release:stage`。程序读取 `outputs` 的四份 HTML，写入 `docs` 并生成签名清单、主页和离线缓存脚本。对同一份内容重复运行会沿用现有修订号。
+3. 更新房间数据时，将标注成品分别更新到 `docs/rooms.html` 和 `docs/new-rooms.html`，同步对应的印刷图、PDF 与表格。它们可独立访问，另行维护。
+4. 运行 `npm run test:pages`。先检查差异，确认没有个人资料、相册、原始影像、访问凭据和临时文件。将对应的源码、许可和静态文件一次提交到发布分支。Pages 使用 `main` 的 `/docs`。发布后运行 `node release/smoke.cjs --live`，用临时浏览器打开正式网址，核对版本与离线重开。
+5. 大份 GLB、影片和离线合集通过 GitHub Releases 分发。与本版本相同的源码和渲染资源遵守项目许可。第三方标识和校友保存在本机的资料不在开放许可内。
+
+## 独立分支
+
+只发布静态漫游时，把 `outputs` 中的单文件漫游复制为自己站点的 `index.html` 即可。若需要一个独立的自动更新渠道，在自己的副本中先另存原来的 `source/release/channel.json` 与 `docs/channel.json`，移出这两个旧的渠道文件，再从 `source` 运行 `node release/key.cjs create 账号 仓库名`。自有渠道应使用自己的公钥、仓库和站点链接。随项目提供的公开配置不能给原站点签发更新。
+
+Windows 默认在当前用户配置目录下用 DPAPI 保存私钥。其他环境可通过 `DAYU_SIGNING_KEY` 指定项目外的 PKCS#8 DER 文件路径，新建时它必须尚不存在。备份使用 `node release/key.cjs backup 项目外备份路径`，恢复使用 `node release/key.cjs restore 项目外备份路径`。两步均从环境变量 `DAYU_BACKUP_PASSPHRASE` 读取口令，最低 16 位。妥善保管备份与口令，避免写入仓库或发布包。

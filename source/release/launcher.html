@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#154d43">
+<meta name="referrer" content="no-referrer">
+<title>大余中学 · 双校区漫游</title>
+<style>
+:root{font:14px system-ui,"Microsoft YaHei UI","PingFang SC",sans-serif;color:#143f36;--pine:#125648;--paper:#fcfcf6;--line:#d3dfd6;--fade:#60736b}
+*{box-sizing:border-box}
+html,body{height:100%;width:100%;margin:0;background:#edf3ec;overflow:hidden}
+body{display:flex;flex-direction:column}
+h1,h2,h3,p{margin:0}
+[hidden]{display:none!important}
+a{color:var(--pine);text-decoration-thickness:1px;text-underline-offset:3px}
+button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{cursor:pointer;border:0;border-radius:9px;font:inherit;color:inherit;font-weight:590;line-height:1.45;padding:9px 13px;background:#e6efe7;white-space:nowrap}
+button:disabled{cursor:wait;opacity:.61}
+button:active{filter:brightness(.92)}
+button:focus-visible,a:focus-visible{outline:3px solid #d18742;outline-offset:-2px}
+#bar{background:var(--paper);flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(6px + env(safe-area-inset-top)) max(13px,env(safe-area-inset-right)) 6px max(13px,env(safe-area-inset-left));box-shadow:0 1px 10px #142d2414;z-index:2}
+nav{display:flex;align-items:center;gap:3px}
+#bar button,nav a{border-radius:10px;background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:13px;min-height:32px;text-decoration:none;padding:5px 14px;font-weight:600}
+#bar button[aria-pressed=true],.strong{color:white;background:var(--pine)}
+#bar a:hover,#bar button:not([aria-pressed=true]):hover{background:#eaf0e7}
+#bar .actions{display:flex;align-items:center;gap:1px}
+#bar #versions{border:1px solid var(--line);border-radius:20px;padding-inline:12px;font:600 12px system-ui}
+#bar #versions.ready{background:#fae6bf;color:#78420e;border-color:#eed29a}
+#bar #shrink{width:30px;padding:4px;margin-left:3px}
+svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+#light{width:7px;height:7px;background:#228a70;border-radius:50%;display:inline-block}
+#versions.ready #light{background:#c87523}
+#bar #banner{color:var(--fade);font-size:12px;padding:0 12px;white-space:nowrap}
+#expand{position:fixed;left:50%;top:max(0px,env(safe-area-inset-top));z-index:4;transform:translateX(-50%);height:19px;width:46px;display:flex;align-items:center;justify-content:center;padding:0;background:#fffef0c9;border-radius:0 0 12px 12px;box-shadow:0 1px 4px #19453718}
+main{position:relative;display:flex;flex-direction:column;flex:1;min-height:0}
+iframe{position:absolute;inset:0;border:none;width:100%;height:100%;display:block;flex:1;background:#f1f4ed}
+#standby{position:absolute;inset:0;display:grid;place-content:center;gap:17px;padding:22px;background:#f0f4ed;color:var(--pine);text-align:center}
+#standby img{width:70px;height:70px;border-radius:50%;margin:0 auto;box-shadow:0 8px 23px #1652481a}
+#standby b{font:600 30px SimSun,serif;letter-spacing:.14em}
+#standby p{color:#52685f;line-height:1.75;font-size:14px;max-width:335px}
+#standby>div{display:flex;justify-content:center;gap:8px}
+dialog{padding:21px 24px 22px;width:min(474px,94vw);max-height:90vh;max-height:90dvh;border:0;border-radius:20px;margin:auto;background:var(--paper);color:inherit;box-shadow:0 16px 46px #0e312854}
+dialog::backdrop{background:#0e2f2975;backdrop-filter:blur(5px)}
+dialog header{display:flex;justify-content:space-between;align-items:center}
+dialog h2{font:700 23px SimSun,serif}
+dialog h3{font-size:15px;line-height:1.5}
+#back{padding:0 10px;font-size:23px;background:transparent}
+dialog p{font-size:13px;line-height:1.75;color:var(--fade);margin:7px 0}
+dialog section{padding:14px 0 4px;border-top:1px solid var(--line);margin-top:13px}
+dialog .line{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:9px 0}
+#log{font-weight:600;color:var(--pine);min-height:1.75em}
+#changes{padding:10px 12px;border-radius:11px;background:#fff2d9;color:#733912}
+#release{color:var(--pine);font-variant-numeric:tabular-nums}
+#build{color:var(--fade);font-size:12px}
+#versions svg{width:14px}
+#links{font-size:13px;display:flex;gap:15px;flex-wrap:wrap;margin-top:14px}
+@media(max-width:752px){#bar #banner{display:none}#bar button,nav a{padding-inline:9px}#bar{padding-left:max(7px,env(safe-area-inset-left));padding-right:max(7px,env(safe-area-inset-right))}}
+@media(max-width:515px){#bar{gap:3px;padding-block:calc(4px + env(safe-area-inset-top)) 4px}#bar button,nav a{padding-inline:7px;font-size:12px;gap:2px}#bar nav{gap:0}#bar #versions{padding-inline:7px}#bar #shrink{width:24px;padding:0;margin:0}#bar nav svg,.extra{display:none}dialog{padding:15px 17px}}
+@media(max-width:375px){#bar button,nav a{font-size:11.5px;padding-inline:4.8px}#bar #versions{font-size:11px;padding-inline:6px}#bar{padding-inline:4px}#light{width:5px;height:5px}}
+</style>
+</head>
+<body>
+<div id="bar">
+<nav aria-label="校园工具">
+<button data-page="scene" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M2 8l10-5 10 5M5 10h14M7 11v6m5-6v6m5-6v6M4 19h16M2 22h20"/></svg>漫游</button>
+<button data-page="atlas"><span class="extra">老校</span>楼距</button>
+<button data-page="guide">影像<span class="extra">对照</span></button>
+<button data-page="role">角色卡</button>
+<a id="annotate" href="#" target="_blank" rel="noopener noreferrer">标房间<span class="extra"> ↗</span></a>
+</nav>
+<div class="actions">
+<span id="banner"></span>
+<button id="versions" aria-label="版本、自动更新与下载"><span id="light"></span><span id="version">版本</span></button>
+<button id="shrink" title="收起导航栏" aria-label="收起导航栏"><svg viewBox="0 0 24 24"><path d="m5 15 7-7 7 7"/></svg></button>
+</div>
+</div>
+<button id="expand" aria-label="显示导航栏" title="显示导航栏" hidden><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></button>
+<main id="pages">
+<div id="standby" role="status"><img alt="" src="__SCHOOL_EMBLEM__"><b>江西省大余中学</b><p id="message">准备打开两座校园</p><div><button id="retry" hidden>重试</button><button id="return" hidden>回到漫游</button></div><noscript>请在支持 JavaScript 与 WebGL 2 的浏览器打开。</noscript></div>
+</main>
+<dialog id="settings" aria-labelledby="versionTitle">
+<header><h2 id="versionTitle">版本与下载</h2><button id="back" aria-label="关闭">×</button></header>
+<section>
+<h3 id="release"></h3><p id="build"></p>
+<p id="log" role="status"></p>
+<p id="changes" hidden></p>
+<div class="line"><button id="switch" class="strong" hidden>切换新版</button><button id="check">检查更新</button><button id="previous" hidden>使用上一版</button><button id="follow" hidden>恢复自动切换</button></div>
+<p id="instructions">每次打开都会查找新版本，联网后自动下载。下次打开时生效，也可在这里立即切换。切换会重新加载校园。校牌、同学和标注保存在本机浏览器。</p>
+</section>
+<section>
+<h3>带着校园离线走</h3>
+<p>下载单个 HTML，内含漫游、楼距图和角色卡。校牌和照片不会装进文件。影像对照首次打开需联网，也可单独下载。</p>
+<div class="line"><button class="strong" id="save">保存自动更新版</button><button id="images">下载影像对照</button></div>
+<p id="saved" role="status"></p>
+<div id="links"><a id="repo" target="_blank" rel="noopener noreferrer">开源项目</a><a id="packages" target="_blank" rel="noopener noreferrer">三维模型和源码</a><a id="direct" target="_blank" rel="noopener noreferrer">独立漫游</a></div>
+</section>
+</dialog>
+<script id="embedded" type="application/json"><!--EMBED--></script>
+<script>/*LAUNCH*/</script>
+</body></html>

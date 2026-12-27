@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#164c43">
+<title>光华楼与双校区影像对照 · 江西省大余中学</title>
+<style>
+:root{--green:#124f45;--dark:#193c36;--red:#994a32;--gold:#b28d53;--line:#d6dcd4;--hint:#50645e;--pale:#e6eee7;--song:'Noto Serif SC','STSong','Songti SC','SimSun',serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;color:var(--dark);line-height:1.72;font:16px/1.72 'Microsoft YaHei','PingFang SC',sans-serif;background:#f8f8f3}
+button,a{font:inherit;color:var(--green);cursor:pointer}
+button{padding:0;border:0;background:none}
+a{text-underline-offset:.28em;text-decoration-thickness:1px}
+a:hover,button:hover{color:var(--red)}
+:focus-visible{outline:3px solid #d09b5c;outline-offset:3px}
+.wrap{width:min(1190px,92%);margin:auto}
+header{margin-top:0;display:flex;justify-content:space-between;align-items:center;padding:20px 0;gap:24px}
+header>b{display:flex;align-items:center;gap:11px;letter-spacing:2px;font-size:17px}
+nav{display:flex;gap:26px;font-size:14px;white-space:nowrap}
+nav a{text-decoration:none}
+.seal{width:36px;height:36px;display:grid;place-items:center;font:600 21px var(--song);background:var(--green);color:white;border-radius:50%;outline:1px solid #eacf8a;outline-offset:-4px;padding-left:2px}
+.hero{position:relative;overflow:hidden;background:#133e36;border-radius:19px;isolation:isolate;min-height:476px;display:flex;align-items:flex-end;box-shadow:0 8px 34px #153a3010}
+.hero img,.hero::after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.hero img{object-position:center 47%}
+.hero::after{content:'';z-index:-1;background:linear-gradient(0deg,#071e1be8,transparent 80%),linear-gradient(90deg,#09332d9e,transparent 75%)}
+.hero>div{padding:42px 50px;color:white}
+.hero h1{font:600 clamp(36px,5vw,62px)/1.29 var(--song);letter-spacing:3px;margin:10px 0}
+.hero p{margin:.6em 0 1.3em;max-width:640px;color:#f3f3e9}
+.eyebrow{font-size:13px;letter-spacing:3px;font-weight:700;color:var(--red)}
+.hero .eyebrow{color:#f8d394;letter-spacing:4px}
+.links{display:flex;gap:11px;align-items:center;flex-wrap:wrap}
+.btn,.tabs button,.choice{display:inline-flex;align-items:center;justify-content:center;min-height:41px;padding:7px 17px;background:white;border:1px solid #cfdad3;color:var(--green);font-weight:600;font-size:14px;border-radius:8px;text-decoration:none}
+.hero .btn{background:#fffbef;color:#16443c;border-color:transparent}
+.hero .outline{color:white;background:#142f2f54;border-color:#ffffffb0}
+.btn:is(:hover,:focus-visible){border-color:#d8ac68;background:#ffecbd;color:#173f38}
+main>section{padding:55px 0;border-bottom:1px solid var(--line)}
+h2,h3,p{margin:0}
+h2{font:600 clamp(28px,4vw,37px)/1.45 var(--song);letter-spacing:.04em;margin:.15em 0 .32em}
+h3{font-size:19px;font-weight:670;line-height:1.57;margin:0 0 .45em}
+p+p{margin-top:.85em}
+.sub{color:var(--hint);max-width:840px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:23px 0 17px}
+.tabs button:hover,.choice:hover{background:var(--pale)}
+.tabs button[aria-pressed=true],.choice[aria-pressed=true]{color:white;background:var(--green);border-color:var(--green)}
+.viewer{display:grid;grid-template-columns:minmax(0,2.55fr) minmax(265px,1fr);background:#fff;border:1px solid var(--line);border-radius:15px;overflow:hidden}
+.figure{align-self:center;position:relative;background:#132822;overflow:hidden;line-height:0}
+.figure img{width:100%;height:auto}
+.figure svg{position:absolute;inset:0;width:100%;height:100%}
+.figSide{padding:24px;align-self:center}
+.figSide p,.note,.cards article p,.cardFoot,footer{font-size:14px;color:var(--hint)}
+.measure{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:15px 0 20px;padding:14px 0;border-block:1px solid var(--line)}
+.measure b{display:block;font-size:27px;color:var(--green);font-variant-numeric:tabular-nums;line-height:1.2}
+.measure span{font-size:13px;color:var(--hint)}
+.keys{display:flex;gap:16px;flex-wrap:wrap;margin:10px 0 14px;font-size:13px}
+.keys>label{display:flex;align-items:center;gap:5px;cursor:pointer}
+.keys input{accent-color:var(--green);margin:0}
+.dot{width:12px;height:12px;background:#ffbf3f;border:1px solid #282c25;border-radius:50%}
+.cross{font:bold 20px/14px sans-serif;color:#006979}
+.note{margin-top:15px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:24px}
+.info{border-left:3px solid var(--gold);padding-left:20px}
+.info p,.stats p{font-size:15px;color:#38534d}
+.info a,.stats a{font-size:14px}
+.paper{margin:26px 0 22px;padding:23px;background:#fff;border:1px solid var(--line);border-radius:15px}
+.plan{max-width:940px;margin:auto}
+.plan svg{width:100%;display:block}
+.stats{margin:22px 0 2px;display:grid;grid-template-columns:repeat(3,1fr);gap:25px}
+.stats b{font-size:17px;color:var(--green)}
+.stats article{border-top:1px solid var(--line);padding-top:13px}
+.tbl{margin:21px 0 0;padding:0;overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;text-align:left;line-height:1.6}
+th,td{padding:12px 16px;border-bottom:1px solid #dce1d8;white-space:nowrap}
+th{background:var(--pale);font-weight:600}
+tr:last-child td{border:none}
+td:last-child{white-space:normal;min-width:200px}
+.chooser{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin:20px 0}
+.chooser .tabs{margin:0}
+#rooms{display:grid;grid-template-columns:repeat(2,1fr);gap:17px}
+.zone{padding:18px 20px 20px;border-radius:12px;background:white;border:1px solid var(--line);align-self:start}
+.zone h3{display:flex;justify-content:space-between;align-items:center}
+.zone h3 span{font-weight:400;font-size:12px;color:var(--hint)}
+.row{display:grid;grid-template-columns:37px repeat(var(--n),1fr);align-items:stretch;gap:5px;margin:5px 0}
+.row>*{display:grid;place-content:center;min-height:41px;border-radius:5px;font-size:13px}
+.row>span{color:#566862}
+.row .space{background:#f2f3ed;color:#63706b}
+.row a{background:#e6f0e8;color:#0f5b4d;font-weight:700;text-decoration:none}
+.row .extra{background:#f8ecd5;color:#775022}
+.row a:hover,.row a[aria-current=true]{background:var(--green);color:white}
+.roomhint{font-size:13px;margin:17px 0 0;color:var(--hint)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.cards article{border-radius:12px;background:#fff;border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column}
+.cards h3{font-size:17px;margin:14px 17px 4px}
+.cards article p{margin:0 17px 14px}
+.pic{position:relative;line-height:0;display:block;width:100%;aspect-ratio:16/9;overflow:hidden}
+.pic img{width:100%;height:100%;object-fit:cover;transition:transform .2s}
+.pic:hover img{transform:scale(1.035)}
+.pic>span{position:absolute;bottom:9px;right:9px;font-size:12px;line-height:1.4;padding:4px 9px;background:#0d2b25bb;color:white;border-radius:5px}
+.cardFoot{display:flex;justify-content:space-between;gap:6px;margin:auto 17px 0;padding:12px 0 14px;border-top:1px solid #e4e8e0;font-size:13px}
+.cardFoot a:first-child{font-weight:700;text-decoration:none}
+dialog{width:min(1240px,96%);max-height:95dvh;padding:0;border:0;border-radius:16px;background:#f8f8f3;color:var(--dark);overflow:auto}
+dialog::backdrop{background:#071f1be0}
+dialog header{padding:15px 18px;position:sticky;top:0;background:#f8f8f3;flex-wrap:wrap;gap:8px;z-index:2}
+dialog h3{margin:0}
+dialog img{display:block;width:100%;max-height:70dvh;object-fit:contain;background:#0b2623}
+dialog .links{padding:14px 20px;justify-content:space-between}
+dialog .links p{font-size:14px}
+dialog button{padding:4px 12px;border:1px solid #a7beb1;border-radius:8px;margin-left:4px;font-size:14px}
+.archive{margin-top:25px;display:grid;grid-template-columns:repeat(2,1fr);gap:17px}
+.archive article{border:1px solid var(--line);border-radius:13px;background:#fff;padding:22px 24px}
+.archive a{display:block;font-size:14px;margin:.55em 0}
+footer{padding:23px 0 52px;display:flex;justify-content:space-between;gap:18px}
+[hidden]{display:none!important}
+.fieldcheck{margin-top:18px;padding:15px clamp(14px,2vw,26px);border:1px solid #cfdbce;background:#edf3eb;border-radius:14px}
+.fieldcheck summary{cursor:pointer;font-weight:650;color:var(--green)}
+.fieldcheck p{font-size:14px;max-width:970px}
+.fieldcheck .keys{align-items:center;margin:12px 0 8px}
+.fieldcheck .keys span{display:inline-flex;align-items:center;gap:5px}
+#proof{display:block;width:100%;max-width:900px;background:#153832;margin:14px auto 18px;border-radius:9px}
+@media(max-width:930px){.viewer{grid-template-columns:1fr}.figSide{padding:18px}.measure{max-width:480px}.cards{grid-template-columns:repeat(2,1fr)}.zone{padding:12px}.cols,.stats{gap:17px}.hero>div{padding:34px}.archive{gap:12px}.archive article{padding:17px}}
+@media(max-width:735px){.wrap{width:92.6%}header{flex-wrap:wrap;gap:11px;padding:14px 0}nav{width:100%;gap:12px;justify-content:space-between;font-size:13px}header>b{font-size:15px}.hero{min-height:390px}.hero>div{padding:23px 19px}.hero h1{font-size:33px}.hero p,.sub{font-size:14px}.eyebrow,.hero .eyebrow{letter-spacing:1px;font-size:12px}.btn,.tabs button,.choice{font-size:13px;padding:6px 10px;min-height:38px}.cols,.stats,#rooms,.archive{grid-template-columns:minmax(0,1fr)}.cards{gap:12px}.plan{overflow:auto}.plan svg{min-width:650px}.paper{padding:12px}.tbl{padding:0}.stats{gap:16px}.stats p,.info p{font-size:14px}.row{gap:3px;grid-template-columns:30px repeat(var(--n),1fr)}.row>*{font-size:12px}main>section{padding:35px 0}.links{gap:8px}.cards h3{font-size:16px}footer{flex-direction:column}.archive a{line-height:1.8}.hero::after{background:linear-gradient(0deg,#061f1cf5,transparent 95%)}}
+@media(max-width:595px){.cards{grid-template-columns:1fr}.hero img{object-position:59% 50%}.figSide{padding:15px}.tabs{gap:6px}.zone{padding:13px 9px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media print{.hero,.viewer,.paper,.zone,.cards article,.archive article,.info{break-inside:avoid}button,.hero a,nav,.links{display:none!important}*{print-color-adjust:exact}main>section{padding:22px 0}.hero{min-height:340px}.cards,.archive{grid-template-columns:repeat(2,1fr)}.plan svg{min-width:0}.viewer{display:block}.tabs{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="top">
+<header><b><img class="seal" src="__SCHOOL_EMBLEM__" alt=""> 江西省大余中学</b><nav><a href="#compare">同角度对照</a><a href="#scale">楼栋尺度</a><a href="#classrooms">找教室</a><a href="#look">逐栋看</a><a href="#sources">出处</a></nav></header>
+<main>
+<div class="hero">
+ <img id="cover" alt="光华楼和第二实验楼之间的主路，模型鸟瞰">
+ <div><div class="eyebrow">建桂街　/　庾岭大道　 ·　双校区影像对照</div>
+ <h1>从光华楼看回老校园</h1>
+ <p>从篮球场望向五层后窗，沿主路绕到连拱之下。上东梯，经过三楼外廊，从绿色木门走进教室。</p>
+ <div class="links"><a class="btn" href="大余中学·双校区漫游3.0.html#old/exam/67/walk" target="_blank" rel="noopener">从楼下走到 303　↗</a><a class="btn outline" href="#compare">对照光华楼北窗</a><a class="btn outline" href="#look">静看双校区</a></div>
+ </div>
+</div>
+<section id="compare">
+ <div class="eyebrow">01　/　光华楼</div><h2>对准原来的镜头</h2>
+ <p class="sub">下图是模型渲染。圆点来自原视频逐帧标记，十字是同一位置在模型中的投影。切换镜头，观察两道楼梯间、窗列和建筑轮廓的吻合程度。</p>
+ <div class="tabs" id="shotTabs"><button data-id="north">球场上空</button><button data-id="avenue">主路斜拍</button><button data-id="court">篮球架旁</button></div>
+ <div class="viewer">
+  <div class="figure"><img id="frame" width="1600" height="900" alt=""><svg id="marks" viewBox="0 0 852 480" preserveAspectRatio="none" aria-label="影像标记点及模型投影"></svg></div>
+  <div class="figSide">
+   <h3 id="camname"></h3><p id="camdetail"></p>
+   <div class="measure"><div><b id="num"></b><span>对照位置</span></div><div><b id="diff"></b><span>偏差中位数 / 像素</span></div></div>
+   <div class="keys"><label><input type="checkbox" id="raw" checked><i class="dot"></i>视频标记</label><label><input type="checkbox" id="model" checked><i class="cross">＋</i>模型投影</label></div>
+   <div class="links"><a id="real" class="btn" target="_blank" rel="noopener">原视频 ↗</a><a class="btn" target="_blank" rel="noopener" id="visit">去这个视点 ↗</a></div>
+  </div>
+ </div>
+ <p class="note">三帧合计 98 个位置。偏差按原片 852 × 480 画面计算，是标记点和投影点之间的像素距离。这些点同时用于确定相机位置，反映画面对齐程度，不能据此推断建筑的米制误差。球场画面中被篮球架和树冠遮挡的窗没有强行补点。</p>
+ <details class="fieldcheck" id="check">
+  <summary>换一帧航拍，检验 83 个窗心的位置</summary>
+  <div class="keys"><span><i class="dot"></i>影像窗心</span><span><i class="cross">＋</i>模型投影</span><span>细线连接同一扇窗的两个位置</span></div>
+  <p>取同一段航拍的 <a href="https://www.bilibili.com/video/BV1mJ41157Eq/?t=54">00′54″ ↗</a>，这一帧没有参与楼体尺寸估算。以北墙檐下和墙脚的四角定位，投影五层普通窗的中心。85 扇窗中有 83 扇能提取清晰的暗色窗框轮廓，另外两扇不参与计算。凸出的楼梯间与主墙不在同一平面，单独略去。</p>
+  <svg id="proof" viewBox="268 115 337 131" role="img" aria-label="光华楼北墙四角与 83 对窗心位置"></svg>
+  <p id="readout"></p>
+  <p>这项检查只反映窗列与楼层分布。四角定位会抵消立面宽高比的差异，无法验证实际楼高。</p>
+ </details>
+</section>
+<section id="scale">
+ <div class="eyebrow">02　/　从窗列到楼间距</div><h2>把五层光华楼当作参照</h2>
+ <p class="sub">北面有 17 组普通窗。两侧各 4 组，两道楼梯夹着中间 9 组。2024 年春季考场图又给出了二至五层每层 5 间考场的顺序。两类信息合在一起，可以把两端较宽的教室和中间三间分开建模。</p>
+ <div class="paper"><div class="plan" id="plan"></div><p class="note">从篮球场朝南看，左东右西。主楼面宽按 61.2 米取值，图中各段从外墙到外墙排布。楼顶檐口会再向外伸出。手机横向滑动可看完整标注。</p></div>
+ <div class="stats">
+  <article><b>先定水平尺度</b><p>以金球中心为起点，将老校区屋顶转到与教学楼平行。<a href="https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9">卫星影像</a>在当地约 0.539 米／像素，光华楼檐口约 116 像素，对应约 62.6 米。扣除外挑部分后，计算时将主体宽度固定为 61.2 米。</p></article>
+  <article><b>再定楼层与楼梯间</b><p>在两帧航拍和一帧球场画面中分别估算层高，得到 3.79、3.93、3.95 米。加入主路斜拍后联合估算，层高约 3.87 米，梯间宽约 3.85 米。漫游中均取 3.9 米。台阶采用两跑，每跑 13 级，每级上升 15 厘米、水平进深 28 厘米。</p></article>
+  <article><b>最后核对相邻楼</b><p>用同框的屋顶四角反推主路对面的第二实验楼。屋面约 51.8 × 14.8 米，最高一圈矮墙约 16.7 米。两楼中心线在主路垂直方向相隔约 46 米。其余教学楼以各自屋顶占幅、窗列和楼层图估算。</p></article>
+ </div>
+ <div class="paper tbl"><table>
+ <thead><tr><th>老校区</th><th>层数</th><th>主体面宽 × 进深 / 米</th><th>层高 / 米</th><th>近看时的辨认特征</th></tr></thead>
+ <tbody id="spec"></tbody></table></div>
+ <div class="links"><a id="atlas" class="btn" href="atlas.html">看 14 个楼体、91 组楼距 ↗</a><a id="annotate" class="btn" href="rooms.html">查对应房号和校友回忆 ↗</a></div>
+ <p class="note">表中尺寸是建模取值。进深受屋檐、遮挡和透视影响尤其大。光华楼后窗正拍对进深的约束很弱，因此进深以屋面总宽和外廊空间一并估算。丽泽楼五层两端退台，双梯在穿堂两侧。萤竹楼顶层按校友记得的六间空教室布置，考试时也会使用。</p>
+ <div class="cols">
+  <article class="info"><h3>工程公告里写了什么</h3><p><a href="https://ggzy.jiangxi.gov.cn/jyxx/002001/002001001/20171214/e01a4417-00bd-41eb-97ff-c48dae0f77b4.html">赣余招字〔2017〕第 98 号</a>与<a href="https://ggzy.jiangxi.gov.cn/jyxx/002001/002001004/20180105/db92a954-ce27-4199-a168-658a2963333e.html">次年公示</a>中的项目名为“大余中学教学综合楼及附属设施工程”，建筑面积 5058.92 平方米，框架 7 层。公告没有给出“光华楼”这个楼名。</p></article>
+  <article class="info"><h3>为什么保留五层</h3><p><a href="https://www.sohu.com/a/162137694_682279">2017 年旧萤竹楼拆除记录</a>与<a href="https://www.sohu.com/a/356951868_682279">2019 年扩建图集</a>给出了另一条线索。后者的扩建表列 4782 平方米，配图可以辨认出萤竹楼。工程名称、面积和落成楼名尚未一一对应。光华楼沿用多角度影像和考场图共同显示的五层。</p></article>
+ </div>
+</section>
+<section id="classrooms">
+ <div class="eyebrow">03　/　2024 年春季 · 老校区</div><h2>还记得那间教室吗</h2>
+ <p class="sub">按<a href="https://ygteacher.com/article/90db555a7907ebe15fe106047338a68a.html">当年的试场平面示意图</a>从西向东排。绿色数字是考场号，三位室号用于定位，校友回忆按入学年份另列。先选走法，再点教室。进门后按 E，或点「坐下」看讲台。</p>
+ <div class="chooser"><div class="tabs" id="arriveTabs"><button data-id="walk" aria-pressed="true">从楼下走起</button><button data-id="jump" aria-pressed="false">直接进入</button></div><div class="note" style="margin:0">西　←　教室顺序　→　东</div></div>
+ <div id="rooms"></div>
+ <p class="roomhint">浅黄色的穿堂、阅览室和备用教室也可直接进入。光华楼一层有三间备用教室，萤竹楼一层六个开间连成公共阅览区，六层没有考场号。办公室与用途不明的房间保留外观。示意格只表达顺序。丽泽楼穿堂有时摆报架、展柜或选科介绍。两侧的楼梯正好隔开内外教室。</p>
+</section>
+<section id="look">
+ <div class="eyebrow">04　/　__COUNT__ 个视点</div><h2>一栋一栋看过去</h2>
+ <p class="sub">不走动也能逛校园。点图片放大，用左右键或手指滑动翻页。点“进入模型”到同一位置。带 ↗ 的资料链接可打开公开原片或相册，标为“校友实拍”的照片只用来复原场景。</p>
+ <div class="tabs" id="pickTabs"><button data-id="all">全部</button><button data-id="guang">光华楼</button><button data-id="old">老校区其他地点</button><button data-id="party">百年校庆</button><button data-id="new">新校区</button></div>
+ <div id="cards" class="cards"></div>
+</section>
+<section id="sources">
+ <div class="eyebrow">05　/　地点与年代</div><h2>不同年份的画面怎么用</h2>
+ <div class="cols">
+  <article class="info"><h3>老校区 · 南安镇建桂街</h3><p>以高中搬迁前为主，校门保留当时的校名。航拍里有些楼还在改建，萤竹楼以扩建后的照片为准。操场保留早年航拍中的草地与南端红色扇面，弯道外沿、临街楼和桥的位置借助卫星图校正。校庆条幅和灯笼按 2023 年影像单独布置，可按 C 切换。教学楼的走廊和教室借用了不同届毕业影像中的门、窗、灯管、吊扇、黑板与课桌特征，画面无法确认每个房间的原有陈设。</p></article>
+  <article class="info"><h3>新校区 · 黄龙镇一带</h3><p>沿庾岭大道进入，广场中轴通往办公楼。依据总图和照片区分正门、教学楼组团、钟楼、书院、运动场与生活区。萤竹楼、丽泽楼和梅国楼各分南北两栋。室内安排与二层连廊按外观推演，模型室号不对应现行班级。<a href="https://www.ezhujianpt.com/project/list_0_0_121015_1415_53.html">2014 年公布的项目概况</a>只列整体建设规模，不能用来确定建成后单栋楼的尺寸。</p></article>
+ </div>
+ <div class="cols">
+  <article><h3>高德地点资料补了哪些细节</h3><p class="sub">旧址在地图上现标作“大余中学初中部”，地址为城上路 81 号。新址地点标为“江西省大余中学”，地址为海明路 5 号。两地入口和公交站用于核对道路位置。六张地点照片帮助辨认老校门的花带、灯笼和石材，以及新校区校训石、看台四片膜顶与桁架。</p></article>
+  <article><h3>定位和建筑边界</h3><p class="sub">地图坐标与卫星影像先统一坐标系，再以校园道路方向换算相对位置。入口点只用于核对校门附近，地图的整片校区范围也没有拿来反算楼长。高德没有返回这四栋老教学楼的独立尺寸。山坡、沿河街景与远处住宅按环境概括。</p></article>
+ </div>
+ <div class="archive" id="refs"></div>
+ <p class="note">本页 __COUNT__ 幅图均由三维场景渲染。离线使用时，把本页和同版漫游、楼距图、房间回忆页放在同一目录。查看外部出处需要联网。</p>
+</section>
+</main>
+<footer><span>江西省大余中学　·　建桂街老校区与庾岭大道新校区</span><a href="#top">回到页首 ↑</a></footer>
+</div>
+<dialog id="zoom" aria-labelledby="photoTitle"><header><h3 id="photoTitle"></h3><div><button id="previous">上一张</button><button id="next">下一张</button><button id="exit">关闭</button></div></header><img id="photo" alt=""><div class="links"><p id="photoText"></p><a id="photoVisit" class="btn" target="_blank" rel="noopener">在校园里打开 ↗</a></div></dialog>
+<script>
+const {shots,wings,overlay,holdout}=/*DATA*/
+const get=id=>document.getElementById(id)
+const local=location.protocol==='file:'
+const root=(local?'大余中学·双校区漫游3.0.html':'scene.html')+'#'
+const roomPage=local?'大余中学·房间回忆标注.html':'https://jelsonwang.github.io/dayu-campus/rooms.html'
+get('atlas').href=local?'建桂街·逐栋楼与高德对照3.0.html':'atlas.html'
+get('annotate').href=roomPage+'?year=2019#B'
+document.querySelector('.hero a').href=root+'old/exam/67/walk'
+const byId=id=>shots.find(o=>o.id===id)
+const go=q=>root+q.site+'/view/'+q.id
+function anchor(text,url,cls=''){
+ let a=document.createElement('a');a.textContent=text;a.href=url;a.className=cls;a.target='_blank';a.rel='noopener noreferrer';return a
+}
+function tabs(id,update){
+ const btn=[...get(id).querySelectorAll('button')]
+ const choose=b=>{btn.forEach(x=>x.setAttribute('aria-pressed',x===b));update(b.dataset.id)}
+ btn.forEach(b=>b.onclick=()=>choose(b));choose(btn[0])
+}
+get('cover').src=byId('avenue').jpg
+let current='north'
+function draw(key){
+ current=key
+ let q=byId(key),a=overlay[key]
+ get('frame').src=q.jpg;get('frame').alt=q.name
+ get('camname').textContent=q.name
+ get('camdetail').textContent=({north:'北面两排窗心最容易对齐。楼梯平台的窗比教室的窗低半层，屋面后方露出第二实验楼。',avenue:'主路在两栋楼间穿过。对照两端墙角、楼梯间竖墙和檐口，横向检查对面实验楼的屋顶。',court:'从球场朝南看。镜头较低，球架和树冠挡住了一部分窗，下排边角的偏差也更大。'})[key]
+ get('num').textContent=a.points.length
+ get('diff').textContent=a.median.toFixed(2)
+ get('real').href=q.link;get('real').textContent=q.source+' ↗';get('visit').href=go(q)
+ const raw=get('raw').checked,proj=get('model').checked
+ let tags={window:'窗心',stair:'梯间窗',column:'楼梯间墙面',roof:'屋顶转角',corner:'檐下',base:'墙脚'}
+ get('marks').innerHTML=a.points.map(([x,y,u,v,l])=>'<g><title>'+tags[l]+' · '+Math.hypot(x-u,y-v).toFixed(1)+' 像素</title>'+
+ (raw&&proj?'<path d="M'+x+' '+y+'L'+u+' '+v+'" stroke="#ffe9ac" stroke-width="1.1"/>':'')+
+ (raw?'<circle cx="'+x+'" cy="'+y+'" r="3.1" stroke="#27262b" fill="#ffc44e" stroke-width="1.05"/>':'')+
+ (proj?'<path d="M'+(u-4)+' '+v+'h8M'+u+' '+(v-4)+'v8" stroke="#062826" stroke-width="3.3"/><path d="M'+(u-4)+' '+v+'h8M'+u+' '+(v-4)+'v8" stroke="#90fffe" stroke-width="1.65"/>':'')+'</g>').join('')
+}
+tabs('shotTabs',draw)
+{
+ const h=holdout
+ const trace=h.observed.map(([x,y],i)=>{
+   const [u,v]=h.predicted[i]
+   return '<g><title>相差 '+Math.hypot(u-x,v-y).toFixed(2)+' 像素</title><path d="M'+x+' '+y+'L'+u+' '+v+'" stroke="#c6d3b7" stroke-width=".52"/><circle cx="'+x+'" cy="'+y+'" r="1.43" fill="#ffbf3f"/><path d="M'+(u-1.81)+' '+v+'h3.62M'+u+' '+(v-1.81)+'v3.62" stroke="#7df4e2" stroke-width=".7"/></g>'
+ }).join('')
+ get('proof').innerHTML='<polygon points="'+h.corners.map(p=>p.join(',')).join(' ')+'" stroke="#97b7a4" fill="none" stroke-width=".53"/>'+trace
+ get('readout').textContent='在原片 852 × 480 的画面中，窗心偏差的中位数为 '+h.median.toFixed(2)+' 像素，90% 的窗心偏差不超过 '+h.p90.toFixed(2)+' 像素。将四角的横纵坐标分别向两侧偏移 2 像素，遍历 256 种组合后，中位数在 '+h.medianRange2px.map(x=>x.toFixed(2)).join(' 至 ')+' 像素之间。'
+}
+for(let id of ['raw','model'])get(id).onchange=()=>draw(current)
+function elevation(){
+ let u=70,k=12,sc='<svg viewBox="0 0 920 387" role="img" aria-label="光华楼北立面分段示意，东西两端各四窗，中部九窗。">'
+ let rect=(x,y,w,h,c,d='')=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'" '+d+'/>'
+ let text=(x,y,t,c='#26534c',f=15)=>'<text x="'+x+'" y="'+y+'" fill="'+c+'" text-anchor="middle" font-size="'+f+'">'+t+'</text>'
+ sc+=text(70,18,'东')+text(804,18,'西')
+ sc+=rect(62,42,750.4,6,'#6d7974')+rect(70,48,734.4,234,'#eeeae1')
+ sc+=rect(70,272,734.4,10,'#858680')
+ for(let [i,w] of [12.9,3.9,9.2,9.2,9.2,3.9,12.9].entries()){
+  let d=w*k,stair=w===3.9,n=stair?1:w===12.9?4:3
+  if(stair)sc+=rect(u,48,d,234,'#b8d0c6')
+  sc+=rect(u,48,1,235,'#b0b7ae')
+  for(let f=0;f<(stair?4:5);f++)for(let j=0;j<n;j++){
+   let x=u+(j+.5)*d/n-12.75,y=57+f*46.8+(stair?23.4:0)
+   sc+=rect(x,y,25.5,25,'#496565')
+   for(let t of [1,2,3])sc+=rect(x+6.375*t-.4,y,.8,25,'#c4d1c5')
+   sc+=rect(x,y+6,25.5,.82,'#d8e2da')
+  }
+  if(stair)sc+=rect(u+9,254,d-18,28,'#38544f')+rect(u+2,250,d-4,5,'#748985')
+  sc+=text(u+d/2,314,w.toFixed(1),'#164f45',16)+text(u+d/2,338,stair?'梯间':n+' 窗','#6c756d',13)
+  sc+=rect(u-.5,287,1,10,'#73897e')+rect(u,291,d,1,'#73897e')
+  u+=d
+ }
+ sc+=rect(u-.5,287,1,10,'#73897e')+text(437,373,'主体面宽 61.2 米 · 北立面简图','#945833',17)
+ for(let i=0;i<5;i++)sc+=text(860,76+i*46.8,(5-i)+' 层')
+ get('plan').innerHTML=sc+'</svg>'
+}
+elevation()
+let spec=['南侧连拱、竖排楼名，北面双梯间与半圆雨棚','中部双楼梯，三扇圆窗与三道拱门','一层阅览室，顶层有竖栅，东梯通车场','白色细栏，两处楼梯间都能从背面进出']
+function line(row){let tr=document.createElement('tr');row.forEach(c=>{let e=document.createElement('td');e.textContent=c;tr.append(e)});get('spec').append(tr)}
+wings.forEach((b,i)=>line([b.name,b.id==='li'?'两端 4，中部 5':b.rows.length,b.w+' × '+b.d,b.H,spec[i]]))
+line(['第二实验楼',4,'51 × 14','约 4.03','圆窗梯间、转角玻璃和底层挑檐'])
+function layout(method){
+ get('rooms').replaceChildren()
+ wings.forEach(b=>{
+  let sec=document.createElement('article');sec.className='zone'
+  sec.innerHTML='<h3>'+b.name+'<span>西侧　→　东侧</span></h3>'
+  for(let i=b.rows.length-1;i>=0;i--){
+   let div=document.createElement('div'),row=b.rows[i],reading=b.id==='ying'&&i===0
+   div.className='row';div.style.setProperty('--n',reading?1:row.length)
+   div.innerHTML='<span>'+(i+1)+' 层</span>'
+   row.forEach(([label,unit,exam],j)=>{
+    if(reading&&j!==3)return
+    let url=exam?'old/exam/'+exam:unit?'old/'+b.id+'/'+(i+1)+'/'+(j+1):reading?'old/ying/1/4':label==='穿堂'?'old/li/1/3':''
+    let e=url?anchor(reading?'公共阅览室':label,root+url+(method==='walk'?'/walk':''),exam?'':'extra'):document.createElement('span')
+    if(!url){e.textContent=label==='未标注'?'—':label;e.className='space'}
+    let name=b.name+' · '+(i+1)+' 层 · '+(exam?'考场 '+exam+'，模型 '+unit:label)
+    e.title=name;e.setAttribute('aria-label',name)
+    if(url)e.addEventListener('click',()=>{for(let a of get('rooms').querySelectorAll('[aria-current]'))a.removeAttribute('aria-current');e.setAttribute('aria-current','true')})
+    div.append(e)
+   })
+   sec.append(div)
+  }
+  get('rooms').append(sec)
+ })
+}
+tabs('arriveTabs',layout)
+let chosen=[],idx=0
+function large(i){
+ idx=(i+chosen.length)%chosen.length
+ const q=chosen[idx]
+ get('photo').src=q.jpg;get('photo').alt=q.name
+ get('photoTitle').textContent=(idx+1)+' / '+chosen.length+'　'+q.name
+ get('photoText').textContent=q.desc
+ get('photoVisit').href=go(q)
+ if(!get('zoom').open)get('zoom').showModal()
+}
+let start=null
+get('photo').style.touchAction='pan-y pinch-zoom'
+get('photo').onpointerdown=e=>{start=e.isPrimary?[e.clientX,e.clientY]:null}
+get('photo').onpointercancel=()=>{start=null}
+get('photo').onpointerup=e=>{
+ if(!start)return
+ const [x,y]=start;start=null
+ if(Math.abs(x-e.clientX)>Math.max(48,Math.abs(y-e.clientY)*1.5))large(idx+(x>e.clientX?1:-1))
+}
+get('previous').onclick=()=>large(idx-1);get('next').onclick=()=>large(idx+1);get('exit').onclick=()=>get('zoom').close()
+get('zoom').onkeydown=e=>{if(e.key==='ArrowLeft')large(idx-1);if(e.key==='ArrowRight')large(idx+1)}
+function album(k){
+ chosen=shots.filter(q=>k==='all'||(k==='party'?q.party:k==='guang'?q.name.startsWith('光华楼'):k===q.site&&!q.name.startsWith('光华楼')))
+ get('cards').replaceChildren()
+ chosen.forEach((q,i)=>{
+  let card=document.createElement('article'),button=document.createElement('button'),image=new Image
+  button.className='pic';button.setAttribute('aria-label','放大'+q.name)
+  image.src=q.jpg;image.alt=q.name;image.loading='lazy';button.append(image)
+  let flag=document.createElement('span');flag.textContent='放大';button.append(flag)
+  button.onclick=()=>large(i)
+  let h=document.createElement('h3'),p=document.createElement('p'),links=document.createElement('div')
+  links.className='cardFoot';h.textContent=q.name;p.textContent=q.desc
+  links.append(anchor('进入模型 ↗',go(q)))
+  if(q.link&&!q.source.startsWith('校友实拍'))links.append(anchor(q.source+' ↗',q.link.replace('./rooms.html',roomPage)))
+  else{const label=document.createElement('span');label.textContent=q.source;links.append(label)}
+  card.append(button,h,p,links);get('cards').append(card)
+ })
+}
+tabs('pickTabs',album)
+const groups=[
+ ['旧址与建筑变迁',[
+ ['大余县教育体育局 · 2024 年校区调整公告','https://www.jxdy.gov.cn/dyxxxgk/jyty/202408/f3de5d8468204ad8a11a07384f466bcb.shtml'],
+ ['城上路老校址 · 高德地点页','https://uri.amap.com/search?keyword=大余中学初中部&city=赣州市'],
+ ['2017 年旧萤竹楼拆除前后','https://www.sohu.com/a/162137694_682279'],
+ ['大余宣传 · 2019 年扩建项目及教学楼照片',byId('ying').link],
+ ['2024 年上半年教师资格考试 · 试场平面示意图','https://ygteacher.com/article/90db555a7907ebe15fe106047338a68a.html']]],
+ ['老校区的航拍和毕业影像',[
+ ['校园航拍 · 00′39″ 主路、00′55″ 楼后、02′20″ 图书馆',byId('avenue').link],
+ ['2018 年毕业影像 · 00′56″ 楼梯、01′14″ 教室',byId('corridor').link],
+ ['2021 年教室影像 · 课桌与书堆','https://www.bilibili.com/video/BV1C54y1a777/'],
+ ['2022 年影像 · 02′44″ 窗栏、02′59″ 萤竹楼','https://www.bilibili.com/video/BV1HL4y1K7Mg/?t=164'],
+ ['2023 年短片 · 开场老樟树、00′20″ 光华楼后窗',byId('camphor').link]]],
+ ['校门、庭院与校庆布置',[
+ ['校庆相册 · 10:34 丽泽楼、10:41 光华楼、11:08 食堂',byId('lize').link],
+ ['老校园影集 · 校门、梅国楼和萤竹楼',byId('gateway').link],
+ ['校园树木 · 樟树与树下的空间','https://www.meipian.cn/4wd2ea8x'],
+ ['2023 年校园影像','https://www.bilibili.com/video/BV1RV4y167Cp/'],
+ ['新旧校园对照照片 · 留意不同拍摄年代','https://news.qq.com/rain/a/20260526A068LA00']]],
+ ['新校区与书院',[
+ ['江西省大余中学 · 高德地点页',byId('tent').link],
+ ['赣南日报 · 2024 年新校门与开学现场','https://www.newskj.com/news/system/2024/09/04/030701004.shtml'],
+ ['校园图集 · 校前广场与校训石',byId('inscription').link],
+ ['广场与办公楼实景','https://www.meipian.cn/5kl3txkf'],
+ ['大余县人民政府 · 道源书院','https://www.jxdy.gov.cn/dyxzf/c104368/202511/6dd80bad760743bab064d98f93b2e993.shtml'],
+ ['道源书院 · 建筑影像',byId('academy').link]]]
+]
+groups.forEach(([title,links])=>{let a=document.createElement('article');a.innerHTML='<h3>'+title+'</h3>';for(let [t,url] of links)a.append(anchor(t+' ↗',url));get('refs').append(a)})
+document.querySelectorAll('a[href^="https:"]').forEach(a=>{a.rel='noopener noreferrer';a.target='_blank'})
+</script>
+</body>
+</html>

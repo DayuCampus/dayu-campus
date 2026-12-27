@@ -17,9 +17,10 @@ run(async({page,call,ready,wait})=>{
    let g=resized.getContext('2d')
    g.imageSmoothingQuality='high'
    g.drawImage(cv,0,0,400,225)
-   return [cv.toDataURL('image/jpeg',.928),resized.toDataURL('image/webp',.838),camera().ground&&stepY(w,foot.x,foot.z,foot.level,.305)==null]
+   return [cv.toDataURL('image/jpeg',.928),resized.toDataURL('image/webp',.838),camera().ground&&stepY(w,foot.x,foot.z,foot.level,.305)==null,cv.toDataURL('image/webp',.858)]
   })
   fs.writeFileSync('captures/vp_'+id+'.jpg',Buffer.from(jpg[0].split(',')[1],'base64'))
+  fs.writeFileSync('captures/vp_'+id+'.webp',Buffer.from(jpg[3].split(',')[1],'base64'))
   pics[id]=jpg[1]
   console.log(id,jpg[2]?'check walk':'')
   if(jpg[2])throw Error('视点不可步行 '+id)

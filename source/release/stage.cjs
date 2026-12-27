@@ -1,0 +1,75 @@
+'use strict'
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto')
+const {load,keyName}=require('./key.cjs')
+const read=name=>fs.readFileSync(path.join(__dirname,name),'utf8')
+const sha256=b=>crypto.createHash('sha256').update(b).digest('hex')
+const schema='dycampus.1'
+const channel=c=>c.owner+'/'+c.repo+'/'+c.branch
+const outputNames={
+ scene:'大余中学·双校区漫游3.0.html',
+ atlas:'建桂街·逐栋楼与高德对照3.0.html',
+ role:'大余中学·校园角色卡.html',
+ guide:'光华楼与双校区影像对照3.0.html'
+}
+const autoName='大余中学·自动更新版.html'
+function serialize(x){return JSON.stringify(x).replace(/</g,'\\u003c')}
+function createPackage({config,privateKey,version,revision,notes,files,date}){
+ const manifest={schema,origin:channel(config),revision,version,date:date||new Date().toISOString(),notes,files:{}}
+ const names=Object.keys(outputNames)
+ for(const name of names){
+  const data=files[name]
+  if(!data?.length)throw Error('缺少网页 '+name)
+  manifest.files[name]={bytes:data.length,sha256:sha256(data)}
+ }
+ const payload=Buffer.from(JSON.stringify(manifest))
+ const signature=crypto.sign('sha256',payload,{key:privateKey,dsaEncoding:'ieee-p1363'})
+ const ticket={payload:payload.toString('base64'),signature:signature.toString('base64')}
+ return {config,manifest,ticket,files}
+}
+function launcher(pack){
+ const {config,ticket,files}=pack
+ const logic=require('esbuild').buildSync({absWorkingDir:__dirname,entryPoints:['launcher.js'],bundle:true,minify:true,legalComments:'none',charset:'utf8',write:false,target:'es2020'}).outputFiles[0].text
+ const embedded={config,ticket}
+ for(let k of ['scene','atlas','role'])embedded[k]=files[k].toString('base64')
+ return require('../art/brand.cjs')(read('launcher.html')).replace('/*LAUNCH*/',()=>logic.replace(/<\/script/gi,'<\\/script')).replace('<!--EMBED-->',()=>serialize(embedded))
+}
+function stage(pack,dir,local){
+ const {config,ticket,files,manifest}=pack
+ fs.mkdirSync(dir,{recursive:true})
+ for(const name of Object.keys(outputNames))fs.writeFileSync(path.join(dir,name+'.html'),files[name])
+ const index=launcher(pack)
+ const sw=read('worker.js').replace('/*CACHE_ID*/',()=>JSON.stringify('dy-campus-'+keyName(config.key)+'-'+sha256(index)))
+ for(const [name,data]of [['.nojekyll',''],['index.html',index],['sw.js',sw],['channel.json',JSON.stringify(ticket)+'\n']])fs.writeFileSync(path.join(dir,name),data)
+ if(local)fs.writeFileSync(path.join(local,autoName),index)
+ return manifest
+}
+function readManifest(dir,config){
+ const p=path.join(dir,'channel.json')
+ if(!fs.existsSync(p))return null
+ const {payload,signature}=JSON.parse(fs.readFileSync(p,'utf8'))
+ const bytes=Buffer.from(payload,'base64')
+ const key=crypto.createPublicKey({key:Buffer.from(config.key,'base64'),format:'der',type:'spki'})
+ if(!crypto.verify('sha256',bytes,{key,dsaEncoding:'ieee-p1363'},Buffer.from(signature,'base64')))throw Error('当前站点清单的签名与项目公钥不匹配')
+ const manifest=JSON.parse(bytes)
+ if(manifest.origin!==channel(config)||manifest.schema!==schema)throw Error('频道不一致')
+ return manifest
+}
+function release(opts={}){
+ const config=opts.config||require('./channel.json')
+ const local=opts.local||path.resolve(__dirname,'../../outputs'),dir=opts.dir||path.resolve(__dirname,'../../docs')
+ const version=opts.version||require('../package.json').version
+ const notes=opts.notes||require('./notes.json').summary
+ if(!/^\d+\.\d+\.\d+(?:-[\w.-]+)?$/.test(version)||!notes?.length||notes.length>240)throw Error('请检查版本号及更新说明')
+ const prev=readManifest(dir,config),files={}
+ for(const [name,src]of Object.entries(outputNames)) files[name]=fs.readFileSync(path.join(local,src))
+ const prevSame=prev&&Object.keys(files).every(k=>sha256(files[k])===prev.files[k].sha256)&&prev.version===version&&prev.notes===notes
+ const revision=prevSame?prev.revision:Math.max(Date.now(),(prev?.revision||0)+1)
+ const signed={config,privateKey:load(config),version,revision,notes,files,date:prevSame?prev.date:null}
+ if(prevSame){
+  const ticket=JSON.parse(fs.readFileSync(path.join(dir,'channel.json'),'utf8'))
+  return stage({config,manifest:prev,files,ticket},dir,local)
+ }
+ return stage(createPackage(signed),dir,local)
+}
+if(require.main===module){console.log(JSON.stringify(release(),null,2))}
+module.exports={sha256,createPackage,readManifest,release,launcher,stage,outputNames,autoName}

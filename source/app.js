@@ -122,6 +122,19 @@ async function identity(opening,admission){
   toast('校牌未能读取，已保留原来的存档',6000)
  }finally{waiting=false;lastTick=performance.now();markDirty()}
 }
+let nextVisit=''
+function visitFromMenu(path){
+ if(busy||waiting){nextVisit=path;return}
+ if(viewer?.pass?.visible)liftCard()
+ let [site,kind,key]=path.split('/')
+ if(site===c?.id&&kind==='view'&&viewer){
+  for(let name of ['about','levels','atlas','club'])el(name).close()
+  positionShot(key)
+ }else if(site===c?.id&&!kind&&viewer){
+  for(let name of ['about','levels','atlas','club'])el(name).close()
+  overhead()
+ }else start(path)
+}
 function start(path=location.hash.slice(1)||document.querySelector('meta[name="campus-route"]')?.content||''){
  const room=byCode(path)
  if(room){loadSite(room.building.site,'code/'+room.id);return}
@@ -216,6 +229,11 @@ async function loadSite(id,opening=null){
    render2d();openAtlas();loader.hidden=true;loaded=true
    toast('三维画面未能载入，已打开平面地图',5000)
   }else set('loadText','打开失败，请使用 Chrome 或 Edge 重新打开')
+ }finally{
+  if(nextVisit&&viewer&&!busy&&!waiting){
+   const path=nextVisit;nextVisit=''
+   visitFromMenu(path)
+  }
  }
 }
 function render2d(){
@@ -987,7 +1005,7 @@ function drawGallery(site){
     if(q.site!==c.id)loadSite(q.site,'view/'+q.id)
     else positionShot(q.id,true)
   })
-  if(q.link){a.href=q.link;a.target='_blank';a.rel='noopener noreferrer'}
+  if(q.link){a.href=q.link.replace(/^\.\/rooms\.html/,location.protocol==='file:'?'大余中学·房间回忆标注.html':'https://jelsonwang.github.io/dayu-campus/rooms.html');a.target='_blank';a.rel='noopener noreferrer'}
   else a.className='photoCredit'
   a.textContent=q.source
   item.append(b,a);wall.appendChild(item)
@@ -1302,9 +1320,8 @@ if(document.querySelector('meta[name="dayu-host"]')?.content==='launcher'&&paren
  window.addEventListener('message',e=>{
   if(e.source!==parent||e.data?.type!=='dy:visit')return
   const route=e.data.route
-  if(typeof route!=='string'||!route||!/^[\w/-]{1,98}$/.test(route)||busy||waiting)return
-  if(viewer?.pass?.visible)liftCard()
-  start(route)
+  if(typeof route!=='string'||!route||!/^[\w/-]{1,98}$/.test(route))return
+  visitFromMenu(route)
  })
 }
 window.addEventListener('hashchange',()=>{
