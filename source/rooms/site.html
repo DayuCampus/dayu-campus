@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#124c42">
+<meta name="referrer" content="no-referrer">
+<title>大余中学 · 教室回忆地图</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header><div><a class="mark" href="#A"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M4 28V12L21 5l17 7v16M9 27V16h24v11M14 19v7m7-7v10m7-10v7M4 31q8-3 17 3 9-6 17-3M6 36q7-2 15 2 8-4 15-2"/></svg><b>大余中学</b><span>校友共绘</span></a><button id="responses">整理回复</button></div></header>
+<main>
+<div class="intro">
+ <div><p class="eyebrow">房间编号图 　/　01</p><h1>你还记得这间教室吗？</h1>
+ <p>点一下记得的格子，写下哪年、哪个班或作什么用。只填一间也行。</p></div>
+ <form id="locate"><label for="lookup">按编号找位置</label><div><input id="lookup" autocomplete="off" autocapitalize="characters" maxlength="18" placeholder="例如 A303"><button class="accent">定位</button></div></form>
+</div>
+<section class="board">
+ <div class="switch"><div id="sites"><button data-site="old">老校区</button><button data-site="new">新校区</button></div><label class="select"><select id="which" aria-label="选择楼栋"></select></label></div>
+ <div id="paper"></div>
+ <div class="actions">
+  <button class="light" id="extra">＋ 补一处没画的</button>
+  <button id="zoom">放大看图</button>
+  <span id="figure"></span>
+ </div>
+</section>
+<details id="basis">
+<summary>图怎么读？编号和分间依据</summary>
+<p>图的左边是西，右边是东。建桂街老校区从东大门往西走，依次是梅国楼、萤竹楼、丽泽楼和光华楼。站在主干道上面向南排实验楼时，图的左右和你面对的方向相反。</p>
+<p>A303 表示光华楼三层从西数第三格。字母标楼，第一位数字标楼层，最后两位标位置。它只用于在图上找位置，当年的门牌号、班级和考场号另填。楼梯图标只提示大致位置。</p>
+<p>老校区教学楼参考<a href="https://ygteacher.com/article/90db555a7907ebe15fe106047338a68a.html" target="_blank" rel="noreferrer">2024 年春季考点图</a>和<a href="https://www.bilibili.com/video/BV1mJ41157Eq/" target="_blank" rel="noreferrer">校园航拍</a>。老校区以高中迁校前的布局为主。不同年份有变化时，请加上学年，旧萤竹楼的记忆也可以单列。</p>
+<p>虚线只划分大致位置，含萤竹楼六层、主路南侧、生活区和新校区等。可补充真实房数、门的朝向、楼层变化或一间跨多格的情况。请勿填写个人姓名和住宿名单。</p>
+</details>
+<section id="own"><h2>我记得的地方 <span id="ownCount"></span></h2><p id="notice">内容只留在这台设备上。填完后请复制文字发回群里。</p><div id="mine"></div></section>
+<div class="exportRow"><button id="json">导出标注文件</button><button id="saveTxt">保存文字</button><button id="importer">读回标注文件</button><input type="file" id="myFile" accept=".json" hidden></div>
+<div id="onLinks" class="exportRow" hidden><a href="print/old.png">老校区教学楼总图</a>　<a href="print/old.pdf">老校区打印版</a>　<a href="print/campuses.pdf">双校区打印版</a></div>
+<footer class="noteBottom">非官方校园复原项目　·　编号图第一版　<a id="project" href="https://github.com/JelsonWang/dayu-campus" target="_blank" rel="noopener noreferrer">项目主页 ↗</a></footer>
+</main>
+<div class="dock"><div><div><b id="status">还没填</b><span>复制后发回群里</span></div><button id="review">看回复</button><button id="copy" class="accent">复制发群</button></div></div>
+<dialog id="edit">
+<form id="editor">
+ <div class="row"><span class="chip" id="editorCode"></span><button type="button" class="close" aria-label="关闭" data-close>×</button></div>
+ <h2 id="title"></h2><p id="sub"></p>
+ <label>哪年，或哪一届 <input name="year" maxlength="32" autocomplete="off" placeholder="如 2021 秋、2023 届，记不清可空着"></label>
+ <label>班级、用途或门牌 <input name="usage" maxlength="90" autocomplete="off" placeholder="高一（　）班、办公室、化学准备室……"></label>
+ <label>位置或分间的补充 <textarea name="detail" maxlength="220" placeholder="例如，这格其实有两间，西边是……东边是……"></textarea></label>
+ <label class="guess"><input type="checkbox" name="guess"> 这条记得不太准</label>
+ <p class="error" id="editorError" role="alert"></p>
+ <div class="row end"><button id="remove" type="button">删除这条</button><button type="button" data-close>取消</button><button class="accent" type="submit">记下这一处</button></div>
+</form>
+</dialog>
+<dialog id="reply"><div class="row"><h2>发到群里的文字</h2><button class="close" data-close aria-label="关闭">×</button></div><p>只含你填写的条目，没有自动发送。也可以长按文字全选复制。</p><textarea id="out" readonly rows="9"></textarea><div class="row end"><button data-close>返回</button><button class="accent" id="copyAll">复制全部</button></div></dialog>
+<dialog id="merge"><div class="row"><h2>整理大家的回复</h2><button class="close" data-close aria-label="关闭">×</button></div>
+<p>粘贴群里复制的编号回复，或一次选择多个标注文件。不同年份和不同说法都会保留。关闭这个窗口前可导出汇总，刷新网页后此处清空。</p>
+<textarea id="paste" rows="5" placeholder="A303 ｜ 2021 秋 ｜ 当年班级或用途&#10;B502 ｜ 2020 届 ｜ 当年班级或用途"></textarea>
+<div class="row wrap"><button id="readBatch" class="light">选标注文件</button><button id="withMine" class="light">加入我的</button><button id="parse" class="accent">加入文字</button><input id="batch" type="file" multiple accept=".json,.txt" hidden></div>
+<div id="stats" role="status"></div><div id="merged"></div><div class="row end wrap"><button id="mergedJson">汇总文件</button><button id="csv" class="accent">保存 CSV 表</button></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script>/*SCRIPT*/</script>
+</body></html>

@@ -1,0 +1,7 @@
+* text=auto eol=lf
+docs/*.html -text -diff
+docs/channel.json -text
+*.png binary
+*.jpg binary
+*.pdf binary
+*.webp binary

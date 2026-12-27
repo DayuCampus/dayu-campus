@@ -1,0 +1,31 @@
+{
+  "name": "dayu-campus-walk",
+  "version": "3.0.0",
+  "description": "大余中学 · 双校区三维漫游与独立模型",
+  "private": true,
+  "scripts": {
+    "build": "node build.cjs",
+    "rooms": "node rooms/build.cjs",
+    "test:rooms": "node rooms/test.cjs",
+    "test": "node check.cjs all && node probe.cjs all && node verify-levels.cjs all && node volume.cjs",
+    "test:ui": "node verify-ui.cjs && node verify-stairs.cjs && node verify-views.cjs",
+    "thumbs": "node thumbnails.cjs 1600",
+    "guide": "node guide.cjs",
+    "test:guide": "node verify-guide.cjs",
+    "poster": "node poster.cjs",
+    "test:tour": "node tour-test.cjs",
+    "export": "node export.cjs",
+    "validate": "node validate-model.cjs"
+  },
+  "type": "commonjs",
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "fflate": "0.8.2",
+    "playwright-core": "1.66.1",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "gltf-validator": "2.0.0-dev.3.10",
+    "qrcode-generator": "1.4.4"
+  }
+}

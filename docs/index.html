@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#124c42">
+<meta name="referrer" content="no-referrer">
+<title>大余中学 · 教室回忆地图</title>
+<style>:root{--pine:#155449;--link:#1c604e;--brick:#aa4d32;--sand:#e0c698;--cream:#f4f2e9;--ink:#16372f;--dim:#4f6860;--line:#bdcbc3;--song:"STZhongsong","Source Han Serif SC","Songti SC","SimSun",serif}
+*{box-sizing:border-box}
+html{font-family:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",system-ui,sans-serif;color:var(--ink);background:#dddcd6;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+body,p,h1,h2,h3{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button,a{cursor:pointer;touch-action:manipulation}
+a{color:var(--pine)}
+button{border:0}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #cf8338;outline-offset:2px}
+[hidden]{display:none!important}
+.tone1,.tone4{--link:#2b5670;--pine:#204b62;--pale:#e3edf3}
+.tone2,.tone5{--link:#85502b;--pine:#7d4229;--pale:#f8eddf}
+.tone3{--link:#365079;--pine:#24436b;--pale:#e3eaf6}
+.summary,.plate{position:relative;background:#f5f3eb}
+.summary{width:1120px;padding:40px 44px 34px}
+.sumHead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 4px 24px;border-bottom:3px solid #216252}
+.cap{font-size:21px;letter-spacing:.18em;color:var(--brick);font-weight:700}
+h1{font-size:57px;line-height:1.38;letter-spacing:.025em;font-family:var(--song);font-weight:800}
+.sumHead p{font-size:23px;color:var(--dim);font-weight:600}
+.qr{display:flex;flex-direction:column;align-items:center;flex-shrink:0;gap:2px}
+.qr svg{width:134px;height:134px;display:block}
+.qr span{font-size:17px;color:var(--link);font-weight:700;letter-spacing:.08em}
+.compact{padding:18px 0 12px}
+.compact+.compact{border-top:1.8px solid #b3bfb9;margin-top:12px}
+.titleRow,.pageTop,.plateBottom{display:flex;align-items:center}
+.titleRow{gap:17px;margin-bottom:14px}
+.titleBlock{flex:1}
+.titleBlock p{font-size:20px;line-height:1.57;color:var(--dim);font-weight:500}
+.titleBlock h2{font-size:37px;letter-spacing:.055em;line-height:1.28;color:var(--pine)}
+.facade{height:77px;width:180px;color:var(--link)}
+.code{font-size:42px;font-weight:800;line-height:1;text-align:center;color:#fff;background:var(--pine);min-width:79px;height:72px;padding:0 10px;border-radius:9px;display:flex;align-items:center;justify-content:center}
+.gridRows{display:flex;flex-direction:column;gap:6px}
+.floor{display:flex;gap:6px;min-height:58px}
+.level{display:flex;align-items:center;justify-content:center;gap:2px;width:63px;flex-shrink:0;font-size:27px;color:#436158;font-weight:800;font-family:Arial,sans-serif}
+.level small{font-size:.6em}
+.unit,.stair,.gap{border-radius:4px;min-width:0;display:flex;align-items:center;justify-content:center;padding:0}
+.unit{border:2px solid var(--link);background:#fffefa;color:var(--pine);flex-direction:column;line-height:1.14}
+.unit.loose{border:2px dashed #69817b}
+.unit strong{font-size:28px;letter-spacing:.015em;font-family:Arial,sans-serif;font-weight:700}
+.stair{background:#e3e6df;gap:2px;flex-direction:column;color:#536b62}
+.stair svg{width:19px;stroke:currentColor;stroke-width:2.7;fill:none}
+.stair span{font-size:14px;letter-spacing:-.03em;line-height:1.25}
+.gap{background:repeating-linear-gradient(-45deg,transparent 0 8px,#d7dbd2 8.5px 10px);border:1px solid #d0d5ce}
+.unit.common{background:var(--pale,#e2eee7)}
+.unit small{font-size:16px;font-weight:650}
+.unit.aux strong{font-size:19px}
+.summary footer{border-top:2px solid #98ada3;margin-top:17px;padding:21px 0 3px;font-size:21px;line-height:1.56}
+.summary footer b{font-size:26px;color:var(--brick)}
+.summary footer small{font-size:17px;color:var(--dim)}
+.plate{background:#fffef9;width:1120px;height:791px;padding:27px 41px 21px;display:flex;flex-direction:column;break-inside:avoid;break-after:page;overflow:hidden}
+.plate:last-child{break-after:auto}
+.pageTop{justify-content:space-between;border-top:4px solid var(--pine);padding:9px 0;font-size:15px;color:var(--link);letter-spacing:.09em}
+.plate .titleRow{gap:14px;margin:2px 0 10px}
+.plate .titleBlock h2{font-family:var(--song);font-size:39px;line-height:1.36}
+.plate .titleBlock p{font-size:17px}
+.plate .facade{width:191px;height:81px}
+.plate .code{background:var(--pine);height:68px;font-size:39px}
+.strip{display:flex;gap:4px;margin:0 0 7px;justify-content:space-between}
+.strip a{text-decoration:none;font-size:15px;font-weight:500;white-space:nowrap;flex:1 0 auto;background:#f0f1ed;color:var(--dim);padding:6px 8px;border-radius:4px;text-align:center}
+.strip a b{font-family:Arial,sans-serif;font-size:16px;margin-right:8px}
+.strip a.here{background:var(--pine);color:#fff}
+.direction{display:flex;align-items:center;justify-content:space-between;padding:5px 1px 9px 62px;color:var(--dim);font-size:15px}
+.direction b{font-size:15px}
+.plate .gridRows{flex:1;max-height:383px}
+.plate .floor{flex:1;min-height:0;max-height:134px}
+.plate .unit{justify-content:flex-start;align-items:flex-start;padding:6px 9px;position:relative}
+.plate .unit strong{font-size:20px}
+.plate .unit.aux strong{font-size:16px}
+.plate .unit small{font-size:14px}
+.plate .level{width:53px;font-size:24px}
+.plate .notes{margin-top:12px;font-size:15px;color:var(--dim);line-height:1.7;display:grid}
+.plate .notes strong{font-size:16px;color:var(--pine)}
+.plateBottom{border-top:1px solid #b6c4ba;justify-content:space-between;margin-top:auto;min-height:115px;padding-top:10px}
+.plateBottom .qr svg{width:92px;height:92px}
+.plateBottom .qr span{font-size:12px}
+.plateBottom b{font-size:19px;color:var(--brick)}
+.plateBottom p{font-size:16px;margin:5px 0}
+.plateBottom small{font-size:14px;color:var(--dim)}
+.writeBlank{padding:0 0 8px;border-bottom:1.5px solid #627b70;margin-right:8px;color:var(--dim);font-size:16px}
+@page{size:297mm 210mm;margin:0}
+@media print{html{background:white}.plate{width:296.4mm;height:209.4mm}.strip a{text-decoration:none}}
+
+html{background:#f2f1e9;font-size:15px;color:#1a3f36}
+body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+header{background:#104a40;color:#f9f6e9}
+header>div,main,.dock>div{margin:auto;max-width:1060px;padding:0 26px}
+header>div,.row,.intro,.switch,.dock>div,.actions,.exportRow,.mark{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header>div{height:65px}
+.mark{color:inherit;text-decoration:none;letter-spacing:.08em}
+.mark b{font:800 23px var(--song)}
+.mark span{font-size:13px;color:#e2cca0}
+.mark svg{width:35px;fill:none;stroke:#ead7a9;stroke-width:1.45;stroke-linecap:round}
+button,a,select,input,textarea{touch-action:manipulation}
+button,select{border-radius:9px;padding:10px 15px;font-weight:650;background:transparent}
+button{white-space:nowrap}
+button:hover:not(.unit,.accent,[aria-pressed=true]){background:#60766f19}
+button.accent{background:#124e43;color:#fff}
+button:disabled{opacity:.38;pointer-events:none}
+button.light{background:#e4ede5;color:#145445}
+button.close{font-size:24px;padding:3px 11px}
+header button{color:#f8f1e0;font-size:14px;border:1px solid #fff5}
+.intro{padding:30px 3px 24px}
+.eyebrow{color:#a44c32;font-weight:700;font-size:13px;letter-spacing:.12em}
+.intro h1{font-size:clamp(29px,4.2vw,43px);letter-spacing:.02em;margin:3px 0}
+.intro p:not(.eyebrow),dialog p,details p,#notice{font-size:14px;line-height:1.7;color:#50615a}
+#locate{width:250px}
+#locate label{display:block;margin-bottom:6px;font-size:13px;font-weight:700}
+#locate div{display:flex;align-items:stretch;gap:7px}
+input,select,textarea{max-width:100%;min-width:0;background:#fffffb;border:1px solid #c1cdc3;padding:11px;border-radius:9px;line-height:1.4}
+input,textarea{width:100%;font-size:16px;display:block}
+select{width:100%;font-size:15px}
+.board{background:#fffefa;border:1px solid #d5dbcf;border-radius:21px;box-shadow:0 5px 14px #1a473509;padding:22px 28px}
+#sites{display:flex;border-radius:11px;background:#f0f1ea;padding:4px}
+#sites button[aria-pressed=true]{background:#155449;color:white}
+.select{width:min(56%,360px)}
+#paper{margin-top:15px}
+#paper .titleRow{margin-bottom:11px}
+#paper .code{height:57px;min-width:59px;font-size:33px}
+#paper .titleBlock h2{font-size:29px}
+#paper .titleBlock p{font-size:15px}
+#paper .facade{height:69px}
+.strip{overflow:auto}
+.strip a{font-size:14px}
+.direction{font-size:14px;padding:8px 2px 10px 52px}
+.direction b{font-size:14px}
+.roll{overflow:auto}
+#paper .level{font-size:21px;width:46px}
+#paper .floor{min-height:56px}
+#paper .unit{position:relative;transition:background-color .15s;padding:0}
+#paper .unit:hover{background:#eef3ec}
+#paper .unit.done{background:var(--pine);color:#fff}
+#paper .unit.done small{display:none}
+#paper .unit strong{font-size:clamp(16px,2.4vw,22px)}
+#paper .aux strong{font-size:16px}
+#paper .unit small,.fill{font-size:13px}
+#paper .fill{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cardText{font-size:14px;line-height:1.65;margin-top:12px;color:var(--pine)}
+.legend{font-size:13px;color:var(--dim);line-height:1.55;margin-top:3px}
+.actions,.exportRow{justify-content:flex-start;flex-wrap:wrap;gap:6px;font-size:14px;margin-top:14px}
+#figure{margin-left:auto;color:var(--dim);font-size:13px}
+details{margin:18px 2px}
+summary{cursor:pointer;font-weight:600;font-size:14px}
+details p{margin:8px 0 0;max-width:80ch}
+#own{padding:17px 0 0;border-top:1px solid #cbd1c7}
+#own h2,dialog h2{font-size:22px;margin-bottom:5px}
+#ownCount,.chip{color:var(--brick)}
+.record{margin:9px 0;background:#fffefb;border-radius:10px;display:flex;align-items:center;gap:12px;padding:10px 14px;overflow-wrap:anywhere;width:100%;text-align:left;white-space:normal}
+.record b{color:var(--pine);font:700 17px Arial}
+.record span{flex:1}
+.record i{color:var(--brick);font-size:13px;font-style:normal}
+.exportRow button{border:1px solid #19533f38;color:#275a4f;font-size:13px}
+.noteBottom{font-size:12px;color:var(--dim);margin:24px 0}
+.dock{position:fixed;bottom:0;left:0;right:0;padding:10px 0 calc(10px + env(safe-area-inset-bottom));background:#fffef9f7;backdrop-filter:blur(18px);border-top:1px solid #d2d9cf;z-index:2}
+.dock>div>div{flex:1;display:grid;gap:2px}
+.dock span{font-size:12px;color:var(--dim)}
+.dock button{padding:13px 24px}
+dialog{width:min(94vw,486px);border:none;border-radius:19px;padding:24px;background:#fffef8;color:var(--ink);max-height:90vh;max-height:90dvh;overscroll-behavior:contain}
+dialog::backdrop{background:#10282379}
+dialog input,dialog textarea{margin-top:5px;font-weight:400}
+dialog label{display:block;font-size:14px;font-weight:650;margin-top:13px}
+dialog textarea{resize:vertical}
+.guess{display:flex;align-items:center;gap:7px}
+.guess input{display:inline;width:19px;height:19px;accent-color:var(--pine);margin:0}
+.chip{font:bold 25px Arial}
+#editorError{color:#9b3426}
+.row.end{justify-content:flex-end;margin-top:15px}
+.row.wrap{flex-wrap:wrap;gap:6px}
+#remove{margin-right:auto;color:#a54734;padding:10px 0}
+#toast{position:fixed;left:50%;transform:translateX(-50%);background:#173e35;color:white;border-radius:12px;max-width:92vw;bottom:94px;padding:12px 16px;z-index:7;width:max-content;font-size:14px;box-shadow:0 9px 25px #1233}
+#merge{width:min(94vw,660px)}
+#paste,#stats{margin:12px 0}
+#merged{font-size:13px;max-height:30vh;overflow:auto}
+#merged p{background:#edf1eb;padding:5px;margin:0 0 5px;overflow-wrap:anywhere}
+#merged p.diff{background:#fae6d6}
+@media(max-width:700px){
+ header>div,main,.dock>div{padding:0 12px}
+ header>div{height:54px}
+ .mark{gap:7px}.mark b{font-size:19px}.mark svg{width:29px}.mark span{font-size:11px}
+ header button{padding:8px 11px;font-size:12px}
+ .intro{display:block;padding:20px 4px 15px}
+ .intro h1{font-size:clamp(23px,7vw,34px)}
+ .intro p:not(.eyebrow){font-size:13px}
+ #locate{width:100%;margin-top:10px;display:flex;align-items:center;gap:10px}
+ #locate div{flex:1}#locate label{margin-bottom:0}#locate input{padding:6px 10px}#locate button{padding:6px 13px;font-size:13px}
+ .board{margin:0 -6px;border-radius:13px;padding:11px 9px}
+ #sites button,select{padding:8px;font-size:13px}
+ .select{flex:1;min-width:0}
+ #paper{margin-top:10px}
+ #paper .titleRow{gap:8px;margin:5px 0 10px}
+ #paper .code{height:42px;min-width:43px;font-size:23px;border-radius:6px}
+ #paper .titleBlock h2{font-size:20px;letter-spacing:0}
+ #paper .titleBlock p{font-size:11px}
+ #paper .facade{display:none}
+ .strip{gap:3px;padding:0 0 3px;margin:0}
+ .strip a,.strip a b{font-size:12px}
+ .strip a{padding:8px 4px}
+ .strip a b{margin-right:4px}
+ .direction{padding:6px 0;font-size:11px}.direction b{font-size:11px}
+ .gridRows,.floor{gap:3px}
+ #paper .floor{min-height:47px}
+ #paper .level{width:18px;font-size:13px;gap:0}
+ #paper .unit,#paper .unit.loose{border-width:1.4px}
+ #paper .unit strong{font-size:clamp(11px,3.1vw,16px);letter-spacing:0}
+ #paper .unit.aux strong{font-size:clamp(8px,2.34vw,13px)}
+ #paper .unit small,#paper .fill{font-size:10px}
+ #paper .stair svg{width:11px}
+ .stair span{font-size:9px;line-height:1.07;max-width:1em;white-space:normal}
+ .cardText{font-size:12px;margin-top:10px}
+ .legend{font-size:11px}
+ .actions{font-size:12px;margin-top:9px}
+ .actions button,.exportRow button{padding:9px 8px}
+ .exportRow button{font-size:12px}
+ #figure{font-size:11px}
+ .dock button{padding:12px 14px;font-size:14px}
+ .dock b{font-size:14px}.dock span{font-size:11px}
+ .dock>div{gap:3px}
+ dialog{padding:18px}
+ .row.wrap button{font-size:13px;padding:10px}
+}
+#paper.big .gridRows{min-width:800px}
+#paper.big .unit strong{font-size:19px}
+#paper.big .floor{min-height:65px}
+#paper.big .level{width:40px}
+@media(max-width:370px){
+ #paper .level{width:12px}#paper .level small{display:none}
+ .gridRows,.floor{gap:2px}
+ #paper .unit.aux strong{font-size:8px}
+ #paper .unit strong{font-size:10px}
+ #figure{display:none}.mark span{display:none}
+}
+</style>
+</head>
+<body>
+<header><div><a class="mark" href="#A"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M4 28V12L21 5l17 7v16M9 27V16h24v11M14 19v7m7-7v10m7-10v7M4 31q8-3 17 3 9-6 17-3M6 36q7-2 15 2 8-4 15-2"/></svg><b>大余中学</b><span>校友共绘</span></a><button id="responses">整理回复</button></div></header>
+<main>
+<div class="intro">
+ <div><p class="eyebrow">房间编号图 　/　01</p><h1>你还记得这间教室吗？</h1>
+ <p>点一下记得的格子，写下哪年、哪个班或作什么用。只填一间也行。</p></div>
+ <form id="locate"><label for="lookup">按编号找位置</label><div><input id="lookup" autocomplete="off" autocapitalize="characters" maxlength="18" placeholder="例如 A303"><button class="accent">定位</button></div></form>
+</div>
+<section class="board">
+ <div class="switch"><div id="sites"><button data-site="old">老校区</button><button data-site="new">新校区</button></div><label class="select"><select id="which" aria-label="选择楼栋"></select></label></div>
+ <div id="paper"></div>
+ <div class="actions">
+  <button class="light" id="extra">＋ 补一处没画的</button>
+  <button id="zoom">放大看图</button>
+  <span id="figure"></span>
+ </div>
+</section>
+<details id="basis">
+<summary>图怎么读？编号和分间依据</summary>
+<p>图的左边是西，右边是东。建桂街老校区从东大门往西走，依次是梅国楼、萤竹楼、丽泽楼和光华楼。站在主干道上面向南排实验楼时，图的左右和你面对的方向相反。</p>
+<p>A303 表示光华楼三层从西数第三格。字母标楼，第一位数字标楼层，最后两位标位置。它只用于在图上找位置，当年的门牌号、班级和考场号另填。楼梯图标只提示大致位置。</p>
+<p>老校区教学楼参考<a href="https://ygteacher.com/article/90db555a7907ebe15fe106047338a68a.html" target="_blank" rel="noreferrer">2024 年春季考点图</a>和<a href="https://www.bilibili.com/video/BV1mJ41157Eq/" target="_blank" rel="noreferrer">校园航拍</a>。老校区以高中迁校前的布局为主。不同年份有变化时，请加上学年，旧萤竹楼的记忆也可以单列。</p>
+<p>虚线只划分大致位置，含萤竹楼六层、主路南侧、生活区和新校区等。可补充真实房数、门的朝向、楼层变化或一间跨多格的情况。请勿填写个人姓名和住宿名单。</p>
+</details>
+<section id="own"><h2>我记得的地方 <span id="ownCount"></span></h2><p id="notice">内容只留在这台设备上。填完后请复制文字发回群里。</p><div id="mine"></div></section>
+<div class="exportRow"><button id="json">导出标注文件</button><button id="saveTxt">保存文字</button><button id="importer">读回标注文件</button><input type="file" id="myFile" accept=".json" hidden></div>
+<div id="onLinks" class="exportRow" hidden><a href="print/old.png">老校区教学楼总图</a>　<a href="print/old.pdf">老校区打印版</a>　<a href="print/campuses.pdf">双校区打印版</a></div>
+<footer class="noteBottom">非官方校园复原项目　·　编号图第一版　<a id="project" href="https://github.com/JelsonWang/dayu-campus" target="_blank" rel="noopener noreferrer">项目主页 ↗</a></footer>
+</main>
+<div class="dock"><div><div><b id="status">还没填</b><span>复制后发回群里</span></div><button id="review">看回复</button><button id="copy" class="accent">复制发群</button></div></div>
+<dialog id="edit">
+<form id="editor">
+ <div class="row"><span class="chip" id="editorCode"></span><button type="button" class="close" aria-label="关闭" data-close>×</button></div>
+ <h2 id="title"></h2><p id="sub"></p>
+ <label>哪年，或哪一届 <input name="year" maxlength="32" autocomplete="off" placeholder="如 2021 秋、2023 届，记不清可空着"></label>
+ <label>班级、用途或门牌 <input name="usage" maxlength="90" autocomplete="off" placeholder="高一（　）班、办公室、化学准备室……"></label>
+ <label>位置或分间的补充 <textarea name="detail" maxlength="220" placeholder="例如，这格其实有两间，西边是……东边是……"></textarea></label>
+ <label class="guess"><input type="checkbox" name="guess"> 这条记得不太准</label>
+ <p class="error" id="editorError" role="alert"></p>
+ <div class="row end"><button id="remove" type="button">删除这条</button><button type="button" data-close>取消</button><button class="accent" type="submit">记下这一处</button></div>
+</form>
+</dialog>
+<dialog id="reply"><div class="row"><h2>发到群里的文字</h2><button class="close" data-close aria-label="关闭">×</button></div><p>只含你填写的条目，没有自动发送。也可以长按文字全选复制。</p><textarea id="out" readonly rows="9"></textarea><div class="row end"><button data-close>返回</button><button class="accent" id="copyAll">复制全部</button></div></dialog>
+<dialog id="merge"><div class="row"><h2>整理大家的回复</h2><button class="close" data-close aria-label="关闭">×</button></div>
+<p>粘贴群里复制的编号回复，或一次选择多个标注文件。不同年份和不同说法都会保留。关闭这个窗口前可导出汇总，刷新网页后此处清空。</p>
+<textarea id="paste" rows="5" placeholder="A303 ｜ 2021 秋 ｜ 当年班级或用途&#10;B502 ｜ 2020 届 ｜ 当年班级或用途"></textarea>
+<div class="row wrap"><button id="readBatch" class="light">选标注文件</button><button id="withMine" class="light">加入我的</button><button id="parse" class="accent">加入文字</button><input id="batch" type="file" multiple accept=".json,.txt" hidden></div>
+<div id="stats" role="status"></div><div id="merged"></div><div class="row end wrap"><button id="mergedJson">汇总文件</button><button id="csv" class="accent">保存 CSV 表</button></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script>(()=>{var H=(e,t,n)=>()=>{if(n)throw n[0];try{return e&&(t=e(e=0)),t}catch(o){throw n=[o],o}};var ke=(e,t)=>()=>{try{return t||e((t={exports:{}}).exports,t),t.exports}catch(n){throw t=0,n}};function L(e){return te[e-1]+"层"}function f(e,t,n,o,i,s,l={}){let r=e.startsWith("X")?"new":"old",u="ABCD".includes(e),c={code:e,name:t,site:r,where:i,note:s,levels:[],known:u,teaching:u||b[3][1].includes(e),point:l.point||"",wing:l.wing||"",group:b.findIndex(d=>d[1].includes(e))};for(let d=n;d>0;d--){let h=typeof o=="function"?o(d):B(o),_=0,ve=h.map(A=>{if(A==="s")return{stair:++_,label:_===1?"西梯":"东梯",weight:.42};if(A==="-")return{gap:!0,weight:1};let{n:k,label:ye="",weight:be=1,uncertain:we=!1}=typeof A=="object"?A:{n:A},xe=e+d+Me(k),j=e==="C"&&(k===0||k===7),Ce=!u||we||e==="C"&&d===6&&!j,Xe=c.teaching&&!j&&!(e==="C"&&d===1)?k:e==="C"&&d===1&&!j?3:null;return{id:xe,b:e,f:d,n:k,weight:be,label:ye||(j?"卫生间":e==="B"&&d===1&&k===3?"穿堂":e==="C"&&d===1?"阅览室":""),loose:Ce,aux:j,slot:Xe}});c.levels.push({f:d,cells:ve})}ee.push(c)}function F(e){return Se.get(String(e||"").normalize("NFKC").trim().toUpperCase().replace(/[\s-]/g,""))}function ne(e){if(!e?.building)return"";let t=e.building,n=t.site;return t.wing&&e.slot?n+"/"+t.wing+"/"+e.f+"/"+e.slot:n+"/"+t.point}var b,ee,Me,B,te,x,Se,q=H(()=>{b=[["建桂街 · 教学楼","ABCD".split("")],["建桂街 · 主路南侧","EFGH".split("")],["建桂街 · 生活区及其他",["J","K","L","M","N","P"]],["新校区 · 教学楼",["XA","XB","XC","XD","XE","XF"]],["新校区 · 其他公共建筑",["XG","XH","XJ","XK","XL","XZ"]],["新校区 · 生活区",["XM","XN","XP","XQ","XR","XS","XT"]]],ee=[],Me=e=>String(e).padStart(2,"0"),B=(e,t=1)=>Array.from({length:e},(n,o)=>t+o),te="一二三四五六七八九";f("A","光华楼",5,()=>[1,"s",2,3,4,"s",5],"最西端 · 楼后是篮球场，东邻丽泽楼","从西侧数，楼梯之间有三个编号。请把当年的门牌、办公室或班级写在对应格。",{wing:"guang",point:"guang"});f("B","丽泽楼",5,e=>[e===5?"-":1,2,"s",3,"s",4,e===5?"-":5],"西邻光华楼 · 穿堂北面是老樟树","一层正中是穿堂。五层只编中间三格，与楼下上下对齐，东西端不补房。",{wing:"li",point:"li"});f("C","萤竹楼",6,e=>[{n:0,label:"卫",weight:.66},"s",...e===1?[{n:1,weight:6}]:B(6),"s",{n:7,label:"卫",weight:.66}],"西邻丽泽楼 · 东侧走廊通往梅国楼","一层阅览室合编 C101。六层分隔请大家补充。两端“卫”按位置单列，也可说明改动。",{wing:"ying",point:"ying"});f("D","梅国楼",5,()=>[1,"s",2,3,"s",4],"靠东大门 · 西侧与萤竹楼相连","靠金球一端在图的右侧。办公室、教室、储物间都可以填，记不清的空着。",{wing:"mei",point:"mei"});f("E","第二实验楼",4,4,"主路南排最西侧 · 隔路对着光华楼","下三层参考考点示意图分段，顶层按外观分段。实验室、仪器室、准备间都可以补。",{point:"lab2"});f("F","图书馆",4,e=>e===1?[1,2,{n:3,label:"通道"},4,5]:B(5),"主路南排 · 隔路对着丽泽楼，南面通向南大门","按西、中、东的位置分段。大开间可合并，走廊两侧的房间请加“靠主路”或“靠南门”。",{point:"library"});f("G","综合楼",5,5,"图书馆东侧 · 第一实验楼西侧","楼中间的宽长窗作参照。按大致位置填写，一间跨多格时请写出覆盖的编号。",{point:"general"});f("H","第一实验楼",4,e=>e===4?[1,2,3,"-","-"]:B(5),"主路南排靠东 · 靠大门一端在右侧","分段参照楼体高低和外廊，顶层东侧暂留空。请补上楼梯、实验室和准备间。",{point:"lab1"});f("J","食堂楼",5,4,"生活区东侧 · 楼后靠章水","按外观层次和方向分区。可补餐厅、窗口、楼梯、楼上用途，记得前后排时注明“靠河”或“靠教学楼”。",{point:"dining"});for(let[e,t,n,o,i]of[["K","北排","离河最近的长楼",6,5],["L","中排","在南北两排之间",6,5],["M","南排","最靠教学楼，年代差异较大",6,4],["N","东段","靠食堂的短楼",4,5]])f(e,"宿舍 · "+t,i,o,"建桂街生活区 · "+n,"按楼层和方向分段。记得真实楼名、排数、房间数量或楼层有变化，可以直接改正。请勿填写住户姓名。",{point:"dorm"});f("P","校门和附属空间",1,()=>[{n:1,label:"东大门"},{n:2,label:"南大门"},{n:3,label:"球场边"},{n:4,label:"食堂东"},{n:5,label:"车棚边"},{n:6,label:"其他"}],"建桂街 · 按地标找位置","本页按地标分区，不按东西排列。请写靠哪一面、离哪个门或拐角最近。",{point:"east"});for(let[e,t,n]of[["XA","萤竹楼 · 南楼","westclass"],["XB","萤竹楼 · 北楼","westclassN"],["XC","丽泽楼 · 南楼","eclass"],["XD","丽泽楼 · 北楼","eclassN"],["XE","梅国楼 · 南楼","emei"],["XF","梅国楼 · 北楼","emeiN"]])f(e,t,5,()=>["s",1,2,3,4,5,6,"s"],(e==="XA"||e==="XB"?"校前广场西侧教学区":e==="XC"||e==="XD"?"钟楼北面的教学区":"道源书院东侧教学区")+" · 先辨南北楼","楼层和每层六格取自漫游模型。真实分间尚待补充，南楼指同组中较靠大门的一排。",{point:n.replace(/N$/,""),wing:n});for(let[e,t,n,o,i,s]of[["XG","光华楼",4,6,"校前广场西侧","west"],["XH","东风楼",4,6,"校前广场东侧，旁边是钟楼","eastwing"],["XJ","办公楼",6,6,"正对大门的中轴线上","office"],["XK","道源书院",2,3,"正厅和东西厢房分别补记","academy"],["XL","食堂",3,4,"圆弧立面一端可作参照","food"]])f(e,t,n,e==="XK"?l=>l===2?["-",2,"-"]:[{n:1,label:"西厢"},{n:2,label:"正厅"},{n:3,label:"东厢"}]:o,"新校区 · "+i,"按建筑外观划段。前后有两排时请注明靠哪一面，楼层、楼名及隔墙均可修正。",{point:s});for(let[e,t]of b[5][1].entries())f(t,"生活区 · 第"+te[e]+"排",e===0?6:7,6,"新校区 · 从靠教学区的一端向山里数第 "+(e+1)+" 排","排次和楼层沿用漫游模型，请补真实叫法及房间数量。按东西分段，勿填个人名单。",{point:"res"});f("XZ","其他公共空间",1,()=>["正大门","钟楼","看台","运动区","连廊","其他"].map((e,t)=>({n:t+1,label:e})),"新校区 · 按地标找位置","本页按地标分区，不按东西排列。可附具体楼层和参照物，补上遗漏的位置。",{point:"main"});x=b.flatMap(([,e])=>e.map(t=>ee.find(n=>n.code===t))),Se=new Map(x.flatMap(e=>e.levels.flatMap(t=>t.cells.filter(n=>n.id).map(n=>[n.id,{...n,building:e}]))))});function Ae(e){let n={A:[5,5,5,5,5],B:[4,5,5,5,4],C:[6,6,6,6,6,6,6,6],D:[5,5,5,5],E:[4,4,4,4,4],F:[3,4,4,4,3],G:[5,5,5,5,5],H:[4,4,4,3,3]}[e]||[4,4,4,4,4,4],o=192/n.length,i='<path d="M2 90H218" stroke-width="1.8"/>';if(n.forEach((s,l)=>{let r=14+o*l,u=90-s*12.5;i+='<path d="M'+r+" 90V"+u+"h"+o+"v"+(90-u)+'" fill="#f4f3e8"/><path d="M'+(r-1.5)+" "+(u-3)+"H"+(r+o+1.5)+'" stroke-width="3"/>';for(let c=0;c<s;c++){let d=89-12.5*c;if(i+='<path d="M'+r+" "+d+"h"+o+'"/>',e==="A"&&c===1||e==="B"&&c===0&&l===2||e==="F"&&c===0)for(let h=0;h<3;h++)i+='<path d="M'+(r+1.8+h*o/3)+" "+d+"v-5q"+(o/6-1.8)+" -8 "+(o/3-3.6)+' 0v5"/>';else if(e==="B"&&l===2&&c===4)for(let h=0;h<3;h++)i+='<circle cx="'+(r+(h+.5)*o/3)+'" cy="'+(d-5)+'" r="3.38"/>';else for(let h=0;h<3;h++)i+='<rect x="'+(r+2+h*o/3)+'" y="'+(d-8.9)+'" width="'+(o/3-3.68)+'" height="5.65" fill="currentColor" opacity=".44" stroke="none"/>'}}),e==="B"&&(i+='<path d="M86 90 V20 h8v70 M126 90V20h8v70" fill="#ecdfc7"/>'),e==="F"&&(i+='<path d="M64 40Q110 -3 156 40 M72 40Q110 12 148 40 M110 19V41" stroke-width="2.35"/>'),e==="C")for(let s=0;s<16;s++)i+='<path d="M'+(35+s*7)+' 11v9"/>';return'<svg viewBox="0 0 220 96" class="facade" aria-hidden="true" stroke="currentColor" stroke-width="1.1" fill="none">'+i+"</svg>"}function oe(e,t=!1){let n=t?"button":"div";return'<div class="gridRows">'+e.levels.map(o=>'<div class="floor"><div class="level">'+o.f+"<small>F</small></div>"+o.cells.map(i=>{let s='style="flex:'+i.weight+' 0 0"';return i.gap?'<div class="gap" '+s+' aria-label="退台"></div>':i.stair?'<div class="stair" '+s+'><svg viewBox="0 0 25 21" aria-hidden="true"><path d="M1 19h5v-4h5v-4h5V7h5V3h3"/></svg><span>'+i.label+"</span></div>":"<"+n+' class="unit'+(i.loose?" loose":"")+(i.aux?" aux":"")+(i.label?" common":"")+'" '+s+' data-id="'+i.id+'" aria-label="'+e.name+" "+L(o.f)+" "+i.id+(i.label?" "+i.label:"")+'"><strong>'+i.id+"</strong>"+(i.label?"<small>"+i.label+"</small>":"")+'<span class="fill"></span></'+n+">"}).join("")+"</div>").join("")+"</div>"}function se(e){if(["P","XZ"].includes(e.code))return'<div class="direction other">按下方地标填写</div>';let[t,n]={A:["篮球场一侧","丽泽楼"],B:["光华楼","萤竹楼"],C:["丽泽楼","梅国楼"],D:["萤竹楼","金球雕塑"],E:["校园西边","图书馆"],F:["第二实验楼","综合楼"],G:["图书馆","第一实验楼"],H:["综合楼","东大门"]}[e.code]||["西端","东端"];return e.code==="A"&&(t="主路尽头"),'<div class="direction"><span>← '+t+"</span><b>"+(["A","B","C","D"].includes(e.code)?"站在主干道，面向楼":e.group===1?"左西右东 · 主干道在图上方":"左西右东")+"</b><span>"+n+" →</span></div>"}function ae(e){return'<div class="titleRow"><div class="code">'+e.code+'</div><div class="titleBlock"><h2>'+e.name+"</h2><p>"+e.where+"</p></div>"+Ae(e.code)+"</div>"}function le(e){let[t,n]=b[e.group];return'<nav class="strip" aria-label="'+t+'">'+n.map(o=>{let{name:i}=x.find(s=>s.code===o);return'<a href="#'+o+'" class="'+(e.code===o?"here":"")+'"><b>'+o+"</b>"+i.replace("楼 · ","").replace("宿舍 · ","").replace("生活区 · ","")+"</a>"}).join("")+"</nav>"}var ie,re=H(()=>{q();ie=e=>e.known?"实线按考点图分间　·　虚线请补分隔　·　楼梯仅示意":"虚线表示大致位置，格数和实际房间数可以不同"});function y(e){let t=R(e),n=F(t);if(n)return n;let o=t.match(/^([A-Z]{1,2}\d{3})([A-Z])$/);if(o&&F(o[1]))return{...F(o[1]),id:o[1]+o[2].toLowerCase(),part:o[2].toLowerCase()};let i=x.find(s=>s.code+"+"===t);return i?{id:i.code+"+",building:i,b:i.code,f:"",extra:!0}:null}function z(e){let t=y(e?.id);if(!t)return;let n={id:t.id,year:K(e.year,32),usage:K(e.usage,90),detail:K(e.detail,220),guess:e.guess===!0};if(n.usage||n.detail)return n}function w(e){let t=new Map;for(let n of e){let o=z(n);o&&t.set(JSON.stringify(o),o)}return[...t.values()].sort((n,o)=>n.id.localeCompare(o.id,"en")||n.year.localeCompare(o.year,"zh"))}function U(e){let t=JSON.parse(e);if(!["dayu.rooms.1","dayu.responses.1"].includes(t?.schema)||!Array.isArray(t.rows)||t.rows.length>1e4)throw Error("不是本项目的标注文件");return w(t.rows)}function $(e){return[e.id,I(e.year),I(e.usage),...e.detail?[I(e.detail)]:[],...e.guess?["记不准"]:[]].join(" ｜ ")}function G(e){let t=[],n=[];for(let o of e.trim().split(/\r?\n/)){let i=o.trim().replace(/｜/g,"|").replace(/^[Ａ-Ｚａ-ｚ０-９＋-]+/u,c=>c.normalize("NFKC"));if(!i||i.includes("大余中学 · 房间回忆")||/^【.*】$/.test(i))continue;let s=i.match(/^(?:[•*·-]\s*)?([A-Z]{1,2}(?:-?\d{3}[a-z]?|\+))\s*(?:[|:：,，;=\t\- ]\s*)?(.+)$/i);if(!s||!y(s[1])){n.push(i);continue}let l=s[2].split("|").map(c=>c.trim()).map(c=>c==="—"?"":c),r=l.at(-1)==="记不准"&&l.length>2;if(r&&l.pop(),l.length===1){let c=l[0].match(/^((?:20)?\d{2}(?:年|届|级|学年|秋|春)?(?:学期|秋|春)?)\s+(.+)$/);c?l=c.slice(1):l.unshift("")}let u=z({id:s[1],year:l[0],usage:l[1],detail:l.slice(2).join("、"),guess:r});u?t.push(u):n.push(i)}return{rows:w(t),missing:n}}function V(e){let t=new Map;for(let n of e){let o=n.id+"|"+n.year,i=t.get(o)||new Set;i.add(n.usage+"|"+n.detail),t.set(o,i)}return new Set([...t].filter(([n,o])=>o.size>1).map(([n])=>n))}function ce(e){let t=V(e),n=[["编号","校区","楼栋","层","学年或届别","班级或用途","补充","记不准","同年多种说法","场景附近位置"]];for(let i of e){let s=y(i.id),l=s.building;n.push([i.id,l.site==="old"?"老校区":"新校区",l.name,s.f,i.year,i.usage,i.detail,i.guess?"是":"",t.has(i.id+"|"+i.year)?"是":"",s.extra||s.aux?"":ne(s)])}let o=i=>'"'+(/^[\s]*[=+@-]/.test(String(i))?"'":"")+String(i).replace(/"/g,'""')+'"';return"\uFEFF"+n.map(i=>i.map(o).join(",")).join(`\r
+`)}var K,R,I,de=H(()=>{q();K=(e,t)=>typeof e=="string"?e.replace(/[\u0000-\u001f\u007f]/g," ").trim().slice(0,t):"",R=e=>String(e).normalize("NFKC").toUpperCase().replace(/[\s-]/g,"");I=e=>e?.replace(/[|｜]/g,"、")||"—"});var Ee=ke(()=>{q();re();de();var a=e=>document.getElementById(e),g=(e,t)=>a(e).onclick=t,m=(e,t)=>a(e).textContent=t,S=e=>x.find(t=>t.code===e),P,p=[],v=[],Z,M=-1,pe,Q="",J=!0,E=[],ue="dayu.rooms.personal.v1";/^https?:$/.test(location.protocol)&&(a("onLinks").hidden=!1);function C(e){let t=a("toast");(document.querySelector("dialog[open]")||document.body).append(t),m("toast",e),t.hidden=!1,clearTimeout(pe),pe=setTimeout(()=>t.hidden=!0,3400)}var O=(e,t="dayu.rooms.1")=>JSON.stringify({schema:t,rows:e},null,2);try{p=U(localStorage.getItem(ue)||O([])),Q=p.at(-1)?.year||""}catch{J=!1}function W(){try{localStorage.setItem(ue,O(p)),J=!0}catch{J=!1}fe()}function fe(){let e=P;if(!e)return;document.querySelectorAll("#sites button").forEach(s=>s.setAttribute("aria-pressed",s.dataset.site===e.site)),a("which").innerHTML=b.filter(([,s])=>S(s[0]).site===e.site).map(([s,l])=>'<optgroup label="'+s+'">'+l.map(r=>'<option value="'+r+'">'+r+"　"+S(r).name+"</option>").join("")+"</optgroup>").join(""),a("which").value=e.code;let t=a("paper");t.className="tone"+e.group+(t.classList.contains("big")?" big":""),t.innerHTML=ae(e)+le(e)+se(e)+'<div class="roll">'+oe(e,!0)+'</div><p class="cardText">'+e.note+'</p><p class="legend">'+ie(e)+"</p>";let n=0;for(let s of t.querySelectorAll("[data-id]")){let l=s.dataset.id,r=p.filter(u=>u.id===l||u.id.slice(0,-1)===l);s.onclick=()=>N(l),r.length&&(n++,s.classList.add("done"),s.querySelector(".fill").textContent=r.length>1?r.length+" 条":r[0].usage||"已补记")}let o=t.querySelector(".strip"),i=o.querySelector(".here");i&&(o.scrollLeft=Math.max(0,i.offsetLeft-o.offsetLeft-o.clientWidth*.42)),m("figure","本图记下 "+n+" 格"),a("mine").replaceChildren(),p.forEach((s,l)=>{let r=document.createElement("button"),u=document.createElement("b"),c=document.createElement("span"),d=document.createElement("i");r.className="record",u.textContent=s.id,c.textContent=[s.year,s.usage,s.detail,s.guess?"记不准":""].filter(Boolean).join(" · "),d.textContent="编辑",r.append(u,c,d),r.onclick=()=>{X(y(s.id).b),N(s.id,l)},a("mine").append(r)}),m("ownCount",p.length?"· "+p.length+" 条":""),m("status",p.length?"记下 "+p.length+" 条":"还没填"),m("notice",J?"只保存在当前浏览器。再次点同一格可补不同年份，点下方条目可编辑。":"这个浏览器暂时不能保存。离开页面前请先复制文字或导出文件。");for(let s of["copy","review","json","saveTxt","withMine"])a(s).disabled=!p.length}function X(e,t=!0){let n=S(e);if(n&&(P=n,fe(),t&&location.hash!=="#"+e))try{history.replaceState(null,"","#"+e)}catch{}}function je(e){let t=R(e),n=S(t),o=y(t);if(n){X(t);return}if(o){X(o.b),N(o.id);return}C("没找到这个编号。可以试试 A303，或选择“补一处没画的”。")}a("which").onchange=e=>X(e.target.value);a("sites").onclick=e=>{e.target.dataset.site&&X(e.target.dataset.site==="old"?"A":"XA")};a("paper").onclick=e=>{let t=e.target.closest(".strip a");t&&(e.preventDefault(),X(t.hash.slice(1)))};a("locate").onsubmit=e=>{e.preventDefault(),a("lookup").blur(),je(a("lookup").value)};g("zoom",()=>{let e=a("paper").classList.toggle("big");m("zoom",e?"还原大小":"放大看图"),e&&C("可左右滑动查看整层")});g("extra",()=>N(P.code+"+"));function N(e,t=-1){let n=y(e);if(!n)return;let o=p[t]||{},i=a("editor").elements;M=t,Z=n.id,m("editorCode",n.id),m("title",n.building.name+" · "+(n.extra?"补画位置":L(n.f)+(n.label?" "+n.label:""))),m("sub",n.extra?"请写哪一层、哪个方向，或最靠近图上的哪一格。":t>=0?"编辑这条。其他年份的记录保持原样。":p.some(s=>s.id===n.id)?"这里已填过。可再添一个年份，也可回到下面的列表改原记录。":n.loose?"这格是大致区域。可以连写它有几间、分别作什么用。":"按当时的记忆填。图中编号只用来定位。"),i.year.value=o.year??Q;for(let s of["usage","detail"])i[s].value=o[s]||"";i.guess.checked=!!o.guess,m("editorError",""),a("remove").hidden=t<0,a("remove").textContent="删除这条",a("edit").showModal()}a("editor").onsubmit=e=>{e.preventDefault();let t=e.target.elements,n=z({id:Z,year:t.year.value,usage:t.usage.value,detail:t.detail.value,guess:t.guess.checked});if(!n){m("editorError","请写一下班级、用途或位置补充。");return}if(p.some((o,i)=>i!==M&&JSON.stringify(o)===JSON.stringify(n))){m("editorError","这一条已在下面的列表里。");return}M>=0?p[M]=n:p.push(n),Q=n.year,a("edit").close(),W(),C("已记下 "+Z+"，还可以点其他位置")};g("remove",()=>{if(a("remove").textContent!=="确定删除"){m("remove","确定删除");return}M>=0&&(p.splice(M,1),a("edit").close(),W())});for(let e of document.querySelectorAll("[data-close]"))e.onclick=()=>e.closest("dialog").close();var Y=()=>["大余中学 · 房间回忆",...w(p).map($)].join(`
+`);function ge(){a("out").value=Y(),a("reply").open||a("reply").showModal()}async function me(){try{await navigator.clipboard.writeText(Y()),a("reply").close(),C("已复制，粘贴到群里就好")}catch{ge(),a("out").focus(),a("out").select();let e=!1;try{e=document.execCommand("copy")}catch{}e?(a("reply").close(),C("已复制，粘贴到群里就好")):C("浏览器没能复制。请长按选中文字，再点复制。")}}g("review",ge);g("copy",me);g("copyAll",me);function T(e,t){let n=document.createElement("a"),o=URL.createObjectURL(new Blob([t],{type:"application/octet-stream"}));n.href=o,n.download="大余中学·"+e,document.body.append(n),n.click(),n.remove(),setTimeout(()=>URL.revokeObjectURL(o),2e4)}g("json",()=>T("房间标注.json",O(p)));g("saveTxt",()=>T("房间回忆.txt",Y()));g("csv",()=>T("房间回忆汇总.csv",ce(v)));g("mergedJson",()=>T("房间回忆汇总.json",O(v,"dayu.responses.1")));function D(){let e=V(v);m("stats","共 "+v.length+" 条 · "+new Set(v.map(t=>t.id)).size+" 处 · 同年多种说法 "+e.size+" 组"+(E.length?" · 未识别 "+E.length+" 行，留在输入框内":"")),a("merged").replaceChildren();for(let t of v){let n=document.createElement("p");n.textContent=$(t),e.has(t.id+"|"+t.year)&&(n.className="diff"),a("merged").append(n)}for(let t of["csv","mergedJson"])a(t).disabled=!v.length}g("responses",()=>{D(),a("merge").showModal()});g("withMine",()=>{v=w([...v,...p]),D()});g("parse",()=>{let e=G(a("paste").value);E=e.missing,a("paste").value=E.join(`
+`),v=w([...v,...e.rows]),D()});g("importer",()=>a("myFile").click());g("readBatch",()=>a("batch").click());for(let e of["myFile","batch"])a(e).onchange=async t=>{let n=t.target,o=[],i=0,s=[];for(let l of n.files)try{if(l.size>4e6)throw Error("文件太大");let r=(await l.text()).replace(/^\uFEFF/,"");if(l.name.toLowerCase().endsWith(".json"))o.push(...U(r));else if(e==="batch"){let u=G(r);o.push(...u.rows),s.push(...u.missing)}else i++}catch{i++}n.value="",e==="myFile"?(p=w([...p,...o]),W()):(v=w([...v,...o]),s.length&&(E=s,a("paste").value+=(`
+`+s.join(`
+`)).trimStart()),D()),C("读到 "+o.length+" 条，重复内容已合并"+(i?"。有 "+i+" 个文件无法读取":""))};function he(){let e=location.hash.slice(1).toUpperCase();!S(e)&&!y(e)&&(e="A"),X(S(e)?e:y(e).b,!1),y(e)&&N(e)}he();addEventListener("hashchange",he)});Ee();})();
+</script>
+</body></html>

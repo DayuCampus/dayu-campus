@@ -1,0 +1,79 @@
+'use strict'
+const fs=require('node:fs'),path=require('node:path'),pw=require('playwright-core'),esbuild=require('esbuild'),qr=require('qrcode-generator'),{zipSync}=require('fflate')
+process.chdir(__dirname)
+const OUT=path.resolve('../../outputs'),dir=path.join(OUT,'房间编号图')
+const read=p=>fs.readFileSync(p,'utf8')
+const channel=JSON.parse(read('../release/channel.json'))
+const url='https://'+channel.owner.toLowerCase()+'.github.io/'+channel.repo+'/rooms.html'
+const pack=(key,options={})=>esbuild.buildSync({absWorkingDir:__dirname,entryPoints:[key],write:false,bundle:true,charset:'utf8',target:'es2020',legalComments:'none',...options}).outputFiles[0].text
+function get(what){
+ let module={exports:{}}
+ Function('module','exports',pack(what,{format:'cjs',platform:'node'}))(module,module.exports)
+ return module.exports
+}
+const {sections,groups,roomIndex,target}=get('catalog.js')
+const {summary,plate}=get('diagram.js')
+const css=read('paper.css')
+const html=s=>'<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>大余中学 · 房间编号图</title><style>'+css+'</style><body>'+s+'</body></html>'
+const code=k=>{let q=qr(0,'M');q.addData(url+(k?'#'+k:''));q.make();return q.createSvgTag(3,12)}
+const safe=(name)=>name.replace(/[^\w\u4e00-\u9fa5]/g,'')
+const plateName=b=>b.code+'-'+safe(b.name)+'.png'
+function verify(){
+ const count=sections.flatMap(x=>x.levels.flatMap(f=>f.cells.filter(q=>q.id))).length
+ if(count!==roomIndex.size)throw Error('编号不唯一')
+ const exportData=Array.from(roomIndex.values(),c=>[c.id,c.building.site==='new'?'新校区':'老校区',c.building.name,c.f,c.n,c.label,c.loose?'分区':'图示位置',c.aux?'':target(c),'','',''])
+ const csv=[['定位编号','校区','楼栋','层','位置','地标','分格','场景入口或附近地标','学年或届别','记忆中的班级或用途','隔墙或楼名修正'],...exportData].map(r=>r.join(',')).join('\r\n')
+ fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(dir,'全校编号与反馈空表.csv'),'\ufeff'+csv)
+ console.log('楼栋或分组',sections.length,'定位编号',count,'四栋教学楼',exportData.filter(r=>/^[A-D][0-9]/.test(r[0])).length)
+}
+async function paper(){
+ const browser=await pw.chromium.launch({headless:true,channel:process.env.BROWSER_CHANNEL||'chrome'})
+ try{
+  const page=await browser.newPage({offline:true,viewport:{width:1120,height:791},deviceScaleFactor:2})
+  for(let [keys,title,sub,name] of [
+   ['ABCD','老校区的教室，你还记得吗？','左西右东，面对教学楼，东大门在右手边。','01-老校区四栋教学楼.png'],
+   ['EFGH','老校区 · 主路南侧','左西右东，主干道在上方。虚线只分段，欢迎补画房间。','02-老校区主路南侧.png'],
+   ['JKLMN','老校区 · 食堂和宿舍','按楼层分区，真实楼名、排次和间数都可以补充。','03-老校区生活区.png'],
+   [['XA','XB','XC'],'新校区 · 萤竹楼和丽泽南楼','按漫游模型分格，南楼指同组中较靠校门的一排。','04-新校区教学楼上.png'],
+   [['XD','XE','XF'],'新校区 · 丽泽北楼和梅国楼','按漫游模型分格，南楼指同组中较靠校门的一排。','05-新校区教学楼下.png']]){
+    const cards=sections.filter(b=>keys.includes(b.code))
+    await page.setContent(html(summary(cards,code(keys[0]),[title,sub])))
+    await page.evaluate(()=>document.fonts.ready)
+    const overflow=await page.locator('.unit strong').evaluateAll(ns=>ns.filter(n=>n.offsetWidth>n.parentElement.clientWidth+1).map(n=>n.textContent))
+    if(overflow.length)throw Error('过宽 '+overflow.slice(0,10))
+    console.log(name,await page.locator('.summary').boundingBox())
+    await page.locator('.summary').screenshot({path:path.join(dir,name),scale:keys.length>4?'css':'device'})
+  }
+  const all=sections.map(b=>plate(b,code(b.code)))
+  await page.setContent(html(all.join('')))
+  const check=await page.locator('.plate').evaluateAll(ps=>ps.map(p=>[p.querySelector('.code').textContent,p.scrollHeight-p.clientHeight,Math.min(...Array.from(p.querySelectorAll('.unit'),u=>u.clientHeight))]).filter(x=>x[1]>0||x[2]<40))
+  if(check.length)throw Error('简图版面溢出 '+JSON.stringify(check))
+  await page.pdf({path:path.join(dir,'大余中学·双校区逐楼编号图.pdf'),preferCSSPageSize:true,printBackground:true,tagged:true})
+  await page.pdf({path:path.join(dir,'老校区·逐楼编号图.pdf'),pageRanges:'1-14',preferCSSPageSize:true,printBackground:true,tagged:true})
+  for(let i=0;i<sections.length;i++){
+   const n=plateName(sections[i])
+   fs.mkdirSync(path.join(dir,'单栋大图'),{recursive:true})
+   await page.locator('.plate').nth(i).screenshot({path:path.join(dir,'单栋大图',n)})
+  }
+ }finally{await browser.close()}
+}
+function website(){
+ let body=read('site.html').replace('/*STYLE*/',()=>css+read('site.css')).replace('/*SCRIPT*/',()=>pack('app.js',{minify:true}).replace(/<\/script/gi,'<\\/script'))
+ fs.writeFileSync(path.join(OUT,'大余中学·房间回忆标注.html'),body)
+}
+function archive(){
+ const add=(f,k)=>{f[k.replaceAll('\\','/')]=fs.readFileSync(path.join(dir,k))}
+ const files={}
+ for(const q of fs.readdirSync(dir))if(/\.(png|csv|pdf|txt)$/i.test(q))add(files,q)
+ for(const b of sections)add(files,path.join('单栋大图',plateName(b)))
+ files['大余中学·房间回忆标注.html']=fs.readFileSync(path.join(OUT,'大余中学·房间回忆标注.html'))
+ fs.writeFileSync(path.join(OUT,'大余中学·房间编号和标注.zip'),zipSync(files,{level:5}))
+}
+async function main(){
+ verify()
+ if(process.argv.includes('paper')||process.argv.length===2)await paper()
+ if(process.argv.includes('web')||process.argv.length===2)website()
+ if(process.argv.includes('zip')||process.argv.length===2)archive()
+}
+if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1})
+module.exports={pack,get,sections,roomIndex,plateName}
