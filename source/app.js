@@ -48,7 +48,7 @@ let bPick=null,fPick=0,rPick=null
 let viewer=null,w,c,plan,points,loaded=false,busy=false,
  mode='air',shown=true,tags=true,time=0,info=null,chosen=null,current=null,guide=null,
  speed=1,air,foot,view,focusMotion,dirty=true,repaintMap=true,pinData=[],lastRotate=0,lastRender=0,lastUI=0,
- lastTick=0,toastTimer=0,phase=0,autoClosing=false,holdMap=false
+ lastTick=0,toastTimer=0,phase=0,jumpTime=null,autoClosing=false,holdMap=false
 let pointers=new Map(),keys=new Set(),joy={x:0,z:0},stickId=null,gesture=null
 const walk=()=>mode==='walk'
 const ramparts=setupRamparts(id=>positionShot(id))
@@ -90,9 +90,15 @@ function pose(p){
  const level=p.fy??floorY(w,p.vx,p.vz)
  return {x:p.vx,z:p.vz,level,y:level+eye,yaw:Math.atan2(p.vx-p.tx,p.vz-p.tz),pitch:p.pitch,fov:68,ground:true}
 }
+// 腾空只改变视点高度，楼层与水平碰撞始终沿用脚下的地面。
+const jumpDuration=.62
+function verticalOffset(){
+ if(jumpTime===null)return steady()?0:Math.sin(phase)*foot.bob||0
+ return 4.9*jumpTime*(jumpDuration-jumpTime)
+}
 function camera(){
  if(walk()&&foot.seat)return {...foot,...foot.seat,fov:steady()?foot.fov+(innerWidth/innerHeight<.84?12:0):foot.fov*(innerWidth/innerHeight<.84?1.08:.886)}
- if(walk())return {...foot,y:foot.y+(steady()?0:Math.sin(phase)*foot.bob||0),fov:foot.fov+(innerWidth/innerHeight<.84?12:0)}
+ if(walk())return {...foot,y:foot.y+verticalOffset(),fov:foot.fov+(innerWidth/innerHeight<.84?12:0)}
  let {x,z,yaw,pitch,d}=air
  let radius=d*Math.cos(pitch)
  return {x:x+radius*Math.sin(yaw),z:z+radius*Math.cos(yaw),y:Math.max(27.6,(air.pivot??w.height(x,z))+Math.sin(pitch)*d),yaw,pitch:-pitch,fov:air.fov?Math.min(80,air.fov*(innerWidth/innerHeight<1?1.55:1)):46,ground:false}
@@ -371,9 +377,9 @@ function refresh(){
  el('time').setAttribute('aria-label','当前'+times[time].name+'，切换时段')
  el('tour').querySelector('span').textContent=still()?'逐站看景':'自动导览'
  el('tour').title=still()?'用上一站和下一站切换地点  G':'从校门出发，按路线自动步行  G'
- if(still()&&viewer)set('hint',isTouch()?'点地点直接到达　·　滑动松手换方向':'定点看景　·　方向键转身　·　空格看地图')
+ if(still()&&viewer)set('hint',isTouch()?'点地点直接到达　·　滑动松手换方向':'定点看景　·　方向键转身　·　M 看地图')
  else set('hint',!viewer?'三维漫游需要支持 WebGL 2 的浏览器，当前为平面地图':walking?
-   (isTouch()?'左手摇杆移动　·　右手滑动转向':locked()?'WASD 移动　·　Esc 放开鼠标　·　空格看地图':mouseFollows()?'WASD 移动　·　点击画面跟随鼠标　·　空格看地图':'WASD 移动　·　按住拖动转向　·　? 操作'):
+   (isTouch()?'左手摇杆移动　·　右手滑动转向':locked()?'WASD 移动　·　Esc 放开鼠标　·　空格跳跃　·　M 地图':mouseFollows()?'WASD 移动　·　点击画面跟随鼠标　·　空格跳跃　·　M 地图':'WASD 移动　·　按住拖动转向　·　空格跳跃　·　M 地图'):
    (isTouch()?'拖动旋转　·　双指缩放　·　点地标查看':'拖动旋转　·　滚轮缩放　·　双击地面步行'))
  inputUI?.walkButton()
  if(touring)transport()
@@ -902,6 +908,11 @@ function tickManual(dt,now){
  let moving=Math.hypot(x,z)
  let fast=has('ShiftLeft')||has('ShiftRight')
  if(walk()){
+  if(jumpTime!==null){
+   jumpTime+=dt
+   if(jumpTime>=jumpDuration)jumpTime=null
+   markDirty()
+  }
   if(rotate){
    foot.yaw+=rotate*dt*(steady()?.86:1.61)
    lastRotate=now;markDirty()
@@ -1324,6 +1335,7 @@ function mapTap(e){
 }
 
 function resetInput(){
+ if(jumpTime!==null){jumpTime=null;markDirty()}
  keys.clear();pointers.clear();gesture=null;stepped=false;turnStamp=-1;turnX=turnY=0
  joy.x=joy.z=0;stickId=null
  el('thumb').style.transform=''
@@ -1468,7 +1480,7 @@ function keydown(e){
  }
  if(modal()){
   if(e.key==='Escape'){e.preventDefault();el('about').close();el('atlas').close();el('levels').close();el('club').close();el('postOffice').close()}
-  else if(code==='KeyM'&&el('atlas').open&&e.target.tagName!=='INPUT')el('atlas').close()
+  else if(!e.repeat&&code==='KeyM'&&el('atlas').open&&e.target.tagName!=='INPUT')el('atlas').close()
   return
  }
  if(code==='Escape'){
@@ -1501,7 +1513,11 @@ function keydown(e){
   KeyL:()=>{tags=!tags;refresh()},Slash:showHelp,Digit1:()=>loadSite('old'),Digit2:()=>loadSite('new'),
   Equal:()=>zoom(.83),Minus:()=>zoom(1.205),NumpadAdd:()=>zoom(.83),NumpadSubtract:()=>zoom(1.205)
  }
- if(code==='Space'&&!e.target.matches('button:focus-visible,select,input')){e.preventDefault();if(guide&&!still())pause();else openAtlas();return}
+ if(code==='Space'&&!e.target.matches('button:focus-visible,select,input')){
+  e.preventDefault()
+  if(guide&&!still())pause()
+  else if(walk()&&!still()&&!foot.seat&&jumpTime===null)jumpTime=0
+  return}
  if(funcs[code]){e.preventDefault();funcs[code]()}
 }
 function bind(){
