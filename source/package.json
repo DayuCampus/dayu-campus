@@ -1,6 +1,6 @@
 {
   "name": "dayu-campus-walk",
-  "version": "3.2.1",
+  "version": "3.2.2",
   "description": "大余中学 · 双校区三维漫游与独立模型",
   "private": true,
   "scripts": {
@@ -8,6 +8,7 @@
     "test:community": "node community/test.cjs",
     "build": "node build.cjs",
     "roles": "node roles/build.cjs",
+    "test:perspective": "node verify-gait.cjs && node verify-perspective.cjs",
     "test:players": "node verify-controls.cjs real && node verify-mouse.cjs && node verify-comfort.cjs && node verify-aisles.cjs && node verify-benches.cjs && node people/check.cjs && node verify-people.cjs && node verify-club.cjs && node roles/test.cjs",
     "rooms": "node rooms/build.cjs",
     "rooms:stage": "node rooms/stage.cjs",

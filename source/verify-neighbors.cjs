@@ -28,6 +28,12 @@ run(async({page,call,ready,wait,shot})=>{
     return [person.visible&&tag.visible,line.hidden?'':line.textContent,person.visible]
    }
    const move=d=>id==='orange'?v(-.85*d,-.527*d):v(0,d)
+   if(id==='orange'){
+    if(n.shoulder(here)<.99)throw Error('正对角色时应让出视线')
+    for(const hidden of [move(8),v(0,3.05),v(0,1,3.95),{...here,ground:false},{...here,yaw:here.yaw+Math.PI}]){
+     if(n.shoulder(hidden)!==0)throw Error('不可通过镜头偏移提前发现彩蛋')
+    }
+   }
    const far=probe(move(8)),near=probe(move(4.35)),behind=probe(id==='orange'?v(0,3.05):v(0,-1.5))
    const upper=probe(v(0,1,3.95)),aerial=probe({...here,ground:false}),paused=probe(here,false)
    const seq=[]

@@ -347,7 +347,9 @@ function frontModule(b,r,f){
  let guang=b.id==='guang',li=b.id==='li',ying=b.id==='ying',mei=b.id==='mei',m=b.modern
  let lip=mei?'#e9e1dc':old
  const across=li&&f<2&&Math.abs(x-b.x)<6
- if(!across)box(x,y-.062,z,w+.016,.33,.369,li?'#eeede7':lip,li?'flat':'cream')
+ const balcony=b.terrace&&f>=b.terrace.first&&f<=b.terrace.last&&l<b.terrace.right
+ const start=balcony?Math.min(u,b.terrace.right):l
+ if(!across&&u>start)box((start+u)/2,y-.062,z,u-start+.016,.33,.369,li?'#eeede7':lip,li?'flat':'cream')
  if(!m&&!across)box(x,y-.228,z+.139,w,.044,.156,mei?'#b79986':'#b6aca0')
  let type='plaster'
  if(mei)type='wire'
@@ -355,9 +357,7 @@ function frontModule(b,r,f){
  if(m)type='thin'
  if(guang&&f===4&&r.key!=='s'&&r.index>0&&r.index<4)type='plaster'
  if(f){
-   const balcony=b.terrace&&f>=b.terrace.first&&f<=b.terrace.last&&l<b.terrace.right
-   if(balcony)rail(b,f,Math.max(l,b.terrace.right),u,z,type)
-   else if(!(li&&f===1&&Math.abs(x-b.x)<6))rail(b,f,l,u,z,type)
+   if(!(li&&f===1&&Math.abs(x-b.x)<6))rail(b,f,start,u,z,type)
    if(m||ying){
     let n=m?Math.max(1,Math.round(w/3.22)):Math.max(1,Math.round(w/5.25))
     for(let j=0;j<n;j++){
@@ -375,9 +375,11 @@ function frontModule(b,r,f){
      box(x,y+.088,z+.126,w,.181,.188,white)
     }else{
      if(f<5){
-       const a=balcony?Math.min(u,b.terrace.right):l
-       box((a+u)/2,y+1.106,z+.092,u-a,.073,.286,tile,'cream')
-       if(r.key==='s')box(x,y+.684,z+.105,w*.817,.176,.213,edge)
+       box((start+u)/2,y+1.106,z+.092,u-start,.073,.286,tile,'cream')
+       if(r.key==='s'){
+        const a=Math.max(start,x-w*.4085),end=x+w*.4085
+        if(end>a)box((a+end)/2,y+.684,z+.105,end-a,.176,.213,edge)
+       }
      }
      if(f===5){
        let count=Math.ceil(w/.571)

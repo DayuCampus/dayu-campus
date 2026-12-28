@@ -127,6 +127,18 @@ function tickJump(dt){
  markDirty()
 }
 let thirdPerson=false,boom=null,gait=null
+function togglePerspective(){
+ if(!walk()||foot.seat||viewer?.pass?.visible||viewer?.inStory)return
+ thirdPerson=!thirdPerson
+ gait=null
+ boom=null
+ body.classList.toggle('thirdPerson',thirdPerson)
+ const button=el('perspective')
+ button.setAttribute('aria-pressed',String(thirdPerson))
+ button.textContent=thirdPerson?'第一人称':'第三人称'
+ button.title='切换到'+button.textContent+'  Y'
+ markDirty()
+}
 // 用实际位移计步，撞墙、暂停导览或切换地点时不原地跑动。
 function advanceGait(dt,owner,x,z){
  if(!thirdPerson||!walk()||foot.seat||owner!==foot){gait=null;return}
@@ -155,14 +167,16 @@ function advanceGait(dt,owner,x,z){
 }
 function followCamera(v){
  if(!thirdPerson||viewer?.pass?.visible||viewer?.inStory){boom=null;return v}
- // Keep the eye fixed while walking. Only the character follows the stride.
+ // 角色随步子起伏，跟随镜头保持平稳。
  if(!v.jump)v.y=foot.y-(foot.crouch||0)
  const indoor=wingAt(w,v.x,v.z)
  const pitch=clamp(v.pitch-.16,-1.25,1.15)
- const dx=Math.sin(v.yaw)*Math.cos(pitch),dz=Math.cos(v.yaw)*Math.cos(pitch),dy=-Math.sin(pitch)
+ // 近距离交谈时从右肩上方看过去。偏转后的镜头仍走同一套避障探测。
+ const shoulder=.34*(viewer.neighbors?.shoulder(v)||0)
+ const dx=Math.sin(v.yaw+shoulder)*Math.cos(pitch),dz=Math.cos(v.yaw+shoulder)*Math.cos(pitch),dy=-Math.sin(pitch)
  const limit=indoor?2.35:3.6
  let distance=0,level=v.level
- // Trace connected surfaces on the actual storey, including half landings.
+ // 沿当前楼层和楼梯平台逐段探测。坡面要取镜头所在点的地面高度。
  function clear(d){
   const x=v.x+d*dx,z=v.z+d*dz,y=v.y+d*dy
   if(indoor||wingAt(w,x,z)){
@@ -171,7 +185,7 @@ function followCamera(v){
    level=h
    return true
   }
-  return y>v.level+.25&&!w.solid(x,z,.19,y-.19)
+  return y>Math.max(v.level,w.height(x,z))+.25&&!w.solid(x,z,.19,y-.19)
  }
  while(distance<limit){
   let next=Math.min(limit,distance+.18)
@@ -183,7 +197,7 @@ function followCamera(v){
   }
   break
  }
- // Retract immediately for safety, then ease out without oscillating at door edges.
+ // 遇阻立刻收近，离开门框后平滑恢复。
  const now=performance.now(),target=distance
  const continuous=boom&&boom.owner===foot&&Math.hypot(v.x-boom.x,v.z-boom.z)<2
  if(continuous&&!steady()){
@@ -196,8 +210,11 @@ function followCamera(v){
  const blend=clamp((distance-.28)/.6,0,1)
  const g=gait?.owner===foot?gait:null
  const flight=v.jump?.flying?clamp((jumpSpeed-v.jump.speed)/(2*jumpSpeed),0,1):0
- v.follow={x:v.x+distance*dx,y:v.y+distance*dy,z:v.z+distance*dz,pitch:mix(v.pitch,pitch,blend),show,
-  feet:v.y-eye,look:(student||userState?.student)?.look,phase:g?.phase||0,
+ // 室外留出脚下的菜单空间。走近墙面时过渡回眼平视角。
+ const framing=.13*clamp((distance-1.5)/2,0,1)
+ v.follow={x:v.x+distance*dx,y:v.y+distance*dy,z:v.z+distance*dz,pitch:mix(v.pitch,pitch,blend)-framing,show,
+  yaw:v.yaw+shoulder*.65*blend,
+  feet:v.level+(v.jump?.height||0)-(v.jump?.bend||0)-(v.crouch||0),look:(student||userState?.student)?.look,phase:g?.phase||0,
   weight:g?.weight||0,run:g?.run||0,turn:g?.turn||0,flight,
   landing:(g?.landing||0)/.34,bend:v.crouch||0}
  return v
@@ -1661,7 +1678,7 @@ function keydown(e){
  const funcs={
   KeyQ:()=>inputUI.freeWalk(),KeyE:()=>{const b=nearbyBox();if(b)openMail();else if(climbAvailable())climb();else sit()},KeyJ:()=>showHelp(2),KeyB:()=>openLevels(),KeyC:toggleFestival,KeyV:toggle,KeyG:()=>guide?endTrip():makeTour(),KeyR:overviewReset,
   KeyN:()=>companions?.show(),KeyK:()=>readyForStory()?playStory():viewer?.friends?.talk(),
-  KeyI:liftCard,KeyP:photo,KeyF:fullscreen,KeyH:hideUI,KeyT:syncTime,KeyM:openAtlas,
+  KeyI:liftCard,KeyP:photo,KeyF:fullscreen,KeyH:hideUI,KeyT:syncTime,KeyM:openAtlas,KeyY:togglePerspective,
   KeyL:()=>{tags=!tags;refresh()},Slash:showHelp,Digit1:()=>loadSite('old'),Digit2:()=>loadSite('new'),
   Equal:()=>zoom(.83),Minus:()=>zoom(1.205),NumpadAdd:()=>zoom(.83),NumpadSubtract:()=>zoom(1.205)
  }
@@ -1761,17 +1778,7 @@ function bind(){
  on('idBtn',liftCard);on('putAway',liftCard);on('captureID',photo)
  on('changeHand',()=>{viewer.pass?.swap();body.classList.toggle('rightHand',viewer.pass?.right);markDirty()})
  on('enlargeID',()=>{set('enlargeID',viewer.pass?.zoom()?'拉远':'拉近');markDirty()})
- on('perspective',()=>{
-  thirdPerson=!thirdPerson
-  gait=null
-  boom=null
-  body.classList.toggle("thirdPerson",thirdPerson)
-  const button=el('perspective')
-  button.setAttribute('aria-pressed',String(thirdPerson))
-  button.textContent=thirdPerson?'第一人称':'第三人称'
-  button.title='切换到'+button.textContent
-  markDirty()
- })
+ on('perspective',togglePerspective)
  on('festival',toggleFestival);on('time',syncTime);on('full',fullscreen);on('shot',photo);on('mode',()=>{toggle();if(walk())inputUI.capture()});on('home',overviewReset)
  on('zoomin',()=>zoom(.813));on('zoomout',()=>zoom(1/.813))
  for(const btn of document.querySelectorAll('[data-trail]'))btn.onclick=()=>{

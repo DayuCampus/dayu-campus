@@ -3,6 +3,7 @@ import {nameTag,tagRadius} from './nameTag.js'
 import {orange} from './orange.js'
 import {coralDesk} from '../decks.js'
 import {coral} from './coral.js'
+import {smooth} from '../data.js'
 
 const casts={
  old:{name:'小珊瑚',make:coral,place:coralDesk,range:2.86,lines:['zzz','zzZ','zZZ','我不要吃酸甜的鸡…']},
@@ -25,6 +26,13 @@ export function neighbors(w,scene){
  const line=document.getElementById('npcLine')
  let person,tag,timer,close=false,since=-Infinity
  const distance=v=>v?.ground&&Math.abs((v.level??v.y-1.685)-p.y)<.45?Math.hypot(v.x-p.x,v.z-p.z):Infinity
+ // 只有面对同层、无遮挡的角色时才让出画面中央。触发距离始终按玩家位置算。
+ function shoulder(v){
+  const d=distance(v)
+  if(d>=tagRadius||!reachable(w,p,v,d))return 0
+  const ahead=((v.x-p.x)*Math.sin(v.yaw)+(v.z-p.z)*Math.cos(v.yaw))/Math.max(.55,d)
+  return smooth((tagRadius-d)/(tagRadius-range))*smooth((ahead-.15)/.72)
+ }
  function frameControls(on){
   if(line)document.body.classList.toggle('nearNpc',on)
  }
@@ -61,5 +69,5 @@ export function neighbors(w,scene){
   const angle=Math.atan2(view.x-p.x,view.z-p.z)-p.dir
   person.frame(t,t-since,d<7?Math.atan2(Math.sin(angle),Math.cos(angle)):0,still)
  }
- return {frame,active:v=>distance(v)<11,dispose(){frameControls(false);silence()}}
+ return {frame,shoulder,active:v=>distance(v)<11,dispose(){frameControls(false);silence()}}
 }

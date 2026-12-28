@@ -23,6 +23,7 @@ import {arrive,groupNames} from './rooms/doors.js'
 import {byCode} from './rooms/catalog.js'
 import {recollections} from './rooms/memories.js'
 import {stepY,floorY,route3,stairFlight} from './storey.js'
+import {yardLevel,yardRoads,yardXY,roadAxes,lot,outsideParking} from './fitnessPlan.js'
 import {homeY,roomPose} from './decks.js'
 let failures=[]
 const check=(v,...message)=>{if(!v)failures.push(message)}
@@ -57,6 +58,33 @@ function test(id){
  w.celebration=false
  assert(w.batches['camellia:petal'].length>270)
  if(id==='new'){
+  const {u0,u1,u2,u3,v0,v1,v2,v3,depth}=lot,mid=(u1+u2)/2
+  const at=(u,v)=>w.height(...yardXY(u,v))
+  for(const [k,p] of Object.entries(yardRoads)){
+   const axes=roadAxes(p)
+   for(const r of [-2.25,0,2.25]){
+    const lane=p.map(([x,z],j)=>[x+r*axes[j][0],z+r*axes[j][1]])
+    traverse(lane,'生活区道路 '+k+' '+r,.032)
+   }
+  }
+  for(const u of [mid-2,mid,mid+2]){
+   const path=[[0,v0-3.71],[u,v0-3.71],[u,v0],[u,v1],[u,v2],[u,v3],[u,v3+3.71],[0,v3+3.71]]
+   traverse(path.map(p=>yardXY(...p)),'停车场两端坡道 '+u,.021)
+   for(const [a,b] of [[v0,v1],[v3,v2]])for(let j=0;j<=10;j++)
+    assert(Math.abs(at(u,a+(b-a)*j/10)-(yardLevel-depth*j/10))<1e-5,'车道坡面须与行走高度一致')
+  }
+  traverse([[-34,7],[-12,7],[-12,38],[-34,27],[-34,7]].map(p=>yardXY(...p)),'健身操场')
+  for(let v=v0+.1;v<v3;v+=.51){
+   assert(!w.walk(...yardXY(u0-.24,v),BODY),'不能穿过护栏')
+   assert(w.walk(...yardXY(u0-1.28,v),GUARD),'护栏内侧应能通行')
+  }
+  assert.equal(w.clear(yardXY(0,0),yardXY(mid,0)),false,'护栏隔开上层车道和低处停车场')
+  assert(Math.abs(at(mid,0)-at(0,0)+depth)<1e-6)
+  const area=p=>Math.abs(p.reduce((s,[x,z],i)=>{const [u,v]=p[(i+1)%p.length];return s+x*v-z*u},0)/2)
+  const tile=[[28,-370],[28,-246],[125,-246],[125,-370]]
+  const kept=outsideParking(tile).reduce((s,p)=>s+area(p),0)
+  assert(Math.abs(area(tile)-kept-(u3-u0)*(v3-v0))<1e-6,'停车场上方不能残留草地')
+  assert(w.nav.route(yardXY(0,0),yardXY(mid,0))?.length>2,'步行导航应绕过护栏')
   assert.equal(homeRooms.length,96)
   assert.equal(new Set(homeRooms.map(r=>r.room)).size,96)
   assert.equal(new Set(homeRooms.map(r=>r.label)).size,96)
@@ -280,12 +308,20 @@ function test(id){
  }
  const yingBlock=w.buildings.find(b=>b.id==='ying')
  {
-  const {terrace:t}=yingBlock,x=t.entry+1.57
-  for(let f=1;f<=3;f++){
+  const {terrace:t}=yingBlock,x=(t.left+t.right)/2
+  for(let f=t.first;f<=t.last;f++){
    const h=yingBlock.y(f)
-   traverse([[x,yingBlock.hall,h],[x,t.front-1,h],[t.left+1.3,t.front-1,h]],'萤竹楼西端外廊 '+(f+1)+' 层')
-   for(const [u,v] of [[x,t.front-.12],[t.left+.1,t.front-1],[t.right-.1,t.front-1],[t.left+1,t.back]])
-    assert.equal(stepY(w,u,v,h,BODY),null,'外廊栏杆和窗下实墙')
+   for(const u of [t.left+.65,t.left+1.55,x,t.right-1.23,t.right-.58])
+    traverse([[u,yingBlock.hall,h],[u,t.front-1,h],[x,t.front-1,h]],'萤竹楼西端外廊 '+(f+1)+' 层')
+   for(const [u,v] of [[x,t.front-.12],[t.left+.1,t.front-1],[t.right-.1,t.front-1],[t.right,t.back]])
+    assert.equal(stepY(w,u,v,h,BODY),null,'外廊栏杆和端柱')
+   // 低于腰线的装饰横条不参加寻路，另查开口的实体几何。
+   for(const [key,items] of Object.entries(w.batches))if(key.startsWith('box:')){
+    for(const [[u,y,z],[dw,dh,dd],,angle] of items){
+     if(angle||Math.abs(z-t.back)>.21+dd/2||y+dh/2<h+.035||y-dh/2>h+2.4)continue
+     assert(u+dw/2<=t.left+.3||u-dw/2>=t.right-.2,'走廊与阳台间应畅通 '+[f+1,key,u,y,z])
+    }
+   }
   }
   assert.equal(stepY(w,x,t.front-1,yingBlock.y(t.last+1),BODY),null,'五楼不能走到外廊顶面')
  }
@@ -413,6 +449,6 @@ function test(id){
 }
 test('old');test('new')
 if(failures.length){console.log(failures.slice(0,28));throw Error(failures.length+' failures')}
-console.log('PASS rear, steps, ramp, bastion, river, dorm, arch, library, flags, trees, desks, memories')
+console.log('PASS rear, steps, ramp, bastion, river, dorm, arch, library, flags, trees, desks, memories, balconies, fitness yard and parking')
 `
 eval(esbuild.buildSync({stdin:{contents:src,resolveDir:process.cwd()},bundle:true,write:false,format:'iife',platform:'node'}).outputFiles[0].text)

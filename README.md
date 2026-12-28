@@ -10,7 +10,7 @@
 
 **[校园共创 · 打开最新主线或接着改自己的分支](https://dayucampus.github.io/dayu-campus/cooperate.html)**　电脑和手机均可查看。进入或切回页面时会重新查询 GitHub。
 
-**[标准版和离线下载](https://dayucampus.github.io/)**　·　[独立单页](https://dayucampus.github.io/dayu-campus/scene.html?full=1)　·　[静看 150 个视点](https://dayucampus.github.io/dayu-campus/guide.html#look)
+**[标准版和离线下载](https://dayucampus.github.io/)**　·　[独立单页](https://dayucampus.github.io/dayu-campus/scene.html?full=1)　·　[静看 151 个视点](https://dayucampus.github.io/dayu-campus/guide.html#look)
 
 手机和电脑都先打开标准版。准备签收单、人物或校园时，若等了 8 秒还没好，可以继续等待，也可以选「切换轻量版」。已经签收的姓名和年份会留在本机，轻量版分开加载人物、校园和影像。断线时点「重试」即可补齐缺失文件。
 
@@ -42,7 +42,7 @@
 
 ## 保存一份校园
 
-[完整离线版](https://github.com/DayuCampus/dayu-campus/releases/latest/download/dayu-offline.zip) · [自动更新单文件](https://github.com/DayuCampus/dayu-campus/releases/latest/download/dayu-campus.html) · [两座校园的 GLB 模型](https://github.com/DayuCampus/dayu-campus/releases/latest/download/dayu-models.zip) · [房间编号和标注包](https://github.com/DayuCampus/dayu-campus/releases/latest/download/dayu-rooms.zip) · [手机扫码海报](docs/print/play.png) · [3.2.1 文件校验值](docs/SHA256SUMS.txt) · [全部下载与校验值](https://github.com/DayuCampus/dayu-campus/releases/latest)
+[完整离线版](https://github.com/DayuCampus/dayu-campus/releases/latest/download/dayu-offline.zip) · [自动更新单文件](https://github.com/DayuCampus/dayu-campus/releases/latest/download/dayu-campus.html) · [两座校园的 GLB 模型](https://github.com/DayuCampus/dayu-campus/releases/latest/download/dayu-models.zip) · [房间编号和标注包](https://github.com/DayuCampus/dayu-campus/releases/latest/download/dayu-rooms.zip) · [手机扫码海报](docs/print/play.png) · [3.2.2 文件校验值](docs/SHA256SUMS.txt) · [全部下载与校验值](https://github.com/DayuCampus/dayu-campus/releases/latest)
 
 解压完整离线版，打开「从这里开始.html」即可断网浏览。模型包内有两份独立场景和导入预览。短片可以单独下载 [720p](https://github.com/DayuCampus/dayu-campus/releases/latest/download/dayu-mobile.mp4) 或 [1080p](https://github.com/DayuCampus/dayu-campus/releases/latest/download/dayu-walk.mp4)。
 
@@ -59,6 +59,7 @@
 - [从宿舍去吃饭](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/walk/meal)。沿蓝顶小屋走到食堂西门，看看售饭窗前的价目和卷帘门外的院子。
 - [萤竹楼五楼的跨年夜](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/ying/5/east)。到楼梯口按 **K** 或点提示进入剧情。有烟花声和亮光，按 **M** 静音，**Esc** 提前返回。
 - [在梅国楼后窗等日落](https://dayucampus.github.io/dayu-campus/scene.html?still=1#old/view/eveningyard) · [图书馆转角](https://dayucampus.github.io/dayu-campus/scene.html?still=1#old/view/librarybay) · [景石边看光华楼](https://dayucampus.github.io/dayu-campus/scene.html?still=1#old/view/stoneview) · [光华楼校庆贺幅](https://dayucampus.github.io/dayu-campus/scene.html?still=1#old/view/congratulations) · [远望魁星塔](https://dayucampus.github.io/dayu-campus/scene.html?still=1#old/view/kuixing)
+- [萤竹楼西端阳台](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/view/westterrace) · [生活区傍晚的校道](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#new/view/hillsideroad)。二至四层的阳台与走廊相通。新校区健身操场旁的银色护栏外，坡下是停车场。场地尺寸、车位和坡度按照片与圈注推算。
 - [到高二（8）班门口](https://dayucampus.github.io/dayu-campus/scene.html?still=1#new/view/classplate) · [考前的讲台](https://dayucampus.github.io/dayu-campus/scene.html?still=1#new/view/examdesk) · [成人礼主席台](https://dayucampus.github.io/dayu-campus/scene.html?still=1#new/view/comingofage) · [回看双龙拱门](https://dayucampus.github.io/dayu-campus/scene.html?still=1#new/view/dragon) · [道源书院的茶花](https://dayucampus.github.io/dayu-campus/scene.html?still=1#new/view/academyflowers)
 
 [定点看景 · 丽泽楼](https://dayucampus.github.io/dayu-campus/scene.html?still=1#old/view/archway) · [东门石墙](https://dayucampus.github.io/dayu-campus/scene.html?still=1#old/view/gateway) · [三面旗](https://dayucampus.github.io/dayu-campus/scene.html?still=1#old/view/flagcourt) · [图书馆前院](https://dayucampus.github.io/dayu-campus/scene.html?still=1#old/view/southcourt)
@@ -78,6 +79,8 @@
 [教学楼走廊](https://dayucampus.github.io/dayu-campus/scene.html?still=1#new/view/woodhall) · [东侧校道](https://dayucampus.github.io/dayu-campus/scene.html?still=1#new/view/eastlane) · [田径运动会](https://dayucampus.github.io/dayu-campus/scene.html?still=1#new/view/sportsday) · [山脚球场](https://dayucampus.github.io/dayu-campus/scene.html?still=1#new/view/courtline) · [书院台阶](https://dayucampus.github.io/dayu-campus/scene.html?still=1#new/view/hillfront)
 
 [建桂街百年校庆](https://dayucampus.github.io/dayu-campus/scene.html?still=1#old/view/reunion) · [旗台前合影](https://dayucampus.github.io/dayu-campus/scene.html?still=1#old/view/book) · [灯光喷泉](https://dayucampus.github.io/dayu-campus/scene.html?still=1#old/view/fountain)
+
+默认以第一人称漫游。步行时按 Y，或点右上角「第三人称」切换到校服角色身后。再按一次 Y 或点「第一人称」切回。小屏幕上两个按钮文字会简写为 3P 和 1P。
 
 手机点「收起校牌」后，左手推摇杆，右手滑动画面。电脑用 WASD 或 ↑↓←→ 移动，按 Z / X 向左或向右转身。点击步行画面后转动鼠标，按 Esc 释放。点右上角「操作」可切换方式和调节灵敏度。随时按 I 举牌，按 P 保存照片。照片和校牌在本机处理，清除本地数据会丢失。
 
@@ -125,7 +128,7 @@
 
 ## 本地构建
 
-安装 Node.js 和 Chrome，在 `source` 下执行 `npm ci`。已有渲染缩略图时，`npm run build` 可以直接生成离线漫游。完整构建使用 `npm run build:all`，它会用本地浏览器生成 150 个视点，再构建漫游和影像对照。使用 Edge 时设置环境变量 `BROWSER_CHANNEL=msedge`。生成的网页和表格保存在项目根目录的 `outputs` 内。
+安装 Node.js 和 Chrome，在 `source` 下执行 `npm ci`。已有渲染缩略图时，`npm run build` 可以直接生成离线漫游。完整构建使用 `npm run build:all`，它会用本地浏览器生成 151 个视点，再构建漫游和影像对照。使用 Edge 时设置环境变量 `BROWSER_CHANNEL=msedge`。生成的网页和表格保存在项目根目录的 `outputs` 内。
 
 - `npm run test:atlas` 检查 14 个楼体、全部两两距离、地图交互与 CSV 导出。
 - `npm run test:guide` 核对 98 个标记、另一帧的 83 个窗心、74 个考场入口和自动上楼路线。
@@ -136,7 +139,7 @@
 - `npm run test:stream` 在本机暂停下载，验证签收、姓名输入与光标交接。`npm run test:flat` 关闭 WebGL，检查人物预览、平面地图和寄语入口。两项检查都使用 `docs/` 中已生成的页面，不向信箱提交数据。
 - `npm run test:release` 用临时测试密钥演练更新、离线重开与回退。`npm run test:pages` 可离线核对仓库里的整套签名网页。常规构建和这些测试都不需要项目的发布私钥。
 
-感谢 [Simuluv](https://github.com/DayuCampus/dayu-campus/pull/1) 为两座校园加入跳跃、跨越低栏和双指操控，感谢 [HankQuan669](https://github.com/HankQuan669/dayu-campus) 对老校区场景与步行控制的增补，以及提供照片、回忆与位置校正的校友。南门中轴、宿舍与食堂等改动见[增补版合入记录](HANK-REVIEW.md)。
+感谢 [Simuluv](https://github.com/Simuluv) 为两座校园加入[跳跃、跨越低栏和双指操控](https://github.com/DayuCampus/dayu-campus/pull/1)，以及[第三人称视角、镜头避障和校服角色动作](https://github.com/DayuCampus/dayu-campus/pull/2)。感谢 [HankQuan669](https://github.com/HankQuan669/dayu-campus) 对老校区场景与步行控制的增补，以及提供照片、回忆与位置校正的校友。南门中轴、宿舍与食堂等改动见[增补版合入记录](HANK-REVIEW.md)。
 
 独立部署与版本发布详见[发布说明](PUBLISH.md)。
 
@@ -321,6 +324,7 @@ node verify-views.cjs
 
 | 范围 | 在 `source/` 运行 | 人工复核 |
 | --- | --- | --- |
+| 第三人称 | `npm run test:perspective` | 双校区按键和按钮切换、步行与跑跳动作、教室和楼梯避障、坡脚镜头与鞋底落点、小屏按钮位置 |
 | 自由步行与跳跃 | `npm run build` → `node verify-jump.cjs` → `node verify-controls.cjs real` → `node verify-ui.cjs` | 两校区越低栏、遇高障碍停下、长按连跳、松开落地、横竖屏双指操作，M 切地图、导览时空格暂停 |
 | 场景、道路、地图、楼层 | `npm run build` → `npm test` → `npm run test:ui` | 穿门、上下楼、房号直达、地图定位、横竖屏切换 |
 | 专项互动 | `npm run build` 后按需运行 `npm run test:neighbors`、`npm run test:dining`、`npm run test:wall`、`npm run test:washroom` 或 `npm run test:fireworks` | 正常进入、限制条件、退出和再次进入 |

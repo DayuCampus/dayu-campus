@@ -1,7 +1,7 @@
 import {indoor} from './bounce.js'
 import * as T from 'three'
 import {clamp,rng,TAU,flagCourt} from './data.js'
-const keys=new Set(['cream','worn','block','brick','paving','asphalt','grass','ground','sport','stone','flat','trim','wood','floor','water','glass','lampglass','canopy','hedge','metal','paint','bark','pebble','board','brass'])
+const keys=new Set(['cream','worn','block','brick','paving','asphalt','grass','ground','sport','stone','flat','trim','wood','floor','water','glass','lampglass','canopy','hedge','metal','stainless','paint','bark','pebble','board','brass'])
 // 把静态物体附近的遮蔽、路灯照明和草地色差合在一张俯视纹理中，切换光照无需重新生成模型。
 export function lightfield(w){
  const cv=document.createElement('canvas'),n=1536,width=812,x0=-406,z0=w.data.id==='new'?-663:-486
@@ -43,6 +43,7 @@ export function lightfield(w){
  const map=new T.CanvasTexture(cv)
  map.colorSpace=T.NoColorSpace;map.flipY=false;map.anisotropy=2
  const dark={value:0},party={value:0},rooms=indoor(w)
+ const walker={value:new T.Vector4(0,0,0,0)}
  function shade(m){
   let k=m.userData.key
   if(!keys.has(k))return
@@ -54,6 +55,7 @@ export function lightfield(w){
     on.call(this,shader,r)
     shader.uniforms.lightfield={value:map};shader.uniforms.deskMap={value:rooms.texture}
     shader.uniforms.nightFactor=dark;shader.uniforms.fairNight=party
+    shader.uniforms.walker=walker
     shader.vertexShader='varying vec3 vField;\n'+shader.vertexShader.replace('#include <project_vertex>',[
      '#include <project_vertex>',
      'vec4 tmpFI=vec4(transformed,1.);',
@@ -62,7 +64,7 @@ export function lightfield(w){
      '#endif',
      'vField=(modelMatrix*tmpFI).xyz;'
     ].join('\n'))
-    shader.fragmentShader='uniform sampler2D lightfield;uniform sampler2D deskMap;uniform float nightFactor;uniform float fairNight;varying vec3 vField;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',[
+    shader.fragmentShader='uniform sampler2D lightfield;uniform sampler2D deskMap;uniform float nightFactor;uniform float fairNight;uniform vec4 walker;varying vec3 vField;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',[
       'vec2 mUv=(vField.xz-vec2('+x0+'.0,'+z0+'.0))/'+width+'.0;',
       'vec3 bounce=texture2D(lightfield,mUv).rgb;',
       'float heightFactor=1.-smoothstep(.5,7.,vField.y);',
@@ -72,6 +74,11 @@ export function lightfield(w){
       k==='water'?'outgoingLight*=.88+.25*bounce.b;':'',
       window?'':'outgoingLight+=diffuseColor.rgb*vec3(.67,.401,.164)*nightFactor*bounce.g*(.2+.8*groundFactor);',
       interior?rooms.terms:'',
+      ground?`if(walker.w>0.){
+        vec3 offset=vField-walker.xyz;
+        offset.y*=1.8;
+        outgoingLight*=1.-walker.w*(1.-smoothstep(0.,.23,dot(offset,offset)));
+      }`:'',
       w.data.id==='old'?`if(fairNight>.005 && vField.x>102.) {
         vec3 v=vField;
         float rr=length(v.xz-vec2(140.,-10.));
@@ -87,8 +94,8 @@ export function lightfield(w){
       '#include <opaque_fragment>'
     ].join('\n'))
   }
-  const variant=[prev(),'field',w.data.id,+atGrade,+lawn,+(k==='water'),+window,+interior].join('_')
+  const variant=[prev(),'field',w.data.id,+atGrade,+ground,+lawn,+(k==='water'),+window,+interior].join('_')
   m.customProgramCacheKey=()=>variant
  }
- return {shade,map,dark,party,rooms}
+ return {shade,map,dark,party,rooms,walker}
 }

@@ -79,6 +79,7 @@ export function courtHeight(x,z){
 const ridge=[[145,.324],[158,1.087],[174,3.743],[177,3.743],[192,6.942],[195.5,6.942],[203,9.571],[211,9.571]]
 export const terraceKnots=ridge.map(p=>-p[0]).reverse()
 export const terraceBanks=[-86,-81,-77,-70,-53,-36,-29,-25,-20]
+import {yardHeight} from './fitnessPlan.js'
 export function ground(x,z,which) {
  if(which==='old')return courtHeight(x,z)
  const edge=smooth((-x-137.7)/13), center=1-smooth((Math.abs(x)-16)/14)
@@ -94,7 +95,7 @@ export function ground(x,z,which) {
   const factor=(1-smooth((r-24)/9))*smooth((211-d)/8)
   rise=mix(rise,mix(u,v,(d-a)/(b-a)),factor)
  }
- return entry+Math.max(rise,back+hill)
+ return entry+yardHeight(x,d,Math.max(rise,back+hill))
 }
 function place(id,name,x,z,h,vx,vz,tx,tz,pitch,desc,rank=3) {
  return {id,name,x,z,h,vx,vz,tx,tz,pitch:pitch*D,desc,rank}
@@ -162,7 +163,7 @@ export const campuses={
    p('stand','西看台',-253,-62,9,-237,-31,-252,-59,10,'从砖红色主席台两侧的台阶登上平台，头顶是白色桁架和四个膜顶。',3),
    p('court','篮球场',-187,-207,3,-142,-181,-192,-215,0,'在田径场后方，红绿相间的球场沿山脚并排展开。',2),
    p('food','食堂',-116,-319,13,-82,-264,-101,-301,8,'食堂在书院后方偏西，沿弯道靠近就能看见圆弧形的外墙和连续的窗带。',2),
-   p('res','生活区',-40,-398,23,54,-309,-28,-374,10,'校舍沿山谷逐渐向西错开。沿道路向北走，可以看到楼与楼之间的绿化带和步道。',1),
+   p('res','生活区',-40,-398,23,54,-309,-28,-374,10,'宿舍沿山谷向北依次错开。沿东侧道路往南是健身操场，银色护栏外的坡下是停车场。',1),
    p('courtHall','书院内庭',-53,-231,5,-53,-213,-53,-233,13,'从道源书院门廊向内走，正厅的重檐在前方，两侧是木色立柱和白墙灰瓦的厢房。内庭陈设与绿化参考传统院落推演。',3)
   ],
   tour:['main','rock','clock','office','westclass','sports','court','academy','courtHall','food','res']

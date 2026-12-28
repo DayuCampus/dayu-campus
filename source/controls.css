@@ -212,13 +212,15 @@ body.holding #wallLayer,body.photoOnly #wallLayer{display:none}
 #nightScreen.atFort:after{background:#000}
 #nightScreen.atFort #nightLine{display:none}
 
-@media(max-width:450px),(min-width:716px) and (max-width:960px){
+@media(max-width:480px),(min-width:716px) and (max-width:960px){
  .walking #utilities #help i,.walking #utilities #time span{display:none}
+}
+@media(max-width:365px),(min-width:716px) and (max-width:960px){
  .walking #utilities #perspective{font-size:0;width:34px;padding:0}
  .walking #perspective::after{content:"3P";font-size:13px;font-weight:700}
  .walking #perspective[aria-pressed=true]::after{content:"1P"}
 }
-@media(max-width:410px){
+@media(max-width:425px){
  .walking #brand .badge{display:none}
  .walking #brand .schoolInk{width:clamp(90px,100vw - 220px,130px)}
  .walking #subtitle{max-width:clamp(90px,100vw - 220px,130px);overflow:hidden;text-overflow:ellipsis}

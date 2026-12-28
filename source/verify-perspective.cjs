@@ -70,8 +70,21 @@ run(async({page,call,click,ready,shot})=>{
    console.log('Guanghua 2F stair',result)
    assert(result.cam>1.06&&result.cam<result.edge-.18)
    assert(result.body>1.06&&result.body<result.edge-.21)
+  }else{
+   const bank=await page.evaluate(()=>{
+    // 停车场西沿的空车位，跟随镜头后方紧贴草坡。
+    art.view(59.038344,-324.390762,-Math.PI/3,0)
+    const {camera,w,foot,viewer}=art.session(),v=camera()
+    viewer.frame(v,1)
+    return {clear:v.follow.y-w.height(v.follow.x,v.follow.z),level:foot.level,feet:viewer.avatar.root.position.y}
+   })
+   console.log('Parking bank and shoes',bank)
+   assert(bank.clear>=.249)
+   assert(Math.abs(bank.feet-bank.level-.074)<.002)
+   await page.setViewportSize({width:451,height:812})
+   assert(await page.evaluate(()=>document.querySelector('#brand').getBoundingClientRect().right<document.querySelector('#utilities').getBoundingClientRect().left))
   }
-  await click('perspective')
+  await page.keyboard.press('y')
   await page.waitForFunction(()=>!art.session().viewer.avatar.root.visible)
   assert.equal(await button.getAttribute('aria-pressed'),'false')
   console.log(site,'PASS')

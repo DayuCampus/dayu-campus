@@ -39,6 +39,7 @@ npm run test:atlas
 npm run test:rooms
 npm run test:guide
 npm run test:players
+npm run test:perspective
 npm run test:admission
 npm run test:profile
 npm run test:mailbox

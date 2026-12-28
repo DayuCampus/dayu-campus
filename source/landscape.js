@@ -6,6 +6,7 @@ const bark=['#7b6448','#604f3b','#84705c','#80654a','#594531']
 const pale='#e7dfc9', verge='#94af75',tile='#e6ded1',edge='#c6c5b4'
 import {distantPagoda} from './kuixing.js'
 import {forest,oppositeBank} from './backdrop.js'
+import {yardBanks,yardKnots,outsideParking} from './fitnessPlan.js'
 export function groundBase(c){
  // 郊野起伏和城镇远景由程序生成，保持校园本身的主轴和河岸轮廓。
  const modern=c.id==='new',cx=modern?-32:0,cz=modern?-202:-90
@@ -14,10 +15,11 @@ export function groundBase(c){
  if(modern){
   let xs=[-480,-344,-295,-250,-200,-161,-151,-148,-145,-142,-140,-137.7,-134,-126,-120,-70,-30,-28,-26,-24,-22,-20,-18,-16,0,16,18,20,22,24,26,28,30,33,37,41,45,49,90,165,270,330,450]
   let zs=[-675,-340,-302,-294,-287,-280,-269,-258,-246,-235,-224,-213,-202,-191,-180,-169,-158,-147,-134,-96,-40,0,2.4,3.8,5,6.5,8,10,11.8,13,16,19,22,25,28,30,34,42,51,72,112]
-  xs=[...new Set(xs.concat(terraceBanks))].sort((a,b)=>a-b)
-  zs=[...new Set(zs.concat(terraceKnots))].sort((a,b)=>a-b)
+  xs=[...new Set(xs.concat(terraceBanks,yardBanks))].sort((a,b)=>a-b)
+  zs=[...new Set(zs.concat(terraceKnots,yardKnots))].sort((a,b)=>a-b)
   for(let i=1;i<xs.length;i++)for(let j=1;j<zs.length;j++){
-   face([[xs[i-1],zs[j-1]],[xs[i-1],zs[j]],[xs[i],zs[j]],[xs[i],zs[j-1]]].map(([x,z])=>[x,ground(x,z,c.id)-.049,z]),'#94b867','grass')
+   const cell=[[xs[i-1],zs[j-1]],[xs[i-1],zs[j]],[xs[i],zs[j]],[xs[i],zs[j-1]]]
+   for(const poly of outsideParking(cell))face(poly.map(([x,z])=>[x,ground(x,z,c.id)-.049,z]),'#94b867','grass')
   }
   box(0,-4.45,0,1800,1.15,1800,'#819f55','grass')
  }else {

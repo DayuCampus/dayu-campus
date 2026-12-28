@@ -19,11 +19,14 @@ export function nameTag(name){
  const sprite=new T.Sprite(mat)
  sprite.name='名牌 · '+name
  sprite.renderOrder=9
+ const world=new T.Vector3()
  function update(view,d,visible){
   sprite.visible=!!visible&&d<tagRadius
   if(!sprite.visible)return
-  // 远处渐隐，近处限制字号，兼顾手机和宽屏。
-  const perPixel=2*d*Math.tan(view.fov*Math.PI/360)/Math.max(innerHeight,1)
+  // 显示范围看玩家离角色多远，字号则按实际镜头距离换算。
+  const eye=view.follow
+  const depth=eye?sprite.getWorldPosition(world).distanceTo(eye):d
+  const perPixel=2*depth*Math.tan(view.fov*Math.PI/360)/Math.max(innerHeight,1)
   const h=T.MathUtils.clamp(.179,perPixel*19,perPixel*32)
   sprite.scale.set(h*cv.width/cv.height,h,1)
   mat.opacity=1-T.MathUtils.smoothstep(d,4.2,tagRadius)
