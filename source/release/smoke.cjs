@@ -3,7 +3,8 @@ const {chromium}=require('playwright-core')
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
 const {readManifest,sha256}=require('./stage.cjs')
 const config=require('./channel.json'),folder=path.resolve(__dirname,'../../docs')
-const site='https://'+config.owner.toLowerCase()+'.github.io/'+config.repo+'/'
+const owner=config.siteOwner||config.owner
+const site='https://'+owner.toLowerCase()+'.github.io/'+config.repo+'/'
 const live=process.argv.includes('--live')
 const id=readManifest(folder,config)
 const tmp=path.resolve(__dirname,'../test-images')
@@ -20,7 +21,7 @@ const uri=site+'?still=1&v='+id.revision+'#old/view/archway'
   const c=await browser.newContext({viewport:{width:1366,height:878},serviceWorkers:live?'allow':'block'})
   if(!live)await c.route(/^https?:/,r=>{
     const href=r.request().url(),u=new URL(href)
-    const raw='https://raw.githubusercontent.com/'+config.owner+'/'+config.repo+'/'+config.branch+'/docs/'
+    const raw='https://raw.githubusercontent.com/'+owner+'/'+config.repo+'/'+config.branch+'/docs/'
     if(!href.startsWith(site)&&!href.startsWith(raw))return r.abort()
     const file=u.pathname.split('/').pop()||'index.html'
     if(!/^(?:channel\.json|community\.json|(?:scene|guide|role|atlas|index)\.html|sw\.js)$/.test(file))return r.abort()

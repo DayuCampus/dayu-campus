@@ -1,5 +1,7 @@
 # 一起把大余中学补完整
 
+改模型或代码时，可以从[校园共创](https://jelsonwang.github.io/dayu-campus/cooperate.html)查看最新主线、打开自己的分支，换电脑时按[跨设备协作步骤](README.md#agent-connect)接着做。
+
 [补充地点](https://jelsonwang.github.io/dayu-campus/join.html#add)　·　[校友留言板](https://jelsonwang.github.io/dayu-campus/join.html#board)　·　[看看共建进度](https://jelsonwang.github.io/dayu-campus/join.html#progress)
 
 ## 想起一处细节

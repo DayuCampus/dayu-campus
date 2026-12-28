@@ -1,6 +1,7 @@
 'use strict'
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto')
 const {load,keyName}=require('./key.cjs')
+const {withRedirect}=require('./move.cjs')
 const read=name=>fs.readFileSync(path.join(__dirname,name),'utf8')
 const sha256=b=>crypto.createHash('sha256').update(b).digest('hex')
 const schema='dycampus.1'
@@ -61,7 +62,7 @@ function release(opts={}){
  const notes=opts.notes||require('./notes.json').summary
  if(!/^\d+\.\d+\.\d+(?:-[\w.-]+)?$/.test(version)||!notes?.length||notes.length>240)throw Error('请检查版本号及更新说明')
  const prev=readManifest(dir,config),files={}
- for(const [name,src]of Object.entries(outputNames)) files[name]=fs.readFileSync(path.join(local,src))
+ for(const [name,src]of Object.entries(outputNames)) files[name]=withRedirect(config,name+'.html',fs.readFileSync(path.join(local,src)))
  const prevSame=prev&&Object.keys(files).every(k=>sha256(files[k])===prev.files[k].sha256)&&prev.version===version&&prev.notes===notes
  const revision=prevSame?prev.revision:Math.max(Date.now(),(prev?.revision||0)+1)
  const signed={config,privateKey:load(config),version,revision,notes,files,date:prevSame?prev.date:null}
