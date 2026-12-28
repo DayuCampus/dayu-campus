@@ -174,7 +174,16 @@ git switch --no-track -c feat/old-magnolia-view origin/main
 git rev-parse --short HEAD
 ```
 
-**已有本地副本**　先运行 `git status -sb`、`git remote -v` 和 `git diff --stat`。有未提交工作时，保留原目录，可以在仓库根目录运行 `git fetch origin`，再用 `git worktree add -b feat/old-magnolia-view ../dayu-magnolia origin/main` 创建独立目录，进入新目录继续。已在做同一个任务时，接着原分支工作。避免覆盖他人修改、清空工作区或强推。
+**已有本地副本**　每次开工、接续上一次工作、提交前、推送或发布前，在仓库根目录运行下列命令。只需 Git 和 Node.js，无需安装项目依赖。
+
+```sh
+node source/mainline.cjs
+git diff --stat
+```
+
+[主线检查](source/mainline.cjs) 会实际抓取 GitHub 主仓库的 `main`，显示远端提交号、当前分支和本地 `main` 各自领先或落后的数量，以及最近几条尚未合入的提交。它只更新远端跟踪引用，不改工作文件。获取失败时先检查网络和远端地址，切勿根据旧缓存推送。
+
+当前在干净的 `main` 且只落后时，读完新提交后用 `git merge --ff-only origin/main` 快进。若当前目录还有别的任务，保留原目录，可运行 `git worktree add -b feat/old-magnolia-view ../dayu-magnolia origin/main`，进入新目录继续。接续同一任务时保留原分支，按第 6 节同步并重测。Fork 副本把以上的 `origin/main` 换成 `upstream/main`。
 
 **没有主仓库写权限**　先在 GitHub 点 [Fork](https://github.com/JelsonWang/dayu-campus/fork)。将下面的 `YOUR_LOGIN` 换成自己的登录名。在这个副本里，`origin` 用来推送，`upstream` 用来读取原项目的新改动。
 
@@ -312,7 +321,7 @@ git commit -m "调整老校区白玉兰的竖屏取景"
 1. **同步基线。** 受邀分支执行 `git fetch origin` 和 `git merge origin/main`，Fork 分支换成 `git fetch upstream` 和 `git merge upstream/main`。有冲突时逐项对照两边意图，保留其他贡献。同步后重跑受影响的检查，核对 `git diff --stat origin/main...HEAD`，Fork 用 `upstream/main...HEAD`。
 2. **推送工作分支。** 执行 `git branch --show-current` 确认位于自己的任务分支，再执行 `git push -u origin HEAD`。分支已经有 PR 时，后续提交推到同一分支即可。
 3. **申请合入。** 打开[新建 PR](https://github.com/JelsonWang/dayu-campus/compare)，目标设为 `JelsonWang/dayu-campus` 的 `main`。Fork 作者选择跨仓库比较。按照 [PR 模板](.github/pull_request_template.md) 填写，也可把写好的正文存为仓库外的 `../dayu-pr.md`，运行下方命令。Fork 的 `--head` 改为 `YOUR_LOGIN:feat/old-magnolia-view`。
-4. **交接。** 发回 PR 链接、分支和提交号，说明复现路径、测试结果和待确认项。主分支由 [CODEOWNERS](.github/CODEOWNERS) 指定的维护者审核。合并后由维护者按[发布说明](PUBLISH.md#维护发布)构建、签名并核对线上版本。
+4. **交接。** 发回 PR 链接、分支和提交号，说明复现路径、测试结果和待确认项。全仓库由 [JelsonWang 和 Simuluv](.github/CODEOWNERS) 共同审阅。按当前主线保护规则，一位非作者的代码所有者批准即可满足审阅要求。推送新改动后需要重新审阅。合并后由维护者按[发布说明](PUBLISH.md#维护发布)构建、签名并核对线上版本。
 
 ```sh
 gh pr create --repo JelsonWang/dayu-campus --base main --head feat/old-magnolia-view --title "调整老校区白玉兰的竖屏取景" --body-file ../dayu-pr.md
