@@ -1,4 +1,5 @@
 * text=auto eol=lf
+*.cmd text eol=crlf
 docs/*.html -text -diff
 docs/channel.json -text
 *.png binary

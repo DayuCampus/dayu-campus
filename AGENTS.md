@@ -4,9 +4,9 @@
 
 ## 每次开工先查 GitHub 主线
 
-每次开始或恢复本地任务、提交前、推送或发布前，都从仓库根目录运行 `node source/mainline.cjs`。它会抓取 `JelsonWang/dayu-campus` 的最新 `main`，分别比较当前分支和本地 `main`。记录远端短提交号、落后数量和新提交涉及的内容。抓取失败时报告“主线未核实”，保留本地工作，联网复查后再同步或推送。
+每次开始或恢复本地任务，从仓库根目录运行 `node source/mainline.cjs --sync`。提交前、推送或发布前，再运行 `node source/mainline.cjs`。每次都会抓取 `JelsonWang/dayu-campus` 的最新 `main`。记录远端短提交号、落后数量和新提交涉及的内容。抓取失败时报告“主线未核实”，保留本地工作，联网复查后再同步或推送。
 
-- 若本地 `main` 干净且只落后，先读新增提交，再用 `git merge --ff-only origin/main` 快进。Fork 将 `origin/main` 换成 `upstream/main`。
+- `--sync` 仅在当前目录处于干净、单纯落后的 `main` 时自动快进。核对新增提交及更新后的协作约定。任务分支只比较主线，换设备时按[跨设备步骤](README.md#agent-connect)接续本人的分支。
 - 若在任务分支、两侧各有提交或本地有修改，先核对差异，按 [同步与提交步骤](README.md#agent-pr) 整合并重测。不同任务可另开工作树。禁止为图省事而清空、硬重置或强推。
 - 只有网页或连接器时，直接读取主仓库最新 `main` 的提交号，与工作基线对照。无法联网时不把旧快照当作最新版本。
 

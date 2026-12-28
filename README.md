@@ -4,6 +4,8 @@
 
 **[AI 共创 SOP](#agent-sop)**　[连接仓库](#agent-connect) · [本地运行](#agent-run) · [复用素材](#agent-resources) · [修改场景](#agent-source) · [验证](#agent-check) · [提交 PR](#agent-pr)
 
+**[校园共创 · 打开最新主线或接着改自己的分支](https://jelsonwang.github.io/dayu-campus/cooperate.html)**　电脑和手机均可查看。进入或切回页面时会重新查询 GitHub。
+
 **[回到校园 · 网页和离线自动更新版](https://jelsonwang.github.io/dayu-campus/)**　·　[只开 3D 漫游](https://jelsonwang.github.io/dayu-campus/scene.html)　·　[静看 143 个视点](https://jelsonwang.github.io/dayu-campus/guide.html#look)
 
 [从建桂街到庾岭大道 · 4 分钟](https://jelsonwang.github.io/dayu-campus/watch.html)　·　[回到 2019 年的高一（2）班](https://jelsonwang.github.io/dayu-campus/watch.html#B202)　·　[新校区大门](https://jelsonwang.github.io/dayu-campus/watch.html#atgate)　·　[百年校庆之夜](https://jelsonwang.github.io/dayu-campus/watch.html#reunion)
@@ -156,6 +158,29 @@
 
 项目全名是 [JelsonWang/dayu-campus](https://github.com/JelsonWang/dayu-campus)，默认分支为 `main`。**读代码和在本机创作不需要仓库写权限。** 只有准备把作品提交到 GitHub 时，才需要作者自己的 GitHub 身份。
 
+**跨设备协作**
+
+只用浏览器时，打开[校园共创](https://jelsonwang.github.io/dayu-campus/cooperate.html)，在自己的分支旁点「编辑」。第一次可从主线打开网页编辑器，在左下角切换分支，选择新建分支。完成后在「源代码管理」检查文件并提交、推送。在另一台设备登录同一个 GitHub 账号，打开同一分支即可继续。点「比较」可检查改动和发起 PR。
+
+在电脑上长期协作，推荐给每个任务一个独立目录。以下命令适用于直接克隆主仓库的协作者，需要 Git、Node.js 24 和 GitHub CLI。每台新电脑只需克隆一次。已有克隆就进入仓库根目录，跳过前两行。
+
+```sh
+git clone https://github.com/JelsonWang/dayu-campus.git
+cd dayu-campus
+node source/mainline.cjs --login
+```
+
+Windows 也可以在克隆的目录里双击 [打开校园共创.cmd](打开校园共创.cmd)。没有 GitHub CLI 时，双击只检查和同步主线。首次登录按 GitHub 提示授权，先看输出的账号和主线提交号，再选择下面的操作。
+
+1. **开始新任务**　例如运行 `node source/mainline.cjs --new library`。程序从最新的 GitHub 主线创建 `work/你的账号/library`，打印新目录的位置。**到新目录里修改并按第 2 节安装依赖**。其他人的同名任务有各自的目录和分支。
+2. **换设备前保存**　先在任务目录按[第 6 节](#agent-pr)选择文件、检查差异和提交，取得推送授权后运行 `node source/mainline.cjs --share`。该命令只推送本人已经提交的任务分支，主线不动。公开分支人人可读，未提交的本地文件不会同步。
+3. **在别处接着改**　另一台电脑登录同一个账号后执行 `node source/mainline.cjs --resume library`，进入打印出的目录。已存在的目录会复用。使用与账号同名的旧分支时，如 Simuluv 本人接续 `Simuluv`，把 `library` 换成 `@me`。旧分支如缺少脚本，可从主目录发起接续。
+4. **接收别人的更改**　在主目录登录项目会快进干净且单纯落后的 `main`。在个人任务目录登录，会核对主线并同步本人的同名远端分支。需要把新的主线内容合入当前作品时，先保存好任务，再按第 6 节合并、重测并提 PR。两端各有新提交或目录有未保存的改动时，先看 `git status -sb` 和 `git log --oneline --graph --all -15`，确认差异后再合并。
+
+同步发生在打开项目入口和执行命令时。仅登录 GitHub 网页不会改写电脑上未打开的目录。未推送的修改仍在原设备，校园里的证件照、校牌和私人标注也只留在本机。
+
+**其他连接方式**
+
 | 手头的工具 | 如何开始 |
 | --- | --- |
 | 能用终端的本地 Agent | 用 Git 克隆。先核对远端和当前分支，再按下面的命令建工作分支。 |
@@ -174,7 +199,7 @@ git switch --no-track -c feat/old-magnolia-view origin/main
 git rev-parse --short HEAD
 ```
 
-**已有本地副本**　每次开工、接续上一次工作、提交前、推送或发布前，在仓库根目录运行下列命令。只需 Git 和 Node.js，无需安装项目依赖。
+**已有本地副本**　每次开工或恢复工作，在仓库根目录执行 `node source/mainline.cjs --sync`。只有当前目录在干净且单纯落后的 `main` 时才会自动快进。提交前、推送或发布前，用以下命令再次核对。只需 Git 和 Node.js，无需安装项目依赖。
 
 ```sh
 node source/mainline.cjs
@@ -182,6 +207,8 @@ git diff --stat
 ```
 
 [主线检查](source/mainline.cjs) 会实际抓取 GitHub 主仓库的 `main`，显示远端提交号、当前分支和本地 `main` 各自领先或落后的数量，以及最近几条尚未合入的提交。它只更新远端跟踪引用，不改工作文件。获取失败时先检查网络和远端地址，切勿根据旧缓存推送。
+
+修改协作功能时，在仓库根目录运行 `node source/test-mainline.cjs`，用临时 Git 仓库模拟多人和多设备。按下一节安装依赖后可在根目录运行 `node source/test-cooperate.cjs`，检查电脑和手机布局、分支切换、复制命令和网络异常。这两项测试不会向真实仓库推送。
 
 当前在干净的 `main` 且只落后时，读完新提交后用 `git merge --ff-only origin/main` 快进。若当前目录还有别的任务，保留原目录，可运行 `git worktree add -b feat/old-magnolia-view ../dayu-magnolia origin/main`，进入新目录继续。接续同一任务时保留原分支，按第 6 节同步并重测。Fork 副本把以上的 `origin/main` 换成 `upstream/main`。
 
