@@ -25,7 +25,7 @@ async function check(){
   const u=new URL(url),n=u.pathname.slice('/dayu-campus/'.length)||'index.html'
   if(n.includes('..'))return route.abort()
   if(n.startsWith('mobile/views/'))thumbs.add(n)
-  if(n.endsWith('.bin')){
+  if(/^mobile\/(studio|campus)-\d+\.bin$/.test(n)){
    reqs.set(n,(reqs.get(n)||0)+1)
    return route.abort()
   }

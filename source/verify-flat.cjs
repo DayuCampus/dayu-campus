@@ -12,7 +12,7 @@ async function run(){
    page.on('pageerror',e=>{events.push(e.message);console.log('error',e.message)})
    page.setDefaultTimeout(24000)
    await page.route(/^https?:/,r=>r.abort())
-   await page.goto(pathToFileURL(path.resolve('../docs',shell?'index.html':'scene.html')).href)
+   await page.goto(pathToFileURL(path.resolve('../docs',shell?'dayu-campus.html':'scene.html')).href)
    const v=shell?page.frameLocator('#frame-scene'):page
    const at=s=>v.locator(s),snap=key=>page.screenshot({path:'test-images/fallback-'+Number(shell)+'-'+key+'.jpg'})
    const tap=s=>shell?at(s).tap():at(s).click()

@@ -16,7 +16,7 @@ async function run(){
  const b=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome'})
  try{
   for(const [shell,send,phone] of [[false,true,false],[true,true,false],[true,false,true]]){
-   const bytes=fs.readFileSync(path.join(folder,shell?'index.html':'scene.html'))
+   const bytes=fs.readFileSync(path.join(folder,shell?'dayu-campus.html':'scene.html'))
    const head=bytes.indexOf(shell?'<div id="standby"':'<script id="album-slides"')
    assert(head>0&&head<320000,'首屏大小 '+head)
    const key='/'+trials.size,trial={bytes,head}

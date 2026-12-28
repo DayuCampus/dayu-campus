@@ -56,7 +56,8 @@ if(online&&window===top&&host?.attachShadow&&!/^#(guide|atlas|role)$/.test(locat
  function useLight(draft){
   if(chosen)return
   chosen=true;dismiss()
-  const desk=document.getElementById('firstDesk')
+/*<web>*/  window.dispatchEvent(new Event('dy:light'))
+/*</web>*/  const desk=document.getElementById('firstDesk')
   // 仅在此页的两个同源窗口间交接签收单。姓名、年份和照片均不写入地址。
   receipt=Promise.resolve(draft??desk?.takeReceipt?.()).catch(()=>null)
   if(desk)desk.hidden=true
@@ -113,7 +114,16 @@ if(online&&window===top&&host?.attachShadow&&!/^#(guide|atlas|role)$/.test(locat
    }else{start.hidden=true;dismiss()}
   }
  }
- const q=new URLSearchParams(location.search)
+/*<web>*/ {
+  Object.defineProperty(window.dayuLoading,'playing',{get:()=>inCampus})
+  window.dayuLoading.retry=fn=>{
+   if(settled)return
+   dismiss()
+   offer('标准版下载中断',chosen?'可以继续用轻量版，已下载的部分会保留。':'已下载的部分会保留，也可以先用轻量版。',chosen?'稍后':'切换轻量版','重试标准版',()=>{dismiss();fn();if(!chosen)slow()})
+   if(!chosen)later.onclick=()=>{useLight();fn()}
+  }
+ }
+/*</web>*/ const q=new URLSearchParams(location.search)
  if(q.get('lite')==='1'){
   let draft
   try{

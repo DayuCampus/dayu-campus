@@ -27,13 +27,15 @@ function createPackage({config,privateKey,version,revision,notes,files,date}){
  const ticket={payload:payload.toString('base64'),signature:signature.toString('base64')}
  return {config,manifest,ticket,files}
 }
-function launcher(pack){
+function launcher(pack,web){
  const {config,ticket,files}=pack
- const logic=require('esbuild').buildSync({absWorkingDir:__dirname,entryPoints:['launcher.js'],bundle:true,minify:true,legalComments:'none',charset:'utf8',write:false,target:'es2020'}).outputFiles[0].text
+ // 网页专用的进度和重试逻辑不写进已发的单文件下载版。
+ const input=name=>({contents:read(name).replace(/\/\*<web>\*\/([\s\S]*?)\/\*<\/web>\*\//g,web?'$1':''),sourcefile:name.replace(/\.js$/,'.cjs'),resolveDir:__dirname})
+ const logic=require('esbuild').buildSync({absWorkingDir:__dirname,stdin:input('launcher.js'),bundle:true,minify:true,legalComments:'none',charset:'utf8',write:false,target:'es2020'}).outputFiles[0].text
  const embedded={config,ticket}
- for(let k of ['scene','atlas','role'])embedded[k]=files[k].toString('base64')
+ if(!web)for(let k of ['scene','atlas','role'])embedded[k]=files[k].toString('base64')
  const css=require('esbuild').transformSync(read('arrival.css'),{loader:'css',minify:true}).code.trim()
- const early=require('esbuild').buildSync({absWorkingDir:__dirname,entryPoints:['arrival.js'],bundle:true,minify:true,
+ const early=require('esbuild').buildSync({absWorkingDir:__dirname,stdin:input('arrival.js'),bundle:true,minify:true,
   define:{__GATE_STYLE__:JSON.stringify(css)},legalComments:'none',charset:'utf8',write:false,target:'es2020'}).outputFiles[0].text
  // 优先发送可交互的签收桌和慢网选项。内嵌的校名图及离线图标不阻塞它们。
  let html=require('../art/brand.cjs')(require('../people/preface.cjs')(read('launcher.html'),true))
@@ -41,17 +43,23 @@ function launcher(pack){
  if(!art.includes('rel="icon"')||!art.includes('em.schoolInk'))throw Error('请核对校名样式')
  const slides='<script id="album-slides" type="application/json">'+JSON.stringify(require('./previews.cjs').slides())+'</script>'
  html=html.replace(art,'').replace('<div id="standby"',()=>slides+art+'<div id="standby"')
+ if(web)html=require('./online.cjs').screen(html,logic,web)
  return html.replace('/*GATE*/',()=>early.replace(/<\/script/gi,'<\\/script')).replace('/*LAUNCH*/',()=>logic.replace(/<\/script/gi,'<\\/script')).replace('<!--EMBED-->',()=>serialize(embedded))
 }
 function stage(pack,dir,local){
  const {config,ticket,files,manifest}=pack
  fs.mkdirSync(dir,{recursive:true})
  for(const name of Object.keys(outputNames))fs.writeFileSync(path.join(dir,name+'.html'),files[name])
- const index=launcher(pack).replace('<meta charset="utf-8">',s=>s+(destination(config)?redirect(config,'index.html'):''))
- const sw=read('worker.js').replace('/*CACHE_ID*/',()=>JSON.stringify('dy-campus-'+keyName(config.key)+'-'+sha256(index)))
+ const decorate=html=>html.replace('<meta charset="utf-8">',s=>s+(destination(config)?redirect(config,'index.html'):''))
+ const portable=decorate(launcher(pack)),id='dy-campus-'+keyName(config.key)+'-'+sha256(portable)
+ // 测试用发行包和下载版保留自包含 HTML。网站先送签收单，随后分段收取同一个完整文件。
+ const web=local&&require('./online.cjs').split(portable,dir,id)
+ const index=web?decorate(launcher(pack,web)):portable
+ const sw=read('worker.js').replace('/*CACHE_ID*/',()=>JSON.stringify(id))
  for(const [name,data]of [['.nojekyll',''],['index.html',index],['sw.js',sw],['channel.json',JSON.stringify(ticket)+'\n']])fs.writeFileSync(path.join(dir,name),data)
  if(local){
-  fs.writeFileSync(path.join(local,autoName),index)
+  fs.writeFileSync(path.join(local,autoName),portable)
+  fs.writeFileSync(path.join(dir,'dayu-campus.html'),portable)
   require('./mobile.cjs').mobile(fs.readFileSync(path.join(local,outputNames.scene)),dir,manifest.version)
  }
  return manifest

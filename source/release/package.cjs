@@ -49,7 +49,7 @@ function zip(name,parts,prefix){
 function offline(){
  const files={...common,'从这里开始.html':entry,'使用说明.txt':use,'画面/校徽.webp':read(src,'art/school.webp')}
  const web={
-  'index.html':'大余中学·自动更新版.html',
+  'dayu-campus.html':'大余中学·自动更新版.html',
   'scene.html':'大余中学·双校区漫游3.0.html',
   'guide.html':'光华楼与双校区影像对照3.0.html',
   'role.html':'大余中学·校园角色卡.html',
@@ -73,7 +73,7 @@ function offline(){
  for(const [,tag]of entry.matchAll(/(?:href|src)="([^"]+)"/g)){
   if(!tag.startsWith('https:')&&!tag.startsWith('data:image/png;base64,'))assert(Object.hasOwn(files,tag.split(/[?#]/)[0]),tag)
  }
- save('dayu-campus.html',files[web['index.html']]);save('play.png',files[web['print/play.png']]);save('使用说明.txt',use)
+ save('dayu-campus.html',files[web['dayu-campus.html']]);save('play.png',files[web['print/play.png']]);save('使用说明.txt',use)
  zip('dayu-offline.zip',files,'大余中学·离线校园')
 }
 function models(){

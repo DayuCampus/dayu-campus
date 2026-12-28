@@ -97,8 +97,8 @@ function makeFiles({config,mode,out,source=publicRoot,sha}){
   ensure((rel.startsWith('..'+path.sep)||path.isAbsolute(rel))&&!fs.existsSync(dest),'在主仓库外指定一个尚不存在的目录')
   const stamp=checkSource(source,config,mode)
   const tracked=git('ls-tree','-r','--name-only','-z',sha,'docs/').split('\0').filter(Boolean).map(f=>f.slice(5))
-  // play.html 是迁移后新增的直达入口，没有旧版依赖。分段文件只发布在主站。
-  const html=tracked.filter(f=>f.endsWith('.html')&&f!=='play.html').sort()
+  // 迁移后新增的轻量入口、单文件下载和分段文件只发布在主站。
+  const html=tracked.filter(f=>f.endsWith('.html')&&!['play.html','dayu-campus.html'].includes(f)).sort()
   ensure(JSON.stringify(html)===JSON.stringify([...pages].sort()),'网页入口有变，请逐页更新兼容范围')
   const website=path.join(dest,'personal','docs','dayu-campus')
   const signed=new Set(Object.keys(stamp.files).map(k=>k+'.html'))
@@ -116,7 +116,7 @@ function makeFiles({config,mode,out,source=publicRoot,sha}){
     fs.writeFileSync(path.join(org,'AGENTS.md'),profile.agent)
   }
   for(const name of tracked){
-    if(name==='play.html'||name.startsWith('mobile/'))continue
+    if(['play.html','dayu-campus.html'].includes(name)||name.startsWith('mobile/'))continue
     ensure(/^(?:\.nojekyll|(?:film\/|print\/|class19\/)?[\w.-]+\.(?:html|csv|js|json|jpg|mp4|pdf|png|txt|webp))$/.test(name),'请核对额外公开文件 '+name)
     const src=path.join(source,name), dst=path.join(website,name)
     ensure(fs.lstatSync(src).isFile()&&fs.realpathSync(src).startsWith(fs.realpathSync(source)+path.sep),'文件目录异常 '+name)

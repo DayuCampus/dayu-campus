@@ -8,7 +8,16 @@
 
 直接[打开校园](https://dayucampus.github.io/dayu-campus/)。容易晕 3D 的同学可以从[定点看景](https://dayucampus.github.io/dayu-campus/?still=1#old/view/archway)或[静态影像](https://dayucampus.github.io/dayu-campus/guide.html#look)开始。
 
-> 发布者在 `source` 下更新加载相册对应的视点后，先运行 `node release/previews.cjs` 重新生成预览。按下文完成 `npm run build` 和 `npm run release:stage` 后，把 `docs/play.html` 和 `docs/mobile/` 连同标准版一并发布。轻量页会按 SHA-256 校验各段，单独更换其中一项会让旧入口读到不匹配的文件。用 `npm run test:mobile` 检查八秒提示、签收交接、失败重试、触屏跳跃和后台切换，用 `npm run test:legacy` 检查旧地址。发布后运行 `node release/mobile-test.cjs --live` 和 `node release/smoke.cjs --live` 分别验证轻量版与标准版。
+### 更新网页入口
+
+在 `source` 下更新拍立得所用的视点后，先运行 `node release/previews.cjs`。再按下文执行 `npm run build` 和 `npm run release:stage`，一起部署以下文件。
+
+- `docs/index.html` 先显示签收单和校区相册。网页按优先级读取 `docs/mobile/standard-*.bin`，进度只统计已校验的分段。选择轻量版后，人物和校园优先下载，标准版保留已收好的部分，进校后恢复并行下载。
+- `docs/dayu-campus.html` 是可下载的自包含文件，也是离线缓存的完整内容。用这个文件核对发行包的 `dayu-campus.html` 和 `docs/SHA256SUMS.txt`。`docs/sw.js` 会再核对完整文件的 SHA-256，浏览器已存好时无需再次下载。
+- `docs/play.html` 与 `docs/mobile/` 的人物、校园、校徽和视点资源同时更新。分段文件名与校验值来自同一次构建。分支冲突时先合并源码，再重新生成整套文件，避免拼接不同版本的分段。
+- 运行 `npm run test:mobile` 验证八秒选择、断线补传、签收单交接、跳跃与原地切换。用 `npm run test:legacy` 检查旧网址。发布后用 `node release/mobile-test.cjs --live` 和 `node release/smoke.cjs --live` 验证轻量版、标准版及离线重开。
+
+### 离线使用
 
 首次签收后进入校园，右上角显示版本号。选择“保存自动更新版”，即可把当前漫游、楼距图和校园角色卡带走。单文件可在断网时打开，首次查看完整的影像册需要联网，也可下载对照册。浏览器清除网站数据或处于无痕模式时，本地存档与离线缓存可能不会保留。
 

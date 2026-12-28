@@ -10,7 +10,7 @@ const gate=window.dayuLoading
 // 只导出空白的签收模板。外层控件和本机资料都不进入下载包。
 const pkg=client(JSON.parse(embedded.textContent))
 embedded.textContent='<!--SIGNED_CONTENT-->'
-const shell='<!doctype html>\n'+document.documentElement.outerHTML
+const shell=/*<web>*/portableTemplate||/*</web>*/'<!doctype html>\n'+document.documentElement.outerHTML
  .replace(gate?.frame?.outerHTML||'','')
  .replace(/<div id="firstDesk"(?: hidden(?:="")?)? /,'<div id="firstDesk" hidden ')
 embedded.remove()

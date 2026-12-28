@@ -4,7 +4,9 @@ const prefix=id.slice(0,id.lastIndexOf('-')+1)
 const index=new URL('index.html',self.registration.scope).href
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(id)
- const res=await fetch(index,{cache:'reload',credentials:'omit'})
+ // 网络入口已把拼好的单文件放在这里，重开时可直接使用。首次安装也能独立取回备份。
+ const portable=new URL('dayu-campus.html',self.registration.scope)
+ const res=await cache.match(index)||await fetch(portable,{cache:'reload',credentials:'omit'})
  if(!res.ok||!res.headers.get('content-type')?.includes('text/html'))throw Error('找不到漫游网页')
  const check=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await res.clone().arrayBuffer())),b=>b.toString(16).padStart(2,'0')).join('')
  if(check!==id.slice(-64))throw Error('页面和缓存脚本版本不同')

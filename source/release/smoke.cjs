@@ -24,6 +24,8 @@ const uri=site+'?still=1&v='+id.revision+'#old/view/archway'
     const raw='https://raw.githubusercontent.com/'+owner+'/'+config.repo+'/'+config.branch+'/docs/'
     if(!href.startsWith(site)&&!href.startsWith(raw))return r.abort()
     const file=u.pathname.split('/').pop()||'index.html'
+    if(href.startsWith(site+'mobile/')&&/^(?:standard-\d+\.bin|school\.webp|school-name\.png|favicon\.png)$/.test(file))
+     return r.fulfill({path:path.join(folder,'mobile',file)})
     if(!/^(?:channel\.json|community\.json|(?:scene|guide|role|atlas|index)\.html|sw\.js)$/.test(file))return r.abort()
     return r.fulfill({path:path.join(folder,file),headers:{'Access-Control-Allow-Origin':'*','Cache-Control':'no-store'}})
   })
@@ -118,7 +120,7 @@ const uri=site+'?still=1&v='+id.revision+'#old/view/archway'
   await c.setOffline(true)
   if(!live){
    await c.unrouteAll({behavior:'wait'})
-   await c.route(site+'**',r=>r.request().isNavigationRequest()?r.fulfill({path:path.join(folder,'index.html')}):r.abort())
+   await c.route(site+'**',r=>r.request().isNavigationRequest()?r.fulfill({path:path.join(folder,'dayu-campus.html')}):r.abort())
   }
   await p.reload({waitUntil:'domcontentloaded'})
   await q('#continueMail').click()

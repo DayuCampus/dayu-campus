@@ -3,7 +3,7 @@ const {chromium}=require('playwright-core')
 const assert=require('node:assert/strict')
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path')
 const dir=path.resolve(__dirname,'../../docs')
-const pageBytes=fs.readFileSync(path.join(dir,'index.html'))
+const pageBytes=fs.readFileSync(path.join(dir,'dayu-campus.html'))
 const links=[],errors=[]
 async function run(){
  const hold=[]
