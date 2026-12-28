@@ -210,7 +210,7 @@ class World {
    if(u>=r||v>=r)continue
    if(u>0&&v>0&&u*u+v*v>=r*r)continue
    if(landing){
-    if(o.h>landing.feet+.00001||o.h>landing.ground+1.2)return true
+    if(o.h>landing.feet+.00001||o.h>landing.ground+.7)return true
     landing.top=Math.max(landing.top,o.h)
    }else if(!margin||o.h>margin)return true
   }return false

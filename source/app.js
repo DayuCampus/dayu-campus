@@ -91,20 +91,29 @@ function pose(p){
  return {x:p.vx,z:p.vz,level,y:level+eye,yaw:Math.atan2(p.vx-p.tx,p.vz-p.tz),pitch:p.pitch,fov:68,ground:true}
 }
 // level 始终是地形或楼层标高，jump 记录脚底和支撑面相对该标高的高度。
+// 平地腾空约 0.54 秒。脚底收起 0.73 米，其中约 0.33 米来自屈膝。
+const jumpSpeed=5.4,jumpGravity=20,kneeBend=.45
 function takeOff(){
  const j=foot.jump
  if(j?.flying)return
  const base=j?.base??0
- foot.jump={height:base,base,speed:6.3,flying:true}
+ foot.jump={height:base,base,origin:base,speed:jumpSpeed,flying:true}
  markDirty()
 }
 function tickJump(dt){
+ if(foot.crouch){
+  foot.crouch=Math.max(0,foot.crouch-2*dt)
+  markDirty()
+ }
  const j=foot.jump
  if(!j?.flying)return
- j.height+=dt*(j.speed-7*dt)
- j.speed-=14*dt
+ j.height+=dt*(j.speed-jumpGravity*dt/2)
+ j.speed-=jumpGravity*dt
+ j.bend=Math.max(0,j.height-j.origin)*kneeBend
  if(j.height<=j.base&&j.speed<0){
-  j.height=j.base;j.speed=0;j.flying=false
+  // 落在高处时逐渐伸直双腿，避免镜头突然抬升。
+  foot.crouch=Math.max(0,j.base-j.origin)*kneeBend
+  j.height=j.base;j.speed=0;j.bend=0;j.flying=false
   if(keys.has('Space')||jumpId!==null)takeOff()
   else if(!j.base)foot.jump=null
  }
@@ -112,7 +121,7 @@ function tickJump(dt){
 }
 function camera(){
  if(walk()&&foot.seat)return {...foot,...foot.seat,fov:steady()?foot.fov+(innerWidth/innerHeight<.84?12:0):foot.fov*(innerWidth/innerHeight<.84?1.08:.886)}
- if(walk())return {...foot,y:foot.y+(foot.jump?.height??(steady()?0:Math.sin(phase)*foot.bob||0)),fov:foot.fov+(innerWidth/innerHeight<.84?12:0)}
+ if(walk())return {...foot,y:foot.y+(foot.jump?foot.jump.height-(foot.jump.bend||0):(steady()?0:Math.sin(phase)*foot.bob||0))-(foot.crouch||0),fov:foot.fov+(innerWidth/innerHeight<.84?12:0)}
  let {x,z,yaw,pitch,d}=air
  let radius=d*Math.cos(pitch)
  return {x:x+radius*Math.sin(yaw),z:z+radius*Math.cos(yaw),y:Math.max(27.6,(air.pivot??w.height(x,z))+Math.sin(pitch)*d),yaw,pitch:-pitch,fov:air.fov?Math.min(80,air.fov*(innerWidth/innerHeight<1?1.55:1)):46,ground:false}
@@ -741,7 +750,7 @@ function nextLeg(){
 }
 function enterPath(route,p,index=-1,list=c.tour){
  if(foot?.seat)foot.seat=null
- if(foot)foot.jump=null
+ if(foot){foot.jump=null;foot.crouch=0}
  let length=0,dist=[0]
  for(let i=1;i<route.length;i++){length+=len(route[i-1],route[i]);dist.push(length)}
  guide={tour:index>=0,list,i:index,p,route,cursor:1,paused:false,dist,len:length,traveled:0,age:0}
@@ -766,7 +775,7 @@ function routeTo(target,p=null){
  if(!walk())jump(c.points[0])
  if(still()){
   const [x,z,h]=route.at(-1),level=h??floorY(w,x,z)
-  foot={...foot,x,z,level,y:level+eye,jump:null,seat:null,bob:0};current=null;guide=null;info=null;resetInput();refresh()
+  foot={...foot,x,z,level,y:level+eye,jump:null,crouch:0,seat:null,bob:0};current=null;guide=null;info=null;resetInput();refresh()
   return
  }
  enterPath(route,p)

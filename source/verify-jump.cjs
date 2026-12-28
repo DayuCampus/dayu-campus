@@ -14,44 +14,49 @@ run(async({page,call,ready})=>{
    const distance=()=>(foot.x-x)*s+(foot.z-z)*c
    const start={...foot}
    const reset=()=>Object.assign(foot,start,{jump:null})
+   // Use the full bench for the high obstacle and a low rail at the same site.
+   key('Space',true);key('Space',false);tick(27)
+   const peak=art.session().camera().y-start.y
+   moveBy(-s*3,-c*3)
+   const stopped=distance()>0
+   tick(30);reset()
+   const parts=w.obs.filter(o=>Math.hypot(o.x-x,o.z-z)<.3)
+   const originals=parts.map(o=>({...o}))
+   for(const o of parts)Object.assign(o,{x,z,d:.08,h:foot.level+.56})
    moveBy(-s*3,-c*3)
    const blocked=distance()
    reset()
+   moveBy(-s*.51,-c*.51)
    key('Space',true);key('KeyW',true)
-   tick(80)
+   tick(54)
    const crossed=distance()
    key('KeyW',false)
-   tick(55)
+   tick(27)
    const second=foot.jump?.height
-   tick(90)
+   tick(54)
    const third=foot.jump?.height
-   key('Space',false);tick(70)
+   key('Space',false);tick(35)
    const landed=!foot.jump
    reset()
-   key('Space',true);key('Space',false);tick(43)
-   moveBy(-s*1.55,-c*1.55);tick(70)
+   key('Space',true);key('Space',false);tick(27)
+   moveBy(-s*1.55,-c*1.55);tick(50)
    const top=foot.jump?.height
    moveBy(-s*1.55,-c*1.55);tick(60)
    const clear=!foot.jump&&stepY(w,foot.x,foot.z,foot.level)!=null
+   parts.forEach((o,i)=>Object.assign(o,originals[i]))
    reset()
-   // Raise the same collider above the jump limit, keeping its footprint.
-   const wall=w.obs.find(o=>o.x===x&&o.z===z&&o.w===1.025)
-   const oldHeight=wall.h
-   wall.h=foot.level+1.3
-   key('Space',true);key('Space',false);tick(30)
+   key('Space',true);key('Space',false);tick(15)
    const before=foot.jump.speed
    key('Space',true);key('Space',false)
    const noBoost=before===foot.jump.speed
-   tick(15);moveBy(-s*3,-c*3)
-   const stopped=distance()>0
-   wall.h=oldHeight
    tick(60)
-   return {noBoost,stopped,blocked,crossed,second,third,landed,top,clear}
+   return {peak,noBoost,stopped,blocked,crossed,second,third,landed,top,clear}
   })
   console.log(site,result)
   assert(result.noBoost&&result.stopped)
   assert(result.blocked>0&&result.crossed<-.55)
-  assert(result.second>1.2&&result.third>1.2&&result.landed)
+  assert(result.peak>.38&&result.peak<.42)
+  assert(result.second>.7&&result.third>.7&&result.landed)
   assert(result.top>.4&&result.clear)
  }
  // Check real multi-touch input independently of the keyboard simulation.
