@@ -1,5 +1,5 @@
 import {passage,skyY,bend,onLink} from './skyway.js'
-import {homeY,allWings,roomPose,firstRise} from './decks.js'
+import {homeY,allWings,roomPose,firstRise,entryRise} from './decks.js'
 import {len,clamp,mix} from './data.js'
 import {Navigator,BODY} from './nav.js'
 import {W,block} from './world.js'
@@ -34,22 +34,51 @@ export function barrier(b,f,x,z,w,d){
 }
 export function stairFlight(b,s,f){
  let left=s.x+s.dir*pitch,right=s.x-s.dir*pitch,a=b.B,t=b.T,y=b.y(f),up=y+b.H,h=y+firstRise(b,s,f)
+ if(s.entry&&f===0){
+  const {start,end,z,turn,knee,top,landing,exit}=s.entry,mid=y+entryRise(b,s)
+  return [[start+s.dir*1.16,z,y],[start,z,y],[end,z,mid],[turn,z,mid],[turn,knee,mid],
+          [turn,top,up],[turn,landing,up],[exit,landing,up],[exit,a,up],[exit,b.hall,up]]
+ }
  return [[left,b.hall,y],[left,a,y],[left,t,h],[left,t-1.14,h],[right,t-1.14,h],[right,t,h],[right,a,up],[right,b.hall,up]]
 }
 export function wingAt(w,x,z,r=0){
  return w.decks?.find(({b})=>x>=b.left-r&&x<=b.right+r&&z>=b.N-r&&z<=b.F+r)?.b
+}
+// 丽泽楼首层两跑共用一个转角，第二跑顶端沿同高平台接入二楼。
+// segment 是 stairFlight 中脚下这段的起点，供中途重新导航使用。
+function entrySurface(b,s,x,z,y,r=0){
+ const e=s.entry,u=(s.x-x)*s.dir,mid=entryRise(b,s),up=b.y(1)
+ if(u>s.w/2-.108-r||z<e.back+r)return null
+ if(z>=e.knee&&y<b.y(.75)){
+  if(z>e.z+e.depth/2-.045-r)return null
+  if(z<e.knee+.045+r&&u<(s.x-e.divider)*s.dir+r)return null
+  const t=(x-e.start)/(e.end-e.start)
+  return {high:homeY+mid*clamp(t,0,1),segment:t<1?1:z<e.z?3:2}
+ }
+ if(z<=e.top-r)return u>r?{high:up,segment:6}:null
+ if(u>.81+r&&z<e.knee){
+  const t=clamp((e.knee-z)/(e.knee-e.top),0,1)
+  return {high:homeY+mix(mid,b.H,t),segment:z>=e.top?4:5}
+ }
+ return u>=r&&u<.81-r&&z<b.B?{high:up,segment:7}:null
 }
 export function inspectFloor(w,x,z,y,tolerance=.21){
  let b=wingAt(w,x,z,.12)
  if(!b)return null
  let q=(y-homeY)/b.H
  let f=clamp(Math.round(q),0,b.n-1)
- let s=b.stairs.find(s=>Math.abs(x-s.x)<=s.w/2&&z<b.B-.00001)
+ let s=b.stairs.find(s=>Math.abs(x-s.x)<=s.w/2&&z<(s.entry?b.front:b.B-.00001))
+ if(s?.entry&&q<1.09){
+  const a=entrySurface(b,s,x,z,y)
+  if(a&&Math.abs(a.high-y)<tolerance*b.H)return {b,s,f:0,top:(a.high-homeY)/b.H,...a}
+ }
+ if(z>=b.B-.00001)s=null
  if(s){
   let side=(x-s.x)*s.dir>0?0:1,t=clamp((b.B-z)/(b.B-b.T),0,1)
   // 首层门洞、半层平台和上层梯段投影重叠，按脚底实际高度识别。
   if(s.rear&&side&&Math.abs(q)<.105)return {b,f:0,high:homeY,under:true}
   for(let j=Math.max(0,f-1);j<=Math.min(f,b.n-2);j++){
+   if(s.entry&&j===0)continue
    const rise=firstRise(b,s,j)/b.H,k=side?1-t*(1-rise):t*rise
    if(Math.abs(q-j-k)<tolerance)return {b,s,f:j,top:j+k,high:b.y(j+k),side,landing:z<=b.T}
   }
@@ -82,7 +111,15 @@ export function stepY(w,x,z,y,r=BODY){
   let h=w.height(x,z)
   return Math.abs(h-y)<.33&&w.walk(x,z,r)?h:null
  }
- let s=b.stairs.find(s=>Math.abs(s.x-x)<s.w/2&&z<b.B)
+ let s=b.stairs.find(s=>Math.abs(s.x-x)<s.w/2&&z<(s.entry?b.front:b.B-.00001))
+ if(s?.entry&&y<b.y(1)+.3){
+  const e=s.entry,u=(s.x-x)*s.dir
+  if(y<b.y(.75)||u>0&&(z<b.B-.00001||u>.81&&z<e.opening)){
+   const a=entrySurface(b,s,x,z,y,r)
+   return a&&Math.abs(a.high-y)<.3?a.high:null
+  }
+ }
+ if(z>=b.B-.00001)s=null
  if(s){
   if(s.rear&&x<s.x&&Math.abs(y-homeY)<.31){
     if(x<s.l+r+.118||x>s.x-r-.107)return null
@@ -142,6 +179,11 @@ function flatRoute(w,a,d,b,f){
 function exitStair(a,st,goingUp){
  const {b,s,f,side,landing}=st
  let p=stairFlight(b,s,f)
+ if(st.segment!=null){
+  const i=st.segment,m=p[i],n=p[i+1]
+  const on=[m[0]===n[0]?m[0]:a[0],m[1]===n[1]?m[1]:a[1],a[2]]
+  return [a,on,...(goingUp?p.slice(i+1):p.slice(0,i+1).reverse())]
+ }
  if(landing){
   let target=p[goingUp?4:3]
   let on=[a[0],Math.min(a[1],b.T-.53),target[2]]
@@ -277,12 +319,15 @@ export function roomRay(w,o,dir,y){
   let link=inPassage(w,x,z,y)
   if(!block&&!here&&!link)continue
   let H=block?.H??here?.b.H
-  let s=block?.stairs.find(q=>z<=block.B&&x>=q.l&&x<=q.r)
+  let s=block?.stairs.find(q=>z<=(q.entry?block.front:block.B)&&x>=q.l&&x<=q.r)
   let f=block?clamp(Math.round((y-homeY)/H),0,block.n-1):0
   let top=block?block.y(f):link?y:floorY(w,x,z)
-  if(s&&!(s.rear&&x<s.x&&y<.52&&rayY<2.25)){
+  const a=s?.entry&&rayY<block.y(1)+.15&&entrySurface(block,s,x,z,rayY)
+  if(a)top=a.high
+  else if(s&&z<=block.B&&!(s.rear&&x<s.x&&y<.52&&rayY<2.25)){
    let u=clamp((block.B-z)/(block.B-block.T),0,1),first=(x-s.x)*s.dir>0
    let j=clamp(Math.floor((rayY-homeY)/H-(first?.5*u:1-.5*u)+.12),0,block.n-2)
+   if(s.entry&&j===0)continue
    let rise=firstRise(block,s,j)/H
    top=block.y(j+(first?u*rise:1-u*(1-rise)))
   }

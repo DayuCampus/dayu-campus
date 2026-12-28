@@ -12,7 +12,7 @@ import {seatNear,roomPose,hallPose,floorLabel,roomByExam} from './decks.js'
 import {shots} from './viewpoints.js'
 import {thumbs} from './thumbs.js'
 import {Plan} from './map.js'
-import {controls,steady,still,locked,releaseMouse,mouseFollows,recentlyUnlocked,speedFactor,isTouch} from './controls.js'
+import {controls,steady,still,locked,releaseMouse,mouseFollows,recentlyUnlocked,manualSpeed,speedFactor,isTouch} from './controls.js'
 import {personal} from './people/vault.js'
 import {issueCard,prepareCard} from './people/issue.js'
 import {holder as makeHolder} from './people/holder.js'
@@ -20,7 +20,8 @@ import {club} from './people/club.js'
 import {codeOf,arrive,cellInfo} from './rooms/doors.js'
 import {byCode} from './rooms/catalog.js'
 let companions
-const usePersonal=true
+// 仅本地快速检查页跳过校牌，不读取或写入个人档案。
+const usePersonal=!document.documentElement.hasAttribute('data-local-review')
 let student=null,userState=null,waiting=false
 const el=id=>document.getElementById(id), body=document.body, canvas=el('view')
 const on=(id,f)=>el(id).addEventListener('click',f), set=(id,s)=>el(id).textContent=s
@@ -184,7 +185,7 @@ async function loadSite(id,opening=null){
   syncFestival()
   set('mapTitle',c.name+'　'+c.short)
   pressed('old',id==='old');pressed('new',id==='new')
-  document.title='大余中学 · '+c.name+'漫游'
+  document.title='大余中学 · '+c.name+'漫游｜基于 JelsonWang/dayu-campus'
   el('mini').classList.toggle('folded',innerHeight<490||innerWidth<390)
   buildPins();buildList();refresh()
   if(!opening&&admission?.ticket&&viewer)jump(points.get(c.id==='old'?'east':'main'),false)
@@ -374,6 +375,13 @@ function mapState(){
  let u=walk()?foot:air,route=guide?.route,path=route?[[u.x,u.z],...route.slice(guide.cursor)]:[]
  return {x:u.x,z:u.z,yaw:u.yaw,walk:walk(),active:el('atlas').open?chosen?.id:(guide?.p?.id||info?.id||current?.id),path}
 }
+function walkPlaceName(){
+ if(current)return current.name
+ // 取景点可能比实际拍摄的地标更靠近另一栋楼。
+ const shot=foot.shot
+ if(shot&&Math.hypot(foot.x-shot.x,foot.z-shot.z)<2)return shot.name
+ return nearestPlace().name
+}
 function drawHUD(){
  if(!shown||viewer?.pass?.visible||!loaded&&!points)return
  el('needle').style.transform='rotate('+(c.angle+(walk()?foot.yaw:air.yaw))+'rad)'
@@ -382,7 +390,7 @@ function drawHUD(){
  if(repaintMap){
   if(!el('mini').classList.contains('folded')&&el('mini').offsetWidth>0)plan.draw(el('smallMap'),mapState())
   if(el('atlas').open)plan.draw(el('bigMap'),mapState(),true)
-  let name=loc|| (walk()?(current||nearestPlace()).name:air.title|| (air.d<185?nearestPlace().name+'附近':'全校鸟瞰'))
+  let name=loc|| (walk()?walkPlaceName():air.title|| (air.d<185?nearestPlace().name+'附近':'全校鸟瞰'))
   if(el('miniName').textContent!==name)set('miniName',name)
   repaintMap=false
  }
@@ -464,8 +472,8 @@ function orient(){
  else animateAir({...air,yaw:-c.angle})
  markDirty()
 }
-function pan(x,y){
- let k=air.d*.85/innerHeight,ca=Math.cos(air.yaw),sa=Math.sin(air.yaw)
+function pan(x,y,scale=manualSpeed()){
+ let k=air.d*.85*scale/innerHeight,ca=Math.cos(air.yaw),sa=Math.sin(air.yaw)
  let a=x*k,b=y*k/Math.max(.33,Math.sin(air.pitch))
  air.title=null;air.x-=ca*a+sa*b;air.z-=ca*b-sa*a
  let [l,t,r,d]=w.bounds
@@ -482,7 +490,7 @@ function rotate(dx,dy){
   if(steady()){
    // 限制久未渲染时积压的输入，同一帧内不回放多余的转角。
    if(turnStamp!==lastRender){turnStamp=lastRender;turnX=turnY=0}
-   const quota=clamp((now-lastRender)*.0033,.072,.148)
+   const quota=clamp((now-lastRender)*.0033,.072,.148)*manualSpeed()
    const a=clamp(turnX+dx*k*.875,-quota,quota),b=clamp(turnY+dy*k*.577,-quota*.75,quota*.75)
    u.yaw-=a-turnX;u.pitch=clamp(u.pitch-(b-turnY),-76*D,76*D)
    turnX=a;turnY=b
@@ -686,7 +694,7 @@ function tickManual(dt,now){
  let fast=has('ShiftLeft')||has('ShiftRight')
  if(walk()){
   if(rotate){
-   foot.yaw+=rotate*dt*(steady()?(fast?1.22:.86):fast?2.56:1.61)
+   foot.yaw+=rotate*dt*manualSpeed()*(steady()?(fast?1.22:.86):fast?2.56:1.61)
    lastRotate=now;markDirty()
   }
   if(moving>.07){
@@ -694,7 +702,7 @@ function tickManual(dt,now){
    if(info)closeCard()
    const inside=wingAt(w,foot.x,foot.z)
    const pace=steady()?(inside?(fast?2.06:1.32):(fast?3.35:1.78)):inside?(fast?5.15:2.34):fast?9.2:joy.x||joy.z?4.9:3.82
-   let k=pace*dt/Math.max(1,moving)
+   let k=pace*dt*manualSpeed()/Math.max(1,moving)
    let ca=Math.cos(foot.yaw),sa=Math.sin(foot.yaw),prev=[foot.x,foot.z]
    moveBy((x*ca+z*sa)*k,(z*ca-x*sa)*k)
    let traveled=len(prev,[foot.x,foot.z])
@@ -706,7 +714,7 @@ function tickManual(dt,now){
   let h=foot.level+eye
   if(!guide&&Math.abs(h-foot.y)>.0005){foot.y=mix(foot.y,h,1-Math.exp(-dt*20));markDirty()}
  }else {
-  if(rotate){air.yaw+=rotate*dt*(steady()?.74:1.21);focusMotion=null;markDirty()}
+  if(rotate){air.yaw+=rotate*dt*manualSpeed()*(steady()?.74:1.21);focusMotion=null;markDirty()}
   if(moving>.07)pan(-x*dt*innerHeight*(fast?.82:.35),-z*dt*innerHeight*(fast?.82:.35))
  }
 }
@@ -769,7 +777,7 @@ function selectList(p,scroll=false){
 }
 function filterList(){
  let query=el('query').value.trim().toLowerCase(),first=null,count=0
- let alias={sports:'运动场操场足球场跑道',track:'运动场操场足球场跑道',east:'东门校门入口',south:'南门校门',main:'校门正门入口大门',academy:'书院道源',res:'宿舍学生公寓寝室',li:'丽泽楼过道拱门',class:'光华楼教室',reading:'图书馆阅览室',room:'萤竹楼教室',office:'行政楼办公楼芷宾楼芷賓樓',court:'球场',tree:'樟树香樟',sculpt:'水池雕像金球'}
+ let alias={dining:'饭堂餐厅老食堂',canteen:'饭堂餐厅售饭窗口',sports:'运动场操场足球场跑道',track:'运动场操场足球场跑道',east:'东门校门入口',south:'南门校门',main:'校门正门入口大门',academy:'书院道源',res:'宿舍学生公寓寝室',li:'丽泽楼过道拱门',class:'光华楼教室',reading:'图书馆阅览室',room:'萤竹楼教室',office:'行政楼办公楼芷宾楼芷賓樓',court:'球场',tree:'樟树香樟',sculpt:'水池雕像金球'}
  for(let [i,b] of [...el('list').querySelectorAll('button')].entries()){
   let p=points.get(b.dataset.key)
   let ok=!query||[p.name,alias[p.id]||'',String(i+1).padStart(2,'0'),p.rank===4?'室内':''].some(t=>t.includes(query))
@@ -893,7 +901,14 @@ function targetCell(){
  if(!r||r.kind==='S'){
   let x=r?.x??b.x
   let q=hallPose(b,fPick,x,x>b.x?-1:1)
-  if(r){q.name=b.name+' · '+floorLabel(fPick)+r.label+'口';q.tx=r.x+r.dir*(fPick===b.n-1?-1.06:1.06);q.tz=b.B;q.vx=q.tx;q.pitch=fPick===b.n-1?-.32:.12}
+  if(r){
+   q.name=b.name+' · '+floorLabel(fPick)+r.label+'口'
+   if(r.entry&&fPick===0){
+    q.vx=r.entry.start+r.dir*1.16;q.vz=q.tz=r.entry.z;q.tx=r.entry.end;q.pitch=.21
+   }else{
+    q.tx=r.x+r.dir*(fPick===b.n-1?-1.06:1.06);q.tz=b.B;q.vx=q.tx;q.pitch=fPick===b.n-1?-.32:.12
+   }
+  }
   return q
  }
  return roomPose(b,fPick,r)
@@ -958,7 +973,7 @@ function goUnit(method){
 }
 function walkFromEntry(b,d,flash=true){
    let s=b.stairs.slice().sort((m,n)=>Math.abs(m.x-d.vx)-Math.abs(n.x-d.vx))[0]
-  let x=s.x+s.dir*1.06,z=b.F+3.8,src=w.safe(x,z,4,.4)
+  let x=s.entry?b.x:s.x+s.dir*1.06,z=b.F+3.8,src=w.safe(x,z,4,.4)
   if(!src)src=[x,b.hall]
   jump({vx:src[0],vz:src[1],tx:x,tz:b.B,pitch:.04,id:'entry_'+b.id,block:b.id,name:b.name+'楼前'},flash)
    routeTo(null,d)
@@ -1031,7 +1046,7 @@ function positionShot(key,flash=true){
   // 竖屏从更远的落脚点入景，以免把横排题字截断。
   let [x,z,yaw,pitch,fov]=q.portrait&&innerWidth/innerHeight<.84?q.portrait:q.walk
   let level=floorY(w,x,z)
-  foot={x,z,level,y:level+eye,yaw,pitch,fov,ground:true}
+  foot={x,z,level,y:level+eye,yaw,pitch,fov,ground:true,shot:{x,z,name:q.name}}
   mode='walk'
  }else if(q.room){
   let [block,f,unit,x,dir]=q.room,b=w.buildings.find(o=>o.id===block)
@@ -1078,7 +1093,7 @@ function pointerMove(e){
   let last=gesture;adoptGesture()
   if(gesture&&last.d>0&&gesture.d>0){
    zoom(last.d/gesture.d)
-   if(!walk())pan(gesture.x-last.x,gesture.y-last.y)
+   if(!walk())pan(gesture.x-last.x,gesture.y-last.y,1)
   }
   return
  }

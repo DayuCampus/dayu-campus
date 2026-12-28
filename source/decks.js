@@ -9,6 +9,7 @@ const rows={
  mei:[['X',15,14,'X'],['O',12,13,'O'],['O',11,10,9],[5,6,7,8],[4,3,2,1]]
 }
 export const firstRise=(b,s,f)=>s.rear&&f===0?2.39:b.H*.5
+export const entryRise=(b,s)=>b.H*s.entry.steps/(s.entry.steps+s.entry.upperSteps)
 export const CN='一二三四五六七八九'
 export const floorLabel=f=>CN[f]+'层'
 export const homeY=.173
@@ -34,6 +35,13 @@ export function wing(id,name,x,z,width,keys,modern=false){
    // 从车场向南看，左手边是上行梯段，右手边的回梯下方可沿地面穿过。
    o.rear=id==='mei'||id==='ying'&&o.index===1
    o.dir=(o.rear||id==='li'&&o.index===0)?1:-1
+   // 丽泽楼首层只有两跑。沿走廊向外起步，再转向楼后，二楼沿平层走出梯井。
+   if(id==='li'){
+    const start=o.x+o.dir*stair/2,knee=B+.59,top=T+1.83
+    o.entry={start,end:start-o.dir*2.52,z:(front-.11+knee)/2,depth:front-.11-knee,
+     turn:o.x-o.dir*1.34,divider:o.x-o.dir*.81,exit:o.x-o.dir*.4,
+     knee,opening:knee+.32,top,landing:top-.58,back:top-1.18,steps:8,upperSteps:12}
+   }
    stairs.push(o)
   }
   if(key==='r'){o.index=slots.length;slots.push(o)}

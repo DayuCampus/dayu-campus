@@ -7,7 +7,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; worker-src blob:; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="theme-color" content="#154e43">
 <meta name="color-scheme" content="light">
-<title>大余中学 · 双校区漫游 3.0</title>
+<title>大余中学 · 老校区增补版｜基于 JelsonWang/dayu-campus</title>
 <meta name="description" content="江西省大余中学建桂街老校区与黄龙镇新校区的三维步行地图。切换两座校园，沿主干道和教学楼外廊漫步。">
 <style>/*STYLE*/</style>
 </head>
@@ -180,10 +180,14 @@
  <section id="manual" class="prose">
   <div id="device">
    <div><strong id="inputName">自动识别</strong><select id="inputScheme" aria-label="操作方式"><option value="auto">自动识别</option><option value="touch">触屏摇杆</option><option value="mouse">键盘和鼠标</option></select></div>
-   <label class="motionPick">漫游方式<select id="motion"><option value="stable">舒适步行</option><option value="still">定点看景</option><option value="classic">原速步行</option></select></label>
+   <label class="motionPick">漫游方式<select id="motion"><option value="stable">舒适步行</option><option value="still">定点看景</option><option value="classic">经典步行</option></select></label>
    <div id="motionChoice"><span id="motionNote"></span><button id="restMap">静止地图</button></div>
    <div id="mouseSettings"><label>步行视角<select id="turnStyle"><option value="free">跟随鼠标</option><option value="drag">按住鼠标拖动</option></select></label><button id="startMouse" class="primary">开始鼠标跟随</button></div>
-   <div id="speedWrap"><label>转向快慢<input type="range" min="35" max="180" id="speedLook" step="5"><span id="speedRead">100%</span></label><button id="resetLook">恢复</button></div>
+   <div id="speedWrap">
+    <label>移动速度<input type="range" min="1" max="2" step="0.1" value="1.3" id="speedMove" aria-label="移动速度"><span id="moveRead">1.3×</span></label>
+    <label>转向微调<input type="range" min="35" max="180" id="speedLook" step="5" aria-label="转向微调"><span id="speedRead">100%</span></label>
+    <button id="resetLook" aria-label="恢复默认速度和操作方式">恢复</button>
+   </div>
   </div>
   <div id="touchGuide">
    <div class="moveLine"><b>左下角摇杆</b><span>按住往想去的方向推，推得越远走得越快。</span></div>
@@ -217,7 +221,7 @@
   <h3>从空中看校园</h3>
   <p>拖动旋转，滚轮拉近或拉远。按住右键拖动可平移。手机上用双指缩放、平移。点击楼栋或名字查看介绍，双击空地就能落到地面。</p>
   <h3>沿路走一走</h3>
-  <p>选择「步行漫游」从校门出发。按 <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> 移动，按住 <kbd>Shift</kbd> 加速，拖动视野环顾四周。方向键也能前进、后退和转身。手机上用左下角摇杆移动，右手拖动画面转向。</p>
+  <p>选择「步行漫游」从校门出发。按 <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> 移动，按住 <kbd>Shift</kbd> 加速，拖动视野环顾四周。移动速度可从 1 倍调到 2 倍，默认 1.3 倍。自动导览可单独调速。方向键也能前进、后退和转身。手机上用左下角摇杆移动，右手拖动画面转向。</p>
   <p>手机点地面可自动走过去，电脑可以按住 Alt 点击地面。打开校园地图，点击编号或名称，选择「到这里」直接抵达，或选「步行前往」沿路走到目的地。手动移动会结束自动行走。</p>
   <h3>走进一间教室</h3>
   <p>点「进教学楼」或按 <kbd>B</kbd>，选择楼栋、楼层和教室。首次进入老校区时，默认选中光华楼三层 303。「从楼下走起」从楼前出发，沿楼梯、外廊进入教室。「直接进入」落在教室后排。步行中还可以选「从这里走」，接着当前位置走到另一间教室。</p>
@@ -238,8 +242,10 @@
   <p class="soft">鸟瞰图与平面图的上方沿校园主轴，红色指针指向估计的正北。地图比例和路程均为模型估计值。</p>
  </section>
  <section id="sources" class="prose" hidden>
+  <h3>大余中学 · 双校区漫游增补版</h3>
+  <p>原作 <a href="https://github.com/JelsonWang/dayu-campus">JelsonWang/dayu-campus</a>。程序采用 MIT 许可，原作校园模型与渲染图采用 <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans">CC BY 4.0</a> 许可。增补版参考校友实拍、圈注、公开图集和卫星影像，调整了老校区的建筑、树木与周边街景。</p>
   <h3>建桂街老校区</h3>
-  <p>老校区位于南安镇建桂街城上路。模型呈现 2024 年秋季搬迁前的高中校园。主路北侧由西向东为光华楼、丽泽楼、萤竹楼、梅国楼。旧址后来设立大余中学初中部，当前建筑和用途可能已有调整。</p>
+  <p>老校区位于南安镇建桂街城上路。模型以 2024 年秋季搬迁前的高中校园为基础，部分场景参考后来的照片和校友回忆。主路北侧由西向东为光华楼、丽泽楼、萤竹楼、梅国楼。旧址后来设立大余中学初中部，当前建筑和用途可能已有调整。</p>
   <a href="https://www.jxdy.gov.cn/dyxxxgk/jyty/202408/f3de5d8468204ad8a11a07384f466bcb.shtml">大余县教育体育局 · 2024 年校区调整公告</a>
   <p>光华楼的比例通过卫星图和不同角度的窗列估计。模型取楼长约 61 米、进深约 10 米、层高约 3.9 米，两端各四组窗，梯间以外的中段分九组。2017 年教学综合楼招标数据未注明“光华楼”，没有套用到这栋五层楼上。</p>
   <p>高德地点检索用于核对校门与相邻道路。两校区共六张地点照片补充了东门石墙和花带、南门瓦顶、新校区校训石与看台。拍摄年代不同，保留高中搬迁前的老校名。</p>

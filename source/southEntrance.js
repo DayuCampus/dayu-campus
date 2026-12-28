@@ -1,0 +1,158 @@
+import {W,at,block,curb,box,cyl,beam,face,sign,mark,pad,shadow,wall,zone} from './world.js'
+import {schoolAxis} from './dimensions.js'
+import {PI,rng} from './data.js'
+import {tree} from './landscape.js'
+import {arch} from './architecture.js'
+
+// 校园影集第 1、7 幅与校庆相册第 68 幅。正面为两道浅拱，门窗上半部有放射状铁花。
+// https://www.meipian.cn/563uzcws  https://www.meipian.cn/4wzeleq9
+function southArch(clay){
+ const radius=1.73,base=3.28,crown=1.11,metal='#59332c',edge='#a15c3d'
+ const point=(t,rise,z)=>[radius*Math.cos(t),base+crown*Math.sin(t)+rise,z]
+ for(let j=0;j<30;j++){
+  const a=j*PI/30,b=(j+1)*PI/30
+  const band=(lo,hi,z0,z1,c)=>face([point(a,lo,z0),point(b,lo,z0),point(b,hi,z1),point(a,hi,z1)],c)
+  // 门楣内缩三层，拱券上沿接两行金字。
+  band(0,0,-.57,.408,'#975639')
+  band(0,.155,.408,.436,'#d69368')
+  band(.155,.155,.436,.502,edge)
+  band(.155,.382,.502,.502,'#f0b688')
+  band(.382,.382,.502,.57,edge)
+  for(const [z,lo] of [[.57,.382],[-.57,0]]){
+   const p=point(a,lo,z),q=point(b,lo,z)
+   face([p,q,[q[0],8.5,z],[p[0],8.5,z]],clay)
+  }
+  beam(point(a,0,.339),point(b,0,.339),.048,metal,'metal',6)
+  face([[0,base,.224],point(a,0,.224),point(b,0,.224)],'#554842','glass')
+  face([[0,base,.374],[.336*Math.cos(a),base+.32*Math.sin(a),.374],[.336*Math.cos(b),base+.32*Math.sin(b),.374]],metal,'metal')
+ }
+ for(let i=1;i<22;i++){
+  const t=i*PI/22
+  beam([0,base,.33],point(t,0,.33),i===11?.054:.017,metal,'metal',6)
+ }
+ box(0,base,.323,3.47,.111,.148,metal,'metal')
+ // 典礼照片中开门时能望见图书馆。红门取向内打开的状态，保留上段窗格。
+ for(const side of [-1,1]){
+  const x=side*1.57,z=-.6,paint='#bc2923'
+  box(x,1.217,z,.077,2.122,1.66,paint,'metal')
+  for(let i=0;i<11;i++)box(x-side*.047,1.2,z-.739+.148*i,.019,2.08,.025,'#93231e')
+  for(const y of [.246,1.201,2.247,3.153])box(x,y,z,.136,.107,1.685,'#8e251d','metal')
+  for(const u of [-.792,.792])box(x,1.695,z+u,.158,3,.108,paint,'metal')
+  for(let j=-3;j<=3;j++)box(x,2.689,z+j*.201,.043,.852,.029,'#693f36','metal')
+  block(x,z,.16,1.69,3.25)
+ }
+}
+
+function tiledHall(){
+ // 屋脊、筒瓦、檐口和曲线封火墙分开绘制。
+ let cap='#9b3a32', dark='#712f2c', tile='#b84237'
+ for(let k of [-1,0,1]){
+  const x=k*6.541,w=k?4.881:8.21,a=x-w*.5,b=x+w*.5,m=-3.32
+  let ridge=u=>7.892-Math.max(0,Math.abs(u)-4.1)*.359-(k?.281:0),slope=(u,z)=>ridge(u)-Math.abs(z-m)*.337
+  for(let side of [-1,1]){
+    let e=side>0?.096:-6.845
+    const p=(u,z)=>[u,slope(u,z),z]
+    face([p(a,m),p(b,m),p(b,e),p(a,e)],tile,'brick')
+    beam(p(a,e),p(b,e),.104,cap,'flat',7)
+    let count=Math.ceil(w/.168)
+    for(let j=0;j<=count;j++){
+     let u=a+j*w/count
+     beam(p(u,m),p(u,e),.04,j%3?cap:'#cd5145','flat',6)
+    }
+    for(let j=0;j<9;j++){
+     let z=m+(e-m)*j/9
+     beam(p(a,z),p(b,z),.02,dark,'flat',5)
+    }
+  }
+  beam([a,ridge(a)+.051,m],[b,ridge(b)+.051,m],.129,cap,'flat',8)
+  const h=slope(x,-6.693),clay='#d49c71'
+  if(k){
+    const jamb=k*4.105
+    face([[a,0,-6.693],[b,0,-6.693],[b,slope(b,-6.693),-6.693],[a,slope(a,-6.693),-6.693]],clay,'block',[[0,0],[w,0],[w,slope(b,-6.693)],[0,slope(a,-6.693)]])
+    // 在两段高低屋面间封檐，侧面与背面同宽。
+    for(const e of [-6.845,.096]){
+     const y=slope(jamb,e),r=ridge(jamb)
+     face([[jamb,y,e],[jamb,r,m],[jamb,r+.292,m],[jamb,y+.292,e]],'#9c553e')
+    }
+    const end=k*8.9815
+    face([[end,4.29,-6.693],[end,4.29,0],[end,slope(end,0),0],[end,ridge(end),m],[end,slope(end,-6.693),-6.693]],clay)
+  }else{
+    arch(0,-6.439,1.73,3.05,h,.509,clay,'block',0)
+    for(const s of [-1,1])box(s*2.9175,h/2,-6.439,2.375,h,.509,clay,'block')
+  }
+  beam([a,slope(a,-6.718)-.112,-6.718],[b,slope(b,-6.718)-.112,-6.718],.088,dark,'wood',6)
+ }
+}
+
+export function southGate(){
+ at(schoolAxis,86,0,()=>{
+  const oldRand=W.rand;W.rand=rng(67513)
+  let c='#edb382',trim='#efbd91',deep='#a16546',stone='#453936'
+  W.part='南大门'
+  zone('south',0,0,18.8,7,9)
+  // 影像里两侧棚屋抵近校墙，门前为向街面略张开的灰色铺地。
+  face([[-13.72,.135,-.48],[-14.6,.135,7.45],[14.6,.135,7.45],[13.72,.135,-.48]],'#89827f','asphalt')
+  pad(0,-9.46,24.429,9.4,.131,'#938d83','paving')
+  pad(0,-3.37,4.83,8.21,.139,'#978d7d','paving')
+  for(const z of [.36,-6.74])pad(0,z,3.48,.34,.153,'#c3b4a2','stone')
+  tiledHall()
+  for(let s of [-1,1]){
+   wall(s*2.917,-3.06,2.385,6.859,6.41,c,'block')
+   wall(s*3.132,0,2.808,1.14,8.49,c,'flat')
+   wall(s*6.753,0,4.947,.978,5.34,c,'flat')
+   wall(s*6.47,-3.33,4.746,5.89,4.457,c,'block')
+   wall(s*8.937,-3.32,.39,6.046,4.839,c,'block')
+   let f=t=>[s*(4.386+4.73*t),5.338+1.577*(1-t)**2.36]
+   for(let j=0;j<18;j++){
+    let [x,y]=f(j/18),[u,v]=f((j+1)/18)
+    for(let e of [-1,1]){
+     let z=e*.492
+     face([[x,5.317,z],[u,5.317,z],[u,v,z],[x,y,z]],c)
+     beam([x,y,z],[u,v,z],.106,trim,'flat',7)
+     beam([x,y-.185,z],[u,v-.185,z],.041,deep,'flat',5)
+    }
+    face([[x,y,.51],[u,v,.51],[u,v,-.51],[x,y,-.51]],'#817066','flat')
+   }
+   for(let x of [4.98,8.754])box(s*x,3.23,.502,.092,4.087,.107,trim)
+   box(s*6.765,1.235,.503,3.729,.107,.118,deep)
+   wall(9.16*s,0,.61,1.27,5.437,c,'flat')
+   box(s*9.16,5.433,0,.733,.199,1.355,deep)
+   at(s*9.16,.06,0,()=>{wall(s*2.306,0,4.605,.45,3.81,c,'flat');box(s*2.306,3.828,0,4.613,.128,.56,deep)})
+   // 窄面砖横缝沿拱券和两边的弧形墙收口。
+   for(let j=1;j<=54;j++){
+    const y=.123+j*.153
+    const seam=(l,r,z)=>{if(r>l)box(s*(l+r)/2,y,z,r-l,.009,.009,'#c48d68')}
+    const start=y<3.662?1.73:1.73*Math.sqrt(Math.max(0,1-((y-3.662)/1.11)**2))
+    seam(start,4.461,.573)
+    if(y<6.85)seam(4.461,y<5.338?8.93:8.93-4.544*((y-5.338)/1.577)**(1/2.36),.492)
+    if(y<3.79)seam(9.465,13.76,.288)
+   }
+   let u=3.392*s
+   for(let [y,r,h,R,col] of [[.601,1.576,.963,1.577,stone],[1.165,1.63,.175,1.485,'#584940'],[1.341,1.476,.197,1.279,'#4e423e'],[1.503,1.308,.206,1.024,stone],[1.632,1.053,.104,.982,'#816558'],[8.611,1.073,.224,1.111,stone],[8.776,1.148,.137,1.152,'#e9d5bd'],[8.869,1.114,.099,1.11,stone]])cyl(u,y,.497,r,h,col,'stone',R,28)
+   cyl(u,5.12,.497,.973,7.007,'#d52228','metal',.926,36)
+   sign(s===1?'戴月披星酬夙愿':'培桃育李铸师魂',u,5.093,1.487,.851,6.287,'#ffda80','',0,'kai',true)
+   block(u,.5,3.14,3.16,8.9)
+   for(let z of [-10.55,-17.59]){
+    let x=s*8.52
+    cyl(x,.28,z,2,.36,'#dad3c2','stone',2,36)
+    cyl(x,.467,z,1.813,.043,'#6c5d42','ground',1.801,36)
+    tree(x,z,z< -15?8.27:10.248)
+    curb(x,z,1.999,.511)
+    mark(x,z,3.96,3.96,'#8ea362',4,1.957)
+   }
+   box(s*1.948,2.296,-3.389,.587,4.326,6.341,'#766259','block')
+  }
+  southArch(c)
+  box(0,5.807,-3.336,3.64,1.758,5.829,'#735143','block')
+  box(0,8.517,0,9.207,.241,1.391,deep)
+  box(0,8.736,0,7.86,.27,1.288,trim)
+  box(0,8.921,0,5.627,.132,1.19,'#785f53')
+  for(const [words,y,w,h] of [['江 西 省',7.287,3.33,.729],['大余中学',6.018,4.5,1.046]]){
+   sign(words,.032,y-.053,.584,w,h,'#71422a')
+   sign(words,0,y,.606,w,h,'#ffe39d')
+  }
+  shadow(0,-2.23,23,14,.772,.151)
+  mark(0,-3.13,18.93,6.985,'#b9664d',5)
+  W.rand=oldRand
+ })
+}

@@ -1,0 +1,132 @@
+import {W,at,box,ell,beam,face,wall,mark,shadow,sign,pad,block,zone} from './world.js'
+import {PI,TAU} from './data.js'
+import {tree} from './landscape.js'
+import {repeat} from './interior.js'
+const iron='#646e72'
+
+// Google 卫星图以金球、教学楼后墙和两侧道路配准。每项为屋脊 x、北檐 z、南檐 z。
+// 西端窄棚和中间受树遮挡的两处按可见屋面估算。照片只能读清三个号牌。
+// 高楼遮住南檐，按现场指认延伸至教学楼后墙外约两米。两处后门正对推车通道。
+export const yardRoofs=[
+ [2.75,-53.2,-22.62,2.98],[11.75,-53.1,-22.62],[17.6,-53.1,-22.62,4.9,13],
+ [23.45,-53.1,-22.62,4.9,12],[29.25,-53,-22.62,4.9,11],[35.05,-53,-22.62],
+ [40.95,-53,-22.62],[46.95,-53,-22.62],[54.25,-53,-22.62],[60.15,-53.1,-22.62],
+ [65.6,-53.15,-22.62],[71.05,-53.2,-22.62],[77.62,-52.35,-22.62],[84.1,-50.6,-21.28],
+ [90.43,-49,-21.28],[96.55,-47,-21.28],[102.65,-44.75,-21.28],[108.45,-42.45,-21.28,4.65]
+]
+function ring(x,y,z,r){
+ for(let i=0;i<10;i++){
+  let a=i*TAU/10,b=a+TAU/10
+  beam([x+r*Math.cos(a),y+r*Math.sin(a),z],[x+r*Math.cos(b),y+r*Math.sin(b),z],.023,'#414846','metal',5)
+ }
+}
+function bicycle(x,z,k){
+ let tone=['#548082','#98846e','#52677b','#aa5244','#548494'][k%5],iron='#47494a'
+ ring(x-.503,.428,z,.321);ring(x+.503,.428,z,.321)
+ for(let u of [-1,1])for(let v of [-1,1])beam([x+u*.496-.199,.428+v*.216,z],[x+u*.496+.199,.428-v*.216,z],.008,'#a3aaa9','metal',5)
+ for(let [i,j] of [[[-.51,.428],[-.17,.921]],[[-.17,.921],[.016,.438]],[[.016,.438],[-.501,.429]],[[.016,.438],[.4,.947]],[[.4,.947],[-.139,.894]],[[.506,.428],[.374,1.126]]])beam([x+i[0],i[1],z],[x+j[0],j[1],z],.027,tone,'metal',6)
+ box(x-.17,.979,z,.243,.074,.14,iron)
+ box(x+.413,1.11,z,.089,.044,.418,iron)
+ if(k%2===0)box(x+.613,.926,z,.31,.211,.29,'#8c938e','metal')
+}
+
+// 局部 z 轴始终沿屋脊，车头朝两侧的挡杆。支柱、车、碰撞和投影随棚架一起转动。
+function shelter(x,z,angle,length,width,finish,number,seed){
+ const r=width/2,end=length/2,blue=finish==='blue',n=Math.ceil(length/4.5)
+ // 3566 里穿过 13 号棚的树和食堂柱前的临路大樟分开建。
+ const hole=number===13?-end+1.12:null
+ const color=blue?'#739dc1':'#e2e8ec',trim=blue?'#9fbfda':'#f6f8f8'
+ at(x,z,angle,()=>{
+  pad(0,0,width,length,.109,'#afafaa','block')
+  mark(0,0,width,length,blue?'#739abe':'#acb8be',3.25,.12)
+  shadow(0,0,width+.94,length+.9,.79,.133)
+  if(hole!==null){
+   tree(0,hole,11.6,'camphor')
+   for(let k=0;k<4;k++)at(0,hole,k*PI/2,()=>{
+    box(0,.21,.82,1.78,.21,.17,'#a69f96','stone')
+    box(0,.345,.82,1.849,.093,.211,'#d4cfc6','stone')
+   })
+   pad(0,hole,1.52,1.52,.176,'#796855','stone')
+   block(0,hole,1.86,1.86,.39)
+  }
+  for(const s of [-1,1]){
+   const e=s*r,y=u=>3.17-.56*u/r
+   const sheet=(a,b,l,h)=>{
+    const p=(u,v)=>[s*u,y(u),v]
+    face([p(a,l),p(a,h),p(b,h),p(b,l)],color)
+    for(let j=0;j<Math.ceil(r/.24);j++){
+     const u=(j+.25)*r/Math.ceil(r/.24)
+     if(u>=a&&u<b)box(s*u,y(u)+.012,(l+h)/2,.044,.041,h-l,trim,'metal')
+    }
+   }
+   if(hole===null)sheet(0,r,-end,end)
+   else{
+    sheet(0,r,-end,hole-.79)
+    sheet(.79,r,hole-.79,hole+.79)
+    sheet(0,r,hole+.79,end)
+   }
+   box(e,2.604,0,.088,.142,length+.05,'#a9b6bc','metal')
+   for(let i=0;i<=n;i++){
+    const v=(length-.36)*(i/n-.5)
+    beam([0,3.13,v],[e,2.565,v],.052,iron,'metal',6)
+    beam([0,2.543,v],[e,2.543,v],.043,iron,'metal',6)
+    beam([e*.56,2.543,v],[e*.11,3.08,v],.032,iron,'metal',5)
+    wall(e-s*.121,v,.088,.091,2.61,iron,'metal')
+   }
+   if(width<4&&s<0)continue
+   const rail=e-s*.215,centre=e-s*1.031
+   for(const h of [.33,.601])box(rail,h,0,.052,.052,length-.36,iron,'metal')
+   block(rail,0,.055,length-.36,.64)
+   for(let i=0;i<n;i++){
+    const v=(length-.36)*((i+.5)/n-.5)
+    if((seed+3*i+s+7)%6===0||hole!==null&&Math.abs(v-hole)<2.35)continue
+    const count=(length-.36)/n>3.53?4:3
+    // repeat 只平移，键中保留屋脊方位、左右侧和车数，防止跨棚共用错误朝向。
+    repeat('棚内单车/'+angle+'/'+s+'/'+count,centre,.013,v,()=>{
+     for(let j=0;j<count;j++)at(0,(j-(count-1)/2)*.786,(s<0?PI:0)+.083*(j%3-1),()=>bicycle(0,0,j+(s+1)))
+    })
+    const span=(count-1)*.786+.51
+    block(centre,v,1.704,span,1.155)
+    shadow(centre,v,2.02,span+.32,.59,.137)
+   }
+  }
+  if(number){
+   ell(0,2.831,-end-.018,.249,.311,.043,'#34478a')
+   sign(String(number),0,2.835,-end-.071,.351,.318,'#f6f6ee','',PI,'sans')
+  }
+ })
+}
+export function cycleYard(){
+ W.part='萤竹楼、梅国楼北 · 自行车场'
+ pad(57,-37.03,114,33.04,.096,'#b8b9b6','block')
+ mark(57,-37.03,114,33.04,'#cdcdc9',1.2)
+ for(const [i,[x,n,s,w=4.9,number]] of yardRoofs.entries()){
+  shelter(x,(n+s)/2,0,s-n,w,'silver',number,i)
+ }
+ // 从南门出来面向教学楼，大樟在右手第一根雨篷柱与门洞之间，紧贴食堂一侧的路缘。
+ at(17.74,-59.68,0,()=>{
+  tree(0,0,19.4,'camphor')
+  for(let k=0;k<4;k++)at(0,0,k*PI/2,()=>box(0,.207,.884,1.91,.193,.142,'#bdb5a6','stone'))
+  pad(0,0,1.69,1.69,.152,'#77634a','stone')
+  block(0,0,1.88,1.88,.31)
+ })
+ // 两段屋面之间的缺口有树荫，将树池留在柱外。教学楼后门一侧留通路。
+ for(const [x,z,h] of [[50.6,-50,10],[74.42,-48,10],[116,-37.1,13]]){
+  tree(x,z,h,'camphor')
+  for(let k=0;k<4;k++)at(x,z,k*PI/2,()=>box(0,.222,.815,1.807,.276,.18,'#c5c2b9','stone'))
+  pad(x,z,1.462,1.462,.131,'#807663','stone')
+  block(x,z,1.81,1.81,.36)
+ }
+}
+export function sideShelters(){
+ W.part='自行车棚'
+ // 实验楼南面两条长脊和南侧短棚。沿南墙、河岸的棚随边界转角。
+ for(const [i,[x,z,a,length,width,finish]] of [
+  [-107.6,60.7,.04,34.3,5.46,'blue'],[-106,67.1,.04,32.9,5.46,'blue'],
+  [-101.8,75.15,.04,29.3,4.93,'silver'],
+  [-15.9,80.28,.143,27.4,4.83,'blue'],[13.1,76.1,.143,30.2,4.83,'blue'],
+  [38.3,72.46,.143,18.6,4.83,'blue'],
+  [159.5,-36.7,-.174,54.6,4.88,'silver'],[161.3,-41.04,-.165,55.5,2.95,'blue']
+ ].entries())shelter(x,z,PI/2+a,length,width,finish,null,i)
+ zone('bikes',-109,64,34,13,3.23)
+}

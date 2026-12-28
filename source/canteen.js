@@ -1,14 +1,16 @@
-import {W,at,box,cyl,beam,ell,sign,wall,block,shadow,pad,mark,zone,floorplan,random as R} from './world.js'
+import {W,at,box,cyl,ell,sign,wall,block,shadow,pad,zone,floorplan} from './world.js'
 import {PI,TAU} from './data.js'
-import {oldHalls} from './dimensions.js'
-import {glass,windowRow,paneDoor,pitched} from './architecture.js'
-import {repeat,lampRow} from './interior.js'
-const ivory='#faf8f3',green='#96bf48',light='#c8d986',dark='#41474b',iron='#7e8384',timber='#c9a889'
-function table(x,z){
+import {oldHalls,diningWestBay,diningWestZ} from './dimensions.js'
+import {glass,windowRow} from './architecture.js'
+import {repeat} from './interior.js'
+const ivory='#faf8f3',green='#a9c752',light='#c8d986',dark='#41474b',iron='#7e8384',timber='#c9a889'
+function table(x,z,crosswise=false){
  let w=2.6,h=.796
- repeat('食堂餐桌',x,.153,z,()=>{
-  box(0,h,.019,w,.058,.716,'#d0d3cc','metal')
+ repeat(crosswise?'食堂餐桌横列':'食堂餐桌',x,.153,z,()=>{
+  box(0,h,.019,w,.058,.716,'#bdb9a5','metal')
   box(0,h-.055,.019,w-.145,.092,.619,iron,'metal')
+  box(0,h+.032,0,.236,.008,.11,'#b74031')
+  for(let j=-1;j<=1;j++)box(j*.057,h+.037,0,.035,.005,.052,'#fcdfbf')
   for(let m of [-1,1]){
    box(m*1.082,.392,0,.108,.755,.132,dark,'metal')
    box(m*1.082,.074,0,.083,.073,1.465,iron,'metal')
@@ -22,10 +24,9 @@ function table(x,z){
    }
   }
  })
- block(x,z,2.591,1.706,.748)
+ block(x,z,2.591,1.706,.98)
 }
 function stall(x,z,width,n){
- let col='#dddcd2'
  wall(x,z,width,.368,1.272,timber,'cream')
  box(x,1.252,z+.148,width,.103,.605,'#dee1d9','metal')
  box(x,3.567,z,width,1.589,.362,timber,'cream')
@@ -51,7 +52,63 @@ function stall(x,z,width,n){
 function fan(x,z){
  cyl(x,3.777,z,.025,.807,'#dadcd8','metal',.025,6)
  cyl(x,3.388,z,.11,.139,'#b7b6af','metal',.146,10)
- for(let k=0;k<3;k++)at(x,z,k*TAU/3+.492,()=>box(.368,3.423,0,.64,.026,.121,'#d6d9d2'))
+ for(let k=0;k<3;k++)at(x,z,k*TAU/3+.492,()=>box(.412,3.423,0,.675,.026,.121,'#d6d9d2','blade'))
+}
+// 面向东侧档口，局部横轴由北向南。以实拍中关东水煮和石磨肠粉之间的卷帘门为原点。
+function eastCounters(){
+ const z=0,frame='#e1e1d8'
+ const counters=[
+  [-10.555,-7.785,'口口鲜','#9b2d26','#ffe59a',['蒸饺　粽子','水饺　芋包子','馄饨　麻圆','年糕　卤鸡蛋']],
+  [-7.785,-4.415,'正宗兰州拉面','#283456','#fff0b8',['拉面　热干面','凉面　杂酱面','刀削面　酸辣粉','番茄鸡蛋面　麻辣面']],
+  [-4.415,-1.055,'关东水煮','#ebc458','#8c271e',['燕饺　海带　干蒸','虾球　淡水丸　蟹排','生菜　龙凤片　鱿鱼花','豆干　金针菇　牛肉丸']],
+  [1.055,4.855,'石磨肠粉','#ffdc6d','#39354c',['鸡蛋肠　白粥','肉沫肠　八宝粥','火腿肠　绿豆粥','肉沫加蛋　皮蛋瘦肉粥']],
+  [4.855,8.565,'老台門','#f0c053','#9d3326',['鲜肉小笼包　豆沙包','粉丝包　香辣土豆包','木耳包　奶黄包','鲜肉包　红糖馒头']]
+ ]
+ for(const [a,b] of [[-15.49,-10.555],[8.565,14.756]])wall((a+b)/2,z,b-a,.33,4.36,ivory)
+ for(const [left,right,title,bg,ink,items] of counters){
+  const x=(left+right)/2,w=right-left
+  wall(x,z,w,.35,1.04,ivory,'cream')
+  box(x,1.062,z+.103,w,.077,.475,'#757570','metal')
+  box(x,1.694,z-.117,w,1.226,.097,'#acaea4','metal')
+  box(x,1.65,z-.036,w,.069,.135,'#85867e','metal')
+  box(x,1.289,z-.043,w*.73,.32,.123,'#909188','metal')
+  box(x,1.439,z-.021,w*.769,.048,.123,'#dcdbcf','metal')
+  for(let j=-1;j<=1;j++)box(x+j*w*.21,1.848,z-.049,.094,.34,.089,'#dedfd5','metal')
+  for(let j=0;j<=4;j++)box(left+w*j/4,1.7,z+.086,.053,1.22,.074,frame,'metal')
+  box(x,1.68,z+.097,w,.046,.084,frame,'metal')
+  box(x,3.321,z,w,2.068,.32,timber,'wood')
+  box(x,2.867,z+.18,w,1.183,.047,bg)
+  const red=title==='口口鲜',buns=title==='老台門'
+  if(red)sign(title,left+.228,2.867,z+.216,.312,1.038,ink,'',0,'kai',true)
+  else if(buns){
+   sign('土家酱香饼',left+.303,2.867,z+.216,.576,1.152,ink,'#ffde80',0,'sans',true)
+   sign('现磨豆浆',right-.284,2.867,z+.216,.533,1.152,ink,'#ffde80',0,'sans',true)
+   sign(title,x,3.238,z+.216,1.13,.336,'#ffedbe','#9e3424',0,'kai')
+  }else{
+   sign(title,x,3.238,z+.216,w*.855,title==='石磨肠粉'?.417:.366,ink,'',0,title==='关东水煮'?'kai':'sans')
+  }
+  const itemInk=red||title==='正宗兰州拉面'?ink:'#43362d'
+  for(let i=0;i<items.length;i++)
+   sign(items[i],red?x+.208:x,(red?3.26:2.945)-i*(red?.238:.163),z+.216,w*.551,red?.199:.157,itemInk,'',0,'sans')
+  for(const j of [-1,1]){
+   if(red&&j<0)continue
+   const u=x+j*w*(buns?.279:.386),y=buns?3.238:2.641
+   ell(u,y,z+.22,.255,.175,.02,'#f7ede1')
+   ell(u,y,z+.243,.222,.142,.013,j<0?'#ad5c30':'#daa15a')
+   for(let k=-1;k<=1;k++)ell(u+k*.105,y+.045*k,z+.259,.061,.038,.009,k?'#eebb6a':'#6d8845')
+  }
+ }
+ // 卷帘门嵌入外墙，只保留门框的厚度。
+ const back=z-.094,open=3.13
+ box(0,open+.218,back,2.04,.436,.108,'#818983','metal')
+ for(let j=0;j<5;j++)box(0,open+.045+j*.086,back+.063,2.04,.015,.022,'#555f59','metal')
+ box(0,open,back,2.073,.077,.169,'#45514e','metal')
+ for(const s of [-1,1]){
+  wall(1.05*s,z,.083,.364,4.35,ivory)
+  box(1.01*s,1.904,back+.06,.072,3.515,.173,iron,'metal')
+ }
+ box(0,3.68,back+.111,2.123,.254,.343,'#4b6644')
+ box(0,4.061,back,2.11,.512,.33,ivory)
 }
 export function canteen(){
  const {width:w,depth:d,x:cx,z:cz,H,floors:n}=oldHalls.dining
@@ -60,47 +117,50 @@ export function canteen(){
  floorplan(w,d,cx,cz,'#b4a48d')
  pad(cx,cz,w,d,.153,'#a49e91','floor')
  shadow(cx,cz,w+2,d+2,.48,.119)
- at(cx-18,cz+78.5,0,groundHall)
+ at(cx-18,cz+78.5,0,()=>groundHall(diningWestZ-(cz+78.5)))
  at(cx,cz,0,()=>upperHall(w,d,H,n))
 }
-function groundHall(){
- // 西侧备餐区和北侧档口，给两列餐桌之间留一条纵向过道。
- wall(-.28,-78.5,4.44,34,4.51,ivory)
- wall(18,-93.81,41,3.38,4.48,ivory)
- at(2.083,-77.524,PI/2,()=>stall(0,0,27.184,9))
- stall(14.106,-91.987,23.946,8)
+function groundHall(westZ){
+ // 2023 年校庆图集从西向东拍到北侧连续的售饭窗和宽过道。
+ wall(18,-93.72,45,3.56,4.48,ivory)
+ stall(13.05,-91.71,27.1,9)
+ for(const [x,w] of [[-2.5,4],[33.55,13.9]])wall(x,-91.71,w,.39,4.405,ivory)
  for(let i=0;i<4;i++){
-  let x=5.79+i*5.29
-  box(x,3.007,-91.725,4.679,1.223,.159,i%2?'#596167':'#aa3732')
-  for(let j=0;j<3;j++)for(let k=0;k<4;k++)box(x+(k-1.5)*1.067,3.14-j*.234,-91.621,.683,.058,.019,'#eadcc1')
+  const u=28.34+i*2.31
+  box(u,2.36,-91.481,2.052,1.343,.077,i%2?'#b2d3bf':'#ebddaf')
+  for(let k=0;k<4;k++)box(u,2.531-k*.152,-91.433,1.363,.027,.017,'#63716e')
+  box(u,2.799,-91.433,1.452,.086,.019,'#ae4934')
  }
- wall(32.196,-91.897,12.535,.27,4.459,ivory)
- for(let i=0;i<6;i++){
-  let u=27.122+i*1.99
-  box(u,2.487,-91.689,1.713,1.531,.089,i%2?'#a0ccab':'#efda9e')
-  for(let k=0;k<4;k++)box(u,2.746-k*.156,-91.638,1.094,.033,.017,'#707062')
-  box(u,2.992,-91.635,1.087,.088,.019,'#ae4934')
- }
- for(let side of [-1,1]){
-  at(side<0?-2.525:38.392,-78.486,side*PI/2,()=>{
-   for(let i=0;i<8;i++){
-    let x=(i-3.5)*4.189
-    if(side>0){
-     wall(x,0,4.189,.263,1.066,ivory)
-     box(x,3.893,0,4.189,1.147,.266,ivory,'cream')
-     for(let j=-3;j<=3;j++)box(x+j*.65,2.218,0,.056,2.391,.073,iron)
-     for(let j of [1.087,2.793,3.392])box(x,j,0,4.213,.062,.091,iron)
-     wall(x+2.009,0,.252,.389,4.409,ivory)
-    }else glass(x,2.14,0,3.563,2.195)
-   }
-  })
- }
- // 首层正面有三个通往餐厅的入口，玻璃窗之间保留灰白基座。
+ // 东侧卷帘门和档口同处外墙面，门外直接接院子。
+ at(40.32,-76.4,-PI/2,eastCounters)
+ // 西门对着宿舍院，门扇、雨篷、平台与门洞一起定位。局部横轴朝北。
+ at(-4.32,westZ,PI/2,()=>{
+  for(const s of [-1,1]){
+   wall(s*2.32,0,.502,.52,4.41,ivory)
+   box(s*2.014,1.754,0,.115,3.232,.343,iron,'metal')
+   box(s*1.951,1.536,.826,.105,2.758,1.615,'#658782','glass')
+   block(s*1.951,.826,.105,1.615,2.925)
+  }
+  box(0,3.83,0,4.34,1.113,.384,ivory)
+  box(0,3.078,0,4.01,.443,.217,'#52766f','glass')
+  box(0,3.534,-.975,6.407,.241,2.158,'#d2cec2','stone')
+  pad(0,-1.277,5.772,2.718,.142,'#bdb6a9','stone')
+  wall(4.12+diningWestBay,0,3.13,.341,4.406,ivory)
+  for(const bay of [1,-1,-2,-3,-4]){
+   const side=Math.sign(bay),x=side*(2.571+(Math.abs(bay)-.5)*diningWestBay)
+   wall(x,0,diningWestBay,.338,1.066,ivory)
+   wall(x+side*2.118,0,.19,.383,4.41,ivory)
+   box(x,3.873,0,diningWestBay,1.153,.344,ivory)
+   for(let k=-3;k<=3;k++)box(x+.616*k,2.18,0,.054,2.279,.089,dark,'metal')
+   for(const y of [1.07,2.72,3.287])box(x,y,0,diningWestBay,.064,.092,dark,'metal')
+  }
+ })
+ // 南面只有雨篷下的正门，其余开间均为格窗。
  for(let i=0;i<9;i++){
   let x=18+(i-4)*4.534,z=-61.644
   wall(x-2.193,z,.222,.319,4.406,ivory)
   box(x,3.85,z,4.54,1.231,.318,ivory)
-  if([1,4,7].includes(i)){
+  if(i===4){
     for(let k of [-1,1]){
       wall(x+k*1.853,z,.847,.283,3.38,ivory)
       box(x+k*1.432,1.702,z,.109,3.285,.338,iron)
@@ -110,35 +170,55 @@ function groundHall(){
     box(x,3.012,z,2.741,.381,.16,'#507470','glass')
    }else{
     wall(x,z,4.531,.26,1.063,ivory)
-    for(let j=-3;j<=3;j++)box(x+.63*j,2.111,z,.067,2.29,.077,iron)
-    for(let j of [1.084,2.686,3.238])box(x,j,z,4.532,.083,.106,iron)
+    for(let j=-3;j<=3;j++)box(x+.63*j,2.111,z,.068,2.29,.098,'#252b2d')
+    for(let j of [1.084,2.686,3.238])box(x,j,z,4.532,.083,.106,'#252b2d')
    }
  }
  for(let i=0;i<4;i++){
   let z=-65.262-i*7.237
-  for(let x of [12.46,22.44,32.432]){
+  for(let x of [12.46,25.5]){
    wall(x,z,.636,.665,4.401,green,'flat')
    box(x,.862,z,.695,1.439,.707,'#e4ccaa','cream')
    box(x,1.599,z,.709,.099,.732,'#ebe1c5')
    box(x,3.96,z,.844,.486,.815,light)
+   box(x,1.273,z+.36,.343,.452,.021,'#f2e8d2')
+   box(x,1.093,z+.376,.319,.062,.017,'#a42e27')
+   for(let j=0;j<3;j++)box(x,1.39-j*.062,z+.376,.231,.022,.013,iron)
   }
-  box(20.312,4.134,z,36.075,.539,.574,ivory)
-  box(20.312,3.853,z,36.075,.05,.511,green)
-  for(let x of [6.33,17.182,27.292,35.58])fan(x,z)
+  box(18,4.134,z,44.85,.539,.574,ivory)
+  box(18,3.853,z,44.85,.05,.511,green)
+  for(let x of [6.33,17.182,28.933,35.58])fan(x,z-.861)
  }
- for(let x of [7.405,12.46,17.456,22.44,27.47,32.432,37.449]){
+ for(let x of [7.405,12.46,17.456,21.44,25.5,31.42,38.4]){
    box(x,4.158,-76.719,.466,.47,30.589,ivory)
    box(x,3.899,-76.719,.432,.052,30.599,green)
-   for(let i=0;i<4;i++)lampRow(x,4.136,-68.776-i*7.22)
+   for(let i=0;i<4;i++){
+    const z=-68.776-i*7.22
+    cyl(x,3.597,z,.012,.631,ivory,'metal',.012,6)
+    cyl(x,3.273,z,.074,.089,'#deded5','metal',.037,10)
+    cyl(x,3.219,z,.067,.022,'#fff7d5','light',.067,10)
+   }
  }
- for(let i=0;i<4;i++)for(let k=-1;k<=1;k++){
-  let z=-68.873-i*7.237+k*2.235
-  if(z<-89.23)continue
-  for(let x of [8.53,11.18,14.728,17.378,20.578,24.537,27.207,30.016,34.49])table(x,z)
- }
- for(let x of [6.172,15.944,26.205,35.418])box(x,.167,-76.714,.084,.018,25.263,'#d7bb42')
- box(18,4.407,-78.5,41.283,.285,34.158,ivory,'cream')
- box(18,4.321,-60.24,20.73,.385,2.818,'#d7ccbf','stone')
+ // 以地面坐标排桌。北侧按 2023 年图集横排，东窗附近按 3564、3565 顺排。
+ // 南门中轴和东西向通道连续，近东墙留作排队，近西门的一段做集散区。
+ at(-6.5,-5.9,0,()=>{
+  for(const x of [10.1,12.74,15.23,17.51,21.02,26.89,30.17,33.88]){
+   for(const z of [-77.54,-74.67])at(x,z,PI/2,()=>table(0,0,true))
+  }
+  for(const x of [9.32,12.48,15.64,20.96,26.45,30.3,34.13,37.34,40.55]){
+   for(const z of [-59.91,-62.58,-65.24,-67.9]){
+    if(x===9.32&&z===-59.91)continue
+    table(x,z)
+   }
+  }
+  for(const x of [37.34,40.55])for(const z of [-75.24,-77.91])table(x,z)
+  for(const x of [22.68,26.16,42.7])box(x,.167,-68.26,.068,.018,20.76,'#d5b949')
+  for(const x of [11.33,18.91,32])box(x,.167,-76.13,.072,.018,5.493,'#d5b949')
+ })
+ box(18,4.407,-78.5,45.02,.285,34.158,ivory)
+ // 雨篷西侧给路缘的老樟树干留出凹口。
+ for(const [l,r,depth] of [[7.635,10.34,2.818],[10.34,12.18,1.57],[12.18,28.365,2.818]])
+   box((l+r)/2,4.321,-61.649+depth/2,r-l,.385,depth,'#d7ccbf','stone')
  box(18,4.556,-58.91,13.332,1.065,.328,ivory)
  sign('食　堂',18,4.595,-58.72,3.995,.873,'#933931')
  for(let x of [8.056,27.944])wall(x,-59.293,.451,.467,4.308,ivory)
@@ -149,16 +229,12 @@ function upperHall(w,d,H,n){
  const cream='#eee9da',pearl='#f9f5e5',metal='#798987'
  W.part='食堂 · 上部楼层'
  for(let s of [-1,1]){
-  wall(s*(x-1.02),-1.55,2.12,d-3.18,y0,cream)
   for(let a of [-1,1])wall(s*(x-1),z-1.61+a*1.38,1.95,.245,y0,cream)
   glass(s*(x+.028),2.35,z-1.83,1.735,1.938,s*PI/2)
   box(s*(x-.495),h*.5,z-3.55,.978,h,.643,cream,'cream')
   box(s*(x-3.24),h*.5,z+.31,1.39,h+.035,1.25,pearl,'cream')
   box(s*(x-5.185),(h-3.22)/2,z+.168,1.473,h-3.22,.843,cream,'cream')
   box(s*(x-4.158),h*.5,z+.012,.272,h-.221,.334,'#706f66')
-  for(let i=0;i<6;i++){
-   glass(s*(x+.02),2.19,-14.079+4.361*i,3.387,2.241,s*PI/2)
-  }
  }
  box(0,h-.246,z+.314,w-5.345,1.249,1.264,pearl,'cream')
  box(0,h-3.512,z+.213,w-9.34,1.01,1.041,pearl,'cream')

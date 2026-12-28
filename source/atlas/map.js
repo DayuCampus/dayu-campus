@@ -50,6 +50,10 @@ export function survey({world,data,reference},canvas,choose){
    note('章　水',61,-144)
    if(!all||mode!=='whole'){
     note('篮球场',-118,-65)
+    note('灰砖堡',reference.brickHouse.x,reference.brickHouse.z,11)
+    note('乒乓球区',-119,-157,11)
+    note('看台舞台',-118,-191,11)
+    note('老城墙',-39,-128,11)
     note('南门',-42,74)
     note('东门',176,-10)
    }
@@ -59,8 +63,9 @@ export function survey({world,data,reference},canvas,choose){
    note('升旗台',ft.x,ft.z+3,11)
    note('金球',140,-11,11)
    note('古樟',-40,-34,11)
+   note('大樟树',-73.32,-54.95,11)
    note('小亭',reference.pavilion.x,reference.pavilion.z+3.7,11)
-   note('主　干　道',-105,0,11)
+   note('怀朴大道',-105,0,11)
   }
   hits=[]
   const m=measure(...sel),x=X(m.from[0]),z=Z(m.from[1]),u=X(m.to[0]),v=Z(m.to[1])

@@ -102,7 +102,7 @@ for(let id of ['old','new']){
       const path=stairFlight(b,s,f)
       check(path,'梯间 '+(f+1))
       for(const offset of [-.34,.34]){
-       const [p,q]=path.slice(3,5)
+       const [p,q]=s.entry&&f===0?path.slice(6,8):path.slice(3,5)
        check([p,q].map(([x,z,y])=>[x,z+offset,y]),'转弯平台 '+(f+1))
       }
     }

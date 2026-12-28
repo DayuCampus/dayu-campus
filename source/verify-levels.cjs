@@ -63,7 +63,7 @@ for(let id of ['old','new']){
      let r=stairFlight(b,s,f)
      check(w,r,b.id+' '+f+' 上楼')
      check(w,r.slice().reverse(),b.id+' '+f+' 下楼')
-     for(let j of [1,2,3,4,5,6]){
+     for(let j=1;j<r.length-1;j++){
       let p=r[j],q=r[j+1],m=p.map((a,i)=>(a+q[i])*.5)
       for(let t of [r[0],r.at(-1)])check(w,route3(w,m,t),b.id+' '+f+' 梯间续走 '+j)
      }

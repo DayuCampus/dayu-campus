@@ -20,8 +20,8 @@ function landing(){
 function at(k){return Object.prototype.hasOwnProperty.call(labels,k)}
 function dataOf(v){
  const scheme=['touch','mouse','auto'].includes(v?.scheme)?v.scheme:'auto'
- const sensitivity=+v?.sensitivity
- return {scheme,viewMode:['still','classic'].includes(v?.viewMode)?v.viewMode:'stable',dragOnly:v?.dragOnly===true,sensitivity:sensitivity>=35&&sensitivity<=180?sensitivity:100}
+ const sensitivity=+v?.sensitivity,moveSpeed=+v?.moveSpeed
+ return {scheme,moveSpeed:moveSpeed>=1&&moveSpeed<=2?moveSpeed:1.3,viewMode:['still','classic'].includes(v?.viewMode)?v.viewMode:'stable',dragOnly:v?.dragOnly===true,sensitivity:sensitivity>=35&&sensitivity<=180?sensitivity:100}
 }
 function attributes(r){
  let controls
