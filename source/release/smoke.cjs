@@ -23,7 +23,7 @@ const uri=site+'?still=1&v='+id.revision+'#old/view/archway'
     const raw='https://raw.githubusercontent.com/'+config.owner+'/'+config.repo+'/'+config.branch+'/docs/'
     if(!href.startsWith(site)&&!href.startsWith(raw))return r.abort()
     const file=u.pathname.split('/').pop()||'index.html'
-    if(!/^(?:channel\.json|(?:scene|guide|role|atlas|index)\.html|sw\.js)$/.test(file))return r.abort()
+    if(!/^(?:channel\.json|community\.json|(?:scene|guide|role|atlas|index)\.html|sw\.js)$/.test(file))return r.abort()
     return r.fulfill({path:path.join(folder,file),headers:{'Access-Control-Allow-Origin':'*','Cache-Control':'no-store'}})
   })
   const p=await c.newPage(),errors=[]
@@ -37,6 +37,8 @@ const uri=site+'?still=1&v='+id.revision+'#old/view/archway'
    await p.screenshot({path:path.join(tmp,'release'+(live?'-live':'')+'-'+name+'.jpg'),quality:92})
   }
   await q('#issue[open]').waitFor()
+  await p.locator('#firstDesk').waitFor({state:'detached'})
+  await p.locator('#bar').waitFor({state:'hidden'})
   await capture('first')
   assert.equal(await p.locator('#join').getAttribute('href'),site+'join.html')
   for(const title of ['#studioTop','#brand','#loading']){
@@ -45,6 +47,7 @@ const uri=site+'?still=1&v='+id.revision+'#old/view/archway'
    assert(await el.evaluate(e=>getComputedStyle(e).backgroundImage.includes('data:image/png;base64,')))
   }
   assert.equal(await q('#motion').inputValue(),'still')
+  await require('../people/sign.cjs')(frame('scene'),'校友测试',2019)
   await q('#idNext').click()
   await q('[name=nickname]').fill('校友测试')
   await q('[name=entry]').fill('2019')
@@ -58,9 +61,28 @@ const uri=site+'?still=1&v='+id.revision+'#old/view/archway'
    const link=new URL(await q(button).getAttribute('href'))
    assert.equal(link.origin+link.pathname,site+'join.html')
    assert.equal(link.hash,anchor)
-   assert.equal(link.searchParams.get('site'),'old')
+   if(anchor==='#board')assert.equal(link.search,'')
+   else assert.equal(link.searchParams.get('site'),'old')
   }
   await q('#closeHelp').click()
+  // 验证自动更新版内嵌漫游能在本地密封、只读公开信箱。禁止自动投递测试信。
+  await q('#campusBoard').click()
+  await q('#noteBody').fill('校园的玉兰又开了。')
+  await q('#noteAgree').click()
+  await q('#letterSeal').click()
+  await q('#sendLetter').waitFor()
+  const to=new URL(await q('#sendLetter').getAttribute('href'))
+  assert.equal(to.origin+to.pathname,'https://github.com/JelsonWang/dayu-campus/issues/new')
+  assert(!to.searchParams.get('body').includes('玉兰'))
+  const response=p.waitForResponse(r=>r.url().startsWith(site+'community.json'))
+  await q('#allLetters').click()
+  const res=await response
+  assert(res.ok(),'公开寄语读取失败')
+  await q('#letterIndex > *').first().waitFor()
+  assert(!/联网|没能取到/.test(await q('#letterIndex').innerText()))
+  assert.equal(await q('#letterIndex button').count(),Math.min(12,(await res.json()).entries.filter(v=>v.type==='note').length))
+  await capture('mail')
+  await q('#closeDesk').click()
   await open('atlas')
   const a=s=>frame('atlas').locator(s)
   await a('.toMap').click()
@@ -97,15 +119,16 @@ const uri=site+'?still=1&v='+id.revision+'#old/view/archway'
    await c.route(site+'**',r=>r.request().isNavigationRequest()?r.fulfill({path:path.join(folder,'index.html')}):r.abort())
   }
   await p.reload({waitUntil:'domcontentloaded'})
+  await q('#continueMail').click()
   await q('#idBtn').waitFor()
   assert(await q('#issue').isHidden())
   await open('guide')
   await g('#cards article').first().waitFor()
-  assert.equal(await g('#cards article').count(),126)
+  assert.equal(await g('#cards article').count(),143)
   await open('atlas');await a('#edge').waitFor()
   await capture('atlas')
   await open('scene');await capture('offline')
   assert.deepEqual(errors,[])
-  console.log(live?'Pages + Service Worker':'Staged build',id.version,id.revision,'OK profile, still mode, measured buildings, guide, night preset, roles, update status, offline cached guide')
+  console.log(live?'Pages + Service Worker':'Staged build',id.version,id.revision,'OK envelope, shared letters, profile, still mode, measured buildings, guide, night preset, roles, update status, offline cached guide')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

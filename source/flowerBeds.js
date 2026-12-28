@@ -1,5 +1,5 @@
 import {W,at,box,cyl,ell,beam,shadow,pad,block,pos,loc,item,zone,mark} from './world.js'
-import {ground,PI,TAU,rng} from './data.js'
+import {ground,PI,TAU,rng,mix} from './data.js'
 
 const greens=['#385b32','#416333','#43713b','#385834','#285836','#49753b']
 const reds=['#e7323c','#f95144','#ffa39a','#df2836','#ffe1bf','#ee3d39','#ff897f']
@@ -29,14 +29,23 @@ export function magnolia(x,z){
    const joint=[r*dx*.459,y+1.206,r*dz*.569],outer=[r*dx*.84,h-.6,r*dz*.87]
    beam(base,joint,.149-i*.0034,bark,'bark',7,.092-i*.0021)
    beam(joint,outer,.106-i*.002,bark,'bark',7,.039)
-   ell(outer[0],h-.588,outer[2],1.44,1.565,1.14,greens[i%6],'canopy','crown1',a)
-   item('leaves','leaves','#629243',loc(...outer),[1.65,1.63,1.63],a)
-   for(let t=0;t<9;t++){
-    const b=a+t*2.35,tx=outer[0]+.36*dx+1.417*Math.sin(b),tz=outer[2]+.384*dz+Math.cos(b)*1.27,ty=h-.86+rand()*2.268
-    const tip=[tx,ty,tz]
-    beam(outer,tip,.032,bark,'bark',4,.012)
-    leaf(...tip,b,.305,'#518044')
-    flower('magnolia',...tip,.134+rand()*.079,t%3?'#fff6e3':'#ffdfdb',rand()*.52,b-.25)
+   // 白玉兰先花后叶。分叉处发短枝，每根短枝顶端托一盏花，不用常绿树冠填满空隙。
+   for(let t=0;t<11;t++){
+    const b=a+t*2.398+rand()*.35,scale=(.41+rand()*.92)*(1-.28*(i/25)**3)
+    const fork=[outer[0]+.17*dx+scale*Math.sin(b),h-.84+rand()*1.637,outer[2]+.25*dz+Math.cos(b)*scale*.82]
+    beam(outer,fork,.037,bark,'bark',6,.018)
+    for(let j=0;j<5;j++){
+     const dir=b+j*2.4+rand()*.32,span=j?.27+rand()*.361:.095
+     const tip=[fork[0]+Math.cos(dir)*span,fork[1]+(j?.155+rand()*.474:.725),fork[2]+Math.sin(dir)*span]
+     const joint=[mix(fork[0],tip[0],.82),mix(fork[1],tip[1],.6),mix(fork[2],tip[2],.82)]
+     beam(fork,joint,.021,bark,'bark',5,.012)
+     beam(joint,tip,.013,'#857561','bark',5,.008)
+     if(j===1&&rand()<.52)leaf(...joint,dir,.19,'#829c4f')
+     const bloom=rand()
+     const r=bloom<.12?.078+rand()*.056:.132+rand()*.087
+     const tint=['#fffdf4','#fff6eb','#fffefb','#ffefef','#fffcf7'][Math.floor(rand()*5)]
+     flower('magnolia',...tip,r,tint,.03+rand()*.485,dir)
+    }
    }
   }
   zone('magnolia',0,0,6.7,6.7,18.97)

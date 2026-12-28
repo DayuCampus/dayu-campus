@@ -16,7 +16,16 @@ async function main(){
   await page.addInitScript(()=>{
    // 从最后一级处理器测量输出。测试浏览器的扬声器支路保持静音。
    const connect=AudioNode.prototype.connect
-   window.result={lines:[],peak:0,peakBoom:0,contexts:0,first:null}
+   window.result={lines:[],peak:0,peakBoom:0,contexts:0,first:null,samples:{},firstBuffer:null}
+   // 记录实际送入 Web Audio 的每个音源。第一发从 11.13 秒升空，飞行 1.35 秒，回声距离再延迟 0.29 秒。
+   const start=AudioBufferSourceNode.prototype.start
+   AudioBufferSourceNode.prototype.start=function(...args){
+    const duration=Math.round(this.buffer.duration*1000)
+    result.samples[duration]=(result.samples[duration]||0)+1
+    if(!result.firstBuffer)result.firstBuffer=[duration,performance.now()-result.epoch]
+    return start.apply(this,args)
+   }
+   window.addEventListener('keydown',e=>{if(e.code==='KeyK'&&!result.epoch)result.epoch=performance.now()},true)
    AudioNode.prototype.connect=function(dest,...args){
     const c=this.context
     if(dest!==c.destination)return connect.call(this,dest,...args)
@@ -78,6 +87,11 @@ async function main(){
   assert.deepEqual(events.lines,dialogue)
   assert.equal(events.contexts,1)
   assert.equal(events.first,dialogue[8])
+  assert.deepEqual(Object.keys(events.samples).sort(),['210','2850'])
+  assert.equal(events.samples[2850],26*3,'26 次炸响各有两次回声')
+  assert.equal(events.firstBuffer[0],2850)
+  assert(events.firstBuffer[1]>=12730,'升空阶段不播放任何声音')
+  console.log('PASS 首个音源',events.firstBuffer,'ms，所有音源时长和数量',events.samples)
   assert(events.peakBoom>.035&&events.peak<1,JSON.stringify(events))
   assert.equal(await loc(),start)
   assert.match(await p.textContent('#time'),/晴日/)

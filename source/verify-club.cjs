@@ -23,6 +23,7 @@ async function run(){
   p.on('request',r=>{if(src.startsWith('file:')&&/^https?:/.test(r.url()))issues.push(r.url())})
   await p.goto(src+'#A303',{waitUntil:'domcontentloaded',timeout:60000})
   if(!src.startsWith('file:')){
+   await require('./people/sign.cjs')(p,'同学',2020)
    await tap('#idNext');await at('[name="nickname"]').fill('同学')
    await at('[name="entry"]').fill('2020');await at('[name="group"]').fill('8')
    await tap('#idNext');await tap('#idNext');await tap('#putAway')
@@ -81,6 +82,7 @@ async function run(){
   await tap(at('#peerList .clubRow').filter({hasText:'阿禾'}).locator('button').first())
   await waitText('#chatName','阿禾');await pic('tree')
   await p.reload({waitUntil:'domcontentloaded'})
+  if(!src.startsWith('file:'))await tap(at('#continueMail'))
   await at('#friendsBtn').waitFor();await tick(700)
   await gotoClub()
   assert.equal(await at('#peerList .clubRow').count(),4)

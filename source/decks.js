@@ -1,6 +1,7 @@
 // 教学楼的分间和楼层。数组从西到东，层号由下至上。数字只表示 2024 年春季的考场号。
 // O 办公室，B 备用教室，P 穿堂，R 阅览室，C 未编号教室，X 未标明用途，- 为屋面退台。
 import {homeroom} from './rooms/homerooms.js'
+import {diningPose} from './diningPlan.js'
 import {libraryPose} from './libraryPlan.js'
 import {D} from './data.js'
 import {dimensions,southBlock} from './dimensions.js'
@@ -12,11 +13,11 @@ const rows={
 }
 export const firstRise=(b,s,f)=>s.rear&&f===0?2.39:b.H*.5
 // 丽泽楼穿堂两侧各一副折返梯，在三扇圆窗后共用最后一跑。各段踏步数和尺寸按层高推算。
-// 上层的梯井和踏步保持原位。二楼在梯井前留通道，绕过圆窗下的楼板开口。
+// 首层的梯下与穿堂相通。朝北的凸窗和后门在转台之后，二楼从共用梯段直接进入横廊。
 function liEntry(b){
- const {B,F,H}=b,steps=7,finish=6,unit=H/(steps*2+finish)
- return {start:B+2.65,knee:B+.89,turn:B+.20,back:B-.5,aisle:B+3.335,
-  join:B+3.395,top:B+1.025,exit:B+.505,office:B-.27,half:1.46,
+ const {B,H}=b,steps=7,finish=6,unit=H/(steps*2+finish)
+ return {start:B+2.58,knee:B+.63,turn:B-.09,back:B-.81,aisle:B+3.335,
+  join:B+3.395,top:B+.92,exit:B+.44,office:B-.92,half:2.96,
   steps,finish,rise:steps*unit,merge:2*steps*unit}
 }
 export function corridorZ(b,f,x){
@@ -53,9 +54,10 @@ export function wing(id,name,x,z,width,keys,modern=false){
    o.rear=!modern&&id!=='li'
    o.dir=(id==='mei'||id==='ying'||id==='li'&&o.index===0)?1:-1
    if(b.lobby){
-    // 回梯与穿堂之间另留通道，直通后门。
-    const split=o.x-o.dir*.55,inner=split+o.dir*.65,outer=split-o.dir*.65
-    o.entry={outer,inner,split,width:1.17,partition:o.x+o.dir*.77,pass:o.x+o.dir*1.35}
+    // 两跑之间为扶手。后门和玻璃凸窗在同一片开敞过厅。
+    const split=o.x-o.dir*.47,inner=split+o.dir*.72,outer=split-o.dir*.72
+    const width=1.304
+    o.entry={outer,inner,split,width,extent:.72+width/2,pass:o.x+o.dir*1.35}
    }
    stairs.push(o)
   }
@@ -109,6 +111,7 @@ export const newBlocks=[
 ]
 export const allWings={old:oldBlocks,new:newBlocks}
 export function roomPose(b,f,r){
+ if(b.dining)return diningPose(b,f,r)
  if(b.interior)return libraryPose(b,f,r)
  let through=r.kind==='P',reading=r.kind==='R',x=r.x+(through?0:reading?2.58:r.axis*(r.w/2-1.03)),z=through?b.hall:r.cz
  let suffix=r.unit?r.unit+' 教室':r.label
@@ -116,6 +119,7 @@ export function roomPose(b,f,r){
   x:r.x,z:r.cz,h:b.y(f)+2,vx:x,vz:z,tx:r.boardX,tz:z,fy:b.y(f),pitch:(through?-1:reading?-4:-3)*D,block:b.id,f,slot:r.index}
 }
 export function hallPose(b,f,x=b.x,dir=1){
+ if(b.dining)return diningPose(b,f,null,x)
  let z=corridorZ(b,f,x)
  return {id:'hall_'+b.id+'_'+f,name:b.name+' · '+floorLabel(f)+'走廊',rank:4,x,z,h:b.y(f)+2,fy:b.y(f),vx:x,vz:z,tx:x+dir*10,tz:z,pitch:-4.5*D,block:b.id,f}
 }

@@ -26,7 +26,7 @@ export function landing(w,p){
 }
 
 // 一条通廊向东延伸至梅国楼。人物从可见的教室门跑出来，转向东门屋顶。
-function schoolmates(w,group,sound){
+function schoolmates(w,group){
  const b=w.buildings.find(b=>b.id==='mei')
  const run=[
   [0,-1,13.36,-1.76,-1.01,4],[0,1,13.24,-1.51,-.67,1],
@@ -39,7 +39,6 @@ function schoolmates(w,group,sound){
   group.add(actor.root)
   return {actor,start,dx,dz,x,phase:k*1.44,cheer:k===0||k===2}
  })
- let last=0
  return {
   frame(t){
    for(const {actor,start,dx,dz,x,phase,cheer} of run){
@@ -53,14 +52,12 @@ function schoolmates(w,group,sound){
     const dir=Math.atan2(roof[0]-u,roof[2]-z)
     actor.root.rotation.y=mix(Math.atan2(dx,2.68)*turn,dir,look)
     actor.run(s+phase,(1-smooth((s-.81)/.55)),look,phase+11.7*s-.58*towardRail,cheer)
-    for(const step of [.33,.598,.869,1.135])if(last<start+step&&s>=step&&s-step<.23)sound?.step()
    }
-   last=t
   },
   dispose(){for(const {actor} of run)actor.dispose()}
  }
 }
-function notify(active){
+export function notify(active){
  if(parent!==window&&document.querySelector('meta[name="dayu-host"]')?.content==='launcher')
   parent.postMessage({type:'dy:story',active},'*')
 }
@@ -69,7 +66,7 @@ export function newYear(viewer,w){
  const sound=fireSounds(),group=new T.Group()
  const savedTime=viewer.time,party=!!viewer.festival?.visible
  const veil=$('nightScreen'),subtitle=$('nightLine')
- const school=schoolmates(w,group,sound)
+ const school=schoolmates(w,group)
  viewer.inStory=true
  if(party)viewer.celebrate(false)
  viewer.setTime(2)

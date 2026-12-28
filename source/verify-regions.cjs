@@ -26,10 +26,18 @@ run(async({page,call,shot,ready})=>{
   let room=0
   for(let a of [...b,...b]){
     // 图书馆的专用房间独立建模，三层仅有走廊。用二层 F204 检查室内实体和定位。
-    if(a==='library')await call('jump',a,2,4)
+    if(a==='dining')await call('jump',a,2,1)
+    else if(a==='library')await call('jump',a,2,4)
     else await call('jump',a,3,2)
     let current=await sample(id+'/'+a)
-    if(a==='library'){
+    if(a==='dining'){
+      const place=await page.evaluate(()=>{
+       const {inspectFloor,w,foot}=art.session(),p=inspectFloor(w,foot.x,foot.z,foot.level)
+       return [p?.b.id,p?.f,p?.r?.label]
+      })
+      assert.deepEqual(place,['dining',1,'小卖部'])
+      assert(current.draw>0&&current.loaded>0&&current.loaded<current.total&&current.ground)
+    }else if(a==='library'){
       const place=await page.evaluate(()=>{
        const {inspectFloor,w,foot}=art.session()
        const p=inspectFloor(w,foot.x,foot.z,foot.level)

@@ -12,6 +12,7 @@ async function realCards(browser){
    for(const code of ['C507','C200']){
     await p.goto(pageURL+'?walk=1#old/code/'+code,{timeout:65000})
     if(code==='C507'){
+     await require('./people/sign.cjs')(p,'小雨',2022)
      await p.locator('#styleSet button',{hasText:style}).click()
      await p.click('#idNext')
      await p.fill('[name=nickname]','小雨')
@@ -21,7 +22,7 @@ async function realCards(browser){
      assert((await p.innerText('#readBack')).includes(style))
      await p.click('#idNext')
      await p.click('#putAway')
-    }
+    }else await p.click('#continueMail')
     await p.locator('#idBtn').waitFor()
     await p.locator('#loading[hidden]').waitFor({state:'attached'})
     await p.keyboard.down('w')

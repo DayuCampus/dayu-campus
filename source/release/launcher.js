@@ -6,6 +6,7 @@ const hidden=(id,v)=>$(id).hidden=v
 const on=(id,f)=>$(id).onclick=f
 const embedded=$('embedded')
 const shell='<!doctype html>\n'+document.documentElement.outerHTML.replace(embedded.outerHTML,()=>'<script id="embedded" type="application/json"><!--SIGNED_CONTENT--></script>')
+const uncover=()=>$('firstDesk')?.remove()
 const pkg=client(JSON.parse(embedded.textContent))
 embedded.remove()
 const labels={scene:'双校区漫游',atlas:'老校区楼距图',role:'校园角色卡',guide:'影像对照'}
@@ -28,7 +29,7 @@ function attributes(r){
  try{controls=JSON.parse(localStorage.getItem(controlsKey))}catch{}
  const q=new URLSearchParams(location.search)
  const visit=q.get('walk')==='1'?'walk':q.get('still')==='1'||location.hash==='#still'?'still':''
- return '<meta name="dayu-host" content="launcher"><meta name="dayu-visit" content="'+visit+'"><meta name="campus-route" content="'+routeOf(r)+'"><meta name="dayu-controls" content="'+encodeURIComponent(JSON.stringify(dataOf(controls)))+'">'
+ return '<meta name="dayu-host" content="launcher"><meta name="dayu-can-revise" content="1"><meta name="dayu-letter" content="'+(q.get('mail')==='1'?'1':'0')+'"><meta name="dayu-visit" content="'+visit+'"><meta name="campus-route" content="'+routeOf(r)+'"><meta name="dayu-controls" content="'+encodeURIComponent(JSON.stringify(dataOf(controls)))+'">'
 }
 // 保持漫游页的视角。外部出处由新窗口打开，不会在校牌所在的框内导航。
 function links(){
@@ -62,6 +63,7 @@ function put(k,source,r){
  const bridge='<script>('+links.toString()+')()</script>'
  let html=decoder.decode(source).replace(/<head\b[^>]*>/i,h=>h+meta)
  if(k!=='scene')html=html.replace(/<\/body>/i,()=>bridge+'</body>')
+ if(k==='scene')f.addEventListener('load',uncover,{once:true})
  f.srcdoc=html
  frames[k]=f
  $('pages').appendChild(f)
@@ -83,6 +85,7 @@ function storyMode(active){
 async function openPage(k,r=''){
  if(!ready||!at(k))return
  storyMode(false)
+ if(k!=='scene')uncover()
  view=k
  const seq=++pageToken
  for(const btn of document.querySelectorAll('[data-page]'))btn.setAttribute('aria-pressed',String(btn.dataset.page===k))
@@ -113,7 +116,7 @@ function receive(e){
  if(!k||e.origin!=='null')return
  const data=e.data
  if(k==='scene'&&view==='scene'&&data?.type==='dy:story'){
-  storyMode(data.active===true)
+  storyMode(data.active===true);uncover()
  }else if(k==='scene'&&data?.type==='dy:personal'){
   receivePersonal(e,frames.scene.contentWindow)
  }else if(k==='scene'&&data?.type==='dy:controls'){
@@ -203,6 +206,7 @@ async function boot(){
  for(let btn of document.querySelectorAll('[data-page]'))btn.onclick=()=>openPage(btn.dataset.page)
  try{await pkg.init()}
  catch{
+  uncover()
   wait('此文件未能通过版本核验。请从项目主页重新下载。')
   const a=$('repo').cloneNode(true);a.removeAttribute('id');a.textContent='前往项目主页';$('standby').appendChild(a)
   return

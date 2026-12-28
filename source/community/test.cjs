@@ -17,7 +17,7 @@ const sample=i=>publicEntry({...example,body:i===1?'<strong>样例文本</strong
 const board={schema:'dayu.board.1',entries:Array.from({length:11},(_,i)=>sample(i+1))}
 board.entries.push({...sample(12),type:'place',room:'',spot:'view-kuixing'})
 checkBoard(board)
-for(const mistake of [{allow:false},{body:''},{body:'请联系 sample@example.com'},{body:'网站 https://example.com'},{body:'一'.repeat(241)},{type:'place',room:''},{alias:'@aaa'},{body:'\u202E换向符'},{site:'new',room:'B202'}]){
+for(const mistake of [{allow:false},{body:''},{body:'请联系 sample@example.com'},{body:'网站 https://example.com'},{body:'一'.repeat(401)},{type:'place',room:''},{alias:'@aaa'},{body:'\u202E换向符'},{site:'new',room:'B202'}]){
  assert.throws(()=>validatePlace(readContent({...example,...mistake})))
 }
 for(const extra of [{evidence:'不公开'},{room:'Q999'},{unknown:1},{id:'a'}]){
@@ -50,6 +50,7 @@ async function draft(page,source,kind){
   assert.equal(letter.content.body,source)
   assert.equal(letter.content.type,kind)
   assert.equal(letter.content.alias,kind==='note'?'同桌':'')
+  if(kind==='note')for(const k of ['site','room','spot'])assert(!Object.hasOwn(letter.content,k))
   if(kind==='place'){
    assert.equal(letter.content.room,'C504')
    assert(letter.content.guess)
@@ -110,8 +111,9 @@ async function run(){
   await scratch(page,'home')
   await go('?site=old&spot=view-lunchwish#board')
   await page.waitForFunction(()=>document.querySelector('#state').textContent.includes('条留言'))
-  assert.equal(await page.inputValue('#spot'),'view-lunchwish')
-  assert.match(await page.getAttribute('#check','href'),/old\/view\/lunchwish$/)
+  assert(await page.isHidden('#addLocation'))
+  assert.equal(await page.locator('#where').count(),0)
+  assert.equal(await page.getAttribute('#body','maxlength'),'400')
   await scratch(page,'board')
   await page.fill('#alias','同桌')
   await page.fill('#body','sample@example.com')
@@ -162,9 +164,16 @@ async function run(){
   assert.equal(await page.locator('#notes .entry').count(),11)
   await page.fill('#filter','样例文本')
   assert.equal(await page.locator('#notes .entry').count(),1)
-  await page.selectOption('#where','new')
-  assert.equal(await page.locator('#notes .entry').count(),0)
-  await page.selectOption('#where','all')
+  assert.equal(await page.locator('#notes .chips').count(),0)
+  await page.click('#randomNote')
+  const firstPick=await page.innerText('#notes')
+  await page.click('#reload');await page.waitForSelector('#reload:not(:disabled)')
+  assert.equal(await page.innerText('#notes'),firstPick)
+  await page.click('#randomNote');assert.notEqual(await page.innerText('#notes'),firstPick)
+  assert.equal(await page.locator('#notes .entry').count(),1)
+  await page.click('#more')
+  assert.equal(await page.locator('#notes .entry').count(),11)
+  await page.fill('#filter','样例文本')
   broken=true;await page.click('#reload')
   await page.waitForSelector('#state[data-failed]')
   assert.equal(await page.locator('#notes .entry').count(),1)

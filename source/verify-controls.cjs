@@ -20,6 +20,7 @@ async function check(){
   await p.goto(base+(process.argv.includes('real')?'':'#old/east'),{timeout:65000,waitUntil:'domcontentloaded'})
   if(!base.startsWith('file:')||process.argv.includes('real')){
    await $('#issue[open]').waitFor()
+   await require('./people/sign.cjs')(p,'小禾',2022)
    await hit('#idNext')
    await $('[name=nickname]').fill('小禾')
    await $('[name=entry]').fill('2022');await $('[name=group]').fill('6')

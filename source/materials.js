@@ -209,6 +209,56 @@ function makeTile(key,paper,rng){
   grain(44,.025)
   return
  }
+ if(key==='labStone'){
+  // 600 × 300 的浅色麻面砖错半块铺，深灰细带横贯前坪。
+  const w=N/8,h=N/16
+  rect(0,0,N,N,'#88857e')
+  for(let j=0;j<16;j++)for(let i=0;i<8;i++){
+   const band=j===2,x=i*w+(j%2)*w*.5,y=j*h
+   const v=band?rnd(90,107):rnd(201,228)
+   const tone=d=>'rgb('+[v+d,v+d-(band?0:4),v+d-(band?-1:12)].join(',')+')'
+   for(let u of x+w>N?[x,x-N]:[x]){
+    rect(u+.9,y+1,w-1.75,h-1.75,tone(0))
+    rect(u+.8,y+1,w-2,.98,tone(17))
+    rect(u+1.2,y+h-1.8,w-2,.85,tone(-23))
+   }
+  }
+  grain(33,.012)
+  return
+ }
+ if(key==='ringTile'){
+  // 两个对角是同心圆弧，另两个对角压小方格。砖本身按红白棋盘格交错。
+  const a=N/4
+  rect(0,0,N,N,'#797167')
+  for(let j=0;j<4;j++)for(let i=0;i<4;i++){
+   const red=(i+j)%2===0,base=red?[177,81,62]:[231,224,205],v=rnd(-9,9)
+   const tint=d=>'rgb('+base.map(n=>Math.round(n+v+d)).join(',')+')'
+   const x=i*a,y=j*a
+   rect(x+1.5,y+1.5,a-3,a-3,tint(0))
+   rect(x+1.7,y+1.7,a-3.6,1.88,tint(19));rect(x+1.7,y+a-3.6,a-3.6,1.67,tint(-22))
+   g.save();g.translate(x+a/2,y+a/2);g.scale(a/128,a/128)
+   const marks=()=>{
+    g.beginPath()
+    g.arc(0,0,14,0,TAU)
+    for(let n=0;n<2;n++){
+     for(let r of [28,44,60]){g.moveTo(-r,0);g.arc(0,0,r,Math.PI,Math.PI*1.5)}
+     for(let k=0;k<=3;k++){
+      const v=k?12+k*16:0,end=k?0:14
+      g.moveTo(v,-end);g.lineTo(v,-62)
+      g.moveTo(end,-v);g.lineTo(62,-v)
+     }
+     g.moveTo(14,0);g.lineTo(14,-62);g.moveTo(0,-14);g.lineTo(62,-14)
+     g.rotate(Math.PI)
+    }
+    g.stroke()
+   }
+   g.lineWidth=3.8;g.lineCap='round';g.strokeStyle=tint(21);g.translate(1.02,1.33);marks()
+   g.translate(-1.02,-1.33);g.lineWidth=2.91;g.strokeStyle=tint(red?-39:-53);marks()
+   g.restore()
+  }
+  grain(40,.016)
+  return
+ }
  if(['brick','cream','block','paving','floor','terrazzo','slate'].includes(key)){
   let [w,h,offset,dust,noise]=({brick:[64,22.26,.5,18,13],cream:[32,64,0,7,4],block:[128,64,.5,25,24],paving:[128,128,0,11,13],floor:[128,128,0,8,6],terrazzo:[128,128,0,8,19],slate:[32,74,0,13,15]})[key]
   rect(0,0,N,N,key==='brick'?'#ffe8d6':key==='slate'?'#7e7e7e':'#bcbab7')
@@ -321,7 +371,7 @@ export function beginTextures(){
  return backgroundTask
 }
 export function makeMat(key,meshFaces=false,outdoor=null) {
- let metre={crag:1.095,strips:1.48,pebble:3.34,board:3,brick:2,greyBrick:2.36,agedBrick:3.54,cream:2.4,block:3.4,paving:3.1,floor:2.5,terrazzo:2.4,slate:4.2,bark:2.9,wood:3.4,grass:5.2,canopy:5.2,hedge:2.5,asphalt:6.1,sport:6.8,stone:3.2,water:18,worn:9.82,tar:7.89}[key]
+ let metre={labStone:4.8,ringTile:1.28,crag:1.095,strips:1.48,pebble:3.34,board:3,brick:2,greyBrick:2.36,agedBrick:3.54,cream:2.4,block:3.4,paving:3.1,floor:2.5,terrazzo:2.4,slate:4.2,bark:2.9,wood:3.4,grass:5.2,canopy:5.2,hedge:2.5,asphalt:6.1,sport:6.8,stone:3.2,water:18,worn:9.82,tar:7.89}[key]
  let flat=['towerGold','towerWall','towerStone','blade','backboard','veil','clearPane','flat','trim','petal','metal','unlit','light','paint','ground','line','flag','silk','brass'].includes(key)
  let opt={side:meshFaces||key==='leaves'||key==='petal'?T.DoubleSide:T.FrontSide}
  if(!flat)opt.map=tile(key)
@@ -329,6 +379,8 @@ export function makeMat(key,meshFaces=false,outdoor=null) {
  if(key==='unlit')mat=new T.MeshBasicMaterial(opt)
  else if(['glass','lampglass','metal','water','brass','clearPane'].includes(key)){
   mat=new T.MeshPhongMaterial({...opt,specular:new T.Color(key==='brass'?0xecd48b:key==='water'?0x6a8795:0x77878e),shininess:key==='water'?36:45})
+ }else if(key==='ringTile'||key==='labStone'){
+  mat=new T.MeshPhongMaterial({...opt,bumpMap:opt.map,bumpScale:key==='ringTile'?.018:.009,specular:0x383834,shininess:22})
  }else mat=new T.MeshLambertMaterial(opt)
  mat.vertexColors=true
  if(key==='veil'){

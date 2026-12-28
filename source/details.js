@@ -60,14 +60,15 @@ export function guangRear(b){
    box(s.x+dx*1.702,b.y(2.49),z-.447,.214,b.n*b.H-.186,.222,edge)
    cyl(s.x+dx*1.931,b.y(2.49),z-.299,.068,b.n*b.H-.136,mid,'metal',.068,8)
   }
-  // 保留半圆雨棚和门框，门扇向侧墙敞开。
-  box(s.x+s.dir*.92,1.23,z-.431,1.73,2.34,.123,'#475655','glass')
-  for(const dx of [-1,0,1])box(s.x+dx*1.66,1.24,z-.514,.082,2.39,.077,iron)
+  // 球场侧的两扇玻璃门靠边敞开，门洞正中和转台下方连通。
   box(s.x,2.39,z-.514,3.396,.129,.095,iron)
-  const hinge=s.x-s.dir*1.678
-  box(hinge,1.25,z+.17,.071,2.19,1.27,'#97adae','glass')
-  for(const v of [-.47,.81])box(hinge,1.25,z+v,.084,2.21,.063,iron)
-  for(const v of [.17,1.11,2.335])box(hinge,v,z+.17,.091,.067,1.31,iron)
+  for(const k of [-1,1]){
+   const hinge=s.x+k*1.678
+   box(s.x+k*1.66,1.24,z-.514,.082,2.39,.077,iron)
+   box(hinge,1.25,z+.17,.071,2.19,1.27,'#97adae','glass')
+   for(const v of [-.47,.81])box(hinge,1.25,z+v,.084,2.21,.063,iron)
+   for(const v of [.17,1.11,2.335])box(hinge,v,z+.17,.091,.067,1.31,iron)
+  }
   // 北门的半圆雨棚只向球场一侧悬挑，楼梯平台一侧没有穿墙的圆盘。
   for(let j=0;j<16;j++){
    let a=j*PI/16,b=(j+1)*PI/16
@@ -91,11 +92,10 @@ export function liDetails(b){
   box(a,1.027,b.front+.375,.38,1.75,.445,'#777773')
   box(a,1.827,b.N-.097,.487,3.39,.305,white,'cream')
   box(a,.663,b.N-.097,.498,1.087,.318,'#77797a')
-  const gate=b.stairs[s>0?1:0].entry
-  for(let j=0;j<6;j++)box(gate.split+s*(j-2.5)*.29,1.734,b.N-1.003,.028,1.176,.074,'#4e5c5f')
-  const p=gate.split,n=b.N-1
+  const stair=b.stairs[s>0?1:0],gate=stair.entry,p=stair.x+s*.55,n=b.N-1
+  for(let j=0;j<6;j++)box(p+s*(j-2.5)*.29,1.734,b.N-1.003,.028,1.176,.074,'#4e5c5f')
   face([[p-.9,1.393,n],[p-.9,2.514,n],[p+.9,2.514,n],[p+.9,1.393,n]],'#7598a3','clearPane')
-  box(gate.split,.709,b.N-.464,2.53,1.399,1.139,'#777674')
+  box(p,.709,b.N-.464,2.53,1.399,1.139,'#777674')
   for(let k of [-1,1])box(gate.pass+k*.54,1.35,b.N-1.056,.075,2.36,.123,iron)
   box(gate.pass,2.455,b.N-1.05,1.148,.119,.129,iron)
   box(x+s*1.683,1.848,b.front+.607,.35,.674,.051,s===1?'#467d83':'#335579')

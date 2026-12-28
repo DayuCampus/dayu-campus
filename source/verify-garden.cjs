@@ -15,6 +15,8 @@ import {use,envelopes} from './world.js'
 import {campuses,flagCourt,flagTrees,flagPoint,trackRoad,courtEast,oldCourt,sportsFlag,ground,trackSite,diningRoad,oldEdge,inside} from './data.js'
 import {brickHouse,oldHalls,diningWestZ} from './dimensions.js'
 import {fortLine,bankLine,parapet} from './historicWall.js'
+import {fortPoint,fortSurface,atSummit,flight,stairBase,summit} from './fortPlan.js'
+import {frames} from './exerciseYard.js'
 import {desk} from './brushDesk.js'
 import {riverDeck,historicBank} from './riverWalls.js'
 import {arrive,groupNames} from './rooms/doors.js'
@@ -73,7 +75,9 @@ function test(id){
   check(w.trees.filter(([x,z])=>Math.hypot(x-a,z-b)<.01).length===1,'plan tree',a,b)
   check(!w.walk(a,b,BODY),'tree collision',a,b)
  }
- assert(w.batches['magnolia:petal'].length>200)
+ assert.equal(w.batches['magnolia:petal'].length,1375)
+ const tender=w.batches['glossLeaf:petal'].filter(([[x,y,z]])=>Math.hypot(x-tallMagnolia[0],z-tallMagnolia[1])<5.5&&y>4.7)
+ assert(tender.length>50&&tender.length<220)
  assert(w.batches['osmanthus:petal'].length>360)
  function pass(x,start,end,title,y0=floorY(w,x,start)){
   let y=y0,N=Math.ceil(Math.abs(end-start)/.074)
@@ -110,7 +114,25 @@ function test(id){
  for(const x of [-145,-121,-99])traverse([[x,-29],[x,-36]],'court south')
  traverse(trackRoad,'corner slope',.025)
  traverse([[-92,-124],[-113,-131],[-109,-142]],'level court link',.001)
- // 校友圈出的墙段在食堂后相交。弯折处、长墙和台顶都不能点地落脚。
+ // 站在乒乓区朝南看，左低右高的肋木在东，双杠另靠近篮球场。
+ assert.deepEqual(frames.map(p=>p.id),['ladder','monkey','single','pair','parallel'])
+ const [low,over,bar,pair,parallel]=frames
+ assert(low.x>over.x&&over.x>bar.x&&bar.x>pair.x)
+ assert(parallel.z>low.z+2.6)
+ for(const {x,z} of frames)assert(x>-131.32&&x<-101.46&&z>-138.65&&z<-130.17)
+ const post=(x,z)=>w.obs.some(o=>Math.abs(o.x-x)<.0001&&Math.abs(o.z-z)<.0001&&o.w<.066)
+ for(const [x,z,h]of [[low.x+1.57,low.z,2.19],[low.x-1.57,low.z,3.14],[bar.x-.87,bar.z,2.315],[pair.x+1.78,pair.z,2.49],[pair.x-1.78,pair.z,1.989]]){
+  assert(post(x,z)&&w.obs.some(o=>Math.abs(o.x-x)<.001&&Math.abs(o.z-z)<.001&&Math.abs(o.h-(h-oldCourt.drop+.126))<.001))
+ }
+ for(const u of [-1,1])for(const v of [-1,1]){
+  assert(post(over.x+u*2.05,over.z+v*.551))
+  assert(post(parallel.x+u*.86,parallel.z+v*.3))
+ }
+ assert(!w.walk(low.x+.62,low.z,BODY))
+ traverse([[-130.9,-133.34],[-102,-133.34]],'两排器械间')
+ for(const p of [over,bar,pair])pass(p.x+.52,-136.7,-133.41,'平梯和单杠下')
+ // 校友圈出的墙段在食堂后相交。禁止从地图落到墙或台顶。
+
  const b=brickHouse
  assert(bankLine.includes(fortLine.at(-1)))
  for(const points of [fortLine,bankLine])for(let i=1;i<points.length;i++){
@@ -123,7 +145,39 @@ function test(id){
  }
  for(let dx=-4;dx<=4;dx+=.5)for(let dz=-7.5;dz<=7.5;dz+=.5){
   assert(!w.walk(b.x+dx,b.z+dz,BODY))
-  assert(stepY(w,b.x+dx,b.z+dz,7.453,BODY)==null)
+  assert.equal(stepY(w,b.x+dx,b.z+dz,0,BODY),null)
+  if(fortSurface(w,b.x+dx,b.z+dz)==null)assert.equal(stepY(w,b.x+dx,b.z+dz,flight.deck,BODY),null)
+ }
+ assert.equal(w.signs.filter(q=>q.t==='禁止攀登').length,1)
+ const {edge,start,back,out,knee,center,turn,shelf,top,deck}=flight
+ for(const ofs of [-.81,0,.81]){
+  const p=fortPoint(center+ofs,start+1.3)
+  const q=fortPoint(top-.47,turn+ofs,deck)
+  const path=[p,fortPoint(center+ofs,turn+ofs,shelf),q]
+  traverse(path,'烽火台两跑砖阶')
+  const planned=route3(w,p,q)
+  assert(planned&&planned.length>=6)
+  traverse(planned,'沿阶上行和返回')
+  for(const point of planned){
+   const down=route3(w,point,stairBase)
+   const up=route3(w,point,summit)
+   assert(up&&down)
+   traverse(down,'从半途下台阶')
+   traverse(up,'从半途登台')
+  }
+  assert(atSummit(w,{x:q[0],z:q[1],level:deck}))
+  assert(!atSummit(w,{x:q[0],z:q[1],level:0}))
+ }
+ for(let j=1;j<=26;j++){
+   const z=start-(start-knee)*j/26,h=shelf*j/26
+   assert.equal(stepY(w,...fortPoint(edge-.08,z,h),BODY),null)
+   assert.equal(stepY(w,...fortPoint(out-.17,z,h),BODY),null)
+   assert.equal(stepY(w,...fortPoint(center,z,deck),BODY),null)
+ }
+ for(let x=top;x<edge;x+=.12){
+  const h=fortSurface(w,...fortPoint(x,turn))
+  assert.equal(stepY(w,...fortPoint(x,back-.1,h),BODY),null)
+  assert.equal(stepY(w,...fortPoint(x,knee+.1,h),BODY),null)
  }
  assert(w.trees.some(([x,z])=>Math.abs(x-b.x)<4&&Math.abs(z-b.z)<7))
  assert.equal(w.signs.filter(s=>s.part.includes('练字台')).map(s=>s.t).join(''),'博学审问慎思明辨笃行')
@@ -148,7 +202,7 @@ function test(id){
  traverse([[-68,-99.8],[-35,-99.8]],'riverside dorm gap')
  traverse([[-73,-57.32],[8,-57.32]],'outside dorm wall')
  traverse([[-16.64,-57.32],[-16.64,-61.12],[-10,-61.12],[-4,-62.31]],'gate house side door')
- traverse([[-16.64,-63.6],[-13,-79],[-6,diningWestZ],[6,diningWestZ],[6,-86.62],[44.5,-86.62]],'courtyard to dining west door and north aisle')
+ traverse([[-16.64,-63.6],[-13,-79],[-6,diningWestZ],[6,diningWestZ],[6,-86.62],[41.98,-86.62]],'courtyard to dining west door and north aisle')
  check(!w.walk(2.18,-86.95,BODY),'former west entrance closed by window')
  for(const dz of [-1.45,0,1.45])traverse([[-4,diningWestZ+dz],[7,diningWestZ+dz]],'west entrance clearance')
  for(let x=-19.8;x<=-13.04;x+=.2)check(w.clear([x,-58],[x,-64.6],BODY),'open beside gate house',x)
@@ -167,7 +221,10 @@ function test(id){
     pass(x,b.N-4,stop,b.id+' rear')
     pass(x,stop,b.N-4,b.id+' return')
    }
-   check(stepY(w,s.x+s.dir,b.N,homeY,BODY)==null,b.id,'stair left')
+   for(const d of [-1,0,1])pass(s.x+d,b.N-1,b.T-.36,b.id+' full opening')
+   const under=b.T-.7
+   traverse([[s.x-1.06,under],[s.x+1.06,under]],b.id+' under the landing')
+   check(stepY(w,s.x+s.dir,b.T+.49,homeY,BODY)==null,b.id,'low stair soffit')
  }
  assert.equal(count,6)
  let li=w.buildings.find(b=>b.id==='li')
@@ -175,6 +232,12 @@ function test(id){
  assert(Math.abs(li.levels[0].rooms.find(r=>r.kind==='P').x-dormAxis)<1e-6)
  assert(Math.abs(li.stairs[1].x-li.x-5.70)<.1&&Math.abs(li.stairs[0].x-li.x+5.70)<.1)
  for(let d of [0,-2.694,2.694])pass(li.x+d,li.N-2,li.F+1,'B103')
+ for(const z of [li.N+.75,li.N+2.56,li.lobby.back-.55]){
+  traverse([[li.x-6.84,z],[li.x+6.84,z]],'open B103 rear hall')
+ }
+ for(const k of [-1,1]){
+  for(const dz of [.78,1.73,4.47])traverse([[li.x+k*2.7,li.N+dz],[li.x+k*4.35,li.N+dz+.79]],'no partition in B103')
+ }
  for(const s of li.stairs){
   check(!w.clear([s.x,li.F+1],[s.x,li.hall],BODY),'solid wall in front of stair',s.x)
   const first=stairFlight(li,s,0),upper=stairFlight(li,s,1)
@@ -239,12 +302,12 @@ function test(id){
  const stalls=w.signs.filter(s=>s.part==='食堂 · 一层'&&menus.includes(s.t)).sort((a,b)=>a.p[2]-b.p[2])
  assert.deepEqual(stalls.map(s=>s.t),menus)
  for(const s of stalls)check(s.p[0]>40&&Math.sin(s.a)<-.99,'east counter',s.t,s.p,s.a)
- // 正门直通餐厅中轴，西门对着宿舍，东门与招牌齐平。南面两旁原来的门已复原为窗。
+ // 正门直通餐厅中轴，西门对着宿舍，东门在两排侧窗的院子一端。南面两旁原来的门已复原为窗。
  pass(24.5,-54.1,-89.5,'main dining entrance')
  for(const z of [-57.2,-56.5,-54.1])check(w.clear([0,z],[76,z],BODY),'road in front of dining hall',z)
  for(const [x,n] of yardRoofs)if(x<=47)check(n+59.66>=6,'canopy clearance',x,n)
  for(const x of [10.9,38.1])check(!w.walk(x,-62.244,BODY),'south window open',x)
- for(const s of stalls)check(s.p[0]>46.4,'counter recessed behind corridor',s.t)
+ for(const s of stalls)check(Math.abs(s.p[0]-42.484)<.001,'counter on former yellow line',s.t)
  check(w.clear([24.5,-77],[53,-77],BODY),'east dining passage')
  check(route3(w,[-6,diningWestZ],[51,-77]),'west entrance to east courtyard')
  for(const x of [52,56.5,57.4])pass(x,-77,-56.5,'open yard outside east door')
@@ -282,7 +345,7 @@ function test(id){
  check(route3(w,[28.625,-77],[49,-77]),'route from dining aisle through raised shutter to yard')
  // 中间过道穿过卷帘门直达东墙外，另一条通至售卖窗前。
  for(const [z,end] of [[-77,49],[-79.5,42.15]])for(let i=0;i<=Math.ceil((end-28.625)*10);i++){
-   const x=28.625+i*.1
+   const x=Math.min(end,28.625+i*.1)
    check(stepY(w,x,z,floorY(w,x,z),BODY)!=null,'east dining aisle',x,z)
  }
  const labels=groupNames(recollections,'')
@@ -293,10 +356,25 @@ function test(id){
  }
  assert.equal(w.flags.filter(f=>f[4]==='school').length,2)
  assert.equal(w.flags.filter(f=>f[4]==='national').length,2)
+ // 踩点核对两张圈注，保留中间斜穿的沥青路。裁过边的砖仍按米铺贴，转角不断纹。
+ for(const [key,spots]of [['labStone',[[64,46],[84,37],[103,42],[108,18],[111,38]]],['ringTile',[[116,11],[123,6],[125,30.1],[121,39],[138,30]]]]){
+  const {p,i,u}=w.faces[key],tris=[]
+  for(let j=0;j<i.length;j+=3)tris.push(i.slice(j,j+3).map(k=>[p[k*3],p[k*3+2]]))
+  for(let j=0;j<p.length/3;j++){
+   assert(Math.abs(u[j*2]-p[j*3]+82.19)<1e-5)
+   assert(Math.abs(u[j*2+1]+p[j*3+2]-25.91)<1e-5)
+  }
+  for(const [x,z]of spots)assert(tris.some(q=>inside(q,x,z)),key+' 缺砖 '+x+','+z)
+  for(const [x,z]of [[112,20],[114,31],[115,40],[122,1],[100,50]])assert(!tris.some(q=>inside(q,x,z)),key+' 压住路面 '+x+','+z)
+ }
  const stage=w.zones.find(s=>s.id==='flags')
  assert(Math.abs(stage.a+.884)<.012)
  const poles=w.flags.filter(([p])=>Math.hypot(p[0]-flagCourt.x,p[2]-flagCourt.z)<4)
  assert.equal(poles.length,3)
+ for(const [side,teal] of [[-1,false],[1,true]]){
+  const [x,z]=flagPoint(side*flagCourt.spacing,0)
+  assert(poles.some(([[u,,v],,,,kind,t])=>Math.hypot(u-x,v-z)<.001&&kind==='school'&&teal===t))
+ }
  for(const j of [-1,0,1]){
   const [x,z]=flagPoint(j*flagCourt.spacing,0)
   assert(poles.some(([p,,,,kind])=>Math.hypot(p[0]-x,p[2]-z)<.01&&kind===(j?'school':'national')))

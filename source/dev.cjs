@@ -13,12 +13,12 @@ window.art={
  time:i=>{time=i;viewer.setTime(i);refresh()},
  site:id=>loadSite(id),
  access:style=>roleAccess(w,{style}),
- session:()=>({c,w,viewer,foot,points,guide,routeTo,washApproach,wrongSide,buildings:w.buildings,moveBy,route3,enterPath,pose,jump,tickTrip,tickManual,drawHUD,stepY,roomPose,hallPose,inspectFloor,syncLevel,markDirty,camera,refresh})
+ session:()=>({c,w,viewer,foot,story:activeStory,points,guide,routeTo,washApproach,wrongSide,buildings:w.buildings,moveBy,route3,enterPath,pose,jump,tickTrip,tickManual,drawHUD,stepY,roomPose,hallPose,inspectFloor,syncLevel,markDirty,camera,refresh})
 }
 `
 function write(){
  const js=esp.buildSync({stdin:{contents:mock,resolveDir:__dirname,loader:'js'},bundle:true,minify:false,legalComments:'none',charset:'utf8',write:false,format:'iife',target:['es2020']}).outputFiles[0].text
- const code=fs.readFileSync('index.html','utf8').replace('<html ', '<html data-local-review ').replace('/*STYLE*/',()=>fs.readFileSync('style.css','utf8')+fs.readFileSync('floor.css','utf8')+fs.readFileSync('people/issue.css','utf8')+fs.readFileSync('controls.css','utf8')+fs.readFileSync('people/club.css','utf8')).replace('/*APP*/',()=>js.replace(/<\/script/gi,'<\\/script'))
+ const code=fs.readFileSync('index.html','utf8').replace('<html ', '<html data-local-review ').replace('/*STYLE*/',()=>fs.readFileSync('style.css','utf8')+fs.readFileSync('floor.css','utf8')+fs.readFileSync('people/issue.css','utf8')+fs.readFileSync('people/mail.css','utf8')+fs.readFileSync('controls.css','utf8')+fs.readFileSync('people/club.css','utf8')).replace('/*APP*/',()=>js.replace(/<\/script/gi,'<\\/script'))
  fs.mkdirSync('captures',{recursive:true});fs.writeFileSync('captures/dev.html',require('./art/brand.cjs')(code))
 }
 async function run(fn,opt={}){

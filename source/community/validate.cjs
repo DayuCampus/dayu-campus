@@ -5,6 +5,7 @@ const bundle=require('esbuild').buildSync({absWorkingDir:__dirname,entryPoints:[
 const api={}
 new Function('module',bundle.outputFiles[0].text)(api)
 function validatePlace(row){
+ if(row.type==='note'&&!Object.hasOwn(row,'site')&&!Object.hasOwn(row,'room')&&!Object.hasOwn(row,'spot'))return row
  const {room,spot}=api.exports.locate(row)
  if(room!==row.room||spot!==row.spot)throw Error('房间或地点不一致')
  return row

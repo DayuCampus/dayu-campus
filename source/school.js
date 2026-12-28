@@ -108,7 +108,7 @@ function lobbySteps(x,w,z1,z2,y1,y2,n){
  const dz=(z2-z1)/n
  for(let j=0;j<n;j++){
   const z=z1+(j+.5)*dz,h=mix(y1,y2,(j+1)/n)
-  box(x,h-.136,z,w,.272,Math.abs(dz)+.002,'#c8c4b9','stone')
+  box(x,h-.096,z,w,.192,Math.abs(dz)+.002,'#c8c4b9','stone')
   box(x,h-.03,z-dz*.404,w,.06,.049,'#77756d')
   box(x,h+.003,z-dz*.25,w,.008,.032,'#e4d8ac')
  }
@@ -117,39 +117,46 @@ function lobbySteps(x,w,z1,z2,y1,y2,n){
  for(const u of [l,r])face([[u,y1-.109,z1],[u,y1,z1],[u,y2,z2],[u,y2-.263,z2]],edge)
 }
 function sideFlight(b,s,y){
- const {outer,inner,split,width:w}=s.entry,{start,knee,back,top,rise,merge,steps}=b.lobby
- const m=y+rise,h=y+merge,u=y+b.H
+ const {outer,inner,split,width:w,extent}=s.entry
+ const {start,knee,back,top,rise,merge,steps}=b.lobby
+ const m=y+rise,h=y+merge,u=y+b.H,k=s.dir
  lobbySteps(outer,w,start,knee,y,m,steps)
- slab(Math.min(outer,inner)-w/2,Math.max(outer,inner)+w/2,back,knee,m,.192,'#dbd7cc')
+ slab(split-extent,split+extent,back,knee,m,.194,'#dbd7cc')
  lobbySteps(inner,w,knee,start,m,h,steps)
- const a=split-s.dir*.067,c=split+s.dir*.067
+ const a=split-k*.067,c=split+k*.067
  lobbyRail(a,start,y,a,knee,m,steps)
  lobbyRail(c,knee,m,c,start,h,steps)
  beam([a,m+1.02,knee],[c,m+1.02,knee],.045,'#60473e','metal',8)
- // 首层只用梯井前段。平台后墙与上方的原双跑之间留出净空。
- box(split,y+1.94,back-.08,2*w+.16,3.88,.16,tile,'cream')
- box(split,m+.55,back+.009,2*w+.11,1.1,.038,gray)
- sign('靠 右 通 行',split,m+1.408,back+.028,1.252,.27,'#e7eee9','#34726a',0,'sans')
- box(inner,y+1.17,start-.074,w,2.34,.139,tile,'cream')
- box(inner,y+.63,start-.012,w,1.26,.055,gray)
- const edgeX=s.x+s.dir*s.w/2
- // 上方开放的内半跨与二楼走廊用栏杆分开。
- lobbyRail(split,top,u,edgeX,top,u,7)
+ // 过厅四面互通。转台背面和回梯外沿只做扶手，梯下不立隔墙。
+ const side=split+k*(extent-.034),outside=split-k*(extent-.035)
+ lobbyRail(outside,back,m,side,back,m,12)
+ lobbyRail(side,back,m,side,knee,m,6)
+ lobbyRail(side,knee,m,side,top,m+rise*(top-knee)/(start-knee),2)
+ lobbyRail(c,start,h,c,b.F-.12,h,6)
+ // 承托第一折，露出斜底板。栏杆沿梯井布置，转角在二楼开口外沿收住。
+ for(const j of [-1,1]){
+  box(split+j*(extent-.134),y+(rise-.18)/2,back+.14,.263,rise-.18,.273,tile,'cream')
+ }
+ box(split,m-.226,back+.138,extent*2,.147,.282,edge)
  lobbyRail(split,top,u,split,b.F-.16,u,12)
- lobbyRail(c,start,h,c,b.F-.237,h,6)
 }
 function commonFlight(b){
  const x=b.x,y=b.y(0),u=b.y(1),{merge,top,start,half,finish}=b.lobby,h=y+merge
- const span=b.stairs[1].entry.split-x
+ const {split,extent}=b.stairs[1].entry,span=split-x
+ // 两个回梯落在同一整块平台。共用梯段两侧的楼板一直铺到梯边，不留悬空的小天井。
  slab(x-span,x+span,start,b.F-.076,h,.179,'#d9d6cc')
- // 圆窗下的矮墙封住平台边缘，穿堂上沿不透到楼梯间。
- box(x,h+.547,b.F-.029,span*2,1.099,.144,tile,'cream')
- lobbySteps(x,half*2, start,top,h,u,finish)
+ box(x,(u+h)/2,b.F-.029,span*2,u-h,.144,tile,'cream')
+ lobbySteps(x,half*2,start,top,h,u,finish)
  for(const k of [-1,1]){
-  const side=x+k*half,end=x+k*b.slots[2].w/2
+  const side=x+k*half,end=x+k*(span-extent),outer=x+k*span
+  slab(Math.min(side,end),Math.max(side,end),top,start,h,.179,'#d9d6cc')
+  box((side+end)/2,(u+h)/2,top+.054,Math.abs(end-side),u-h,.106,tile,'cream')
+  const apron=(z,v)=>[side,v,z]
+  face([apron(start,h-.16),apron(top,h-.16),apron(top,u-.02),apron(start,h)],edge)
   lobbyRail(side,start,h,side,top,u,finish)
-  lobbyRail(side,start,h,end,start,h,8)
-  lobbyRail(side,top,u,end,top,u,8)
+  lobbyRail(side,top,u,outer,top,u,13)
+  const lip=end-k*.07
+  lobbyRail(lip,start,h,lip,top,h,7)
  }
 }
 function flight(b,s,f){
@@ -195,33 +202,20 @@ function landing(b,s,f){
   barrier(b,f,(split+inside)/2,(b.F+top)/2,Math.abs(split-inside),b.F-top)
  }else if(!b.interior)slab(l,r,z,b.F,y)
  if(f===0&&s.rear){
-  // 后门与回梯下方留出整条通道，门框、雨棚和墙面跟随梯段方向。
+  // 首层穿廊和梯后相通。楼梯下方只在净高不足的第一跑保留碰撞，平台下可横穿。
   slab(l,r,b.N,z,y,.177,'#c8cac7','floor')
-  const span=z-b.N,dir=s.dir,gate=x-dir*s.w/4,flightX=x+dir*s.w/4
-  block(flightX,(b.N+z-.34)/2,s.w*.5,span-.34,b.H)
-  barrier(b,f,x,(b.N+z-.15)/2,.14,span-.15)
-  box(x,y+.524,(b.N+z)/2,.114,1.05,span,'#858d89','metal')
-  box(x,y+1.069,(b.N+z)/2,.16,.073,span,'#596663','metal')
-  box(x,y+1.172,b.N+.044,.144,2.34,.157,'#ced0c9','metal')
-  box(flightX,y+.536,b.N+.022,s.w/2-.123,1.066,.111,'#778784','metal')
-  for(let j=0;j<=9;j++)box(x+dir*(.11+j*(s.w/2-.23)/9),y+1.59,b.N,.033,1.083,.04,'#74807e','metal')
-  box(x,y+2.195,b.N-.069,s.w,.089,.169,'#7f8e8f','metal')
-  for(const a of [-1,1])box(x+a*(s.w/2-.061),y+1.134,b.N-.063,.155,2.27,.162,'#c8cac9','metal')
-  box(gate,y+2.135,b.N+.74,1.059,.068,.152,'#fffae3','light')
-  for(let j of [.29,.62])box(gate,y-.054-(j>.4?.056:0),b.N-j,s.w/2-.123,.093,.38,'#c4c5bd','stone')
+  const span=z-b.T-.34
+  block(x+s.dir*(s.w/4-.044),b.T+span/2,s.w*.5+.088,span,b.H)
+  box(x,y+2.113,b.N+.74,1.27,.068,.152,'#fffae3','light')
+  for(let j of [.29,.62])box(x,y-.054-(j>.4?.056:0),b.N-j,s.w-.227,.093,.38,'#c4c5bd','stone')
  }else if(f===0&&s.entry){
-  const {start}=b.lobby,{partition,pass,split}=s.entry
+  const {start,back}=b.lobby,{pass,split,extent}=s.entry
   const outer=x-s.dir*(s.w/2-.1),rear=b.N-1.08
   slab(l,r,b.N,z,y,.177,'#c8cac7','floor')
-  block(split,(b.N+start-.43)/2,Math.abs(outer-partition),start-.43-b.N,b.H)
-  wall(b,f,partition,(rear+start)/2,.124,start-rear,tile,2.37)
-  box(partition,y+.6,(rear+start)/2,.144,1.2,start-rear,gray)
-  wall(b,f,outer,(b.N+start)/2,.151,start-b.N,tile)
-  const inner=x+s.dir*s.w/2
-  wall(b,f,inner,(rear+start)/2,.175,start-rear,tile,2.37)
-  box(inner,y+.6,(rear+start)/2,.19,1.2,start-rear,gray)
+  // 只让真实的梯脚挡住地面导航，转台后方留出横穿两座梯间的过厅。
+  block(split,(back+start-.4)/2,extent*2,start-.4-back,b.H)
   slab(pass-.533,pass+.533,rear,b.N,y,.161)
-  for(const v of [b.N+.4,b.B-.6])box(pass,y+2.251,v,.69,.077,.21,'#fffdea','light')
+  box(x,y+b.H-.187,b.B,s.w,.373,.248,tile,'cream')
   sign(s.index?'东 梯':'西 梯',outer+s.dir*.09,y+1.922,start-.41,.77,.296,white,'#327769',s.dir*PI/2,'sans')
  }else if(f===0){
   // 平面导航不穿过梯间。楼梯的坡面与平台在三维移动中单独计算。
@@ -276,9 +270,10 @@ function academicRoom(b,r,f){
     centreArch(x,z,y,y+H-.146)
     if(b.id!=='li')cyl(x,y+3.173,z+.027,.189,.268,'#b83926')
    }
-   // B103 穿堂。设施沿墙布置，三条纵向通道保持贯通。
+   // 报栏和选科指南挂在后厅两边的实墙上。中央不设隔墙，三座拱门与两侧后门相通。
    if(b.id==='li')for(let side of [-1,1]){
-    at(x+side*(r.w/2-.195),(b.N+b.B)/2,-side*PI/2,()=>{
+    const stair=b.stairs[+(side>0)],outer=stair.x+side*(stair.w/2-.16)
+    at(outer,(b.N+b.lobby.back)/2,-side*PI/2,()=>{
      const left=side===-1
      const post='#536369'
      box(0,1.43,0,2.48,1.63,.087,post,'metal')
@@ -352,7 +347,7 @@ function frontModule(b,r,f){
  if(m)type='thin'
  if(guang&&f===4&&r.key!=='s'&&r.index>0&&r.index<4)type='plaster'
  if(f){
-   rail(b,f,l,u,z,type)
+   if(!(li&&f===1&&Math.abs(x-b.x)<6))rail(b,f,l,u,z,type)
    if(m||ying){
     let n=m?Math.max(1,Math.round(w/3.22)):Math.max(1,Math.round(w/5.25))
     for(let j=0;j<n;j++){
@@ -471,12 +466,12 @@ function cabinet(b,f){
     box(t,y+.63,z+.18,outer-inner+.025,1.26,.604,'#727476')
     // 入口两侧有短回墙，止于内廊外沿，给通往楼梯的横向通道留空。
     const cheek=x+a*(inner+.144)
-    wall(b,f,cheek,z-.26,.288,.56,tile,b.H,'flat')
+    wall(b,f,cheek,z-.26,.288,.56,tile,b.lobby.merge-.158,'flat')
     box(cheek,y+.63,z-.26,.313,1.26,.579,'#727476')
    }
    for(let a of [-1,1]){
     let t=x+a*1.683
-    wall(b,f,t,b.front+.326,.369,.412,old)
+    wall(b,f,t,b.front+.326,.369,.412,old,b.lobby.merge-.142)
    }
   }
   if(f===1){
@@ -495,7 +490,7 @@ function cabinet(b,f){
    if(f===0)for(let k of [-1,1]){
     // 北侧凸窗止于后墙外沿，内侧是两跑楼梯共用的转弯平台。
     const stair=b.stairs[k>0?1:0]
-    const sx=stair.entry.split
+    const sx=stair.x+k*.55
     for(let side of [-1,1])box(sx+side*1.094,y+1.177,b.N-.482,.33,2.354,1.079,tile,'cream')
     box(sx,y+2.304,b.N-.482,2.52,.157,1.079,tile,'cream')
     barrier(b,f,sx,b.N-.476,2.52,.882)

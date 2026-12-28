@@ -1,11 +1,13 @@
+import {stamp} from './postmark.js'
 import gallery from './gallery.json'
 import records from './records.json'
 import {locations,locate,caption} from './catalog.js'
-import {readBoard,readFile,readContent,issueText,kinds} from './mail.cjs'
+import {readBoard,readFile,readContent,issueText,issueURL,kinds} from './mail.cjs'
 import {locationOf,readJSON,idOf} from '../rooms/replies.js'
 import {seal} from './seal.js'
 
 const $=id=>document.getElementById(id)
+$('letterMark').insertAdjacentHTML('beforeend',stamp)
 const repo='JelsonWang/dayu-campus',hub='https://github.com/'+repo
 const route=(place,mode='still')=>'./scene.html?'+mode+'=1#'+locate(place).hash
 function node(tag,cls='',text=''){
@@ -77,6 +79,7 @@ function card(r){
  const entry=node('article','entry'),meta=node('div','meta')
  meta.append(node('b','',[r.alias||'一位校友',r.year].filter(Boolean).join('　·　')),node('time','',r.date))
  entry.append(meta,node('p','',r.body))
+ if(r.type==='note')return entry
  if(r.guess)entry.append(node('small','sub','部分细节为模糊记忆'))
  const chips=node('div','chips')
  chips.append(link(caption(r)+' ↗',route(r)))
@@ -92,12 +95,16 @@ let board=null,shown=8,addedCount=6,boardTime=0,issueTime=0,loading=false,syncin
 const normalized=s=>s.normalize('NFKC').trim().toLowerCase()
 function listBoard(){
  if(!board)return
- const search=normalized($('filter').value),site=$('where').value
+ const search=normalized($('filter').value)
  const notes=board.filter(r=>r.type==='note')
- const filtered=notes.filter(r=>(site==='all'||site===r.site)&&normalized([caption(r),r.year,r.alias,r.body].join(' ')).includes(search))
+ const filtered=notes.filter(r=>normalized([r.year,r.alias,r.body].join(' ')).includes(search))
+ $('randomNote').disabled=!notes.length
+ const selected=reading&&notes.find(r=>r.id===reading)
+ if(!selected)reading=null
+ $('more').textContent='再看一些'
  $('notes').replaceChildren(...filtered.slice(0,shown).map(card))
  $('more').hidden=shown>=filtered.length
- if(!filtered.length)$('notes').append(notes.length?empty('没有找到这一条','试试其他年份、房间号，或者清空搜索条件。'):
+ if(!filtered.length)$('notes').append(notes.length?empty('没有找到这一条','试试其他年份、署名，或者清空搜索条件。'):
     empty('当年在食堂，你最常排哪一队？','还没有公开的留言。写一段你在余中的日子，等下一位同学来读。'))
  const edits=board.filter(r=>r.type==='place')
  $('added').replaceChildren(...edits.slice(0,addedCount).map(card))
@@ -105,6 +112,7 @@ function listBoard(){
  if(!edits.length)$('added').append(empty('再添一笔','你熟悉的那扇门、那棵树，或者一段走过许多次的路，都能帮大家把校园补完整。'),link('去补充细节','./join.html#add'))
  const stamp=new Date(boardTime).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})
  status('state',(filtered.length===notes.length?'共 '+notes.length+' 条留言':'找到 '+filtered.length+' 条，共 '+notes.length+' 条')+'　·　'+stamp+' 更新')
+ if(selected)showNote(selected,notes.length)
  status('addedState','共 '+edits.length+' 条校友补充　·　'+stamp+' 更新')
 }
 async function loadJSON(url){
@@ -120,7 +128,7 @@ async function reload(force=false){
  loading=$('reload').disabled=true
  try{
   const rows=readBoard(await loadJSON('./community.json'))
-  for(const r of rows)locate(r)
+  for(const r of rows)if(r.type==='place')locate(r)
   board=rows;boardTime=Date.now();listBoard()
  }catch{
   for(const id of ['state','addedState'])status(id,board?'暂时没有连上，保留上次打开的内容。':'暂时无法打开共建簿。请联网后刷新，仍可在这里写稿。',true)
@@ -152,9 +160,24 @@ function refresh(){
  if(page==='board'||page==='progress')reload()
  if(page==='progress')activity()
 }
-$('more').onclick=()=>{shown+=8;listBoard()}
+$('more').onclick=()=>{reading=null;shown+=8;listBoard()}
 $('morePlaces').onclick=()=>{addedCount+=6;listBoard()}
-$('filter').oninput=$('where').onchange=()=>{shown=8;listBoard()}
+let lastNote,reading
+$('randomNote').disabled=true
+$('randomNote').onclick=()=>{
+ const all=board?.filter(r=>r.type==='note')
+ if(!all?.length)return
+ const options=all.length===1?all:all.filter(r=>r.id!==lastNote)
+ const r=options[Math.floor(Math.random()*options.length)]
+ lastNote=reading=r.id;$('filter').value=''
+ showNote(r,all.length)
+}
+function showNote(r,count){
+ $('notes').replaceChildren(card(r))
+ text('state','从 '+count+' 封来信中抽取')
+ $('more').hidden=false;text('more','全部来信')
+}
+$('filter').oninput=()=>{reading=null;shown=8;listBoard()}
 $('reload').onclick=()=>reload(true)
 $('sync').onclick=()=>{activity(true);reload(true)}
 document.addEventListener('visibilitychange',refresh)
@@ -179,11 +202,13 @@ function pickSite(site,spot=''){
  $('spot').value=locations.get(site).has(spot)?spot:''
 }
 function where(){
+ if(note())return {}
  const room=idOf($('room').value)
  return locate({site:$('site').value,room,spot:room?'':$('spot').value})
 }
 function updateSelected(){
  text('limit',$('body').value.length+' / '+$('body').maxLength)
+ if(note()){$('check').removeAttribute('href');text('selected','');return}
  try{
   const loc=where()
   status('selected',caption(loc))
@@ -222,13 +247,17 @@ function showWriter(){
  text('writingTitle',board?'校友留言板':'补上一处细节')
  text('alternative',board?'去补充细节 →':'去留言板 →')
  $('alternative').href=board?'#add':'#board'
- text('ask',board?'想留下的话':'你记得这里是什么样子？')
- text('formTitle',board?'给老同学留个言':'把细节写下来')
- $('body').maxLength=board?240:400
+ $('letterMark').hidden=!board
+ $('composer').classList.toggle('stationery',board)
+ $('compose').insertBefore($('writingBody'),$(board?'sender':'proof'))
+ text('ask',board?'亲爱的余中校友，':'你记得这里是什么样子？')
+ text('formTitle',board?'写一封寄语':'把细节写下来')
+ $('body').maxLength=400
  $('body').placeholder=board?'记下一段回忆，或向当年一起走过校园的人问声好。':'请描述具体的方向、位置和用途。'
- $('proof').hidden=$('uncertain').hidden=board
- const data=drafts.get(page)||destination
- pickSite(data.site,data.spot)
+ text('allowText','同意署名、年份'+(board?'':'、地点')+'和正文经审核后出现在公开网页及仓库历史中。')
+ $('addLocation').hidden=$('proof').hidden=$('uncertain').hidden=board
+ const data=drafts.get(page)||(board?{}:destination)
+ if(!board)pickSite(data.site,data.spot)
  for(const k of ['room','body','evidence','year','alias'])$(k).value=data[k]||''
  $('guess').checked=!!data.guess
  $('allow').checked=false
@@ -273,11 +302,9 @@ $('insert').onclick=()=>{
  updateSelected();formError('');focusForm()
 }
 function deliver(token,m){
- const url=new URL(hub+'/issues/new')
- url.searchParams.set('title',m?'【'+kinds[m.type]+'】密封投递':'【校园共建】密封代投')
- url.searchParams.set('body',issueText(token))
+ const url=new URL(issueURL(token,m?.type))
  envelope=token
- text('envelopeInfo',m?caption(m)+(m.guess?' · 有些细节记不太准':''):'代同学投递')
+ text('envelopeInfo',m?.type==='note'?'校友寄语':m?caption(m)+(m.guess?' · 有些细节记不太准':''):'代同学投递')
  text('signature',m?[m.alias||'一位校友',m.year].filter(Boolean).join('　·　'):'密封文件已读取。只能由收件人打开正文。')
  $('preview').hidden=!m
  text('preview',m?.body||'')
@@ -293,8 +320,9 @@ $('compose').onsubmit=async e=>{
  const own=++generation
  $('seal').disabled=true
  try{
-  const d=snapshot(),{site,room,spot}=where()
-  const m=readContent({...d,site,room,spot,schema:'dayu.mail.1',type:note()?'note':'place',guess:!note()&&d.guess,allow:$('allow').checked})
+  const d=snapshot(),loc=where()
+  for(const k of ['site','room','spot'])delete d[k]
+  const m=readContent({...d,...loc,schema:'dayu.mail.1',type:note()?'note':'place',guess:!note()&&d.guess,allow:$('allow').checked})
   const token=await seal(m)
   if(generation===own&&$('allow').checked)deliver(token,m)
  }catch(e){if(generation===own)formError(e.message)}

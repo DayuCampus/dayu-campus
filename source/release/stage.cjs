@@ -31,7 +31,7 @@ function launcher(pack){
  const logic=require('esbuild').buildSync({absWorkingDir:__dirname,entryPoints:['launcher.js'],bundle:true,minify:true,legalComments:'none',charset:'utf8',write:false,target:'es2020'}).outputFiles[0].text
  const embedded={config,ticket}
  for(let k of ['scene','atlas','role'])embedded[k]=files[k].toString('base64')
- return require('../art/brand.cjs')(read('launcher.html')).replace('/*LAUNCH*/',()=>logic.replace(/<\/script/gi,'<\\/script')).replace('<!--EMBED-->',()=>serialize(embedded))
+ return require('../art/brand.cjs')(require('../people/preface.cjs')(read('launcher.html'),true)).replace('/*LAUNCH*/',()=>logic.replace(/<\/script/gi,'<\\/script')).replace('<!--EMBED-->',()=>serialize(embedded))
 }
 function stage(pack,dir,local){
  const {config,ticket,files,manifest}=pack

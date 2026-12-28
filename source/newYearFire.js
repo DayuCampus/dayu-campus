@@ -138,7 +138,6 @@ export function pyrotechnics(viewer,group,sounds){
    const {start,end,x,y,z,flight,r,outer,dx,rain,palm}=e
    const p=t-start,age=t-end,pan=clamp(dx/48,-.55,.55),size=r/23
    if(p<0||age>4.55)continue
-   if(last<start+.19&&p>=.19)sounds?.lift(flight,.46+.41*size,pan)
    if(last<end+.29&&age>=.29)sounds?.burst(r>=19,.45+.44*size,pan,rain||palm)
    // 带着火星和尾迹升空，先快后慢。
    if(age<.9){

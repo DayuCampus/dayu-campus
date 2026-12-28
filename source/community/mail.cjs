@@ -15,9 +15,11 @@ function checkPublic(text){
  if(/(?:\b1[3-9](?:[\s-]?\d){9}\b|\d{15,18}[xX]?|\S+@\S+[.。]\S+|(?:电话|手机|微信|qq|学号|身份证|住址)\s*[号为是:：\s]*[a-zA-Z0-9_+.-]{5,}|(?:gh[pousr]_|github_pat_|sk-)[a-z0-9_]{12,})/i.test(text))throw Error('请删掉联系方式、个人号码或密钥后再提交。')
 }
 function readContent(v){
- if(v?.schema!=='dayu.mail.1'||typeof v.type!=='string'||!accepts(kinds,v.type)||!['old','new'].includes(v.site)||v.allow!==true)throw Error('请确认同意这段内容经审核后公开。')
+ // 新寄语只属于全校。旧密封件保留校区字段以便继续审核，但不按校区分组。
+ const shared=v?.type==='note'&&!accepts(v,'site')&&!accepts(v,'room')&&!accepts(v,'spot')
+ if(v?.schema!=='dayu.mail.1'||typeof v.type!=='string'||!accepts(kinds,v.type)||(!shared&&!['old','new'].includes(v.site))||v.allow!==true)throw Error('请确认同意这段内容经审核后公开。')
  const note=v.type==='note'
- const m={schema:v.schema,type:v.type,site:v.site,spot:cleanText(v.spot,64),room:cleanText(v.room,12),alias:cleanText(v.alias,16),year:cleanText(v.year,32),body:cleanText(v.body,note?240:400,true),evidence:note?'':cleanText(v.evidence,150),guess:v.guess===true,allow:true}
+ const m={schema:v.schema,type:v.type,...(shared?{}:{site:v.site,spot:cleanText(v.spot,64),room:cleanText(v.room,12)}),alias:cleanText(v.alias,16),year:cleanText(v.year,32),body:cleanText(v.body,400,true),evidence:note?'':cleanText(v.evidence,150),guess:v.guess===true,allow:true}
  if((m.spot&&!/^[\w-]{1,64}$/.test(m.spot))||(m.room&&!/^[A-Z]{1,2}(?:\d{3}[a-z]?|\+)$/.test(m.room)))throw Error('请重新选择地点或检查房间编号。')
  if(!note&&!m.spot&&!m.room)throw Error('请先选一个地点或填写房间编号。')
  if(/[\n<>\/\\@]/.test(m.alias+m.year))throw Error('请用简短的昵称和年份。')
@@ -28,7 +30,7 @@ function readContent(v){
 function publicEntry(m,id,date){
  const {type,site,spot,room,alias,year,body,guess}=readContent(m)
  if(typeof id!=='string'||typeof date!=='string'||!/^[0-9a-f]{32}$/.test(id)||!/^20\d\d-\d\d-\d\d$/.test(date))throw Error('收件编号或日期格式错误')
- return {id,date,type,site,spot,room,alias,year,body,guess}
+ return {id,date,type,...(site?{site,spot,room}:{}),alias,year,body,guess}
 }
 function readBoard(value){
  if(value?.schema!=='dayu.board.1'||Object.keys(value).some(k=>k!=='schema'&&k!=='entries')||!Array.isArray(value.entries)||value.entries.length>5000)throw Error('留言册格式不正确')
@@ -54,9 +56,15 @@ function issueText(token){
  return '校园共建 · 密封投递。请保留下方密文，勿在议题或评论里另贴原文。\n\n'+
   '~~~dayu-mail\n'+checkSeal(token)+'\n~~~'
 }
+function issueURL(token,kind){
+ const url=new URL('https://github.com/JelsonWang/dayu-campus/issues/new')
+ url.searchParams.set('title',accepts(kinds,kind)?'【'+kinds[kind]+'】密封投递':'【校园共建】密封代投')
+ url.searchParams.set('body',issueText(token))
+ return url.href
+}
 function parseIssue(text){
  const matches=typeof text==='string'&&text.length<12000&&text.trim().replace(/\r\n/g,'\n').match(/(?:^|\n)~~~dayu-mail\n([A-Za-z0-9_.-]+)\n~~~$/)
  if(!matches)throw Error('无有效密封投递')
  return checkSeal(matches[1])
 }
-module.exports={readContent,readBoard,publicEntry,issueText,parseIssue,readFile,checkSeal,kinds}
+module.exports={readContent,readBoard,publicEntry,issueText,issueURL,parseIssue,readFile,checkSeal,kinds}

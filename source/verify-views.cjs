@@ -12,7 +12,10 @@ async function check(){
   p.on('request',r=>{if(/^https?:/.test(r.url()))problems.push(r.url())})
   p.setDefaultTimeout(35000)
  }
- const wait=p=>p.waitForSelector('#loading[hidden]',{state:'attached',timeout:50000})
+ const wait=async p=>{
+  await p.waitForSelector('#loading[hidden]',{state:'attached',timeout:50000})
+  await p.waitForSelector('#idBtn:not([hidden])',{state:'attached'})
+ }
  try{
  let p=await browser.newPage({offline:true,viewport:{width:1280,height:780},deviceScaleFactor:1})
  log(p)
@@ -26,7 +29,7 @@ async function check(){
  await key('j');await shot('gallery')
  let count=0
  for(let site of ['old','new']){
-  let expected=site==='old'?103:23
+  let expected=site==='old'?119:24
   if(site==='new') await c('viewNew')
   let ids=await p.locator('[data-view]').evaluateAll(bs=>bs.map(b=>b.dataset.view))
   assert.equal(ids.length,expected)

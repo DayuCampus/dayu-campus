@@ -88,7 +88,9 @@ textarea{display:block;resize:vertical;line-height:1.62}
 .warning,[data-failed]{font-size:14px;color:#983818;margin-top:12px}
 .warning:empty{display:none}
 .feedHead{gap:12px}
-.feedHead select{width:122px}
+#addLocation:not([hidden]){display:grid;gap:12px}
+#allowText{font:inherit;color:inherit}
+.feedHead #randomNote{white-space:nowrap}
 .feedHead .text{flex:none;margin:6px 0 0}
 .feedHead input{flex:1}
 .entry,.empty{padding:22px 0;border-top:1px solid var(--rule)}
@@ -181,7 +183,7 @@ footer a:last-child{padding-right:0}
  .actions .text,.outline,.solid{font-size:14px}
  .solid,.outline{padding:10px 14px}
  .feedHead{gap:8px}
- .feedHead select{width:96px}
+ .feedHead input{min-width:0}
  .paper{padding:18px 15px}
  .paper h2,.updates h2{font-size:22px}
  .records{grid-template-columns:minmax(0,1fr)}
@@ -203,3 +205,22 @@ footer a:last-child{padding-right:0}
 
 #toWrite{display:none}
 @media(max-width:800px){#toWrite{display:inline-flex;margin-top:12px} .import{display:block}}
+
+.stationery{background:linear-gradient(125deg,#fefcf2,#fffefa 46%,#fbf7ed);border-top:4px solid var(--green);box-shadow:0 14px 36px #50412d0d;border-radius:3px}
+#letterMark{display:flex;align-items:center;gap:11px;position:relative;padding-bottom:18px;border-bottom:4px double #12574d66;color:var(--green);margin-bottom:16px}
+#letterMark div{max-width:calc(100% - 156px)}
+#letterMark em.schoolInk{width:185px}
+#letterMark span{display:block;letter-spacing:.26em;font-size:12px;margin-top:3px}
+#letterMark .gateStamp{width:87px;position:absolute;right:0;top:-8px;transform:rotate(10deg);color:#a44936;opacity:.78}
+.stationery #formTitle{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}
+.stationery #ask{font:700 18px/1.6 var(--serif);color:var(--deep)}
+.stationery #body{font:17px/32px var(--serif);min-height:166px;background:repeating-linear-gradient(transparent 0 31px,#bccbbfaa 31px 32px);border:0;padding:0;border-radius:0}
+.stationery #sender input{border:0;border-bottom:1px solid #91a59e;background:transparent;border-radius:0;padding-inline:0;height:35px}
+.stationery #sender{gap:22px}
+#notes .entry{background:var(--paper);box-shadow:0 4px 12px #50412d09;border:1px solid #d7dccf;border-radius:3px;padding:22px clamp(16px,2.3vw,32px);margin-bottom:15px}
+#notes .entry p{margin-top:12px;font-family:var(--serif);line-height:32px;background:repeating-linear-gradient(transparent 0 31px,#d6e0d591 31px 32px)}
+#notes .meta b{color:var(--green)}
+@media(max-width:450px),(min-width:801px) and (max-width:930px){
+ #letterMark img{width:39px;height:39px}#letterMark{gap:8px}#letterMark .gateStamp{width:63px;top:-1px}
+ #letterMark div{max-width:calc(100% - 115px)}.stationery #ask{font-size:16px}.stationery #sender{gap:12px}
+}

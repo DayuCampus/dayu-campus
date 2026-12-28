@@ -248,9 +248,11 @@ function* layers(w,group) {
  let flags=[],assetsReady=Promise.resolve()
  if(w.flags.length||w.badges.length){
   const texture=paper(576,384,nationalFlag)
-  const school=paper(576,384,(g,w,h)=>{
-   g.fillStyle='#e4f4ff';g.fillRect(0,0,w,h)
-  })
+  // 面向升旗台，左白底青纹，右青底白纹。校徽只取文字、圆线和梅花的笔画。
+  const cloth=['#ffffff','#45bfbe']
+  const school=cloth.map(c=>paper(576,384,(g,w,h)=>{
+   g.fillStyle=c;g.fillRect(0,0,w,h)
+  }))
   const medallions=new Map()
   for(let {p,diameter,a,gilt,part} of w.badges){
    if(!medallions.has(gilt))medallions.set(gilt,paper(384,384,(g,x,y)=>{
@@ -272,9 +274,24 @@ function* layers(w,group) {
      for(const pos of stamps)brush.drawImage(stamp,...pos)
      atlas.needsUpdate=true
     }
-    const ctx=school.image.getContext('2d')
-    ctx.drawImage(stamp,166,70,244,244)
-    school.needsUpdate=true
+    // 从图案的红色通道剥离青底，保留花瓣层次，避免把整块圆底印到旗上。
+    const swatch=document.createElement('canvas')
+    swatch.width=swatch.height=266
+    const work=swatch.getContext('2d')
+    work.drawImage(stamp,0,0,266,266)
+    const mask=work.getImageData(0,0,266,266),data=mask.data
+    for(let i=0;i<data.length;i+=4){
+     data[i+3]*=clamp((data[i]-92)/143,0,1)
+     data[i]=data[i+1]=data[i+2]=255
+    }
+    school.forEach((map,index)=>{
+     work.putImageData(mask,0,0)
+     work.globalCompositeOperation='source-in'
+     work.fillStyle=cloth[1-index]
+     work.fillRect(0,0,266,266)
+     map.image.getContext('2d').drawImage(swatch,155,59)
+     map.needsUpdate=true
+    })
     for(const [gilt,map] of medallions){
      const g=map.image.getContext('2d')
      g.drawImage(stamp,0,0,384,384)
@@ -293,9 +310,13 @@ function* layers(w,group) {
    stamp.src=crest
   })
   const flagData=w.flags
-  for(let [p,w,h,yaw,kind] of flagData){
+  for(let [p,w,h,yaw,kind,teal] of flagData){
    let geo=new T.PlaneGeometry(w,h,18,6).translate(w/2,0,0)
-   let mt=new T.MeshLambertMaterial({map:kind==='school'?school:texture,side:T.DoubleSide})
+   if(kind==='school'){
+    const uv=geo.attributes.uv
+    for(let i=0;i<uv.count;i++)uv.setX(i,1-uv.getX(i))
+   }
+   let mt=new T.MeshLambertMaterial({map:kind==='school'?school[teal?1:0]:texture,side:T.DoubleSide})
    mt.userData.free=true
    let f=add(new T.Mesh(geo,mt),true,true)
    f.position.fromArray(p);f.rotation.y=yaw

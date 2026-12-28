@@ -4,11 +4,13 @@
 
 直接[打开校园](https://jelsonwang.github.io/dayu-campus/)。容易晕 3D 的同学可以从[定点看景](https://jelsonwang.github.io/dayu-campus/?still=1#old/view/archway)或[静态影像](https://jelsonwang.github.io/dayu-campus/guide.html#look)开始。
 
-主页面右上角是版本号。选择“保存自动更新版”，即可把当前漫游、楼距图和校园角色卡带走。单文件可在断网时打开，首次查看完整的影像册需要联网，也可下载对照册。浏览器清除网站数据或处于无痕模式时，本地存档与离线缓存可能不会保留。
+首次签收后进入校园，右上角显示版本号。选择“保存自动更新版”，即可把当前漫游、楼距图和校园角色卡带走。单文件可在断网时打开，首次查看完整的影像册需要联网，也可下载对照册。浏览器清除网站数据或处于无痕模式时，本地存档与离线缓存可能不会保留。
 
 主页和自动更新文件在打开、恢复联网或长时间停留时检查版本。完整网页需要通过项目签名和散列校验后才能作为新版启用。下载时不会打断当前漫游，重新打开时切换。版本菜单里可以提前切换、回到已保留的上一版或恢复自动切换。旧版只有在本机已有存档时才可回退。浏览器不支持更新所需的接口时仍可使用文件内置版。
 
 独立的 `scene.html` 只包含漫游。校牌使用浏览器的本地存储，与更新包分开。每台设备和浏览器各有自己的存档。角色可以自行导出，房间标注请保留 JSON 备份。更新服务只读取站点的版本清单和对应页面。
+
+主页和独立漫游开场使用同一张签收桌。访问 `?mail=1` 可重看录取通知书。浏览器保存老校牌时会带入信息，补签并保存后再进入可直接继续。在设置里修改或重签，无需清空本机存档。
 
 ## 复原项目
 
@@ -22,6 +24,11 @@ npm run test:atlas
 npm run test:rooms
 npm run test:guide
 npm run test:players
+npm run test:admission
+npm run test:profile
+npm run test:mailbox
+npm run test:wall
+npm run test:dining
 npm run test:fireworks
 npm run test:washroom
 npm run test:community
@@ -38,6 +45,8 @@ npm run test:pages
 ## 共建簿与校友留言
 
 `npm run community` 将共建页和缩略图写到 `docs`。留言板读取同站的 `docs/community.json`，更新页面不会清空已收录的记录。投稿人可以用 GitHub 议题递交密封内容，也可以保存密封文件私下传给维护者。使用公开议题时，GitHub 账号、时间和密文对外可见。
+
+三个门口的信箱与 `join.html#board` 共用一份已审核寄语。新寄语不记录校区、房间和地点，原有按地点提交的旧寄语仍可读取。补充校园细节时保留定位字段。漫游写信与密封在本机完成，翻阅公开寄语时才读取站点的 `community.json`。校牌和照片不会参与。密封附件可投到 [jelson@qq.com](mailto:jelson@qq.com)，审核时用文件路径代替议题号。
 
 只有持收件密钥的维护者能解读密封包。收件密钥与版本签名密钥分开，公开仓库仅保存公钥。Windows 本地保管使用 DPAPI，换机前用 `node community/key.cjs backup 仓库外的完整文件路径` 导出加密备份并分开保管口令，换机后用 `node community/key.cjs restore 仓库外的完整文件路径`。口令由 `DAYU_MAIL_PASSPHRASE` 提供，至少 16 个字符，勿写入仓库、脚本或命令历史。
 

@@ -142,9 +142,10 @@ function edges(){
  for(let i=0;i<37;i++){let z=R(-193,20);smallTree((z>-121?-272.6:-268)+R(-2,5),z,R(5,9),gh(-268,z))}
  fence([[-260,-156],[-260,33],[-151,33],[-145,14]],2.2,'#496153','#ab603f')
 }
+import {letterboxes} from './community/letterboxes.js'
 export function newSite(){
  W.part='教学区与连廊'
- quadrangle();W.part='正大门';gate();W.part='场地'
+ quadrangle();W.part='正大门';gate();letterboxes('new');W.part='场地'
  stadium(-199,-62,0,true)
  street([[-138,1],[-140,-148],[-147,-153],[-195,-156],[-235,-154]],5.2,.092)
  street([[-149,-150],[-147,-229],[-160,-243],[-220,-244]],4.68,.094)

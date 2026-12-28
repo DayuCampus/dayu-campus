@@ -245,14 +245,14 @@ export function lamp(x,z,h=4,style=0,dy=0){
   block(0,0,.2,.2,h)
  },dy)
 }
-export function flag(x,z,h=13,full=true,dy=0,direction=.61){
+export function flag(x,z,h=13,full=true,dy=0,direction=.61,teal=false){
  at(x,z,0,()=>{
   box(0,.23,0,1.18,.42,1.18,'#b1aaa3','stone')
   cyl(0,h/2+.25,0,.095,h,'#d2d7d5','metal',.055,16)
   ell(0,h+.34,0,.12,.12,.12,'#dcb057','brass')
   if(full){
    const side=full==='school',w=side?2.72:3.56
-   W.flags.push([loc(0,h+.095-w/3,0),w,w*2/3,W.a+direction,side?'school':'national'])
+   W.flags.push([loc(0,h+.095-w/3,0),w,w*2/3,W.a+direction,side?'school':'national',side&&teal])
   }
   block(0,0,.8,.8,h)
  },dy)

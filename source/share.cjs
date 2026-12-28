@@ -13,6 +13,7 @@ async function layout(){
   await p.waitForSelector('#issue[open]',{timeout:60000})
   await p.setViewportSize({width:1440,height:1000})
   const click=s=>p.locator(s).click()
+  await require('./people/sign.cjs')(p,'同学',2021)
   await click('#idNext');await p.fill('[name=nickname]','同学');await p.fill('[name=entry]','2021');await p.fill('[name=group]','6')
   await click('#idNext');await click('#idNext');await p.waitForSelector('#holding');await p.waitForTimeout(800)
   let down=p.waitForEvent('download')

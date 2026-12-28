@@ -17,13 +17,19 @@ import {thumbs} from './thumbs.js'
 import {Plan} from './map.js'
 import {controls,steady,still,locked,releaseMouse,mouseFollows,recentlyUnlocked,manualSpeed,speedFactor,isTouch} from './controls.js'
 import {personal} from './people/vault.js'
-import {issueCard,prepareCard} from './people/issue.js'
+import {issueCard,startVisit,signed} from './people/issue.js'
 import {holder as makeHolder} from './people/holder.js'
 import {club} from './people/club.js'
 import {codeOf,arrive,cellInfo} from './rooms/doors.js'
 import {byCode} from './rooms/catalog.js'
 import {landing,newYear} from './newYear.js'
-let nightStory=null
+import {fortSurface,atSummit,atStairFoot,summit} from './fortPlan.js'
+import {fortEncounter} from './fortEncounter.js'
+import {wallCamera,setupRamparts} from './rampartGuide.js'
+let activeStory=null
+import {letterDesk} from './community/desk.js'
+import {mailboxes,approach as mailboxPose} from './community/letterboxes.js'
+let correspondence
 let companions
 // 仅本地快速检查页跳过校牌，不读取或写入个人档案。
 const usePersonal=!document.documentElement.hasAttribute('data-local-review')
@@ -45,7 +51,20 @@ let viewer=null,w,c,plan,points,loaded=false,busy=false,
  lastTick=0,toastTimer=0,phase=0,autoClosing=false,holdMap=false
 let pointers=new Map(),keys=new Set(),joy={x:0,z:0},stickId=null,gesture=null
 const walk=()=>mode==='walk'
-const modal=()=>!!nightStory||waiting||el('issue').open||el('levels').open||el('atlas').open||el('about').open||el('club').open
+const ramparts=setupRamparts(id=>positionShot(id))
+function wallOverview(){
+ return c?.id==='old'&&!walk()&&['wallview','fieldwall'].includes(air?.shot)
+}
+function wallHUD(){
+ let id
+ if(c?.id==='old'&&!info&&!guide&&shown&&viewer){
+  if(!walk())id=air?.shot
+  else if(foot.shot&&Math.hypot(foot.x-foot.shot.x,foot.z-foot.shot.z)<3)id=foot.shot.id
+  else if(current?.id==='fort'&&Math.hypot(foot.x-current.vx,foot.z-current.vz)<3)id='brickhouse'
+ }
+ ramparts.update(id,tags)
+}
+const modal=()=>!!activeStory||waiting||el('issue').open||el('levels').open||el('atlas').open||el('about').open||el('club').open||el('postOffice').open
 function toast(msg,delay=2450){
  clearTimeout(toastTimer)
  let t=el('toast');t.textContent=msg;t.classList.add('active')
@@ -90,17 +109,17 @@ function liftCard(){
  refresh();canvas.focus({preventScroll:true})
 }
 async function beginAdmission(site){
- // 校牌先于校园开始办理。新生选好外观之前，校园可以分批准备。
+ // 新访客和未签收过的旧校牌都走一次完整流程。签收期间分批加载校园。
  if(!usePersonal||student||waiting||!window.WebGL2RenderingContext||body.classList.contains('no3d'))return null
  try{
   userState=await personal()
-  if(!userState.student){
-    const ticket=issueCard(site,userState.mode)
-    performance.mark('admission')
-    await raf();await raf()
-    return {ticket}
-  }
-  return {}
+  const replay=new URLSearchParams(location.search).get('mail')==='1'||!!document.querySelector('meta[name="dayu-letter"][content="1"]')
+  let release
+  const ready=new Promise(done=>{release=done})
+  const ticket=startVisit(site,userState,replay,ready)
+  performance.mark('admission')
+  await raf();await raf()
+  return {ticket,release,first:!signed(userState.student)}
  }catch(e){
   console.warn('稍后重试校牌',e.message)
   return null
@@ -110,8 +129,10 @@ async function identity(opening,admission){
  waiting=true
  try{
   if(!admission)userState=await personal()
-  const entry=await (admission?.ticket||(userState.student?prepareCard(userState.student):issueCard(c.id,userState.mode)))
-  student=entry.person
+  admission?.release()
+  const entry=await (admission?.ticket||startVisit(c.id,userState,false,Promise.resolve()))
+  if(!entry)return
+  userState.student=student=entry.person
   roleAccess(w,student.look)
   // 房号链接可以在首次办卡前就打开，此时先停在公用走廊，领卡后再对准这一侧。
   const startRoom=opening?.startsWith('code/')&&byCode(opening.slice(5))
@@ -124,7 +145,7 @@ async function identity(opening,admission){
   companions.setup(userState)
   companions.world(w,viewer)
   el('friendsBtn').hidden=el('memoButton').hidden=false
-  el('idBtn').hidden=false
+  el('idBtn').hidden=el('personalSettings').hidden=false
   waiting=false
   if(entry.fresh){
    if(!opening){jump(points.get(c.id==='old'?'east':'main'),false);if(c.id==='old')viewer.pass.swap()}
@@ -136,6 +157,40 @@ async function identity(opening,admission){
   toast('校牌未能读取，已保留原来的存档',6000)
  }finally{waiting=false;lastTick=performance.now();markDirty()}
 }
+async function editProfile(replay=false){
+ if(!student||!viewer||busy||waiting||!el('about').open)return
+ waiting=true;resetInput();releaseMouse()
+ try{
+  const entry=await issueCard(c.id,userState.mode,student,replay)
+  if(!entry)return
+  const old=viewer.pass,holder=makeHolder(entry.person,entry.paper)
+  if(old?.right)holder.swap()
+  if(old?.big)holder.zoom()
+  if(old?.visible)holder.toggle(true)
+  viewer.pass=holder;old?.dispose()
+  userState.student=student=entry.person
+  roleAccess(w,student.look)
+  el('about').close()
+  // 若换了角色，原来所在的卫生间或导航终点可能已不适合进入。
+  let msg=userState.mode==='memory'?'已更新，本次打开有效':'个人信息已保存'
+  if(walk()&&wrongSide(w,foot.x,foot.z)){
+   const a=currentLevel()
+   if(a?.r?.kind==='W'){
+    jump(washApproach(w,a.b,a.f,a.r),false)
+    msg+='，已回到同层走廊'
+   }
+  }
+  if(guide?.route?.slice(guide.cursor).some(([x,z])=>wrongSide(w,x,z)))endTrip()
+  canvas.focus({preventScroll:true});refresh();toast(msg)
+ }catch(e){
+  console.warn('校牌修改未完成',e?.message)
+  el('about').close()
+  toast('未能打开校牌，请重新打开校园后再试',4500)
+ }finally{
+  waiting=false;lastTick=performance.now();markDirty()
+  if(nextVisit){const path=nextVisit;nextVisit='';visitFromMenu(path)}
+ }
+}
 let nextVisit=''
 function visitFromMenu(path){
  leaveStory()
@@ -143,10 +198,10 @@ function visitFromMenu(path){
  if(viewer?.pass?.visible)liftCard()
  let [site,kind,key]=path.split('/')
  if(site===c?.id&&kind==='view'&&viewer){
-  for(let name of ['about','levels','atlas','club'])el(name).close()
+  for(let name of ['about','levels','atlas','club','postOffice'])el(name).close()
   positionShot(key)
  }else if(site===c?.id&&!kind&&viewer){
-  for(let name of ['about','levels','atlas','club'])el(name).close()
+  for(let name of ['about','levels','atlas','club','postOffice'])el(name).close()
   overhead()
  }else start(path)
 }
@@ -161,7 +216,7 @@ async function loadSite(id,opening=null){
  if(busy||!['old','new'].includes(id))return
  if(loaded&&c?.id===id&&!opening)return
  performance.mark('site-start');releaseMouse();busy=true;resetInput();focusMotion=null;guide=null;current=null;info=null;chosen=null
- if(modal()){el('atlas').close();el('about').close();el('levels').close();el('club').close()}
+ if(modal()){el('atlas').close();el('about').close();el('levels').close();el('club').close();el('postOffice').close()}
  el('toast').classList.remove('active')
  const loader=el('loading')
  loader.hidden=false
@@ -177,6 +232,7 @@ async function loadSite(id,opening=null){
  await raf();await raf()
  try{
   const admission=await started
+  el('firstDesk')?.remove()
   if(!viewer&&!body.classList.contains('no3d')){
    try{
     if(!window.WebGL2RenderingContext)throw Error('WebGL 2')
@@ -204,13 +260,14 @@ async function loadSite(id,opening=null){
   document.title='江西省大余中学 · '+c.name+'漫游'
   el('mini').classList.toggle('folded',innerHeight<490||innerWidth<390)
   buildPins();buildList();refresh()
-  if(!opening&&admission?.ticket&&viewer)jump(points.get(c.id==='old'?'east':'main'),false)
+  if(!opening&&admission?.first&&viewer)jump(points.get(c.id==='old'?'east':'main'),false)
   if(opening&&viewer){
    let [block,f,unit,arrival]=opening.split('/'),b=w.buildings.find(k=>k.id===block)
    const exam=id==='old'&&block==='exam'?roomByExam(+f):null
    if(exam){arrival=unit;b=exam.b;f=exam.f+1;unit=exam.r.index+1}
    const code=block==='code'&&byCode(f)
    if(code&&code.building.site===id){tags=false;jump(arrive(w,code),false)}
+   else if(block==='post')jump(mailboxPose(c.id,f),false)
    else if(block==='view')positionShot(f,false)
    else if(block==='walk'&&id==='old'&&Object.prototype.hasOwnProperty.call(campusWalks,f))startWalk(f,unit)
    else if(b&&b.levels[+f-1]){
@@ -308,7 +365,8 @@ function refresh(){
  el('overlayHelp').hidden=shown||viewer?.pass?.visible
  el('ui').hidden=!shown;el('showui').hidden=shown
  el('showui').style.display=isTouch()?'inline-flex':'none'
- el('pins').hidden=!shown||!tags||touring
+ el('pins').hidden=!shown||!tags||touring||wallOverview()
+ wallHUD()
  el('stick').hidden=!walking||!isTouch()||touring||!shown
  el('tag').innerHTML=icon(tags?'tag':'tagOff');pressed('tag',tags)
  el('mode').innerHTML=icon(walking?'air':'walk')+'<span>'+(walking?'返回鸟瞰':'步行漫游')+'</span>'
@@ -359,7 +417,7 @@ function drawPins(){
  }
  let obstacles=[]
  const cut=small&&sh>540?124:sh<541?59:89
- for(let id of ['brand','switcher','moments','utilities','mini','rail','dock','card','stick']){
+ for(let id of ['brand','switcher','moments','campusBoard','boxTap','utilities','mini','rail','dock','card','stick']){
   let u=el(id),r=u.getBoundingClientRect()
   if(!r.width||!r.height||getComputedStyle(u).visibility==='hidden')continue
   obstacles.push([r.left-5,r.top-6,r.right+5,r.bottom+7])
@@ -421,20 +479,74 @@ function playStory(){
  if(!loaded||busy||!readyForStory())return
  resetInput();releaseMouse()
  el('nightPrompt').hidden=true
- nightStory=newYear(viewer,w)
+ activeStory=newYear(viewer,w)
+}
+function climbAvailable(){
+ return walk()&&foot&&!guide&&!info&&!modal()&&!viewer?.pass?.visible&&
+    (atStairFoot(w,foot.x,foot.z)||fortSurface(w,foot.x,foot.z)!=null)
+}
+function climb(){
+ if(!climbAvailable())return
+ resetInput();releaseMouse()
+ routeTo(summit)
+}
+function onSummit(){
+ if(!walk()||!atSummit(w,foot))return false
+ if(viewer.pass?.visible)liftCard()
+ resetInput();releaseMouse()
+ guide=null;info=null;focusMotion=null;current=null
+ el('toast').classList.remove('active')
+ activeStory=fortEncounter(viewer,foot,steady()||lowMotion)
+ return true
 }
 function leaveStory(){
- if(!nightStory)return
- nightStory.close();nightStory=null
+ if(!activeStory)return
+ const back=activeStory.backToGate
+ activeStory.close();activeStory=null
+ if(back){
+  shown=true;phase=0
+  jump(points.get('east'),false)
+  viewer.frame(camera(),performance.now()/1000)
+  if(!lowMotion&&!steady())el('fade').animate([{background:'#000',opacity:1},{background:'#000',opacity:0}],{duration:350})
+ }
  resetInput();lastTick=performance.now()
  canvas.focus({preventScroll:true});refresh();markDirty()
 }
+function nearbyBox(range=5){
+ if(!viewer||!walk()||!foot||guide||info||modal()||viewer.pass?.visible||!shown)return
+ return mailboxes.find(b=>b.site===c.id&&Math.hypot(foot.x-b.x,foot.z-b.z)<=range&&
+  Math.abs(foot.level-b.y)<.65&&visibleLine(b,[b.x,1.3+b.y,b.z]))
+}
+function mailboxTarget(x,y){
+ const b=nearbyBox(8)
+ if(!b)return null
+ const [cx,cy,behind]=viewer.project([b.x,b.y+.94,b.z])
+ const bottom=viewer.project([b.x,b.y,b.z])
+ const h=Math.abs(cy-bottom[1])
+ if(!behind&&Math.abs(cx-x)<Math.max(21,h*.51)&&y>cy-.91*h&&y<cy+1.08*h)return b
+}
+function mailHUD(){
+ const tag=el('boxTap'),b=nearbyBox(10)
+ tag.hidden=true
+ if(!b)return
+ const [x,y,off]=viewer.project([b.x,b.y+1.63,b.z])
+ if(off||x<64||x>innerWidth-64||y<Math.min(176,innerHeight*.38)||y>innerHeight-88)return
+ tag.hidden=false
+ tag.style.transform='translate3d('+Math.round(x)+'px,'+Math.round(y-17)+'px,0) translate(-50%,-100%)'
+}
+function openMail(){
+ if(!viewer||!loaded||busy||waiting||modal()||!shown||viewer.pass?.visible)return
+ correspondence()
+}
 function drawHUD(){
+ mailHUD()
  el('nightPrompt').hidden=!readyForStory()
  if(!shown||viewer?.pass?.visible||!loaded&&!points)return
  el('needle').style.transform='rotate('+(c.angle+(walk()?foot.yaw:air.yaw))+'rad)'
  let loc=syncLevel()
- drawPins()
+ wallHUD()
+ if(wallOverview())ramparts.paint(viewer,air.shot)
+ else drawPins()
  if(repaintMap){
   if(!el('mini').classList.contains('folded')&&el('mini').offsetWidth>0)plan.draw(el('smallMap'),mapState())
   if(el('atlas').open)plan.draw(el('bigMap'),mapState(),true)
@@ -456,15 +568,19 @@ function communityLink(tab,spot,room=''){
  u.hash=tab
  return u.href
 }
-function updateCommunity(){
- if(!viewer||!c)return
+function letterPlace(){
  const a=currentLevel()
  const room=a?.r?codeOf(a.b,a.f,a.r):''
  const s=walk()&&foot.shot
  const view=s&&Math.hypot(foot.x-s.x,foot.z-s.z)<2?s.id:!walk()?air.shot:null
  const where=info?.id||guide?.p?.id||(view?'view-'+view:points.has(current?.id)?current.id:
   current?.id?.startsWith('walk-')?current.id:walk()||air.d<185?nearestPlace().id:'')
- el('postNote').href=communityLink('board',where,room)
+ return {site:c.id,spot:room?'':where,room}
+}
+function updateCommunity(){
+ if(!viewer||!c)return
+ const {spot:where,room}=letterPlace()
+ el('postNote').href='https://jelsonwang.github.io/dayu-campus/join.html#board'
  el('addSpot').href=communityLink('add',where,room)
 }
 function cardContent(){
@@ -473,7 +589,7 @@ function cardContent(){
  set('cardType',c.name+'　/　'+(p.rank===4?'示意室内':c.short))
  set('cardName',p.name);set('cardText',p.desc)
  el('cardJoin').href=communityLink('add',p.id)
- el('second').innerHTML=walk()?icon('walk')+'步行前往':icon('focus')+'俯瞰'
+ el('second').innerHTML=walk()?icon('walk')+'步行前往':icon('focus')+(p.id==='fort'?'看墙线':'俯瞰')
 }
 function closeCard(){
  if(!info)return
@@ -482,6 +598,7 @@ function closeCard(){
 function jump(p,flash=true){
  if(!viewer)return
  if(wrongSide(w,p.vx,p.vz)){wrongWashNotice();return}
+ el('toast').classList.remove('active')
  if(flash)transition()
  focusMotion=null;guide=null;info=null;current=p;mode='walk'
  foot=pose(p)
@@ -501,12 +618,14 @@ function land(pos){
  resetInput();refresh()
 }
 function animateAir(target){
+ if(!target.shot)delete air.shot
  focusMotion=steady()?null:{a:{...air},b:target,t:0,duration:.63}
  if(steady())air=target
  markDirty()
 }
 function overhead(p=null){
  if(!viewer)return
+ if(c.id==='old'&&p?.id==='fort'){positionShot('wallview');return}
  let fromFoot=walk()
  if(fromFoot)transition()
  mode='air';guide=null;info=null;focusMotion=null;current=null
@@ -521,6 +640,7 @@ function overhead(p=null){
 function toggle(){
  if(!viewer)return
  if(walk())overhead()
+ else if(wallOverview()&&!info)positionShot('brickhouse')
  else jump(info||c.points[0])
 }
 function overviewReset(){
@@ -694,7 +814,7 @@ function tickTrip(dt,now){
  let {route:r}=g,a=[foot.x,foot.z]
  let cursor=g.cursor,q=r[cursor],near=len(a,q)
  let facing=Math.atan2(a[0]-q[0],a[1]-q[1])
- let inner=wingAt(w,...a,.36)||inPassage(w,...a,foot.level),ahead=inner?.96:4
+ let inner=wingAt(w,...a,.36)||inPassage(w,...a,foot.level)||fortSurface(w,...a)!=null,ahead=inner?.96:4
  let slope=Math.atan2((q[2]??floorY(w,...q))-foot.level,Math.max(.25,near))
  if(near<ahead&&r[cursor+1]){
   let u=r[cursor+1],heading=Math.atan2(q[0]-u[0],q[1]-u[1])
@@ -737,7 +857,7 @@ function tickTrip(dt,now){
   let amount=(g.traveled-g.dist[g.cursor-1])/Math.max(.0001,g.dist[g.cursor]-g.dist[g.cursor-1])
   foot.x=mix(b[0],e[0],amount);foot.z=mix(b[1],e[1],amount)
   let corridor=b[2]!=null&&e[2]!=null&&inPassage(w,foot.x,foot.z,mix(b[2],e[2],amount))
-  foot.level=(corridor||wingAt(w,foot.x,foot.z,.2))&&b[2]!=null&&e[2]!=null?mix(b[2],e[2],amount):floorY(w,foot.x,foot.z)
+  foot.level=fortSurface(w,foot.x,foot.z)??((corridor||wingAt(w,foot.x,foot.z,.2))&&b[2]!=null&&e[2]!=null?mix(b[2],e[2],amount):floorY(w,foot.x,foot.z))
   foot.y=mix(foot.y,foot.level+eye,1-Math.exp(-dt*22))
  }
  markDirty()
@@ -792,7 +912,7 @@ function tickManual(dt,now){
   if(moving>.07){
    if(guide)endTrip()
    if(info)closeCard()
-   const inside=wingAt(w,foot.x,foot.z)
+   const inside=wingAt(w,foot.x,foot.z)||fortSurface(w,foot.x,foot.z)!=null
    // 走速与转向、镜头晃动分开。手柄和键盘满幅向前时同速。
    const pace=inside?(fast?5.15:2.55):(fast?7.6:3.85)
    let k=pace*dt*manualSpeed()/Math.max(1,moving)
@@ -815,8 +935,8 @@ function step(now){
  requestAnimationFrame(step)
  const elapsed=clamp((now-lastTick)/1000,0,.12)
  let dt=Math.min(elapsed,steady()?.056:.083);lastTick=now
- if(nightStory){
-  if(!document.hidden&&!nightStory.frame(now))leaveStory()
+ if(activeStory){
+  if(!document.hidden&&!activeStory.frame(now))leaveStory()
   return
  }
  if(!loaded||!viewer||busy||document.hidden||modal())return
@@ -836,6 +956,7 @@ function step(now){
  for(let i=0;i<parts;i++){
   tickManual(elapsed/parts,now)
   if(guide)tickTrip(elapsed/parts,now)
+  if(onSummit())return
  }
  if(dirty&&now-lastRender<13.8)return
  const inRoom=walk()&&wingAt(w,foot.x,foot.z)&&!viewer.software
@@ -869,6 +990,7 @@ function selectList(p,scroll=false){
  chosen=p
  el('enterMap').hidden=!viewer||!buildingFor(p)
  set('chosen',p.name);set('chosenText',p.desc)
+ set('lookMap',p.id==='fort'?'看墙线':'俯瞰')
  for(let b of el('list').querySelectorAll('button')){
   let yes=b.dataset.key===p.id
   b.setAttribute('aria-pressed',String(yes))
@@ -879,7 +1001,7 @@ function selectList(p,scroll=false){
 }
 function filterList(){
  let query=el('query').value.trim().toLowerCase(),first=null,count=0
- let alias={dining:'饭堂餐厅老食堂',canteen:'饭堂餐厅售饭窗口',sports:'运动场操场足球场跑道',track:'运动场操场足球场跑道',east:'东门校门入口',south:'南门校门',main:'校门正门入口大门',academy:'书院道源',res:'宿舍学生公寓寝室',li:'丽泽楼过道拱门',class:'光华楼教室',reading:'图书馆阅览室',room:'萤竹楼教室',office:'行政楼办公楼芷宾楼芷賓樓',court:'球场',tree:'樟树香樟',sculpt:'水池雕像金球'}
+ let alias={exercise:'器械健身区红白砖肋木爬架梯子平梯单杠双杠双杆单杆乒乓球台',fort:'城墙沿河烽火台河坝灰砖老城墙古城墙遗址水城砖梯禁止攀登楼梯',dining:'饭堂餐厅老食堂小卖部小超市便利店仓库打饭窗口零食档口',canteen:'饭堂餐厅售饭窗口',sports:'运动场操场足球场跑道',track:'运动场操场足球场跑道',east:'东门校门入口',south:'南门校门',main:'校门正门入口大门',academy:'书院道源',res:'宿舍学生公寓寝室',li:'丽泽楼过道拱门',class:'光华楼教室',reading:'图书馆阅览室',room:'萤竹楼教室',office:'行政楼办公楼芷宾楼芷賓樓',court:'球场',tree:'樟树香樟',sculpt:'水池雕像金球'}
  for(let [i,b] of [...el('list').querySelectorAll('button')].entries()){
   let p=points.get(b.dataset.key)
   let ok=!query||[p.name,alias[p.id]||'',String(i+1).padStart(2,'0'),p.rank===4?'室内':''].some(t=>t.includes(query))
@@ -938,7 +1060,10 @@ function sit(){
 function syncLevel(){
  let a=currentLevel(),link=walk()&&foot&&inPassage(w,foot.x,foot.z,foot.level)
  const bench=!a&&!link&&!!benchSeat()
- el('localFloor').hidden=(!a&&!link&&!bench)||!!info
+ const ascent=!!climbAvailable()
+ el('climb').hidden=!ascent
+ el('localFloor').classList.toggle('ascent',ascent)
+ el('localFloor').hidden=(!a&&!link&&!bench&&!ascent)||!!info
  el('localFloor').classList.toggle('bench',bench)
  el('sit').hidden=(!a?.r?.unit&&!bench)||!!guide
  let seated=!!foot?.seat
@@ -1001,7 +1126,7 @@ function openLevels(b=null){
  el('examBox').hidden=c.id!=='old'
  el('exam').value='';el('roomCode').value='';set('roomResult','')
  set('examNote','')
- set('levelsTitle',c.name+'　/　教学楼')
+ set('levelsTitle',c.name+'　/　楼层导览')
  el('walkHere').hidden=!walk()
  buildLevel()
  el('levels').showModal()
@@ -1058,7 +1183,7 @@ function buildLevel(){
  }
  let row=document.createElement('div');row.className='floorRow'
  let reading=l.rooms[0]?.kind==='R',main=reading?l.rooms[Math.floor(l.rooms.length/2)]:l.rooms[Math.floor((l.rooms.length-1)/2)]
- if(!rPick)rPick=b.interior&&f===0?l.rooms.find(r=>r.slot===3):main
+ if(!rPick)rPick=b.dining?l.rooms[0]||b.stairs[0]:b.interior&&f===0?l.rooms.find(r=>r.slot===3):main
  if(rPick?.kind==='R')rPick=main
  for(let [i,r] of l.cells.entries()){
   if(r.kind==='R'&&r!==main)continue
@@ -1088,7 +1213,7 @@ function buildLevel(){
  plan.append(row)
  let hall=document.createElement('button');hall.id='walkway';hall._room=null
  hall.innerHTML='<i></i><b>'+(b.interior?'内廊':'外廊')+'</b><i></i>';hall.onclick=()=>selectCell(null);plan.append(hall)
- set('levelNote',b.interior?'从南门向北看。打印室和仓库在左手，走廊对面是靠丽泽楼的内梯。灰色区域的具体用途待补充。':old?'三位室号按楼层和从西到东的位置编排，仅用于漫游。“考”对应 2024 年 3 月考场图。'+(b.id==='ying'?' 点“卫”可到走廊两端的卫生间入口。'+(f===5?'六层分间据外观推演。':''):' 灰色区域只展示外观。'):placementNote)
+ set('levelNote',b.dining?['西门通宿舍院。往南走到靠窗的转角，可以上楼。','从西南梯上来，右转沿内廊走。库房门里亮着灯。'][f]||'灰色区域暂未开放。可沿走廊到西南角的楼梯。':b.interior?'从南门向北看。打印室和仓库在左手，走廊对面是靠丽泽楼的内梯。灰色区域的具体用途待补充。':old?'三位室号按楼层和从西到东的位置编排，仅用于漫游。“考”对应 2024 年 3 月考场图。'+(b.id==='ying'?' 点“卫”可到走廊两端的卫生间入口。'+(f===5?'六层分间据外观推演。':''):' 灰色区域只展示外观。'):placementNote)
  selectCell(rPick??null)
 }
 function goUnit(method){
@@ -1158,6 +1283,7 @@ function drawGallery(site){
 function positionShot(key,flash=true){
  let q=shots.find(s=>s.site===c.id&&s.id===key)
  if(!q||!viewer)return false
+ el('toast').classList.remove('active')
  if(flash)transition()
  resetInput();focusMotion=null;guide=null;info=null;current=null;tags=false
  if(c.id==='old'){
@@ -1169,7 +1295,10 @@ function positionShot(key,flash=true){
   celebrationTime(celebration,1)
   syncFestival()
  }
- if(q.air){
+ if(q.wall){
+  mode='air';tags=true
+  air=wallCamera(q,innerWidth,innerHeight)
+ }else if(q.air){
   let [vx,vz,yaw,down,h,fov]=q.air,pitch=-down
   let pivot=q.pivot||0,d=(h+eye-pivot)/Math.sin(pitch)
   let x=vx-d*Math.cos(pitch)*Math.sin(yaw),z=vz-d*Math.cos(pitch)*Math.cos(yaw)
@@ -1186,7 +1315,7 @@ function positionShot(key,flash=true){
   jump(r?roomPose(b,f-1,r):hallPose(b,f-1,x,dir),false)
  }else jump(points.get(q.poi),false)
  refresh()
- if(flash)toast(q.name+'　·　'+q.source,1950)
+ if(flash&&!q.wall)toast(q.name+'　·　'+q.source,1950)
  return true
 }
 function mapTap(e){
@@ -1211,7 +1340,14 @@ function adoptGesture(){
 }
 function pointerDown(e){
  if(!loaded||busy||!viewer||modal())return
- if(locked()){if(e.button===2)releaseMouse();return}
+ if(locked()){
+  if(e.button===2)releaseMouse()
+  else if(e.button===0){
+   const target=mailboxTarget(innerWidth/2,innerHeight/2)
+   if(target)openMail()
+  }
+  return
+ }
  canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId)
  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,start:[e.clientX,e.clientY],moved:false,pan:e.button>0||e.shiftKey||e.ctrlKey,t:performance.now()})
  if(pointers.size>1)adoptGesture()
@@ -1253,6 +1389,8 @@ function pointerUp(e){
   if(walk()&&e.pointerType==='mouse'&&!e.altKey&&mouseFollows())inputUI.freeWalk()
   return
  }
+ const mailbox=mailboxTarget(p.x,p.y)
+ if(mailbox){openMail();return}
  if(walk()&&e.pointerType==='mouse'&&!e.altKey&&!e.shiftKey&&!info&&inputUI.capture())return
  if(viewer.pass?.visible||!shown)return
  let hit=viewer.pick(p.x,p.y),pos=hit.pos
@@ -1325,14 +1463,14 @@ function photo(){
 function keydown(e){
  if(!loaded||busy||waiting||e.ctrlKey||e.altKey||e.metaKey)return
  let code=e.code
- if(nightStory){
+ if(activeStory){
   e.preventDefault()
   if(!e.repeat&&['Escape','Enter','Space'].includes(code))leaveStory()
-  else if(!e.repeat&&code==='KeyM')nightStory.mute()
+  else if(!e.repeat&&code==='KeyM')activeStory.mute?.()
   return
  }
  if(modal()){
-  if(e.key==='Escape'){e.preventDefault();el('about').close();el('atlas').close();el('levels').close();el('club').close()}
+  if(e.key==='Escape'){e.preventDefault();el('about').close();el('atlas').close();el('levels').close();el('club').close();el('postOffice').close()}
   else if(code==='KeyM'&&el('atlas').open&&e.target.tagName!=='INPUT')el('atlas').close()
   return
  }
@@ -1360,7 +1498,7 @@ function keydown(e){
  }
  if(e.repeat)return
  const funcs={
-  KeyQ:()=>inputUI.freeWalk(),KeyE:sit,KeyJ:()=>showHelp(2),KeyB:()=>openLevels(),KeyC:toggleFestival,KeyV:toggle,KeyG:()=>guide?endTrip():makeTour(),KeyR:overviewReset,
+  KeyQ:()=>inputUI.freeWalk(),KeyE:()=>{const b=nearbyBox();if(b)openMail();else if(climbAvailable())climb();else sit()},KeyJ:()=>showHelp(2),KeyB:()=>openLevels(),KeyC:toggleFestival,KeyV:toggle,KeyG:()=>guide?endTrip():makeTour(),KeyR:overviewReset,
   KeyN:()=>companions?.show(),KeyK:()=>readyForStory()?playStory():viewer?.friends?.talk(),
   KeyI:liftCard,KeyP:photo,KeyF:fullscreen,KeyH:hideUI,KeyT:syncTime,KeyM:openAtlas,
   KeyL:()=>{tags=!tags;refresh()},Slash:showHelp,Digit1:()=>loadSite('old'),Digit2:()=>loadSite('new'),
@@ -1371,6 +1509,13 @@ function keydown(e){
 }
 function bind(){
  decorate()
+ correspondence=letterDesk({
+  onOpen(){resetInput();releaseMouse();if(guide&&!guide.paused)pause()},
+  onClose(){lastTick=performance.now();markDirty()}
+ })
+ on('campusBoard',()=>openMail())
+ on('boxTap',()=>openMail())
+ on('postOfficeLink',()=>{el('about').close();openMail()})
  on('nightPrompt',playStory);on('nightScreen',leaveStory)
  if(usePersonal){
   companions=club({
@@ -1423,10 +1568,11 @@ function bind(){
  window.addEventListener('keydown',keydown)
  window.addEventListener('keyup',e=>keys.delete(e.code))
  window.addEventListener('blur',resetInput)
- document.addEventListener('visibilitychange',()=>{nightStory?.pause(document.hidden);resetInput();lastTick=performance.now()})
+ document.addEventListener('visibilitychange',()=>{activeStory?.pause(document.hidden);resetInput();lastTick=performance.now()})
  window.addEventListener('resize',()=>{
   // 校牌出现后模型可能还在构建。转屏时及时更新取景比例和照片画布。
   if(viewer)viewer.resize()
+  if(wallOverview())air=wallCamera(shots.find(q=>q.id===air.shot),innerWidth,innerHeight)
   if(!loaded||busy)return
   if(!viewer)render2d()
   if(el('atlas').open)plan.draw(el('bigMap'),mapState(),true)
@@ -1448,6 +1594,12 @@ function bind(){
  }
  on('north',orient);on('tour',()=>makeTour());on('help',showHelp);on('showui',hideUI)
  on('tag',()=>{tags=!tags;refresh()})
+ on('wallToggle',()=>{tags=!tags;refresh()})
+ on('findWall',()=>{
+  el('about').close()
+  if(c.id!=='old')loadSite('old','view/wallview')
+  else positionShot('wallview')
+ })
  on('fold',()=>{el('mini').classList.toggle('folded');foldIcon();markDirty()})
  for(let key of ['miniOpen','places','openTourMap'])on(key,openAtlas)
  on('closeCard',closeCard);on('go',()=>jump(info))
@@ -1459,10 +1611,11 @@ function bind(){
  on('openViews',()=>showHelp(2));on('viewsTab',()=>helpPage(2))
  on('viewOld',()=>drawGallery('old'));on('viewNew',()=>drawGallery('new'))
  on('manualTab',()=>helpPage(0));on('sourceTab',()=>helpPage(1))
+ on('editProfile',()=>editProfile());on('reopenLetter',()=>editProfile(true))
  on('closeHelp',()=>el('about').close());on('closeMap',()=>el('atlas').close())
  on('floors',()=>openLevels());on('enterBlock',()=>openLevels(buildingFor(info)))
  on('enterMap',()=>{el('atlas').close();openLevels(buildingFor(chosen))})
- on('sit',sit);on('locationText',()=>openLevels())
+ on('sit',sit);on('climb',climb);on('locationText',()=>openLevels())
  on('upOne',()=>adjacentLevel(1));on('downOne',()=>adjacentLevel(-1))
  on('closeLevels',()=>el('levels').close())
  on('visitNow',()=>goUnit('jump'));on('walkNow',()=>goUnit('near'))
@@ -1470,7 +1623,7 @@ function bind(){
  on('examFind',findExam);el('exam').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();findExam()}})
  on('roomFind',findCode)
  el('roomCode').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();findCode()}})
- for(let id of ['atlas','about','levels','club']){
+ for(let id of ['atlas','about','levels','club','postOffice']){
   let dialog=el(id)
   dialog.addEventListener('close',()=>{canvas.focus({preventScroll:true});lastTick=performance.now();markDirty()})
   dialog.addEventListener('click',e=>{
@@ -1501,7 +1654,7 @@ window.addEventListener('hashchange',()=>{
  if(byCode(id)){start();return}
  if(!campuses[id])return
  if(id===c.id&&kind==='view'&&viewer){
-  for(let k of ['about','levels','atlas','club'])el(k).close()
+  for(let k of ['about','levels','atlas','club','postOffice'])el(k).close()
   positionShot(key)
  }else if(kind||id!==c.id)start()
  else overhead()

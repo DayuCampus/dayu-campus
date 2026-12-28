@@ -1,3 +1,5 @@
+import {fortStairs,eastFacade} from './fortStair.js'
+import {exerciseYard} from './exerciseYard.js'
 import {frontWells} from './guangFront.js'
 import {gardenCarving} from './art/stoneCarving.js'
 import {tallMagnolia,magnolia,avenueFlowers} from './flowerBeds.js'
@@ -363,27 +365,34 @@ export function trackCorner(){
  W.part='水城古城墙 · 烽火台'
  const {x,z,angle,width:w,depth:d}=brickHouse
  at(x,z,angle,()=>{
-  // 台顶的自生树独立取种，不改变校园里其余树木的分布。没有楼梯或可达平台。
+  // 台顶的树木与草丛避开梯口，独立取种。
   const original=W.rand
   W.rand=rng(6191)
   at(0,0,0,()=>{
-   ell(.41,-.08,-2.36,3.16,.316,4.46,'#717354','grass','rock2')
-   tree(.23,-2.74,8.31,'camphor')
-   tree(-1.8,3.02,4.78)
-   for(let i=0;i<17;i++)ell(R(-3.24,3.24),.045,R(-6.61,6.61),R(.48,1.01),R(.091,.61),.82,i%2?'#728148':'#5b713e','hedge','bush')
+   ell(-.4,-.08,-4.82,3.04,.316,2.47,'#717354','grass','rock2')
+   tree(-.47,-4.62,8.31,'camphor')
+   tree(-1.8,3.44,4.78)
+   for(let i=0;i<17;i++){
+    const u=R(-3.24,3.24),v=R(-6.61,6.61)
+    const z=v>-2.68&&v<1.62&&u>-2.7?(i%2?R(-4.32,-2.76):R(1.68,3.13)):v
+    ell(u,.045,z,R(.48,1.01),R(.091,.61),.82,i%2?'#728148':'#5b713e','hedge','bush')
+   }
+   ell(-2.21,.065,-.67,.8,.249,.712,'#6e7a43','hedge','bush')
   },7.445)
   W.rand=original
   const cut=1.18
   pad(0,0,w-.14,d-.14,.025,'#91897a','stone',cut)
   for(let side=0;side<4;side++)at(0,0,side*PI/2,()=>{
    const half=(side%2?d:w)/2,front=(side%2?w:d)/2
-   at(0,front-.214,0,()=>brickFacade(2*(half-cut)+.18,side%2?[[-4.61,1.29],[.94,1.36]]:[[.96,1.37]]))
+   const width=2*(half-cut)+.18
+   at(0,front-.214,0,()=>side===1?eastFacade(width,brickFacade):brickFacade(width,side%2?[[-4.61,1.29],[.94,1.36]]:[[.96,1.37]]))
    at(half-cut/2-.15,front-cut/2-.15,PI/4,()=>brickFacade(cut*Math.SQRT2+.03,[[0,1.105]]))
   })
-  pad(0,0,w-.42,d-.42,7.453,'#89897b','stone',1.58)
   block(0,0,w-.48,d-.48,7.45)
   mark(0,0,w,d,'#868783',4,1.12)
   shadow(0,0,w+5,d+6,.78,.139)
+  fortStairs()
+  W.part='水城古城墙 · 烽火台'
   const random=rng(3609)
   for(const [origin,height,lean] of [[1.45,6.61,.9],[2.73,4.97,-.72],[2.85,2.46,-.91],[-3.27,1.4,.63]]){
    let u=origin
@@ -401,6 +410,7 @@ function tableTennis(){
  W.part='球场旁乒乓区'
  pad(-116.391,-134.416,29.865,8.486,.11,'#af6d61','sport')
  for(let i=0;i<22;i++)for(let j=0;j<6;j++)if((i+j)%2===0)pad(-130.641+i*1.338,-137.638+j*1.291,1.335,1.289,.123,'#e9dfcb','paving')
+ exerciseYard()
  pad(-115.55,-137.7,32.1,22.46,.054,'#e1d5c4','paving')
  pad(-118.84,-158,24.41,32,.079,'#c2bdaa','stone',3)
  for(let row=0;row<5;row++)for(let col=0;col<5;col++){

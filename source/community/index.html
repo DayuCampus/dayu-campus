@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6f5ed">
-<title>余中共建簿 · 大余中学双校区</title>
+<title>余中共建簿 · 江西省大余中学</title>
 <meta name="description" content="和校友一起记下大余中学的旧模样。在图上找回一间教室，从南门走到宿舍，给老同学留几句话。">
 <style>/*STYLE*/</style>
 </head>
@@ -42,15 +42,15 @@
   <div><p class="eyebrow">大余中学　/　校友共建</p><h1 id="writingTitle"></h1></div>
   <a id="alternative" class="text"></a>
  </div>
- <button id="toWrite" class="solid" hidden>写一条留言</button>
+ <button id="toWrite" class="solid" hidden>写一封寄语</button>
  <div class="split">
   <div class="left" id="feed" hidden>
-   <div class="feedHead"><label class="sr" for="where">范围</label><select id="where"><option value="all">两校区</option><option value="old">老校区</option><option value="new">新校区</option></select>
-    <label class="sr" for="filter">筛选留言</label><input id="filter" type="search" placeholder="找教室、年份或一句话" maxlength="40"><button id="reload" class="text">刷新</button>
+   <div class="feedHead"><button id="randomNote" class="text" type="button">随机抽信</button>
+    <label class="sr" for="filter">筛选留言</label><input id="filter" type="search" placeholder="找署名、年份或一句话" maxlength="40"><button id="reload" class="text">刷新</button>
    </div>
    <p class="sub" id="state" role="status">正在翻开留言册…</p>
    <div id="notes"></div><button id="more" hidden class="outline">再看一些</button>
-   <p class="tip">通过审核的留言会显示在这里。页面打开时会定时刷新。</p>
+   <p class="tip">通过审核的留言会显示在这里。页面会定时刷新。催审请联系 <a href="mailto:jelson@qq.com?subject=校友寄语催审">jelson@qq.com</a>，请注明投递日期或议题编号。</p>
   </div>
   <div class="left" id="placeHelp" hidden>
    <figure class="sample"><img src="./film/lunchwish.webp" alt="老食堂打饭窗下的红横幅" loading="lazy"><figcaption>老食堂　·　靠肠粉那一头</figcaption></figure>
@@ -65,20 +65,24 @@
    </details>
   </div>
   <section tabindex="-1" id="composer" class="paper" aria-labelledby="formTitle">
+   <div id="letterMark" hidden>
+    <img src="__SCHOOL_EMBLEM__" width="51" height="51" alt="">
+    <div><em class="schoolInk">江西省大余中学</em><span>校友信箱</span></div>
+   </div>
    <h2 id="formTitle"></h2>
    <form id="compose" autocomplete="off">
-    <div class="pair"><label>校区<select id="site"><option value="old">老校区</option><option value="new">新校区</option></select></label>
+    <div id="addLocation"><div class="pair"><label>校区<select id="site"><option value="old">老校区</option><option value="new">新校区</option></select></label>
      <label>房间号 <span>选填</span><input id="room" placeholder="如 B202" maxlength="12" spellcheck="false" autocapitalize="characters"></label></div>
     <label>地点<select id="spot"></select></label>
-    <div class="picked"><span id="selected"></span><a class="text" id="check" target="_blank" rel="noopener">到这里看 ↗</a></div>
-    <div class="pair"><label>署名 <span>选填</span><input id="alias" placeholder="不填则匿名展示" maxlength="16"></label>
+    <div class="picked"><span id="selected"></span><a class="text" id="check" target="_blank" rel="noopener">到这里看 ↗</a></div></div>
+    <div class="pair" id="sender"><label>署名 <span>选填</span><input id="alias" placeholder="不填则匿名展示" maxlength="16"></label>
      <label>年份或届别 <span>选填</span><input id="year" placeholder="如 2022 届" maxlength="32"></label></div>
-    <label><span class="rowLabel"><strong id="ask"></strong><output id="limit" for="body"></output></span>
-     <textarea id="body" rows="5" required maxlength="240"></textarea></label>
+    <label id="writingBody"><span class="rowLabel"><strong id="ask"></strong><output id="limit" for="body"></output></span>
+     <textarea id="body" rows="5" required maxlength="400"></textarea></label>
     <label id="proof" hidden>回忆或照片出处 <span>选填，仅供审核</span><textarea id="evidence" rows="2" maxlength="150" placeholder="如 2019 年入学时的记忆，或公开相册的页码"></textarea></label>
     <label class="box" id="uncertain" hidden><input id="guess" type="checkbox">有些细节记不太准</label>
     <p class="tip">请用自己的话，别填他人的姓名、电话、学号或私密链接。内容在本机加密，管理者审核后才会展示。</p>
-    <label class="box"><input id="allow" type="checkbox" required>同意署名、年份、地点和正文经审核后出现在公开网页及仓库历史中。</label>
+    <label class="box"><input id="allow" type="checkbox" required><span id="allowText">同意署名、年份和正文经审核后出现在公开网页及仓库历史中。</span></label>
     <p class="warning" role="alert" id="error" hidden></p>
     <button type="submit" class="solid" id="seal">预览并密封</button>
    </form>
@@ -89,7 +93,7 @@
     <p id="sendIntro">打开 GitHub 登录后，保留填好的密文，点击「Submit new issue」投递。投递账号和时间公开，原文请留在本站。</p>
     <div class="actions"><a id="submit" class="solid" target="_blank" rel="noreferrer noopener">去 GitHub 确认投递 ↗</a><button id="edit" class="outline">返回修改</button></div>
     <div class="manual"><h3>保存或转交密封文件</h3>
-     <p>没有账号可以把密封文件交给维护者或请同学代投。如果 GitHub 没带上正文，请复制密文粘贴到议题中。</p>
+     <p>没有账号可以把下载的密封文件作为附件寄到 <a href="mailto:jelson@qq.com?subject=余中校友来信">jelson@qq.com</a>，也可以请同学代投。如果 GitHub 没带上正文，请复制密文粘贴到议题中。</p>
      <div class="actions"><button id="download" class="text">下载密封文件 ↓</button><button id="copy" class="text">复制密文</button></div>
      <p class="sub" id="copied" role="status"></p><textarea rows="3" readonly hidden aria-label="手动复制密文" id="manualCopy"></textarea>
     </div>

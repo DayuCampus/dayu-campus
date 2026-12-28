@@ -158,3 +158,38 @@ body.inStory>:not(#scene,#nightScreen),body.inStory #scene>:not(#view){display:n
 #nightVoice{color:#ffe4aa}
 #nightLine.shout #nightWords{font-weight:800}
 @media(max-aspect-ratio:9/10){#nightLine{font-size:clamp(15px,5.3vw,27px);bottom:16%;letter-spacing:.025em}#nightScreen{background:linear-gradient(#05081144,transparent 25%,transparent 52%,#030611c9)}}
+
+/* 老城墙上的描线及实地取景。关闭标记或隐藏界面即可只看模型。 */
+#wallLayer{position:fixed;inset:0;pointer-events:none}
+body.holding #wallLayer,body.photoOnly #wallLayer{display:none}
+#wallLayer svg{fill:none;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px #221506dc)}
+#bankStroke{stroke:#ffefaa}
+#fortStroke{stroke:#ff9564}
+#wallLayer .pin{color:white;background:#144d44ed}
+#wallLayer .pin[data-edge=brickhouse]{background:#963a23}
+#wallLayer .pin:hover{background:#c35429}
+#wallBar{display:flex;align-items:center;justify-content:center;pointer-events:auto;gap:2px;border-radius:24px;padding:4px;background:#102e2ceb;color:white}
+#wallBar button{padding:7px 12px;min-height:34px;font-size:14px;letter-spacing:.01em;white-space:nowrap;border-radius:18px;color:white}
+#wallBar button[aria-pressed=true]:not(#wallToggle){background:#fff5d7;color:#513816}
+#wallBar button:hover,#wallBar button:focus-visible{background:#225a51}
+#wallBar #wallToggle{color:#ffda91}
+#wallBar:not([hidden])~#hint{display:none}
+@media(max-width:924px),(max-height:541px){
+ #ui:has(#wallBar:not([hidden])) #mini{display:none}
+}
+#views .trailLinks{grid-template-columns:repeat(3,minmax(0,1fr))}
+#views #findWall{background:#f6ecda;border-color:#d4bf9a;color:#734a28}
+#views #findWall:hover,#views #findWall:focus-visible{background:#f8e4c3;border-color:#966d38}
+@media(max-width:760px){#views .trailLinks{grid-template-columns:1fr;gap:6px}#views .trailLinks button{grid-template-columns:55px 1fr;align-items:center;padding:7px;min-height:41px}#views .trailLinks small{font-size:12px}#views .trailLinks b{font-size:14px}}
+@media(max-width:1010px),(max-height:530px){
+ #wallBar button{font-size:12px;padding:6px 8px;min-height:30px}
+ #wallLayer svg{stroke-width:2.5}
+}
+@media(max-width:410px){
+ #wallBar{gap:0}
+ #wallBar button{font-size:clamp(11px,3.19vw,12px);padding:6px 1.35vw}
+}
+
+#nightScreen.atFort{background:none}
+#nightScreen.atFort:after{background:#000}
+#nightScreen.atFort #nightLine{display:none}

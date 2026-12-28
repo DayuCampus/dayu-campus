@@ -2,11 +2,12 @@ import {W,random as R,choose,loc,pos,at,mark,polyMark,block,curb,item,box,ell,cy
 import {PI,TAU,D} from './data.js'
 import {lamp,bench,flowerbed} from './landscape.js'
 export const ivory='#f5efdc', white='#faf8ef',dark='#344655',tile='#edece3',blue='#718e93',red='#ac5140',brick='#b3624e',roof='#586369',gold='#e7ba55',iron='#536467'
-export function glass(x,y,z,w,h,a=0,lit=false,trim=true) {
+export function glass(x,y,z,w,h,a=0,lit=false,trim=true,clear=false) {
  if(w<=0||h<=0)return
  at(x,z,a,()=>{
   if(trim)box(0,y,0,w+.21,h+.21,.18,ivory,'trim')
-  box(0,y,.099,w,h,.066,choose(['#c1c8c8','#dddedd','#d3dadc','#b2babc','#dce5dc','#eff1ed']),lit||R()>.72?'lampglass':'glass')
+  const tint=choose(['#c1c8c8','#dddedd','#d3dadc','#b2babc','#dce5dc','#eff1ed']),warm=lit||R()>.72
+  box(0,y,.099,w,h,clear?.018:.066,tint,clear?'clearPane':warm?'lampglass':'glass')
   if(w>3&&trim)box(0,y-h/2-.111,.1,w+.36,.106,.41,ivory,'trim')
  })
 }
@@ -37,7 +38,7 @@ function libraryEntrance(){
 }
 export function library(){
  const {width:w,depth:d}=southCourt,h=15.42
- libraryInterior(W.buildings.find(b=>b.interior))
+ libraryInterior(W.buildings.find(b=>b.id==='library'))
  brushDesk()
  at(southCourt.x-12,southCourt.z+9.409,PI,services)
  at(southCourt.x+15,southCourt.z,0,readingRoom)

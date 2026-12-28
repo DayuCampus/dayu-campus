@@ -17,14 +17,22 @@ export function edgeOf(points){
   return [x+k*(a[0]+b[0]),z+k*(a[1]+b[1])]
  }
 }
-function masonry(points,width,peak,offset=0){
- const edge=edgeOf(points),moss=rng(3397),river=peak===parapet
- const length=points.slice(1).reduce((s,p,i)=>s+len(points[i],p),0)
- const top=u=>parapet+(peak-parapet)*(1-u/length)**1.31
+// 砌体、鸟瞰描线和检查都取自同一组墙顶坐标。
+function crest(points,peak,offset=0){
+ const edge=edgeOf(points),lengths=[0]
+ for(let i=1;i<points.length;i++)lengths.push(lengths[i-1]+len(points[i-1],points[i]))
+ return lengths.map((l,i)=>{
+  const [x,z]=edge(i,offset)
+  return [x,parapet+(peak-parapet)*(1-l/lengths.at(-1))**1.31,z]
+ })
+}
+export const fortCrest=crest(fortLine,5.83),bankCrest=crest(bankLine,parapet,-.225)
+function masonry(points,width,heights,offset=0){
+ const edge=edgeOf(points),moss=rng(3397),river=points===bankLine
  const a=offset-width/2,b=offset+width/2
  let l=0
  for(let i=1;i<points.length;i++){
-  const L=len(points[i-1],points[i]),p=top(l),q=top(l+L)
+  const L=len(points[i-1],points[i]),p=heights[i-1][1],q=heights[i][1]
   const v=(j,d,h)=>{const [x,z]=edge(j,d);return [x,h,z]}
   for(const [s,t] of [[a,a-.046],[b,b+.046]]){
    // 以世界高度为贴图坐标，斜坡处的砖依旧逐皮砌平。
@@ -68,9 +76,9 @@ function masonry(points,width,peak,offset=0){
 }
 export function fortressWall(){
  W.part='水城古城墙 · 烽火台至河坝'
- masonry(fortLine,3.24,5.83)
+ masonry(fortLine,3.24,fortCrest)
 }
 export function riversideWall(){
  W.part='水城古城墙 · 章水沿岸'
- masonry(bankLine,.76,parapet,-.225)
+ masonry(bankLine,.76,bankCrest,-.225)
 }

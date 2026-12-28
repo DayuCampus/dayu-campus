@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; worker-src blob:; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://jelsonwang.github.io/dayu-campus/community.json; worker-src blob:; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="theme-color" content="#154e43">
 <meta name="color-scheme" content="light">
 <title>江西省大余中学 · 双校区漫游</title>
@@ -19,6 +19,9 @@
 </svg>
 <main id="scene" aria-label="校园三维地图">
  <canvas id="view" tabindex="0" aria-label="三维校园。可拖动或用方向键操作，按问号查看说明"></canvas>
+ <div id="wallLayer" hidden>
+  <svg aria-hidden="true" width="100%" height="100%"><path id="bankStroke"/><path id="fortStroke"/></svg>
+ </div>
  <div id="pins"></div><div id="aim" hidden></div>
  <div id="fade"></div>
 </main>
@@ -43,13 +46,15 @@
  <button class="glass" id="idBtn" title="举起校牌  I" aria-label="举起校牌" hidden><i data-icon="pass"></i><span>校牌</span></button>
  <button class="glass" id="friendsBtn" title="校园同学录  N" aria-label="校园同学录" hidden><i data-icon="group"></i><span>同学</span></button>
  <button class="glass" id="openViews" title="影像视点  J" aria-label="影像视点"><i data-icon="frames"></i><span>影像视点</span></button>
+ <button id="campusBoard" class="glass" aria-label="校友寄语信箱" title="校友寄语 · 写信和读信"><i data-icon="letter"></i><span>校友</span>寄语</button>
  </div>
+ <button id="boxTap" hidden><i data-icon="letter"></i>校友信箱<kbd>E</kbd></button>
  <div id="utilities" class="glass">
   <button id="time" title="切换时段  T"><i data-icon="sun"></i><span>晴日</span></button>
   <b class="divider"></b>
   <button id="shot" class="icon" title="保存无界面照片  P" aria-label="保存照片"><i data-icon="camera"></i></button>
   <button id="full" class="icon" title="全屏  F" aria-label="切换全屏"><i data-icon="full"></i></button>
-  <button id="help" class="icon" aria-label="操作指南" title="操作指南  ?"><i data-icon="info"></i><span>操作</span></button>
+  <button id="help" class="icon" aria-label="操作与设置" title="操作与设置  ?"><i data-icon="info"></i><span>操作</span></button>
  </div>
  <aside id="rail" aria-label="视图控制">
   <button id="north" class="glass" title="朝向北方" aria-label="朝向北方">
@@ -82,13 +87,22 @@
   <button id="downOne" title="走到下一层" aria-label="下楼"><i data-icon="down"></i></button>
   <button id="locationText" title="当前楼层与教室"></button>
   <button id="upOne" title="走到上一层" aria-label="上楼"><i data-icon="down"></i></button>
+  <button id="climb" hidden aria-keyshortcuts="E" title="点击或按 E 沿砖阶走到台顶">沿阶上行</button>
   <button id="sit" hidden aria-pressed="false" title="在长椅或课桌前坐下或起身  E">坐下</button>
  </div>
  <div id="dock">
+  <nav id="wallBar" class="glass" hidden aria-label="老城墙取景">
+   <button data-rampart="wallview">沿河全景</button>
+   <button data-rampart="fieldwall">宿舍后墙</button>
+   <button data-rampart="brickhouse">烽火台</button>
+   <button data-rampart="fortstair">砖梯</button>
+   <button data-rampart="wallfoot">河墙下</button>
+   <button id="wallToggle" aria-pressed="true">收起墙线</button>
+  </nav>
   <div id="bar" class="glass">
    <button id="places" title="校园地图与地点  M"><i data-icon="map"></i><span>校园地图</span></button>
    <button id="mode" class="primary" title="进入步行或返回鸟瞰  V"><i data-icon="walk"></i><span>步行漫游</span></button>
-   <button id="floors" title="选择楼层与教室  B"><i data-icon="stairs"></i><span>进教学楼</span></button>
+   <button id="floors" title="选择教学楼、图书馆或食堂的楼层  B"><i data-icon="stairs"></i><span>进教学楼</span></button>
    <button id="tour" title="从校门出发，按路线自动步行  G"><i data-icon="tour"></i><span>自动导览</span></button>
   </div>
   <button id="freeWalk" hidden>自由步行</button>
@@ -129,6 +143,7 @@
 </div>
 <dialog id="club" aria-label="校园同学录"></dialog>
 <div id="chat" class="glass" hidden><div aria-live="polite"><b id="chatName"></b><span id="chatWords"></span></div><button id="speak" title="对话  K">回应</button><button id="chatEnd" aria-label="结束对话">×</button></div>
+<dialog id="postOffice" aria-label="校友寄语"></dialog>
 <dialog id="issue" aria-labelledby="idTitle"></dialog>
 <button id="overlayHelp" class="glass" hidden>操作</button>
 <button id="showui" class="glass icon" title="显示界面  H" aria-label="显示界面" hidden><i data-icon="eye"></i></button>
@@ -152,7 +167,7 @@
 </dialog>
 <dialog id="levels" aria-label="教学楼楼层与教室">
  <div class="windowTop">
-  <div><div class="kicker" id="levelsTitle"></div><h2>进教学楼</h2></div>
+  <div><div class="kicker" id="levelsTitle"></div><h2>选择楼层</h2></div>
   <button class="icon" id="closeLevels" aria-label="关闭楼层图" title="关闭"><i data-icon="close"></i></button>
  </div>
  <div id="levelBody">
@@ -181,22 +196,28 @@
 </dialog>
 <dialog id="about" aria-label="使用说明与资料来源">
  <div class="windowTop"><h2><svg class="manualBadge" aria-hidden="true"><use href="#badge"/></svg><em class="schoolInk">江西省大余中学</em><small>双校区漫游</small></h2><button class="icon" id="closeHelp" aria-label="关闭说明" title="关闭说明"><i data-icon="close"></i></button></div>
- <nav id="pages"><button id="manualTab" aria-pressed="true">操作指南</button><button id="viewsTab" aria-pressed="false">影像视点</button><button id="sourceTab" aria-pressed="false">建模依据</button></nav>
+ <nav id="pages"><button id="manualTab" aria-pressed="true">操作与设置</button><button id="viewsTab" aria-pressed="false">影像视点</button><button id="sourceTab" aria-pressed="false">建模依据</button></nav>
  <section id="views" class="prose" hidden>
  <header><div><button id="viewOld" aria-pressed="true">老校区</button><button id="viewNew" aria-pressed="false">新校区</button></div><span>点击画面进入模型</span></header>
- <div id="trailLinks" class="trailLinks" aria-label="建桂街步行路线">
+ <div id="trailLinks" class="trailLinks" aria-label="建桂街路线与老城墙">
   <button data-trail="axis"><b>走中轴</b><small>南大门 → 图书馆 → 丽泽楼 → 宿舍</small></button>
   <button data-trail="meal"><b>去食堂</b><small>宿舍院 → 西门 → 售饭窗 → 东院</small></button>
+  <button id="findWall"><b>看城墙</b><small>烽火台 → 宿舍后墙 → 章水河坝</small></button>
  </div>
  <p><a href="https://jelsonwang.github.io/dayu-campus/join.html" target="_blank" rel="noopener noreferrer">对照旧景，一起补充 ↗</a>　缩略图由模型渲染。点击图下的来源可联网打开原片或相册。部分角度按行走视高调整。</p>
  <div id="thumbnails"></div>
  </section>
  <section id="manual" class="prose">
   <nav class="campusLinks" aria-label="校友共建">
+   <button id="postOfficeLink">校友寄语信箱</button>
    <a id="postNote" target="_blank" rel="noopener noreferrer">校友留言板 ↗</a>
    <a id="addSpot" target="_blank" rel="noopener noreferrer">补充这里 ↗</a>
    <a href="https://jelsonwang.github.io/dayu-campus/join.html#progress" target="_blank" rel="noopener noreferrer">共建进度 ↗</a>
   </nav>
+  <section id="personalSettings" hidden aria-label="个人设置">
+   <div><strong>人物与校牌</strong><span>昵称、班级、形象和照片</span></div>
+   <div class="personActions"><button id="reopenLetter">重看录取通知书</button><button id="editProfile" class="primary">修改个人信息</button></div>
+  </section>
   <div id="device">
    <div><strong id="inputName">自动识别</strong><select id="inputScheme" aria-label="操作方式"><option value="auto">自动识别</option><option value="touch">触屏摇杆</option><option value="mouse">键盘和鼠标</option></select></div>
    <label class="motionPick">漫游方式<select id="motion"><option value="stable">舒适步行</option><option value="still">定点看景</option><option value="classic">经典步行</option></select></label>
@@ -212,7 +233,7 @@
    <div class="moveLine"><b>左下角摇杆</b><span>按住往想去的方向推，推得越远走得越快。</span></div>
    <div class="moveLine"><b>右手滑动画面</b><span>左右转身，上下抬头低头。两只手可以同时操作。</span></div>
    <div class="moveLine"><b>点地面</b><span>让人物自己走过去，推摇杆就能接手。</span></div>
-   <div class="moveLine"><b>进教学楼</b><span>选楼、选层、点房间，可直接进教室或从一楼走上去。</span></div>
+   <div class="moveLine"><b>进教学楼</b><span>选楼层和房间，可以直接到达，也能从楼下走上去。图书馆和食堂也在这里。</span></div>
    <div class="moveLine"><b>坐下和起身</b><span>靠近长椅或进入教室后点「坐下」，推摇杆也能起身。</span></div>
    <div class="moveLine"><b>校牌和合影</b><span>点校牌图标，换边或拉近，再点「合影」。</span></div>
    <div class="moveLine"><b>校园同学录</b><span>点双人图标，可导入同学、读入门牌。走近同学，点对话框聊一聊。</span></div>
@@ -253,7 +274,7 @@
   <p>老校区萤竹楼和梅国楼一至五层的外廊相接。新校区可沿二层连廊在同侧教学楼之间走动。连廊接入层位按总图与外观推演。</p>
   <h3>和校牌一起拍张照</h3>
   <p>按 <kbd>I</kbd> 或点「校牌」随时举牌、收起。举牌时可换边和拉近，按 <kbd>P</kbd> 或点「合影」就能存一张带校牌的校园照片。照片上会显示你填的昵称、班级和头像。发给别人前请看一下内容。</p>
-  <p>纪念校牌首次领取后固定，仅保存在本机当前浏览器里，清除本地数据会丢失。证件照只在本机裁剪，原图不会上传。</p>
+  <p>打开「操作」里的「修改个人信息」可随时更新纪念校牌和人物。校牌只保存在本机当前浏览器，清除本地数据会丢失。证件照只在本机裁剪，原图不会上传。</p>
   <h3>跟着照片和航拍回到校园</h3>
   <p>点「影像视点」或按 <kbd>J</kbd>，选取画面即可回到模型里的相近位置。地面视点能接着走。标注会自动收起，按 <kbd>L</kbd> 即可恢复。</p>
   <h3>回到百年校庆</h3>

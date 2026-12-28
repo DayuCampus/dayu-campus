@@ -27,6 +27,7 @@ function follow(path,desc){
 const test=(path,desc)=>{follow(path,desc);follow([...path].reverse(),desc+' 回程')}
 const courtFlags=w.flags.filter(q=>Math.abs(q[0][0])<6)
 assert.deepEqual(courtFlags.map(q=>q[4]),['school','national','school'])
+assert.deepEqual(courtFlags.map(q=>q[5]),[true,false,false])
 assert(courtFlags[1][0][1]>courtFlags[0][0][1])
 assert(w.flags.some(q=>q[4]==='national'&&Math.abs(q[0][0]+147.28)<.01))
 assert(w.badges.some(b=>b.p[2]<-65&&b.gilt))
