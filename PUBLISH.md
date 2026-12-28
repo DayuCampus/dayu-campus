@@ -44,24 +44,27 @@ npm run test:pages
 
 ## 共建簿与校友留言
 
-`npm run community` 将共建页和缩略图写到 `docs`。留言板读取同站的 `docs/community.json`，更新页面不会清空已收录的记录。投稿人可以用 GitHub 议题递交密封内容，也可以保存密封文件私下传给维护者。使用公开议题时，GitHub 账号、时间和密文对外可见。
+`npm run community` 将共建页和缩略图写到 `docs`。留言板读取同站的 `docs/community.json`，更新页面不会清空已收录的记录。共建页与漫游均由浏览器直接把密封信交给[校友信箱](https://dayu-campus-mail.jelsonwang.chatgpt.site)。提交和查看公开页面都不需要账号。只有在确认写入并读回对应记录后才显示回执。收件服务与数据表见 [server](source/community/server/README.md)。
 
-三个门口的信箱与 `join.html#board` 共用一份已审核寄语。新寄语不记录校区、房间和地点，原有按地点提交的旧寄语仍可读取。补充校园细节时保留定位字段。漫游写信与密封在本机完成，翻阅公开寄语时才读取站点的 `community.json`。校牌和照片不会参与。密封附件可投到 [jelson@qq.com](mailto:jelson@qq.com)，审核时用文件路径代替议题号。
+三个门口的信箱与 `join.html#board` 共用一份已审核寄语。新寄语不记录校区、房间和地点，原有按地点提交的旧寄语仍可读取。补充校园细节时保留定位字段。正文在本机密封，翻阅公开寄语时读取站点的 `community.json`。校牌和照片不会参与。密封附件可投到 [jelson@qq.com](mailto:jelson@qq.com)，审核时用文件路径代替议题号。
 
 只有持收件密钥的维护者能解读密封包。收件密钥与版本签名密钥分开，公开仓库仅保存公钥。Windows 本地保管使用 DPAPI，换机前用 `node community/key.cjs backup 仓库外的完整文件路径` 导出加密备份并分开保管口令，换机后用 `node community/key.cjs restore 仓库外的完整文件路径`。口令由 `DAYU_MAIL_PASSPHRASE` 提供，至少 16 个字符，勿写入仓库、脚本或命令历史。
 
-维护者在 `source` 目录按需执行以下命令。先登录有权限的 GitHub CLI。审核时依照 [投稿和收录规则](CONTRIBUTING.md)，把议题文字当作待审材料。以下编号为示例，替换为实际议题号。
+免登录收件另需一把独立的只读签名钥匙。命令与收件密钥相同，把 `key.cjs` 换成 `reader.cjs`，分别使用独立的文件名和备份口令。换机前应同时备份。请勿发布私钥、备份、原文或待审文件。
+
+在 `source` 目录按需审核。收件箱会按信件编号去重，列出免登录投递与旧版 GitHub 议题中的待审核来信。旧议题需已登录的 GitHub CLI。某个来源不可用时工具明确提示，其他来源仍能单独读取。依照 [投稿和收录规则](CONTRIBUTING.md) 核对每封来信，按实际回执号、旧议题号（例如 `"#123"`）或本地密封文件路径代替下方示例。
 
 ```sh
 node community/key.cjs check
+node community/reader.cjs check
 node community/review.cjs inbox
-node community/review.cjs show "#123"
-node community/review.cjs accept "#123" 校验值
+node community/review.cjs show DY-0123456789ABCDEF
+node community/review.cjs accept DY-0123456789ABCDEF 校验值
 node community/review.cjs check
 node community/test.cjs --owner
 ```
 
-只对同意公开且已通过审核的内容执行 `accept`，所用校验值来自刚才的 `show`。条目有改动需重新审核。收录写入本地公开清单，先检查差异再发布。撤下条目用 `node community/review.cjs hide 记录ID`，同样需发布清单。历史提交和公开议题仍可能保留痕迹。无需为一篇留言重发整套软件。上线后可运行 `node community/test.cjs --owner --live`，该检查不会代用户创建议题。
+只对同意公开且已通过审核的内容执行 `accept`，所用校验值来自刚才的 `show`。条目有改动需重新审核。收录写入本地公开清单，先检查差异再发布。撤下条目用 `node community/review.cjs hide 记录ID`，同样需发布清单。历史提交和公开议题仍可能保留痕迹。无需为一篇留言重发整套软件。上线后可运行 `node community/test.cjs --owner --live`，投信请求由测试程序在本机模拟，不产生真实投递。
 
 ## 合影和漫游短片
 

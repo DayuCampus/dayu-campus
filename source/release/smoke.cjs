@@ -66,14 +66,15 @@ const uri=site+'?still=1&v='+id.revision+'#old/view/archway'
   }
   await q('#closeHelp').click()
   // 验证自动更新版内嵌漫游能在本地密封、只读公开信箱。禁止自动投递测试信。
+  const mail=require('../community/test-delivery.cjs')(p);await mail.ready
   await q('#campusBoard').click()
   await q('#noteBody').fill('校园的玉兰又开了。')
   await q('#noteAgree').click()
   await q('#letterSeal').click()
-  await q('#sendLetter').waitFor()
-  const to=new URL(await q('#sendLetter').getAttribute('href'))
-  assert.equal(to.origin+to.pathname,'https://github.com/JelsonWang/dayu-campus/issues/new')
-  assert(!to.searchParams.get('body').includes('玉兰'))
+  await q('#dispatchStatus[data-phase=ok]').waitFor()
+  assert.equal(mail.sent.length,1)
+  assert(!mail.sent[0].includes('玉兰'))
+  await mail.check(mail.sent[0],q('.postReceipt'))
   const response=p.waitForResponse(r=>r.url().startsWith(site+'community.json'))
   await q('#allLetters').click()
   const res=await response

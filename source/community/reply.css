@@ -1,0 +1,15 @@
+
+.postReply{padding:17px 18px;margin:14px 0 8px;color:#19483e;background:#e5f2eaa1;border-left:3px solid #317764;line-height:1.7;overflow-wrap:anywhere}
+.postReply h3{margin:0 0 .32em;font-size:1.19em;line-height:1.5;letter-spacing:.035em}
+.postReply p{margin:.34em 0}
+.postReceipt{user-select:all;letter-spacing:.014em;font:600 .98em ui-monospace,monospace;white-space:nowrap}
+.postReply a,.postBackup a{color:#176459;text-decoration:underline;text-underline-offset:3px}
+[data-phase=fail] .postReply{background:#fff0df;border-color:#b27542;color:#633d26}
+.postActions{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:13px 0}
+.postBackup,.sentPaper{margin-top:15px;padding:13px 0 3px;border-top:1px dashed #28635849}
+.postBackup summary,.sentPaper summary{cursor:pointer;color:#19594e;line-height:1.7;font-weight:600}
+.postBackup p,.sentPaper p{line-height:1.7;margin-top:.65em}
+.postBackup textarea{width:100%;resize:vertical}
+#postOffice .postActions button:not(.primary){background:#e3eee6;color:#19594e}
+#postOffice .postActions button:not(.primary):hover{background:#d7ebdd}
+#postOffice .postBackup textarea{border:1px solid #b9cfc4;padding:7px;resize:none;font-size:12px}

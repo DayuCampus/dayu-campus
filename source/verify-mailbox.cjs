@@ -31,6 +31,7 @@ async function run(browser,mobile){
    const entries=mode==='empty'?[]:mode==='broken'?[...testSet,{...fake(99),evidence:'private'}]:testSet
    return route.fulfill({json:{schema:'dayu.board.1',entries},headers:{'Access-Control-Allow-Origin':'*'}})
   })
+  const mail=require('./community/test-delivery.cjs')(p);await mail.ready
   const get=s=>p.locator(s),tap=s=>mobile?get(s).tap():get(s).click(),show=s=>get(s).waitFor(),wait=ms=>p.waitForTimeout(ms)
   const open=async(id,route)=>{
    await p.goto(file+'?walk=1&entry='+id+'#'+route,{waitUntil:'domcontentloaded',timeout:85000})
@@ -82,12 +83,13 @@ async function run(browser,mobile){
   const body='花开时，院子里的玉兰和桂花都很美。'.repeat(26).slice(0,400)
   await p.fill('#noteBody',body);assert.equal(await p.innerText('#noteLength'),'400 / 400')
   assert(!await p.isChecked('#noteAgree'))
-  await tap('#noteAgree');await tap('#letterSeal');await show('#sendLetter')
+  mail.fail='offline'
+  await tap('#noteAgree');await tap('#letterSeal');await show('#dispatchStatus[data-phase=fail]')
+  await tap('.sentPaper summary')
   assert.equal(await p.innerText('#dispatchBody'),body)
-  const url=new URL(await get('#sendLetter').getAttribute('href'))
-  assert.equal(url.pathname,'/JelsonWang/dayu-campus/issues/new')
-  assert(!decodeURIComponent(url.href).includes('纸飞机'))
-  const sealed=parseIssue(url.searchParams.get('body'))
+  assert.equal(mail.sent.length,1)
+  const sealed=mail.sent[0]
+  await tap('.postBackup summary')
   const [out]=await Promise.all([p.waitForEvent('download'),tap('#saveLetter')])
   assert.equal(readFile(JSON.parse(fs.readFileSync(await out.path()))),sealed)
   if(owner){
@@ -96,6 +98,18 @@ async function run(browser,mobile){
    for(const k of ['site','spot','room','student','photo','look'])assert(!Object.hasOwn(content,k))
   }
   await tap('#letterAmend');assert(!await p.isChecked('#noteAgree'))
+  assert.equal(await p.inputValue('#noteBody'),body)
+  mail.fail='wrong'
+  await tap('#noteAgree');await tap('#letterSeal');await show('#dispatchStatus[data-phase=fail]')
+  assert.equal(sealed,mail.sent.at(-1))
+  mail.fail=''
+  await tap('[data-field=retry]');await show('#dispatchStatus[data-phase=ok]')
+  assert.equal(mail.sent.length,3)
+  assert.equal(mail.sent.at(-1),sealed)
+  await mail.check(sealed,get('.postReceipt'))
+  await shot('receipt')
+  await tap('#letterAmend');assert.equal(await p.inputValue('#noteBody'),'')
+  await p.fill('#noteBody',body)
   assert.equal(network.length,0)
   await tap('#allLetters');await show('#letterIndex button:first-child')
   assert.equal(await get('#letterIndex button').count(),12)

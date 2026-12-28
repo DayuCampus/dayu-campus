@@ -1,6 +1,6 @@
 import {stamp} from './postmark.js'
-import {readBoard,readContent,issueText,issueURL} from './mail.cjs'
-import {seal} from './seal.js'
+import {readBoard,readContent} from './mail.cjs'
+import {outbox,stationery} from './deliver.js'
 import {notify} from '../newYear.js'
 
 // 只读已审核的公开清单。写信与密封在当前页完成，投递由写信人亲自确认。
@@ -36,19 +36,14 @@ function template(){
     </div>
     <label class="allowPost"><input id="noteAgree" type="checkbox" required>同意寄语、署名和年份经审核后在网页和公开仓库中展示。</label>
     <p id="noteError" role="alert" hidden></p>
-    <div class="writeBottom"><span>校牌和证件照不会随信寄出</span><button id="letterSeal" type="submit" class="primary">预览并密封</button></div>
+    <div class="writeBottom"><span>免登录 · 不附校牌和证件照</span><button id="letterSeal" type="submit" class="primary">投信</button></div>
    </form>
    <section id="letterDispatch" hidden>
-    <div class="deskSubhead"><h3>已密封，等待投递</h3><button id="letterAmend">返回修改</button></div>
-    <p id="dispatchBody" class="ruledText"></p>
-    <p class="noteAuthor" id="dispatchFrom"></p>
-    <div class="deskDelivery">
-     <p>用 GitHub 投递时，请保留填好的密文，点击「Submit new issue」完成投递。账号和投递时间公开，正文经审核后才会显示。</p>
-     <div class="sendOptions"><a class="primary" id="sendLetter" target="_blank" rel="noopener noreferrer">去 GitHub 投递 ↗</a><button id="saveLetter">下载密封信</button><button id="copyLetter">复制密文</button></div>
-     <textarea id="encryptedNote" hidden readonly aria-label="待复制的密文" rows="2"></textarea>
-     <p>没有账号时，可以将下载的密封信作为附件发给 ${reminder}，或请同学代投。</p>
-     <p role="status" id="deliveryResult"></p>
-    </div>
+    <div id="dispatchStatus"></div>
+    <details class="sentPaper"><summary>查看这封信</summary>
+     <p id="dispatchBody" class="ruledText"></p>
+     <p class="noteAuthor" id="dispatchFrom"></p>
+    </details>
    </section>
   </section>
   <section id="letterShelf" hidden>
@@ -67,7 +62,7 @@ function template(){
    <div class="readerTools"><button id="toMailbox">全部来信</button><button id="nextLetter" class="primary">${randomIcon}再抽一封</button></div>
   </article>
   <p id="readState" role="status" hidden></p>
-  <footer class="deskFoot">催审请联系 ${reminder}，注明投递日期或议题编号。</footer>
+  <footer class="deskFoot">催审请联系 ${reminder}，注明回执号或投递日期。</footer>
  </div>`
 }
 
@@ -78,19 +73,19 @@ function box(tag,content){
 }
 export function letterDesk({onOpen,onClose}){
  const dlg=$('postOffice')
- let draft,rows=[],loaded=0,active='',amount=12,token='',ticket=0,request=0,controller
+ let rows=[],loaded=0,active='',amount=12,ticket=0,request=0,controller,dispatch,seal=stationery()
  function updateLength(){
   txt('noteLength',$('noteBody').value.length+' / 400')
   hidden('noteError',true)
  }
  function clearSeal(){
-  token='';ticket++
-  for(const id of ['dispatchBody','dispatchFrom','deliveryResult'])txt(id,'')
-  $('sendLetter').removeAttribute('href')
-  hidden('encryptedNote',true);$('encryptedNote').value=''
+  ticket++;dispatch.reset()
+  txt('dispatchBody','');txt('dispatchFrom','')
+  $('letterDispatch').querySelector('details.sentPaper').open=false
   $('letterSeal').disabled=false
   hidden('letterDispatch',true);hidden('letterForm',false)
   $('noteAgree').checked=false
+  updateLength()
  }
  function switchView(page,title){
   hidden('letterRead',page!=='read')
@@ -106,9 +101,6 @@ export function letterDesk({onOpen,onClose}){
   ++request
   switchView('write','校友信箱 · 写给余中')
  }
- function saveDraft(){
-  draft=$('noteBody').value.trim()?{body:$('noteBody').value,alias:$('noteAlias').value,year:$('noteYear').value}:null
- }
  function compose(){
   const story=readContent({schema:'dayu.mail.1',type:'note',
     alias:$('noteAlias').value,year:$('noteYear').value,body:$('noteBody').value,
@@ -119,39 +111,18 @@ export function letterDesk({onOpen,onClose}){
   e.preventDefault()
   if($('letterSeal').disabled)return
   const seq=++ticket
-  $('letterSeal').disabled=true
+  $('letterSeal').disabled=true;txt('letterSeal','密封中…')
   try{
    const content=compose(),sealed=await seal(content)
-   if(seq!==ticket||!dlg.open||!$('noteAgree').checked)return
-   token=sealed
+   if(seq!==ticket||!$('noteAgree').checked)return
    txt('dispatchBody',content.body);txt('dispatchFrom',signature(content))
-   $('sendLetter').href=issueURL(token,'note')
+   dispatch.start(sealed)
    hidden('letterForm',true);hidden('letterDispatch',false);dlg.scrollTop=0
   }catch(err){
    if(seq!==ticket)return
    txt('noteError',err.message);hidden('noteError',false)
    $('noteError').scrollIntoView({block:'nearest'})
-  }finally{if(seq===ticket)$('letterSeal').disabled=false}
- }
- function save(){
-  if(!token)return
-  const file=new Blob([JSON.stringify({schema:'dayu.sealed.1',envelope:token})],{type:'application/json'})
-  const a=document.createElement('a');a.href=URL.createObjectURL(file)
-  a.download='dayu-'+Date.now()+'.sealed.json';a.click()
-  setTimeout(()=>URL.revokeObjectURL(a.href),60000)
-  txt('deliveryResult','密封文件已生成，请交给维护者或代投人。')
- }
- async function copy(){
-  if(!token)return
-  const seq=ticket,value=issueText(token)
-  try{
-   await navigator.clipboard.writeText(value)
-   if(seq===ticket)txt('deliveryResult','密文已复制，可粘贴到 GitHub 议题。')
-  }catch{
-   if(seq!==ticket)return
-   const area=$('encryptedNote');area.hidden=false;area.value=value;area.select()
-   txt('deliveryResult','请手动复制选中的密文。')
-  }
+  }finally{if(seq===ticket){$('letterSeal').disabled=false;txt('letterSeal','投信')}}
  }
  function list(reset=true){
   const filter=normalized($('findLetter').value)
@@ -219,18 +190,20 @@ export function letterDesk({onOpen,onClose}){
   button('moreLetters',()=>{amount+=12;list(false)})
   button('closeDesk',()=>dlg.close())
   $('findLetter').oninput=()=>list()
-  button('letterAmend',clearSeal)
-  button('saveLetter',save);button('copyLetter',copy)
+  dispatch=outbox($('dispatchStatus'),{desk:true,backId:'letterAmend',
+   onSent(){seal=stationery();$('letterForm').reset();updateLength()},
+   onBack(){clearSeal();write();$('noteBody').focus({preventScroll:true})}})
   $('letterForm').onsubmit=send
   $('letterForm').oninput=e=>{
    updateLength()
    if(e.target.id!=='noteAgree'){
-    ticket++;$('noteAgree').checked=false;$('letterSeal').disabled=false
+    ticket++;$('noteAgree').checked=false;$('letterSeal').disabled=false;txt('letterSeal','投信')
    }
   }
   dlg.onclose=()=>{
-   saveDraft();++request;controller?.abort();clearSeal()
-   for(const id of ['noteBody','noteAlias','noteYear','findLetter'])$(id).value=''
+   ++request;controller?.abort()
+   $('findLetter').value=''
+   if(!$('letterForm').hidden)$('noteAgree').checked=false
    notify(false);onClose()
   }
  }
@@ -238,10 +211,7 @@ export function letterDesk({onOpen,onClose}){
   if(dlg.open)return
   if(!dlg.childElementCount)init()
   onOpen();notify(true)
-  $('noteBody').value=draft?.body||''
-  $('noteAlias').value=draft?.alias||''
-  $('noteYear').value=draft?.year||''
-  clearSeal();updateLength();write()
+  updateLength();write()
   dlg.showModal();dlg.focus({preventScroll:true})
  }
 }

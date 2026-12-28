@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'sha256-__HASH__'; connect-src 'self' https://api.github.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'sha256-__HASH__'; connect-src 'self' https://api.github.com https://dayu-campus-mail.jelsonwang.chatgpt.site/api/deliver">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6f5ed">
@@ -50,7 +50,7 @@
    </div>
    <p class="sub" id="state" role="status">正在翻开留言册…</p>
    <div id="notes"></div><button id="more" hidden class="outline">再看一些</button>
-   <p class="tip">通过审核的留言会显示在这里。页面会定时刷新。催审请联系 <a href="mailto:jelson@qq.com?subject=校友寄语催审">jelson@qq.com</a>，请注明投递日期或议题编号。</p>
+   <p class="tip">通过审核的留言会显示在这里。页面会定时刷新。催审请联系 <a href="mailto:jelson@qq.com?subject=校友寄语催审">jelson@qq.com</a>，请注明回执号或投递日期。</p>
   </div>
   <div class="left" id="placeHelp" hidden>
    <figure class="sample"><img src="./film/lunchwish.webp" alt="老食堂打饭窗下的红横幅" loading="lazy"><figcaption>老食堂　·　靠肠粉那一头</figcaption></figure>
@@ -81,25 +81,20 @@
      <textarea id="body" rows="5" required maxlength="400"></textarea></label>
     <label id="proof" hidden>回忆或照片出处 <span>选填，仅供审核</span><textarea id="evidence" rows="2" maxlength="150" placeholder="如 2019 年入学时的记忆，或公开相册的页码"></textarea></label>
     <label class="box" id="uncertain" hidden><input id="guess" type="checkbox">有些细节记不太准</label>
-    <p class="tip">请用自己的话，别填他人的姓名、电话、学号或私密链接。内容在本机加密，管理者审核后才会展示。</p>
+    <p class="tip">请用自己的话，别填他人的姓名、电话、学号或私密链接。无需账号，内容在本机加密，审核通过后才会展示。</p>
     <label class="box"><input id="allow" type="checkbox" required><span id="allowText">同意署名、年份和正文经审核后出现在公开网页及仓库历史中。</span></label>
     <p class="warning" role="alert" id="error" hidden></p>
-    <button type="submit" class="solid" id="seal">预览并密封</button>
+    <button type="submit" class="solid" id="seal">投信</button>
    </form>
    <div id="delivery" hidden>
-    <p id="envelopeInfo" class="eyebrow"></p><p id="signature"></p>
-    <blockquote id="preview"></blockquote>
-    <h3>还差最后一步</h3>
-    <p id="sendIntro">打开 GitHub 登录后，保留填好的密文，点击「Submit new issue」投递。投递账号和时间公开，原文请留在本站。</p>
-    <div class="actions"><a id="submit" class="solid" target="_blank" rel="noreferrer noopener">去 GitHub 确认投递 ↗</a><button id="edit" class="outline">返回修改</button></div>
-    <div class="manual"><h3>保存或转交密封文件</h3>
-     <p>没有账号可以把下载的密封文件作为附件寄到 <a href="mailto:jelson@qq.com?subject=余中校友来信">jelson@qq.com</a>，也可以请同学代投。如果 GitHub 没带上正文，请复制密文粘贴到议题中。</p>
-     <div class="actions"><button id="download" class="text">下载密封文件 ↓</button><button id="copy" class="text">复制密文</button></div>
-     <p class="sub" id="copied" role="status"></p><textarea rows="3" readonly hidden aria-label="手动复制密文" id="manualCopy"></textarea>
-    </div>
+    <div id="sendStatus"></div>
+    <details class="sentPaper" id="sentPaper"><summary>查看这封信</summary>
+     <p id="envelopeInfo" class="eyebrow"></p><p id="signature"></p>
+     <blockquote id="preview"></blockquote>
+    </details>
    </div>
-   <details id="relay"><summary>帮同学代投密封文件</summary>
-    <p>请只选择同学请你代投的文件。本站会把密文带到 GitHub，你需要用自己的账号确认投递。</p>
+   <details id="relay"><summary>投递已保存的密封文件</summary>
+    <p>仅选择自己的信件或同学委托你转交的信件。选择文件后，点击确认投递才会寄出。</p>
     <label>密封留言 JSON<input type="file" id="envelopeFile" accept=".json,application/json"></label><p class="warning" id="relayStatus" role="alert"></p>
    </details>
   </section>

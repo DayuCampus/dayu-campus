@@ -2,9 +2,9 @@ import {stamp} from './postmark.js'
 import gallery from './gallery.json'
 import records from './records.json'
 import {locations,locate,caption} from './catalog.js'
-import {readBoard,readFile,readContent,issueText,issueURL,kinds} from './mail.cjs'
+import {readBoard,readFile,readContent,kinds} from './mail.cjs'
 import {locationOf,readJSON,idOf} from '../rooms/replies.js'
-import {seal} from './seal.js'
+import {stationery,outbox} from './deliver.js'
 
 const $=id=>document.getElementById(id)
 $('letterMark').insertAdjacentHTML('beforeend',stamp)
@@ -185,7 +185,8 @@ window.addEventListener('focus',refresh)
 setInterval(refresh,120000)
 
 const drafts=new Map(),args=new URLSearchParams(location.search)
-let envelope='',generation=0,imported=[]
+let generation=0,imported=[]
+const sealDraft={board:stationery(),add:stationery()}
 const destination={site:args.get('site')==='new'?'new':'old',room:args.get('room')||'',spot:args.get('spot')||''}
 const note=()=>page==='board'
 function pickSite(site,spot=''){
@@ -232,12 +233,10 @@ function formError(e){
 }
 function resetDelivery(){
  generation++
- envelope=''
- text('copied','');text('preview','');text('signature','');text('relayStatus','')
- $('manualCopy').value='';$('manualCopy').hidden=true
- $('submit').removeAttribute('href')
- $('envelopeFile').value=''
- $('seal').disabled=false;$('submit').hidden=false
+ dispatch.reset()
+ text('preview','');text('signature','');text('relayStatus','')
+ $('envelopeFile').value='';$('sentPaper').open=false
+ $('seal').disabled=false;text('seal','投信')
  $('delivery').hidden=true;$('compose').hidden=false;$('relay').hidden=false;$('relay').open=false
 }
 function showWriter(){
@@ -272,6 +271,7 @@ $('room').oninput=()=>{
  updateSelected()
 }
 $('compose').oninput=e=>{
+ generation++;$('seal').disabled=false;text('seal','投信')
  formError('')
  if(e.target.id!=='allow')$('allow').checked=false
  updateSelected()
@@ -301,15 +301,24 @@ $('insert').onclick=()=>{
  $('guess').checked=r.guess;$('allow').checked=false;$('evidence').value=''
  updateSelected();formError('');focusForm()
 }
+const dispatch=outbox($('sendStatus'),{
+ backId:'edit',
+ onSent(relay){
+  if(relay)return
+  sealDraft[page]=stationery()
+  drafts.delete(page)
+  for(const id of ['body','alias','year','evidence'])$(id).value=''
+  $('allow').checked=false;$('guess').checked=false
+  updateSelected()
+ },
+ onBack(){resetDelivery();$('allow').checked=false;focusForm()}
+})
 function deliver(token,m){
- const url=new URL(issueURL(token,m?.type))
- envelope=token
- text('envelopeInfo',m?.type==='note'?'校友寄语':m?caption(m)+(m.guess?' · 有些细节记不太准':''):'代同学投递')
- text('signature',m?[m.alias||'一位校友',m.year].filter(Boolean).join('　·　'):'密封文件已读取。只能由收件人打开正文。')
- $('preview').hidden=!m
+ text('envelopeInfo',m?.type==='note'?'校友寄语':m?caption(m)+(m.guess?' · 有些细节记不太准':''):'')
+ text('signature',m?[m.alias||'一位校友',m.year].filter(Boolean).join('　·　'):'')
+ $('sentPaper').hidden=!m;$('preview').hidden=!m
  text('preview',m?.body||'')
- text('edit',m?'返回修改':'返回表单')
- $('submit').href=url.href
+ dispatch.start(token,!m)
  $('delivery').hidden=false;$('relay').hidden=true;$('compose').hidden=true
  focusForm()
 }
@@ -318,37 +327,15 @@ $('compose').onsubmit=async e=>{
  if($('seal').disabled)return
  formError('')
  const own=++generation
- $('seal').disabled=true
+ $('seal').disabled=true;text('seal','密封中…')
  try{
   const d=snapshot(),loc=where()
   for(const k of ['site','room','spot'])delete d[k]
   const m=readContent({...d,...loc,schema:'dayu.mail.1',type:note()?'note':'place',guess:!note()&&d.guess,allow:$('allow').checked})
-  const token=await seal(m)
+  const token=await sealDraft[page](m)
   if(generation===own&&$('allow').checked)deliver(token,m)
  }catch(e){if(generation===own)formError(e.message)}
- finally{if(generation===own)$('seal').disabled=false}
-}
-$('edit').onclick=()=>{resetDelivery();$('allow').checked=false;focusForm()}
-$('download').onclick=()=>{
- if(!envelope)return
- const blob=new Blob([JSON.stringify({schema:'dayu.sealed.1',envelope})],{type:'application/json'})
- const a=node('a')
- a.href=URL.createObjectURL(blob);a.download='dayu-'+Date.now()+'.sealed.json'
- a.click()
- setTimeout(()=>URL.revokeObjectURL(a.href),60000)
- status('copied','文件已生成。请主动交给维护者或代投人。')
-}
-$('copy').onclick=async()=>{
- if(!envelope)return
- const value=issueText(envelope)
- try{
-  await navigator.clipboard.writeText(value)
-  status('copied','密文已复制，可以粘贴到 GitHub 议题。')
- }catch{
-  const el=$('manualCopy')
-  el.value=value;el.hidden=false;el.select()
-  status('copied','浏览器未允许自动复制，请复制已选中的密文。')
- }
+ finally{if(generation===own){$('seal').disabled=false;text('seal','投信')}}
 }
 $('envelopeFile').onchange=async()=>{
  const own=++generation

@@ -70,11 +70,7 @@
 #postOffice .deskSubhead{margin:0 0 12px}
 .deskSubhead h3{font:700 19px/1.4 var(--song);margin:0;color:#175147}
 #postOffice .deskSubhead button{color:#19594e;border:1px solid #28635849}
-.deskDelivery{border-top:1px dashed var(--line);margin-top:16px;padding-top:17px;color:#374f44;line-height:1.7}
-.sendOptions{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:13px 0}
-#postOffice .sendOptions button,#postOffice .readerTools button:not(.primary){background:#e3eee6}
-#postOffice #encryptedNote{border:1px solid #b9cfc4;padding:7px;resize:none;font-size:12px}
-#letterSheet #deliveryResult{color:#176659;margin-top:6px}
+#postOffice .readerTools button:not(.primary){background:#e3eee6}
 #letterSheet #findLetter{padding:9px 13px;margin-bottom:12px;border:1px solid var(--line);border-radius:9px;background:#fffef7;font-size:15px}
 #letterSheet #findLetter:focus{border-color:#397568}
 #letterIndex{border-top:1px solid var(--line)}
