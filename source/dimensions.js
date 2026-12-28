@@ -19,7 +19,7 @@ export const southBlock={depth:14.13,H:4.02,corridor:3.01,stair:4.38,run:3.86,st
 const west=dimensions.ying.x-dimensions.ying.width/2
 const street=dimensions.ying.z+dimensions.ying.depth/2
 export const terrace={
- left:west,right:west+6.11,back:street,front:street+3.09,entry:west+2.8,
+ left:west,right:west+6.11,back:street,front:street+3.09,
  first:1,last:3,viewFloor:2,
  camera:[west+4.19,street+.92,1.96,-.067,49],
  portrait:[west+4.58,street+.724,1.96,-.132,61]

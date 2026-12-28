@@ -372,11 +372,25 @@ export function beginTextures(){
 }
 export function makeMat(key,meshFaces=false,outdoor=null) {
  let metre={labStone:4.8,ringTile:1.28,crag:1.095,strips:1.48,pebble:3.34,board:3,brick:2,greyBrick:2.36,agedBrick:3.54,cream:2.4,block:3.4,paving:3.1,floor:2.5,terrazzo:2.4,slate:4.2,bark:2.9,wood:3.4,grass:5.2,canopy:5.2,hedge:2.5,asphalt:6.1,sport:6.8,stone:3.2,water:18,worn:9.82,tar:7.89}[key]
- let flat=['towerGold','towerWall','towerStone','blade','backboard','veil','clearPane','flat','trim','petal','metal','unlit','light','paint','ground','line','flag','silk','brass'].includes(key)
+ let flat=['towerGold','towerWall','towerStone','blade','backboard','veil','clearPane','flat','trim','petal','metal','stainless','unlit','light','paint','ground','line','flag','silk','brass'].includes(key)
  let opt={side:meshFaces||key==='leaves'||key==='petal'?T.DoubleSide:T.FrontSide}
  if(!flat)opt.map=tile(key)
  let mat
  if(key==='unlit')mat=new T.MeshBasicMaterial(opt)
+ else if(key==='stainless'){
+  // 银色圆管的上下两面分别映出天空和地面，亮带随视线转动。
+  mat=new T.MeshPhongMaterial({...opt,specular:0xecf6ff,shininess:92})
+  mat.onBeforeCompile=shader=>{
+   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',[
+    'vec3 reflected=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);',
+    'float hSteel=reflected.y;',
+    'vec3 satin=mix(vec3(.47,.50,.49),vec3(.94,1.04,1.16),smoothstep(-.04,.15,hSteel));',
+    'float glint=1.-smoothstep(.02,.21,abs(hSteel-.23));',
+    'outgoingLight=outgoingLight*satin+vec3(.52,.59,.64)*glint*(.12+dot(outgoingLight,vec3(.34)));',
+    '#include <opaque_fragment>'
+   ].join('\n'))
+  }
+ }
  else if(['glass','lampglass','metal','water','brass','clearPane'].includes(key)){
   mat=new T.MeshPhongMaterial({...opt,specular:new T.Color(key==='brass'?0xecd48b:key==='water'?0x6a8795:0x77878e),shininess:key==='water'?36:45})
  }else if(key==='ringTile'||key==='labStone'){
@@ -431,7 +445,7 @@ export function makeMat(key,meshFaces=false,outdoor=null) {
     s.vertexShader=s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\n#ifdef USE_MAP\nvec3 sc=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));vMapUv*=(abs(normal.y)>0.7?sc.xz:(abs(normal.x)>0.7?sc.zy:sc.xy));\n#endif')
    }
  }
- mat.customProgramCacheKey=()=>key==='veil'||key==='blade'?key:metre&&!meshFaces?'scaled':'plain'
+ mat.customProgramCacheKey=()=>key==='veil'||key==='blade'||key==='stainless'?key:metre&&!meshFaces?'scaled':'plain'
  mat.userData.key=key;mat.userData.period=metre
  return mat
 }

@@ -4,6 +4,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {campuses,ground,inside,PI,mix,terraceBanks,terraceKnots} from './data.js'
 import {use,face,box,W} from './world.js'
 import {groundBase} from './landscape.js'
+import {yardBanks,yardKnots,outsideParking} from './fitnessPlan.js'
 import {oldSite} from './old.js'
 import {newSite} from './new.js'
 import {surface} from './render.js'
@@ -34,15 +35,15 @@ function plinth(id){
  let zs=[zmin,-303,-291,-280,-270,-258,-246,-234,-222,-210,-198,-186,-174,-162,-150,-134,-64,0,2.4,4,6,8,10,13,16,20,24,28,30,34,45,51,zmax]
  if(id==='old'){xs=[xmin,-144.5,-142.568,-87.632,-85.7,-66,0,58,124,xmax];zs=[zmin,-245,-182,-131.47,-129.538,-30.112,-28.18,0,65,zmax]}
  if(id==='new'){
-  xs=[...new Set(xs.concat(terraceBanks))].sort((a,b)=>a-b)
-  zs=[...new Set(zs.concat(terraceKnots))].sort((a,b)=>a-b)
+  xs=[...new Set(xs.concat(terraceBanks,yardBanks))].sort((a,b)=>a-b)
+  zs=[...new Set(zs.concat(terraceKnots,yardKnots))].sort((a,b)=>a-b)
  }
  for(let i=1;i<xs.length;i++){
   let row=clip(clip(pts,0,xs[i-1],true),0,xs[i],false)
   for(let j=1;j<zs.length;j++){
    let p=clip(clip(row,1,zs[j-1],true),1,zs[j],false)
    if(p.length<3)continue
-   face(p.map(point),col,'grass')
+   for(const poly of id==='new'?outsideParking(p):[p])face(poly.map(point),col,'grass')
    for(let k=0;k<p.length;k++){
     let a=p[k],b=p[(k+1)%p.length],h=Math.hypot(a[0]-b[0],a[1]-b[1])
     if(h<.0001)continue
@@ -100,6 +101,7 @@ function getStandard(material,key,cache){
   if(!['flag','crest','sign','leaves'].includes(key))map.userData.mimeType='image/jpeg'
  }
  let params={name:matNames[key]||key,vertexColors:true,map,side:T.DoubleSide,roughness:key==='metal'||key==='brass'?.34:key.includes('glass')?.27:.84,metalness:key==='metal'||key==='brass'?.35:0}
+ if(key==='stainless')Object.assign(params,{name:'银色不锈钢',roughness:.21,metalness:.72})
  if(key==='sign'||key==='leaves')params.alphaTest=key==='leaves'?.48:.23
  if(key==='clearPane')Object.assign(params,{transparent:true,opacity:.185,depthWrite:false,roughness:.16})
  if(key==='backboard')Object.assign(params,{transparent:true,opacity:.31,roughness:.32})

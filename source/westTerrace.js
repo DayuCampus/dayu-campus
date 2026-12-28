@@ -17,7 +17,7 @@ function guard(x,z,w,y,a){
 }
 
 export function westTerrace(b,f){
- const t=b.terrace,{left:l,right:r,entry,front,back}=t
+ const t=b.terrace,{left:l,right:r,front,back}=t
  const w=r-l,d=front-back,x=(l+r)*.5,z=(front+back)*.5,y=b.y(f)
  if(f===0){
   shadow(x,z,w+.7,d+1.5,.58,.137)
@@ -38,14 +38,7 @@ export function westTerrace(b,f){
   guard(u,z,d,y,s*PI/2)
   barrier(b,f,u,z,.184,d)
  }
- // 靠墙一侧的小长窗。平台东半段与本层走廊相通。
- const m=(l+entry)/2,span=entry-l
- box(m,y+.926,back,span,1.852,.233,wall)
- box(m,y+(b.H+2.259)/2,back,span,b.H-2.259,.233,wall)
- for(const u of [l+.121,entry-.121])box(u,y+2.05,back,.242,.44,.233,wall)
- box(m,y+2.052,back,span-.46,.426,.093,'#596667','metal')
- for(let i=0;i<4;i++)box(m+(i-1.5)*(span-.49)/4,y+2.052,back+.052,(span-.49)/4-.029,.373,.023,'#8a9c9b','glass')
- barrier(b,f,m,back,span,.233)
+ // 两根端柱之间与走廊齐平，整跨敞开。
  box(r,y+b.H/2,back,.251,b.H,.293,wall)
  barrier(b,f,r,back,.251,.293)
 }

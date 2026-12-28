@@ -1,7 +1,7 @@
 import {indoor} from './bounce.js'
 import * as T from 'three'
 import {clamp,rng,TAU,flagCourt} from './data.js'
-const keys=new Set(['cream','worn','block','brick','paving','asphalt','grass','ground','sport','stone','flat','trim','wood','floor','water','glass','lampglass','canopy','hedge','metal','paint','bark','pebble','board','brass'])
+const keys=new Set(['cream','worn','block','brick','paving','asphalt','grass','ground','sport','stone','flat','trim','wood','floor','water','glass','lampglass','canopy','hedge','metal','stainless','paint','bark','pebble','board','brass'])
 // 把静态物体附近的遮蔽、路灯照明和草地色差合在一张俯视纹理中，切换光照无需重新生成模型。
 export function lightfield(w){
  const cv=document.createElement('canvas'),n=1536,width=812,x0=-406,z0=w.data.id==='new'?-663:-486
