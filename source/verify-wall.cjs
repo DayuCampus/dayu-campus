@@ -16,6 +16,7 @@ run(async({page:p,call,click,wait,ready})=>{
  const east=async()=>{
   await p.waitForSelector('#nightScreen[hidden]',{state:'attached',timeout:13000})
   await show('#ui')
+  a.ok(await p.isHidden('#fortWarning'))
   const pose=await call('pose'),gate=await p.evaluate(()=>art.session().points.get('east'))
   near(pose.x,gate.vx);near(pose.z,gate.vz);a.ok(!pose.travel)
   a.ok(await p.evaluate(()=>!art.session().viewer.inStory&&!art.session().story))
@@ -49,13 +50,47 @@ run(async({page:p,call,click,wait,ready})=>{
   }
  }
  console.log('PASS wall guide and controls at eight widths')
+ const trial=await p.evaluate(()=>{
+  const visit=art.fortVisit(),{w}=art.session(),u=1.44,v=-.64,c=Math.cos(-.115),s=Math.sin(-.115)
+  const top={x:-82.85+u*c+v*s,z:-142.55-u*s+v*c,level:7.453}
+  const step={...top,level:7.2},edge={...top,level:7.451}
+  let hits=0,draws=0,repeat=0
+  for(let i=0;i<10000;i++){
+   visit.random=()=>{draws++;return i/10000}
+   visit.arrive(w,step)
+   if(visit.arrive(w,top))hits++
+   visit.arrive(w,edge)
+   if(visit.arrive(w,top))repeat++
+  }
+  visit.arrive(w,step)
+  window.rolls=[]
+  visit.random=()=>{const x=window.rolls.length?.666599:.6666;window.rolls.push(x);return x}
+  return {hits,draws,repeat}
+ })
+ a.deepEqual(trial,{hits:6666,draws:10000,repeat:0})
+ console.log('PASS 6666/10000 thresholds, no repeats at the edge')
  await press('m');await p.fill('#query','烽火台');await p.locator('#atlas [data-key=fort]').click()
  await click('lookMap');await show('#wallLayer')
  await dest('fortstair');await show('#climb')
+ await click('climb')
+ await p.waitForFunction(()=>!art.session().guide&&document.querySelector('#climb').textContent==='沿阶下行',null,{timeout:35000})
+ await wait(900)
+ a.equal(await p.isHidden('#nightScreen'),true)
+ near((await call('pose')).level,7.453)
+ a.deepEqual(await p.evaluate(()=>window.rolls),[.6666])
+ await press('e')
+ await p.waitForFunction(()=>!art.session().guide&&art.session().foot.level<.24,null,{timeout:35000})
+ await show('#climb');a.equal(await p.locator('#climb').textContent(),'沿阶上行')
  await click('climb');await story()
  await p.waitForFunction(()=>getComputedStyle(document.getElementById('nightScreen'),'::after').opacity==='1')
+ await show('#fortWarning')
+ a.equal(await p.locator('#fortWarning strong').textContent(),'都说了禁止攀爬就不听')
+ a.equal(await p.locator('#fortWarning small').textContent(),'或许下次……可以舞死该扎长拐')
+ a.deepEqual(await p.evaluate(()=>window.rolls),[.6666,.666599])
+ await p.screenshot({path:'captures/fort-black.jpg',quality:94})
  await east()
- console.log('PASS from map to stair, climb, cut to black, east gate')
+ console.log('PASS climb, stay, descend, climb again, black caption, east gate')
+ await p.setViewportSize({width:320,height:620})
  await call('position','fortstair');await snap()
  let levels=await p.evaluate(()=>{
    const {foot,moveBy,markDirty}=art.session(),angle=-.115,c=Math.cos(angle),s=Math.sin(angle)
@@ -64,7 +99,15 @@ run(async({page:p,call,click,wait,ready})=>{
  })
  a.ok(levels.every((h,i)=>i===0||h>levels[i-1]),JSON.stringify(levels))
  near(levels[4],7.453)
- await story();await press('Escape');await east()
+ await story();await show('#fortWarning')
+ const fits=await p.evaluate(()=>{
+  const [a,b]=[...document.querySelector('#fortWarning').children].map(el=>el.getBoundingClientRect())
+  return [a,b].every(r=>r.left>0&&r.right<innerWidth)&&b.top>a.bottom&&b.height<a.height&&Math.abs((b.bottom+a.top)-innerHeight)<10
+ })
+ a.ok(fits)
+ await p.screenshot({path:'captures/fort-black-phone.jpg',quality:94})
+ await press('Escape');await east()
+ await p.setViewportSize({width:1366,height:768})
  await call('position','fortstair');await snap();await press('e');await story();await click('nightScreen');await east()
  await press('m');await p.fill('#query','双杠');await p.locator('#atlas [data-key=exercise]').click()
  await click('gotoMap');await snap()

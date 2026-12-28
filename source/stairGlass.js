@@ -38,9 +38,14 @@ export function stairWindow(b,s,bottom,height){
 
 // 丽泽楼共用平台上的三圆窗，内外共用一道窗洞和玻璃，砌体只填到圆边。
 export function circleWindows(b,y){
- const z=b.F,mid=y+1.924,r=1.052,inner=.966,d=.444
- const wall=(x,w,lo,hi)=>box(x,(lo+hi)/2,z+.272,w,hi-lo,d,tile)
- for(const j of [-1,1])wall(b.x+j*6.336,2.768,y,y+b.H)
+ const z=b.lobby.porch.front-.494,mid=y+1.82,r=1.01,inner=.947,stucco='#eeede7'
+ // 圆角和周围矩形用同一平面的抹灰面，避免每块墙脚单独变暗。
+ const wall=(x,w,lo,hi)=>{
+  const l=x-w/2,u=x+w/2
+  for(const v of [z+.05,z+.494])face([[l,lo,v],[u,lo,v],[u,hi,v],[l,hi,v]],stucco)
+ }
+ const side=b.lobby.porch.shoulder
+ for(const j of [-1,1])wall(b.x+j*(side+4.95)/2,side-4.95,y,y+b.H)
  for(const k of [-1,0,1]){
   const x=b.x+k*3.3
   wall(x,3.3,y,mid-r);wall(x,3.3,mid+r,y+b.H)
@@ -50,20 +55,21 @@ export function circleWindows(b,y){
   for(let i=0;i<40;i++){
    const a=i*PI/20,c=(i+1)*PI/20
    for(const v of [.05,.494]){
-    face([pt(a,r,v),edge(a,v),edge(c,v),pt(c,r,v)],tile)
+    face([pt(a,r,v),edge(a,v),edge(c,v),pt(c,r,v)],stucco)
     const t=v<.2?v-.019:v+.019
     face([pt(a,inner,t),pt(a,r,t),pt(c,r,t),pt(c,inner,t)],aluminium)
    }
    face([pt(a,inner,.03),pt(c,inner,.03),pt(c,inner,.514),pt(a,inner,.514)],'#838f8c')
-   face([[x,mid,z+.33],pt(a,inner,.33),pt(c,inner,.33)],glass,'clearPane')
+   face([[x,mid,z+.33],pt(a,inner,.33),pt(c,inner,.33)],'#518fbd','clearPane')
   }
   for(let j=-5;j<=5;j++){
    const p=j*.169,span=2*Math.sqrt(inner*inner-p*p)
    box(x,mid+p,z+.512,span,.024,.039,frame,'metal')
    if(j%2===0)box(x+p,mid,z+.529,.036,span,.046,aluminium,'metal')
   }
-  for(const side of [-1,1])box(x+side*.42,mid,z+.319,.057,1.744,.067,aluminium)
-  box(x,mid-.041,z+.319,1.952,.071,.067,frame,'metal')
+  for(const side of [-1,1])box(x+side*.38,mid,z+.319,.057,1.731,.067,aluminium)
+  box(x,mid-.041,z+.319,1.891,.071,.067,frame,'metal')
+  box(x,mid,z+.544,.063,1.896,.049,'#585c5b','metal')
  }
 }
 export function frontStairWindow(x,y,z,w,h){

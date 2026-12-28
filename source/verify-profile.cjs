@@ -12,6 +12,12 @@ async function check(browser,route,width,height){
   p.setDefaultTimeout(32000)
   await ctx.addInitScript(route=>{
    if(window!==window.top||!['file:','http:','https:'].includes(location.protocol))return
+   // 检查 WebGL 实际上传的舞台画布，避免只改了切换按钮上的年份。
+   const fill=CanvasRenderingContext2D.prototype.fillText
+   CanvasRenderingContext2D.prototype.fillText=function(text,...args){
+    if(typeof text==='string'&&text.endsWith('届高三成人礼'))window.stageCaption=text
+    return fill.call(this,text,...args)
+   }
    if(route!=='db')Object.defineProperty(window,'indexedDB',{get(){throw Error('blocked')}})
    if(route==='memory'){Object.defineProperty(window,'localStorage',{get(){throw Error('blocked')}});return}
    const cv=document.createElement('canvas');cv.width=192;cv.height=247
@@ -125,6 +131,22 @@ async function check(browser,route,width,height){
    await p.keyboard.down('w')
    try{await p.waitForFunction(()=>document.querySelector('#locationText').innerText.includes('女厕'),null,{timeout:6500})}
    finally{await p.keyboard.up('w')}
+  }
+  if(route==='db'||width===390){
+   await tap('#new');await p.waitForSelector('#new[aria-pressed=true]');await ready()
+   const expectStage=async year=>{
+    const label=year+' 届高三成人礼'
+    await p.waitForFunction(label=>window.stageCaption==='江西省大余中学 '+label&&document.querySelector('#festival').title.includes(label),label)
+   }
+   await tap('#festival');await expectStage(2024)
+   await open();await p.fill('[name=entry]','2019');await finish()
+   await expectStage(2022)
+   await p.waitForTimeout(750)
+   await p.screenshot({path:'test-images/ceremony-'+width+'.jpg',quality:94})
+   await tap('#festival');await tap('#festival');await expectStage(2022)
+   await p.goto(target+'?still=1#new/view/comingofage',{timeout:75000})
+   if(await p.locator('#continueMail').isVisible())await tap('#continueMail')
+   await ready();await expectStage(2022)
   }
   assert.deepEqual(errors,[]);assert.deepEqual(logs,[])
   console.log('OK',route,width,'edit repeatedly, cancel, photo, avatar, layout, local save')

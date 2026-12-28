@@ -174,13 +174,21 @@ export function fortEncounter(viewer,foot,quiet){
  const draw=shapes(group,viewer.time===2)
  const shoe=trainer(group,draw),slither=snake(group,draw,viewer.time===2)
  const veil=document.getElementById('nightScreen'),label=veil.getAttribute('aria-label')
- let prev=null,elapsed=0,done=false
+ const warning=document.getElementById('fortWarning')
+ let prev=null,elapsed=0,done=false,blackAt=null
  function frame(now){
   if(prev!=null)elapsed+=clamp((now-prev)/1000,0,.099)
   prev=now
   const t=elapsed
   veil.style.setProperty('--night-fade',smooth((t-1.53)/.103))
-  if(t>1.65)return t<2.47
+  if(t>=1.65){
+   if(blackAt===null){
+    blackAt=t
+    warning.hidden=false
+    veil.setAttribute('aria-label',warning.innerText+'。点一下或按 Esc 回到东大门')
+   }
+   return t-blackAt<3.55
+  }
   const p=slither(t),portrait=innerWidth/innerHeight<.86
   const jolt=smooth((t-1.414)/.15)
   shoe.position.set(jolt*.076,jolt*.06,0)
@@ -201,6 +209,7 @@ export function fortEncounter(viewer,foot,quiet){
  viewer.inStory=true
  document.body.classList.add('inStory')
  veil.classList.add('atFort')
+ warning.hidden=true
  veil.setAttribute('aria-label','台顶的小蛇。点一下或按 Esc 回到东大门')
  veil.style.setProperty('--night-fade','0')
  veil.hidden=false;veil.focus({preventScroll:true})
@@ -217,6 +226,7 @@ export function fortEncounter(viewer,foot,quiet){
    for(const a of assets)a.dispose()
    viewer.inStory=false
    veil.hidden=true
+   warning.hidden=true
    veil.style.removeProperty('--night-fade')
    veil.classList.remove('atFort')
    veil.setAttribute('aria-label',label)

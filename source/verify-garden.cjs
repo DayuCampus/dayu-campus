@@ -231,7 +231,16 @@ function test(id){
  for(const key of ['south','library','li'])assert.equal(w.zones.find(a=>a.id===key).p[0],dormAxis)
  assert(Math.abs(li.levels[0].rooms.find(r=>r.kind==='P').x-dormAxis)<1e-6)
  assert(Math.abs(li.stairs[1].x-li.x-5.70)<.1&&Math.abs(li.stairs[0].x-li.x+5.70)<.1)
- for(let d of [0,-2.694,2.694])pass(li.x+d,li.N-2,li.F+1,'B103')
+ const {porch,merge}=li.lobby,roundY=li.y(0)+merge
+ assert(porch.front-li.F>3.5&&porch.front<-5.6,'南穿堂伸出外廊，止于主路边线以内')
+ for(let d of [0,-2.694,2.694])pass(li.x+d,li.N-2,porch.front+1,'B103')
+ traverse([[li.x-10.61,li.F+.98],[li.x+10.61,li.F+.98]],'三拱门后侧横穿')
+ traverse([[li.x-4.65,porch.front-.9],[li.x+4.65,porch.front-.9]],'平口内侧横穿')
+ for(const side of [-1,1])for(const offset of [1.71,4.36])assert.equal(stepY(w,li.x+side*offset,porch.front-porch.recess,homeY,BODY),null,'穿堂拱柱阻挡')
+ traverse([[li.x-5.19,porch.front-1,roundY],[li.x+5.19,porch.front-1,roundY]],'圆窗下整座平台')
+ assert.equal(stepY(w,li.x,porch.front-.433,roundY,BODY),null,'圆窗前止步')
+ assert.equal(stepY(w,li.x,porch.front-1,li.y(1),BODY),null,'圆窗后无悬空二楼')
+ for(const side of [-1,1])assert.equal(stepY(w,li.x+side*(porch.half-.14),li.F+1.92,homeY,BODY),null,'门厅侧墙封闭')
  for(const z of [li.N+.75,li.N+2.56,li.lobby.back-.55]){
   traverse([[li.x-6.84,z],[li.x+6.84,z]],'open B103 rear hall')
  }
@@ -239,7 +248,7 @@ function test(id){
   for(const dz of [.78,1.73,4.47])traverse([[li.x+k*2.7,li.N+dz],[li.x+k*4.35,li.N+dz+.79]],'no partition in B103')
  }
  for(const s of li.stairs){
-  check(!w.clear([s.x,li.F+1],[s.x,li.hall],BODY),'solid wall in front of stair',s.x)
+  check(!w.clear([s.x,porch.front+1],[s.x,li.hall],BODY),'solid wall in front of stair',s.x)
   const first=stairFlight(li,s,0),upper=stairFlight(li,s,1)
   assert.equal(first.filter((p,i)=>i&&p[2]>first[i-1][2]).length,3)
   const {aisle,exit,join}=li.lobby
@@ -251,8 +260,9 @@ function test(id){
   assert.equal(first[8][1],join)
   assert.deepEqual(first.slice(8),stairFlight(li,li.stairs[1-s.index],0).slice(8))
   traverse([[s.l,aisle],[s.r,aisle]],'clear outside stair')
-  traverse([[li.x,li.F+2],[li.x,aisle],...first,...upper],'both levels')
-  traverse([[s.entry.pass,li.N-2],[s.entry.pass,aisle],[li.x,aisle],[li.x,li.F+2]],'through side door')
+  traverse([[li.x,porch.front+2],[li.x,aisle],...first,...upper],'both levels')
+  traverse([[s.entry.pass,li.N-2],[s.entry.pass,aisle],[li.x,aisle],[li.x,porch.front+2]],'through side door')
+  traverse([...first.slice(0,8),[s.entry.inner,porch.front-1,roundY],[li.x,porch.front-1,roundY],...first.slice(8)],'转台走到圆窗前再上楼')
   traverse([[li.x,exit,li.y(1)],[s.x-s.dir*.98,exit,li.y(1)],[s.x-s.dir*.98,li.hall,li.y(1)]],'second floor cross aisle')
  }
  for(const k of [-1,1]){
@@ -269,6 +279,16 @@ function test(id){
   }
  }
  const yingBlock=w.buildings.find(b=>b.id==='ying')
+ {
+  const {terrace:t}=yingBlock,x=t.entry+1.57
+  for(let f=1;f<=3;f++){
+   const h=yingBlock.y(f)
+   traverse([[x,yingBlock.hall,h],[x,t.front-1,h],[t.left+1.3,t.front-1,h]],'萤竹楼西端外廊 '+(f+1)+' 层')
+   for(const [u,v] of [[x,t.front-.12],[t.left+.1,t.front-1],[t.right-.1,t.front-1],[t.left+1,t.back]])
+    assert.equal(stepY(w,u,v,h,BODY),null,'外廊栏杆和窗下实墙')
+  }
+  assert.equal(stepY(w,x,t.front-1,yingBlock.y(t.last+1),BODY),null,'五楼不能走到外廊顶面')
+ }
  for(const l of yingBlock.levels.slice(1)){
   const [a,b]=[3,4].map(i=>l.rooms.find(r=>r.index===i))
   assert(Math.abs(a.r-b.l)<1e-5&&Math.abs(a.boardX-b.boardX)<.65,'萤竹楼四五列共墙')

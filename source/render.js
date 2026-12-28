@@ -5,6 +5,7 @@ import {nationalFlag,display} from './art/teaching.js'
 import {regions} from './regions.js'
 import {ceremony,sportsMeet} from './ceremony.js'
 import {birthday} from './festival.js'
+import {neighbors} from './people/neighbors.js'
 import * as T from 'three'
 import {makeMat,paper,tile} from './materials.js'
 import {lightfield} from './light.js'
@@ -12,6 +13,25 @@ import {PI,TAU,clamp,mix,rng} from './data.js'
 const V=T.Vector3, Q=T.Quaternion, M=T.Matrix4, C=T.Color, Y=new V(0,1,0), color=c=>new C(c)
 const neutral=new C(0xffffff)
 const rngr=rng(52917)
+// 道闸绕读卡机的横轴抬升。按离闸杆的距离取角度，直达、倒走和慢帧都能先让开通道。
+function gateBoom(origin,group,material,geometry){
+ if(!origin)return
+ const L=6.92,arm=new T.InstancedMesh(geometry,material,8)
+ arm.name='东门 · 黄黑道闸'
+ arm.position.fromArray(origin)
+ const m=new M()
+ for(let i=0;i<8;i++){
+  m.makeScale(i?.084:.077,i?.113:.108,i?.34:L)
+  m.setPosition(0,0,i?.61-i*1.021:-L/2)
+  arm.setMatrixAt(i,m);arm.setColorAt(i,color(i?'#332f2a':'#f2b23c'))
+ }
+ group.add(arm)
+ return view=>{
+  const dx=view.x-arm.position.x,dz=view.z-arm.position.z
+  const distance=Math.hypot(dx,dz-clamp(dz,-L,0))
+  arm.rotation.x=view.ground?(1-T.MathUtils.smoothstep(distance,2.8,6.8))*1.547:0
+ }
+}
 function geom(tag) {
  if(['glossLeaf','camellia','magnolia','osmanthus'].includes(tag))return petals(tag)
  let b
@@ -175,6 +195,8 @@ function* layers(w,group) {
   let scale=Math.min(210,Math.max(65,62*(vertical?t.length/h:t.length/w),65/Math.min(w,h)),1160/w,1190/h)
   if(font==='classCard'||font==='dial'||font==='lectern')scale=420
   if(font==='examBoard')scale=305
+  if(font==='avenue')scale=655
+  if(font==='plaque')scale=152
   let pw=Math.max(28,Math.round(w*scale)),ph=Math.max(28,Math.round(h*scale))
   if(startX+pw+4>2048){startY+=line+6;startX=3;line=0}
   if(startY+ph+4>2048){pages.push(labels);labels=[];startX=3;startY=3;line=0}
@@ -217,10 +239,11 @@ function* layers(w,group) {
     }
     else{
     if(bg){g.fillStyle=bg;g.fillRect(0,0,pw,ph)}
-    let fontsz=Math.floor(Math.min(vertical?pw:pw/t.length,vertical?ph/t.length:ph)*(font==='kai'?.945:.874))
-    let face=font==='kai'?'"STXingkai","华文行楷","KaiTi","STKaiti",serif':font==='song'?'"Noto Serif SC","SimSun",serif':'"Microsoft YaHei","PingFang SC",sans-serif'
-    g.font='bold '+fontsz+'px '+face
-    if(!bg&&!l.horizontal){g.shadowBlur=2;g.shadowColor='#382b25';g.shadowOffsetY=2;g.shadowOffsetX=1}
+    const script=font==='kai'||font==='plaque'
+    let fontsz=Math.floor(Math.min(vertical?pw:pw/t.length,vertical?ph/t.length:ph)*(script?.945:.874))
+    let face=script?'"STXingkai","华文行楷","KaiTi","STKaiti",serif':font==='song'?'"Noto Serif SC","SimSun",serif':'"Microsoft YaHei","PingFang SC",sans-serif'
+    g.font=(font==='plaque'?'normal ':'bold ')+fontsz+'px '+face
+    if(!bg&&!l.horizontal&&font!=='avenue'){g.shadowBlur=2;g.shadowColor='#382b25';g.shadowOffsetY=2;g.shadowOffsetX=1}
     g.fillStyle=col
     for(let i=0;i<t.length;i++)g.fillText(t[i],vertical?pw/2:pw*(i+.5)/t.length,vertical?ph*(i+.53)/t.length:ph*.54)
     }
@@ -328,7 +351,8 @@ function* layers(w,group) {
   let sp=new T.Sprite(glowMat);sp.scale.setScalar(sz);sp.position.fromArray(p);group.add(sp)
  }
  const doors=stallDoors(w.cubicles,group,mat('flat'),geos.box)
- return {materials,flags,glowMat,field,zones,geos,assetsReady,namePlates,doors}
+ const boom=gateBoom(w.eastBoom,group,mat('flat'),geos.box)
+ return {materials,flags,glowMat,field,zones,geos,assetsReady,namePlates,doors,boom}
 }
 const skyV='varying vec3 vSky;void main(){vSky=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.99999;}'
 const skyF=`
@@ -390,6 +414,8 @@ export class Viewer{
   this.cam.aspect=innerWidth/innerHeight;this.cam.updateProjectionMatrix()
  }
  async load(w,t,background=false){
+  this.neighbors?.dispose()
+  this.neighbors=null
   this.w=w
   if(this.model){
    this.context.zones.release()
@@ -417,6 +443,7 @@ export class Viewer{
   }
   await this.context.assetsReady
   this.scene.add(this.model)
+  this.neighbors=neighbors(w,this.model)
   this.festival=null
   this.meet=w.data.id==='new'?sportsMeet():null
   if(this.meet)this.model.add(this.meet)
@@ -432,13 +459,14 @@ export class Viewer{
     try{await this.r.compileAsync(this.scene,this.cam)}catch{}
   }
  }
- celebrate(yes){
+ celebrate(yes,title){
   if(this.meet)this.meet.visible=!yes
   if(!this.festival&&yes){
-    this.festival=this.meet?ceremony():birthday()
+    this.festival=this.meet?ceremony(title):birthday()
     this.model.add(this.festival)
   }
   if(this.festival){
+    if(yes&&this.meet)this.festival.userData.retitle(title)
     this.festival.visible=!!yes
     if(this.w.celebration!==!!yes)this.w.nav=null
     this.w.celebration=!!yes
@@ -513,8 +541,10 @@ export class Viewer{
   }
   this.context.zones.update(view)
   this.context.doors?.(view,t,steady)
+  this.context.boom?.(view)
   if(this.festival?.visible)this.festival.userData.tick?.(steady?0:t)
   this.friends?.frame(view,t,!this.pass?.visible&&!this.inStory)
+  this.neighbors?.frame(view,t,!this.pass?.visible&&!this.inStory,steady||this.stillFans)
   this.r.render(this.scene,cam)
   this.pass?.draw(this.r,t,this.time,steady)
  }

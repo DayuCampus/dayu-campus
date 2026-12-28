@@ -1,5 +1,10 @@
 // 田径场中线沿东西方向。所有尺寸用米，草坪中心为 (-199,-62)。
 export const fieldZ=-62,stageX=-240.2,archX=-164.3
+export function ceremonyTitle(entry){
+ // 未办校牌的取景和静态导出保留实拍的届别。
+ const year=/^\d{4}$/.test(entry)&&+entry>=1923&&+entry<=9996?Number(entry)+3:2026
+ return year+' 届高三成人礼'
+}
 export const ceremonySeats=[]
 const obstacles=[]
 function obstacle(x,z,w,d){obstacles.push({x,z,a:w/2,b:d/2})}

@@ -10,7 +10,7 @@
 
 **[校园共创 · 打开最新主线或接着改自己的分支](https://dayucampus.github.io/dayu-campus/cooperate.html)**　电脑和手机均可查看。进入或切回页面时会重新查询 GitHub。
 
-**[标准版和离线下载](https://dayucampus.github.io/)**　·　[独立单页](https://dayucampus.github.io/dayu-campus/scene.html?full=1)　·　[静看 143 个视点](https://dayucampus.github.io/dayu-campus/guide.html#look)
+**[标准版和离线下载](https://dayucampus.github.io/)**　·　[独立单页](https://dayucampus.github.io/dayu-campus/scene.html?full=1)　·　[静看 150 个视点](https://dayucampus.github.io/dayu-campus/guide.html#look)
 
 手机和电脑都先打开标准版。准备签收单、人物或校园时，若等了 8 秒还没好，可以继续等待，也可以选「切换轻量版」。已经签收的姓名和年份会留在本机，轻量版分开加载人物、校园和影像。断线时点「重试」即可补齐缺失文件。
 
@@ -42,7 +42,7 @@
 
 ## 保存一份校园
 
-[完整离线版](https://github.com/DayuCampus/dayu-campus/releases/latest/download/dayu-offline.zip) · [自动更新单文件](https://github.com/DayuCampus/dayu-campus/releases/latest/download/dayu-campus.html) · [两座校园的 GLB 模型](https://github.com/DayuCampus/dayu-campus/releases/latest/download/dayu-models.zip) · [房间编号和标注包](https://github.com/DayuCampus/dayu-campus/releases/latest/download/dayu-rooms.zip) · [手机扫码海报](docs/print/play.png) · [3.2.0 文件校验值](docs/SHA256SUMS.txt) · [全部下载与校验值](https://github.com/DayuCampus/dayu-campus/releases/latest)
+[完整离线版](https://github.com/DayuCampus/dayu-campus/releases/latest/download/dayu-offline.zip) · [自动更新单文件](https://github.com/DayuCampus/dayu-campus/releases/latest/download/dayu-campus.html) · [两座校园的 GLB 模型](https://github.com/DayuCampus/dayu-campus/releases/latest/download/dayu-models.zip) · [房间编号和标注包](https://github.com/DayuCampus/dayu-campus/releases/latest/download/dayu-rooms.zip) · [手机扫码海报](docs/print/play.png) · [3.2.1 文件校验值](docs/SHA256SUMS.txt) · [全部下载与校验值](https://github.com/DayuCampus/dayu-campus/releases/latest)
 
 解压完整离线版，打开「从这里开始.html」即可断网浏览。模型包内有两份独立场景和导入预览。短片可以单独下载 [720p](https://github.com/DayuCampus/dayu-campus/releases/latest/download/dayu-mobile.mp4) 或 [1080p](https://github.com/DayuCampus/dayu-campus/releases/latest/download/dayu-walk.mp4)。
 
@@ -67,7 +67,7 @@
 
 点选两栋楼，可以对照立面和位置。第一实验楼分西、东两段。最近间距按主体外墙计算，走到门口的路程还要考虑绕行。地图在本地绘制，点“卫星图”或“标准图”后才连接高德。
 
-容易晕 3D 时，可以从「定点看景」进入，在「影像视点」里选位置。按 J 直接选景，按 Q 回到自由步行。手机左手推摇杆控制方向，右手点按「跳跃」跳一次，长按连续跳跃。电脑自由步行时按空格跳跃，长按连续跳，配合方向移动可越过室外低矮障碍，按 M 打开或关闭平面图。按住 Shift 加速，按住 Alt 点击地面可自动走过去。步速在「操作」里可从 0.5 倍调到 2.5 倍，鼠标灵敏度和导览速度另调。靠近长椅按 E 坐下，再按一次或移动即可站起。按 C 切换老校区百年校庆或新校区高三成人礼。
+容易晕 3D 时，可以从「定点看景」进入，在「影像视点」里选位置。按 J 直接选景，按 Q 回到自由步行。手机左手推摇杆控制方向，右手点按「跳跃」跳一次，长按连续跳跃。电脑自由步行时按空格跳跃，长按连续跳，配合方向移动可越过室外低矮障碍，按 M 打开或关闭平面图。按住 Shift 加速，按住 Alt 点击地面可自动走过去。步速在「操作」里可从 0.5 倍调到 2.5 倍，鼠标灵敏度和导览速度另调。靠近长椅按 E 坐下，再按一次或移动即可站起。按 C 切换老校区百年校庆或新校区高三成人礼。成人礼主席台按校牌上的入学年份加三显示届别，2021 级看到的是 2024 届。
 
 萤竹楼东西两端各层的“卫”都能走进去。男厕在萤竹楼一侧，女厕在梅国楼一侧。选择人物后，从楼层图或房号抵达对应入口，走近隔间时门会打开。[到五楼东端](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/code/C507)
 
@@ -79,7 +79,7 @@
 
 [建桂街百年校庆](https://dayucampus.github.io/dayu-campus/scene.html?still=1#old/view/reunion) · [旗台前合影](https://dayucampus.github.io/dayu-campus/scene.html?still=1#old/view/book) · [灯光喷泉](https://dayucampus.github.io/dayu-campus/scene.html?still=1#old/view/fountain)
 
-手机点「收起校牌」后，左手推摇杆，右手滑动画面。电脑用 WASD，点击步行画面后转动鼠标，按 Esc 释放。点右上角「操作」可切换方式和调节灵敏度。随时按 I 举牌，按 P 保存照片。照片和校牌在本机处理，清除本地数据会丢失。
+手机点「收起校牌」后，左手推摇杆，右手滑动画面。电脑用 WASD 或 ↑↓←→ 移动，按 Z / X 向左或向右转身。点击步行画面后转动鼠标，按 Esc 释放。点右上角「操作」可切换方式和调节灵敏度。随时按 I 举牌，按 P 保存照片。照片和校牌在本机处理，清除本地数据会丢失。
 
 [打开手机标注页](https://dayucampus.github.io/dayu-campus/rooms.html) · [老校区教学楼正面图](docs/print/facades.png) · [主路南侧正面图](docs/print/labs.png) · [食堂和宿舍](docs/print/living.png) · [老校区逐楼打印版](docs/print/old.pdf) · [双校区打印版](docs/print/campuses.pdf)
 
@@ -117,7 +117,7 @@
 
 可以自己选发型、眼镜、两套校服之一，选好站位、平时的动作和遇见同学时的反应，再写一两句想说的话。也能先请 AI 按提示词访谈，再将结果粘贴到角色卡中，核对后生成文件。
 
-漫游中点双人图标或按 N，选择「导入角色包」，读入角色 JSON 或 ZIP。点「去找」，面对面时点「再聊一句」或按 K。也可以直接把自己的捏脸形象放在当前房间或最近地标。示例人物为虚构角色。导入只影响本机，不会改动别人的校园。含照片的角色包请私下传递，使用或公开他人的个人资料前请先获得本人同意。
+漫游中点双人图标或按 N，选择「导入角色包」，读入角色 JSON 或 ZIP。点「去找」，面对面时点「再聊一句」或按 K。也可以直接把自己的捏脸形象放在当前房间或最近地标。同学录只显示自己添加的角色。导入只影响本机，不会改动别人的校园。含照片的角色包请私下传递，使用或公开他人的个人资料前请先获得本人同意。
 
 ## 编号依据
 
@@ -125,7 +125,7 @@
 
 ## 本地构建
 
-安装 Node.js 和 Chrome，在 `source` 下执行 `npm ci`。已有渲染缩略图时，`npm run build` 可以直接生成离线漫游。完整构建使用 `npm run build:all`，它会用本地浏览器生成 143 个视点，再构建漫游和影像对照。使用 Edge 时设置环境变量 `BROWSER_CHANNEL=msedge`。生成的网页和表格保存在项目根目录的 `outputs` 内。
+安装 Node.js 和 Chrome，在 `source` 下执行 `npm ci`。已有渲染缩略图时，`npm run build` 可以直接生成离线漫游。完整构建使用 `npm run build:all`，它会用本地浏览器生成 150 个视点，再构建漫游和影像对照。使用 Edge 时设置环境变量 `BROWSER_CHANNEL=msedge`。生成的网页和表格保存在项目根目录的 `outputs` 内。
 
 - `npm run test:atlas` 检查 14 个楼体、全部两两距离、地图交互与 CSV 导出。
 - `npm run test:guide` 核对 98 个标记、另一帧的 83 个窗心、74 个考场入口和自动上楼路线。
@@ -323,7 +323,7 @@ node verify-views.cjs
 | --- | --- | --- |
 | 自由步行与跳跃 | `npm run build` → `node verify-jump.cjs` → `node verify-controls.cjs real` → `node verify-ui.cjs` | 两校区越低栏、遇高障碍停下、长按连跳、松开落地、横竖屏双指操作，M 切地图、导览时空格暂停 |
 | 场景、道路、地图、楼层 | `npm run build` → `npm test` → `npm run test:ui` | 穿门、上下楼、房号直达、地图定位、横竖屏切换 |
-| 专项互动 | `npm run build` 后按需运行 `npm run test:dining`、`npm run test:wall`、`npm run test:washroom` 或 `npm run test:fireworks` | 正常进入、限制条件、退出和再次进入 |
+| 专项互动 | `npm run build` 后按需运行 `npm run test:neighbors`、`npm run test:dining`、`npm run test:wall`、`npm run test:washroom` 或 `npm run test:fireworks` | 正常进入、限制条件、退出和再次进入 |
 | 签收、存档和人物 | `npm run build` → `npm run roles` → `npm run test:admission` → `npm run test:profile` → `npm run test:players` | 新用户、已有校牌、修改信息、照片留在本机 |
 | 房间图、楼距图 | `npm run rooms` → `npm run test:rooms` 或 `npm run atlas` → `npm run test:atlas` | 房号方向、跨页定位、导入和导出 |
 | 影像册与影片 | `npm run thumbs` → `npm run build` → `npm run guide` → `npm run test:guide`。改分镜另跑 `node film.cjs check` | 看取景和字幕，合成方法见[短片说明](PUBLISH.md#合影和漫游短片) |

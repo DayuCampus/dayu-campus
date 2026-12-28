@@ -79,6 +79,13 @@ export function survey({world,data,reference},canvas,choose){
    if(b.uncertain)g.setLineDash([3,3])
    g.stroke();g.setLineDash([])
    hits.push({b,cx:X(b.x),cz:Z(b.z),hw:Math.max(bw/2,9),hh:Math.max(bh/2,7)})
+   if(b.porch){
+    const p=b.porch,h=p.depth*scale,w=p.width*scale,l=X(p.x)-w/2,t=top+bh
+    g.fillStyle=k<0?'#e0e9d9':color
+    g.fillRect(l,t-1,w,h+1)
+    g.beginPath();g.moveTo(l,t);g.lineTo(l,t+h);g.lineTo(l+w,t+h);g.lineTo(l+w,t);g.stroke()
+    hits.push({b,cx:X(p.x),cz:Z(p.z),hw:w/2,hh:h/2})
+   }
   }
   const visible=m.edge*scale
   if(visible>.1){

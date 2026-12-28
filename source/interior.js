@@ -141,16 +141,17 @@ export function classroom(b,r,f){
  let x=r.x,z=r.cz,y=b.y(f),L=r.l,R=r.r,modern=b.modern
  // 留出一间毕业影像中清桌后的教室。其余班级保留书堆、笔和黑板上的练习。
  let variant=(b.id==='guang'&&r.index===2&&f===2||b.id==='ying'&&f===5)?3:(r.index+f*2)%3
- const {n,columns,first,last}=deskRows(b,r)
+ const {n,columns,first,last,taken}=deskRows(b,r)
  const angle=r.axis<0?PI:0
- repeat((modern?'新校区':b.id)+'-课桌-'+r.w.toFixed(3)+'-'+variant+'-'+r.axis,x,y,z,()=>at(0,0,angle,()=>{
+ repeat((modern?'新校区':b.id)+'-课桌-'+r.w.toFixed(3)+'-'+variant+'-'+r.axis+(taken?'-'+r.unit:''),x,y,z,()=>at(0,0,angle,()=>{
    let seed=rng(248+variant*13+b.id.length)
    boardAndLight(b,r,variant,seed)
    for(let row=0;row<n;row++){
     let px=mix(first,last,row/(n-1))
     for(let k=0;k<8;k++){
       let v=seed(),how=v>(variant===1?.46:.76)?2:v>.27?1:0
-      desk(px,columns[k],modern,seed,k+row,variant===3||modern&&variant===2?-1:how)
+      const clear=variant===3||modern&&variant===2||row===taken?.row&&k===taken.col
+      desk(px,columns[k],modern,seed,k+row,clear?-1:how)
     }
    }
  }))

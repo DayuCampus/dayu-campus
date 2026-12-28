@@ -29,6 +29,19 @@ export function fortSurface(w,x,z,r=0){
 export function atSummit(w,p){
  return p?.level>=deck-.0001&&fortSurface(w,p.x,p.z)===deck
 }
+// 一次登顶只掷一次。回到下一阶再登顶才重新计算，避免在台沿轻微移动时反复触发。
+export class FortVisit{
+ constructor(random=Math.random){this.random=random;this.rolled=false}
+ arrive(w,p){
+  if(!atSummit(w,p)){
+   if(this.rolled&&(!p||p.level<=deck-rise+.0001||fortSurface(w,p.x,p.z)==null))this.rolled=false
+   return false
+  }
+  if(this.rolled)return false
+  this.rolled=true
+  return this.random()<.6666
+ }
+}
 export function atStairFoot(w,x,z){
  if(!nearFort(w,x,z))return false
  const [u,v]=fortLocal(x,z)

@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {paper} from './materials.js'
 import {PI,TAU} from './data.js'
-import {fieldZ as Z,stageX,archX,ceremonySeats} from './ceremonyPlan.js'
+import {fieldZ as Z,stageX,archX,ceremonySeats,ceremonyTitle} from './ceremonyPlan.js'
 
 // 运动会横幅和成人礼布置只显示一种。离线建筑模型保留平日的看台。
 const normal=PI/2
@@ -60,7 +60,7 @@ export function sportsMeet(){
  return g
 }
 
-function backdrop(p,w,h){
+function backdrop(p,w,h,title){
  const wash=p.createLinearGradient(0,0,w*.12,h)
  wash.addColorStop(0,'#bd2023');wash.addColorStop(.63,'#e43825');wash.addColorStop(1,'#9e1217')
  p.fillStyle=wash;p.fillRect(0,0,w,h)
@@ -77,7 +77,7 @@ function backdrop(p,w,h){
   for(let j=0;j<t.length;j++)p.fillText(t[j],w*(.117+i*.449+.054*j),h*.227+j%2*3)
  }
  p.fillStyle='#fff2d7';p.font='bold 59px "KaiTi",serif'
- p.fillText('江西省大余中学 2026 届高三成人礼',w*.5,h*.46,w*.76)
+ p.fillText('江西省大余中学 '+title,w*.5,h*.46,w*.76)
  p.fillStyle='#ffde83';p.font='bold 34px "Microsoft YaHei",sans-serif'
  p.fillText('大余中学团委　　高三年级组',w*.5,h*.632)
  p.shadowBlur=0;p.shadowOffsetY=0
@@ -152,13 +152,20 @@ function seating({box,flush}){
  }
  flush()
 }
-export function ceremony(){
- const group=new T.Group();group.name='2026 届高三成人礼'
+export function ceremony(title=ceremonyTitle()){
+ const group=new T.Group();group.name=title
  const props=factory(group),{rod,box,shape,flush}=props
  seating(props);arch(props)
  box(stageX+1.35,.248,Z,3.2,.34,16.57,'#ad171d')
  box(stageX,3.233,Z,.201,5.77,16.39,'#c12924')
- picture(group,stageX+.117,3.233,Z,16.39,5.77,normal,1800,636,backdrop)
+ const screen=picture(group,stageX+.117,3.233,Z,16.39,5.77,normal,1800,636,(p,w,h)=>backdrop(p,w,h,title))
+ group.userData.retitle=next=>{
+  if(!next||next===group.name)return
+  const {map}=screen.material,cv=map.image
+  backdrop(cv.getContext('2d'),cv.width,cv.height,next)
+  map.needsUpdate=true
+  group.name=next
+ }
  box(stageX+1.6,.971,Z+6.14,.588,1.17,.862,'#632125')
  box(stageX+1.6,1.548,Z+6.14,.65,.066,1.011,'#822326')
  for(const s of [-1,1]){

@@ -49,13 +49,17 @@ export function stairFlight(b,s,f){
  return [[left,corridorZ(b,f,left),y],[left,a,y],[left,t,h],[left,t-1.14,h],[right,t-1.14,h],[right,t,h],[right,a,up],[right,b.hall,up]]
 }
 export function wingAt(w,x,z,r=0){
- return w.decks?.find(({b})=>x>=b.left-r&&x<=b.right+r&&z>=b.N-r&&z<=b.F+r)?.b
+ return w.decks?.find(({b})=>x>=b.left-r&&x<=b.right+r&&z>=b.N-r&&
+  (z<=b.F+r||b.lobby&&Math.abs(x-b.x)<=b.lobby.porch.half+r&&z<=b.lobby.porch.front+r||
+   b.terrace&&x<=b.terrace.right+r&&z<=b.terrace.front+r))?.b
 }
+const onTerrace=(b,f,x,z,r=0)=>b.terrace&&f>=b.terrace.first&&f<=b.terrace.last&&
+ x>=b.terrace.left-r&&x<=b.terrace.right+r&&z<=b.terrace.front+r
 // 穿堂、圆窗平台和二层过道的平面投影有交叠，按脚底高度选面。
 // segment 对应 stairFlight 的线段，导航从任意踏步重新起步时也沿同一条路线走。
 function entrySurface(b,x,z,y,r=0){
  const e=b.lobby
- if(!e||z<e.back+r||z>b.F-.21-r||y>b.y(1)+.25)return null
+ if(!e||z<e.back+r||z>e.porch.front-.467-r||y>b.y(1)+.25)return null
  const dx=Math.abs(x-b.x),s=b.stairs[+(x>b.x)],u=(x-s.entry.split)*s.dir
  const {extent}=s.entry
  const at=(h,segment)=>({s,high:homeY+h,segment})
@@ -89,6 +93,8 @@ export function inspectFloor(w,x,z,y,tolerance=.21){
  }
  const a=entrySurface(b,x,z,y)
  if(a&&Math.abs(a.high-y)<tolerance*b.H)return {b,f:0,top:(a.high-homeY)/b.H,...a}
+ if(b.lobby&&f>0&&z>b.F+.12)return null
+ if(b.terrace&&z>b.F+.12&&!onTerrace(b,f,x,z,.12))return null
  let s=b.stairs.find(s=>Math.abs(x-s.x)<=s.w/2&&z<b.B-.00001)
  if(s){
   let side=(x-s.x)*s.dir>0?0:1,t=clamp((b.B-z)/(b.B-b.T),0,1)
@@ -108,7 +114,7 @@ export function inspectFloor(w,x,z,y,tolerance=.21){
 }
 function levelWalk(w,b,f,x,z,r){
  let l=w.decks.find(d=>d.b===b).levels[f]
- if(!l||x<l.left||x>l.right||z>b.F||z<b.N||wrongSide(w,x,z))return false
+ if(!l||x<l.left||x>l.right||z>b.F&&!onTerrace(b,f,x,z)||z<b.N||wrongSide(w,x,z))return false
  if(b.dining?inFoodStair(b,x,z):z<b.B-.00001&&b.stairs.some(s=>Math.abs(x-s.x)<s.w/2))return false
  let obs=l.spatial[Math.floor(x/3)*4096+Math.floor(z/3)]
  return !obs?.some(o=>check(o,x,z,r))
@@ -180,11 +186,12 @@ function localNav(w,b,f){
  let group=w.buildings.filter(u=>u.group===b.group&&u.n>f)
  let min=Math.min(...group.map(u=>u.left)),max=Math.max(...group.map(u=>u.right))
  let north=Math.min(...group.map(u=>u.N))
+ let south=Math.max(...group.map(t=>f===0&&t.lobby?t.lobby.porch.front:t.terrace?.front??t.F))
  let flat={
-  bounds:[min-1,north-1,max+1,b.F+(f===0?2.6:1)],
+  bounds:[min-1,north-1,max+1,south+(f===0?2.6:1)],
   data:{id:'floor'},plan:group.map(k=>({pts:[[k.left,k.hall],[k.right,k.hall]],paint:'#fff',w:1.25,layer:1})),
   walk:(x,z,r)=>{
-   if(z<north||z>b.F+(f===0?1.9:0)||x<min||x>max)return false
+   if(z<north||z>south+(f===0?1.9:0)||x<min||x>max)return false
    if(f===0)return w.walk(x,z,r)
    let a=group.find(u=>x>=u.left&&x<=u.right)
    return a?levelWalk(w,a,f,x,z,r):bridgeAt(w,x,z,b.y(f),r)
