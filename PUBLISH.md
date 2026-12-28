@@ -107,6 +107,20 @@ ffmpeg -i dayu-walk.mp4 -an -vf "scale=1280:720:flags=lanczos,format=yuv420p" -c
 4. 运行 `npm run test:pages`。先检查差异，确认没有个人资料、相册、原始影像、访问凭据和临时文件。将对应的源码、许可和静态文件一次提交到发布分支。Pages 使用 `main` 的 `/docs`。发布后运行 `node release/smoke.cjs --live`，用临时浏览器打开正式网址，核对版本与离线重开。
 5. 完整 GLB、视频和离线合集通过 GitHub Releases 分发。对每个下载文件计算 SHA-256，核对平台回报的摘要，随发布附件和 `docs/SHA256SUMS.txt` 各保留一份清单。网页另保留一份 720p 影片供点播。与本版本相同的源码和渲染资源遵守项目许可。第三方标识和校友保存在本机的资料不在开放许可内。
 
+## 迁移组织和保留旧网址
+
+仓库以 [GitHub 固定编号 1513808898](https://api.github.com/repositories/1513808898) 为准。迁移步骤与权限核对见[协作协议](README.md#workflow-move)。从项目根目录运行以下命令，输出目录是示例，必须位于主仓库外、上级目录已存在且目标目录尚未创建。工具只生成本地文件，不会创建仓库、推送或改变权限。
+
+1. 在转移之前，确认本地版本、GitHub 主线与 Pages 已部署版本相同。在根目录执行 `node source/release/legacy.cjs --standby ../campus-before-move`。输出的 `personal/docs/dayu-campus/` 是现行站点的副本，网页仍然正常打开。先保留当前站点作为过渡。未完成转移时不指向未确认的域名。
+2. 通过 GitHub 的转移功能移交原项目。原 Git 仓库地址由 GitHub 接管重定向，旧网页由个人站点仓库 `JelsonWang/JelsonWang.github.io` 的 `docs/dayu-campus/` 兼容。先检查个人站点是否存在、发布目录与自定义域名是否有别的用途。已有站点只合入校园子目录，保留其他页面和配置。不要在个人账号下重建同名的 `dayu-campus` 仓库。
+3. 在确认接收方后，为 `source/release/channel.json` 增加 `siteOwner` 字段，值为实际组织登录名。保持 `owner`、`repo`、`branch` 和公钥不变，让已下载的版本能继续验证同一频道。更新项目文档、共创页、场景源码、资源与测试中的现行域名。保留作者署名、旧域名兼容代码、收件服务地址和已有收件密钥。核对新站能否访问投递服务，未经授权不要发送真实来信。
+4. 正常构建、测试并按上方发布流程签发新版本。四个受签名保护的网页在签名前加入旧域名判断。复制到旧站时必须逐字节相同。新域名、本机打开和内嵌离线页面继续正常运行。严禁在签名后自行改写网页。
+5. 新站已部署后运行 `node source/release/legacy.cjs --redirect ../campus-after-move`。命令会检查项目归属、构建提交、网页摘要及签名。生成的 `personal/` 用于旧网址兼容。生成的 `organization/profile/README.md` 可放入组织公开的 `.github` 仓库。两份说明均引用项目的同一份协作协议。已有简介或说明时人工合并，保留其他项目的内容。
+6. 启用旧站前后都要检查首页、`scene.html?play=3`、`join.html#board`、`watch.html#B202`、`rooms.html?year=2019#B`、`cooperate.html` 和二维码。带查询参数和锚点的地址应停在新站的同一页面。旧版离线缓存退出后，下次访问进入新站。已有标签页的操作和本机资料会保留，跨域后可能需要重新签收。
+7. 后续发布涉及网页、更新清单、公开寄语、协作协议或旧版下载资源时，重新生成兼容目录，比较差异，只同步本次涉及的文件。签名清单与对应页面一并发布。若新站不可用，优先恢复此前通过校验的旧站目录，保留所有 Git 历史和已有附件。
+
+安装依赖后，可在根目录运行 `node source/release/test-legacy.cjs`。测试用临时密钥和本机模拟站点验证新旧地址、浏览器返回、历史更新文件、缓存退出和两份指南。它不使用项目私钥，不执行真实迁移。正式迁移后还需从真实旧网址逐项验证。
+
 ## 独立分支
 
 只发布静态漫游时，把 `outputs` 中的单文件漫游复制为自己站点的 `index.html` 即可。若需要一个独立的自动更新渠道，在自己的副本中先另存原来的 `source/release/channel.json` 与 `docs/channel.json`，移出这两个旧的渠道文件，再从 `source` 运行 `node release/key.cjs create 账号 仓库名`。自有渠道应使用自己的公钥、仓库和站点链接。随项目提供的公开配置不能给原站点签发更新。

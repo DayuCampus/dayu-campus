@@ -4,7 +4,8 @@ const {zipSync,unzipSync}=require('fflate')
 const {sha256,readManifest}=require('./stage.cjs')
 const src=path.resolve(__dirname,'..'),root=process.argv[2]?path.resolve(process.argv[2]):path.dirname(src)
 const out=path.resolve(src,'../outputs/distribution'),docs=path.resolve(root,'docs')
-const stamp=readManifest(docs,require('./channel.json'))
+const config=require('./channel.json'),owner=config.siteOwner||config.owner
+const stamp=readManifest(docs,config)
 const version=require('../package.json').version
 assert.equal(stamp.version,version,'请使用与源码版本相同的静态网站')
 fs.mkdirSync(out,{recursive:true})
@@ -12,10 +13,12 @@ const read=(...args)=>fs.readFileSync(path.join(...args))
 const save=(file,body)=>fs.writeFileSync(path.join(out,file),body)
 const collect=(...files)=>Object.fromEntries(files.map(f=>[f,read(root,f)]))
 const common=collect('LICENSE','LICENSE-ASSETS.md','licenses/three.txt','licenses/fflate.txt')
-const entry=require('../art/brand.cjs')(read(__dirname,'offline.html').toString().replace('{{VERSION}}',version))
+const site='https://'+owner.toLowerCase()+'.github.io/'+config.repo+'/'
+const link='https://github.com/'+owner+'/'+config.repo
+const entry=require('../art/brand.cjs')(read(__dirname,'offline.html').toString().replace('{{VERSION}}',version)
+ .replaceAll('https://jelsonwang.github.io/dayu-campus/',site)
+ .replaceAll('https://github.com/JelsonWang/dayu-campus',link))
 const intro='江西省大余中学 · 双校区漫游 '+version+'\r\n'
-const site='https://jelsonwang.github.io/dayu-campus/'
-const link='https://github.com/JelsonWang/dayu-campus'
 const use=intro+
 '建桂街老校区　 /　庾岭大道新校区\r\n\r\n'+
 '先把整个 ZIP 解压到一个文件夹，用 Chrome 或 Edge 打开“从这里开始.html”。第一次进校园填写入学年份、姓名并签收。点通知书旁的光圈翻面，选择捏脸或在本机裁剪证件照，填班级领校牌。旧校牌可沿用原有资料补签，以后可直接继续或修改信息。\r\n\r\n'+

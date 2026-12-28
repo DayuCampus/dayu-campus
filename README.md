@@ -622,6 +622,8 @@ git rev-list --left-right --count HEAD...origin/main
 5. 新站确认可用后才启用旧网址跳转。旧地址仅指向已核实的项目站点，逐页保留路径、查询参数与锚点。验证老二维码、书签、缓存入口、已分享的房间号和影片视点。保留旧站所需的非网页资源和第三方授权。校牌和照片按浏览器来源隔离，换域名后可能需要重新签收，不把资料放在网址里传递。
 6. 在原地址与新地址对照同一份协作协议。组织主页、兼容站和项目仓库有各自用途，所有源码 PR 都回到编号 `1513808898` 的 `main`。迁移未完成时记录实际停点，避免重复转移或向错误的仓库授权。
 
+页面兼容由[旧站生成工具](source/release/legacy.cjs)处理。参见[迁移与旧网址维护步骤](PUBLISH.md#迁移组织和保留旧网址)。本地验证命令为 `node source/release/test-legacy.cjs`。安装依赖后即可运行，无需上传文件或提供发布密钥。
+
 参阅 GitHub 的[仓库转移规则](https://docs.github.com/en/repositories/creating-and-managing-repositories/transferring-a-repository)、[组织仓库角色](https://docs.github.com/en/organizations/managing-user-access-to-your-organizations-repositories/managing-repository-roles/repository-roles-for-an-organization)和[用户站与项目站](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)。
 
 <a name="workflow-cases"></a>
