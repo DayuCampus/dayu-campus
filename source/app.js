@@ -126,9 +126,86 @@ function tickJump(dt){
  }
  markDirty()
 }
+let thirdPerson=false,boom=null,gait=null
+// 用实际位移计步，撞墙、暂停导览或切换地点时不原地跑动。
+function advanceGait(dt,owner,x,z){
+ if(!thirdPerson||!walk()||foot.seat||owner!==foot){gait=null;return}
+ if(!dt)return
+ const dx=foot.x-x,dz=foot.z-z,d=Math.hypot(dx,dz)
+ if(d>1.5){gait=null;return}
+ if(gait?.owner!==foot)gait={owner:foot,phase:0,weight:0,run:0,landing:0,turn:0}
+ const g=gait,j=foot.jump,speed=d/dt
+ const moving=speed>.05
+ const running=guide?speed>4.6:keys.has('ShiftLeft')||keys.has('ShiftRight')
+ const blend=1-Math.exp(-dt*18)
+ g.weight=mix(g.weight,moving?Math.min(1,.45+speed*.32):0,blend)
+ g.run=mix(g.run,running&&moving?1:0,blend)
+ if(moving){
+  const angle=Math.atan2(dx,dz)-foot.yaw-Math.PI
+  g.turn+=delta(g.turn,angle)*blend
+  if(!j?.flying)g.phase+=Math.min(d*mix(2.45,1.35,g.run),dt*11)
+ }else g.turn=delta(0,g.turn)*(1-blend)
+ if(g.landing)dirty=true
+ g.landing=g.airborne&&!j?.flying ? .34 : Math.max(0,g.landing-dt)
+ g.airborne=!!j?.flying
+ if(!moving&&(g.weight||g.landing||Math.abs(g.turn)>.001)){
+  if(g.weight<.005)g.weight=0
+  dirty=true
+ }
+}
+function followCamera(v){
+ if(!thirdPerson||viewer?.pass?.visible||viewer?.inStory){boom=null;return v}
+ // Keep the eye fixed while walking. Only the character follows the stride.
+ if(!v.jump)v.y=foot.y-(foot.crouch||0)
+ const indoor=wingAt(w,v.x,v.z)
+ const pitch=clamp(v.pitch-.16,-1.25,1.15)
+ const dx=Math.sin(v.yaw)*Math.cos(pitch),dz=Math.cos(v.yaw)*Math.cos(pitch),dy=-Math.sin(pitch)
+ const limit=indoor?2.35:3.6
+ let distance=0,level=v.level
+ // Trace connected surfaces on the actual storey, including half landings.
+ function clear(d){
+  const x=v.x+d*dx,z=v.z+d*dz,y=v.y+d*dy
+  if(indoor||wingAt(w,x,z)){
+   const h=stepY(w,x,z,level,.19)
+   if(h==null||y<h+.25||y>h+2.95)return false
+   level=h
+   return true
+  }
+  return y>v.level+.25&&!w.solid(x,z,.19,y-.19)
+ }
+ while(distance<limit){
+  let next=Math.min(limit,distance+.18)
+  if(clear(next)){distance=next;continue}
+  for(let i=0;i<5;i++){
+   const mid=(distance+next)/2
+   if(clear(mid))distance=mid
+   else next=mid
+  }
+  break
+ }
+ // Retract immediately for safety, then ease out without oscillating at door edges.
+ const now=performance.now(),target=distance
+ const continuous=boom&&boom.owner===foot&&Math.hypot(v.x-boom.x,v.z-boom.z)<2
+ if(continuous&&!steady()){
+  const dt=Math.min(.06,(now-boom.time)/1000)
+  if(distance>boom.d+.01)distance=Math.min(distance,boom.d+dt*3.6)
+ }
+ const show=distance>(continuous&&boom.show ? .45 : .62)
+ boom={owner:foot,time:now,d:distance,x:v.x,z:v.z,show,recovering:distance<target}
+ if(distance<.01)return v
+ const blend=clamp((distance-.28)/.6,0,1)
+ const g=gait?.owner===foot?gait:null
+ const flight=v.jump?.flying?clamp((jumpSpeed-v.jump.speed)/(2*jumpSpeed),0,1):0
+ v.follow={x:v.x+distance*dx,y:v.y+distance*dy,z:v.z+distance*dz,pitch:mix(v.pitch,pitch,blend),show,
+  feet:v.y-eye,look:(student||userState?.student)?.look,phase:g?.phase||0,
+  weight:g?.weight||0,run:g?.run||0,turn:g?.turn||0,flight,
+  landing:(g?.landing||0)/.34,bend:v.crouch||0}
+ return v
+}
 function camera(){
+ if(!walk()||foot.seat)boom=null
  if(walk()&&foot.seat)return {...foot,...foot.seat,fov:steady()?foot.fov+(innerWidth/innerHeight<.84?12:0):foot.fov*(innerWidth/innerHeight<.84?1.08:.886)}
- if(walk())return {...foot,y:foot.y+(foot.jump?foot.jump.height-(foot.jump.bend||0):(steady()?0:Math.sin(phase)*foot.bob||0))-(foot.crouch||0),fov:foot.fov+(innerWidth/innerHeight<.84?12:0)}
+ if(walk())return followCamera({...foot,y:foot.y+(foot.jump?foot.jump.height-(foot.jump.bend||0):(steady()?0:Math.sin(phase)*foot.bob||0))-(foot.crouch||0),fov:foot.fov+(innerWidth/innerHeight<.84?12:0)})
  let {x,z,yaw,pitch,d}=air
  let radius=d*Math.cos(pitch)
  return {x:x+radius*Math.sin(yaw),z:z+radius*Math.cos(yaw),y:Math.max(27.6,(air.pivot??w.height(x,z))+Math.sin(pitch)*d),yaw,pitch:-pitch,fov:air.fov?Math.min(80,air.fov*(innerWidth/innerHeight<1?1.55:1)):46,ground:false}
@@ -595,6 +672,7 @@ function openMail(){
  correspondence()
 }
 function drawHUD(){
+ el('perspective').hidden=!walk()||!!foot.seat||!!viewer?.inStory
  mailHUD()
  el('nightPrompt').hidden=!readyForStory()
  if(!shown||viewer?.pass?.visible||!loaded&&!points)return
@@ -1022,8 +1100,10 @@ function step(now){
  // 低帧率下按短步补足实际经过的时间，避免一帧跨墙或一次大角度转身。
  const parts=Math.max(1,Math.ceil(elapsed/.04))
  for(let i=0;i<parts;i++){
+  const owner=foot,x=foot?.x,z=foot?.z
   tickManual(elapsed/parts,now)
   if(guide)tickTrip(elapsed/parts,now)
+  if(thirdPerson)advanceGait(elapsed/parts,owner,x,z)
   if(onSummit())return
  }
  if(dirty&&now-lastRender<13.8)return
@@ -1035,7 +1115,7 @@ function step(now){
  view=camera()
  viewer.frame(view,now/1000)
  if(now-lastUI>27||(!guide&&!focusMotion&&!pointers.size)){
-  drawHUD();lastUI=now;dirty=false
+  drawHUD();lastUI=now;dirty=!!(thirdPerson&&walk()&&boom?.recovering)
  }
  lastRender=now
 }
@@ -1681,6 +1761,17 @@ function bind(){
  on('idBtn',liftCard);on('putAway',liftCard);on('captureID',photo)
  on('changeHand',()=>{viewer.pass?.swap();body.classList.toggle('rightHand',viewer.pass?.right);markDirty()})
  on('enlargeID',()=>{set('enlargeID',viewer.pass?.zoom()?'拉远':'拉近');markDirty()})
+ on('perspective',()=>{
+  thirdPerson=!thirdPerson
+  gait=null
+  boom=null
+  body.classList.toggle("thirdPerson",thirdPerson)
+  const button=el('perspective')
+  button.setAttribute('aria-pressed',String(thirdPerson))
+  button.textContent=thirdPerson?'第一人称':'第三人称'
+  button.title='切换到'+button.textContent
+  markDirty()
+ })
  on('festival',toggleFestival);on('time',syncTime);on('full',fullscreen);on('shot',photo);on('mode',()=>{toggle();if(walk())inputUI.capture()});on('home',overviewReset)
  on('zoomin',()=>zoom(.813));on('zoomout',()=>zoom(1/.813))
  for(const btn of document.querySelectorAll('[data-trail]'))btn.onclick=()=>{
