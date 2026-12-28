@@ -20,7 +20,7 @@ fs.mkdirSync('test-images',{recursive:true})
   const show=async s=>{await a.evaluate(s=>document.getElementById(s).scrollIntoView({block:'start'}),s);await shot(s)}
   await a.goto(url)
   await a.waitForSelector('#rooms a')
-  assert.equal(await a.locator('#cards article').count(),92)
+  assert.equal(await a.locator('#cards article').count(),126)
   await shot('home');await show('compare')
   assert.equal(await a.locator('#proof circle').count(),83)
   await a.click('.fieldcheck summary');await show('check')
@@ -42,7 +42,7 @@ fs.mkdirSync('test-images',{recursive:true})
   assert.deepEqual(digs.sort((x,y)=>x-y),Array.from({length:74},(_,i)=>i+1))
   console.log('PASS 98 points and 74 room numbers,',urls.length,'positions')
   await show('look')
-  for(let [group,num] of [['guang',9],['new',18],['old',65],['party',10],['all',92]]){
+  for(let [group,num] of [['guang',14],['new',23],['old',89],['party',12],['ceremony',2],['all',126]]){
    await a.click('#pickTabs [data-id='+group+']')
    assert.equal(await a.locator('#cards article').count(),num)
   }

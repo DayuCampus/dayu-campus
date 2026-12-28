@@ -1,6 +1,6 @@
 import {indoor} from './bounce.js'
 import * as T from 'three'
-import {clamp,rng,TAU} from './data.js'
+import {clamp,rng,TAU,flagCourt} from './data.js'
 const keys=new Set(['cream','worn','block','brick','paving','asphalt','grass','ground','sport','stone','flat','trim','wood','floor','water','glass','lampglass','canopy','hedge','metal','paint','bark','pebble','board','brass'])
 // 把静态物体附近的遮蔽、路灯照明和草地色差合在一张俯视纹理中，切换光照无需重新生成模型。
 export function lightfield(w){
@@ -79,7 +79,7 @@ export function lightfield(w){
         float sculpture=(1.-smoothstep(1.4,5.9,rr))*smoothstep(1.,2.,v.y);
         float wall=(1.-smoothstep(1.2,5.8,abs(v.x-192.)))*(1.-smoothstep(1.83,6.,v.y))*smoothstep(-10.,-4.,v.z)*(1.-smoothstep(6.,10.,v.z));
         float gateway=(1.-smoothstep(3.,10.,abs(v.x-191.)))*(smoothstep(-48.,-43.,v.z))*(1.-smoothstep(8.,14.,v.z));
-        float book=1.-smoothstep(3.,11.,length(v.xz-vec2(124.6,11.05)));
+        float book=1.-smoothstep(2.,7.8,length(v.xz-vec2(${flagCourt.x.toFixed(2)},${flagCourt.z.toFixed(2)})));
         vec3 lamps=vec3(1.,.553,.168)*(.40*gateway+.87*book+1.24*dish+2.1*wall);
         outgoingLight+=diffuseColor.rgb*lamps*fairNight;
         outgoingLight=mix(outgoingLight,diffuseColor.rgb*vec3(1.28,.746,.174)*(.22+.89*pow(max(dot(normal,normalize(vec3(.15,-.7,.69))),0.),2.)+.24*abs(normal.y)+.57*pow(1.-abs(normal.z),2.)),fairNight*sculpture);

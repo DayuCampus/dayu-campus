@@ -26,7 +26,28 @@ function table(x,z,crosswise=false){
  })
  block(x,z,2.591,1.706,.98)
 }
+export const lunchPrices=['5元一素','6元一荤一素','7元两荤一素']
+export const lunchWish='余中人，不管到哪都要好好吃饭呀'
+function lunchSigns(x,z,width,n){
+ // 从大厅面向北排，右手是石磨肠粉所在的东端。只在这头的上半扇玻璃贴一组价目。
+ const bay=width/n
+ lunchPrices.forEach((t,i)=>{
+  const u=x+width/2-(2.5-i)*bay
+  sign(t,u,2.289,z+.148,t.length*.311,.345,'#fff1a7','',0,'sans')
+ })
+ // 窗台以下的寄语横幅。铜扣压住包边，避开上面的金属台面。
+ const cx=x+.47*bay,y=.702,w=6.1*bay,h=.866
+ box(cx,y,z+.214,w+.034,h+.033,.035,'#7f191d')
+ box(cx,y,z+.237,w,h,.026,'#e02025')
+ for(const side of [-1,1]){
+  box(cx,y+side*(h/2-.043),z+.254,w-.06,.014,.006,'#ffb059')
+  box(cx+side*(w/2-.05),y,z+.252,.054,h-.055,.008,'#c01520')
+  for(const k of [-1,1])ell(cx+side*(w/2-.088),y+k*(h/2-.086),z+.266,.034,.034,.018,'#dfa657','metal')
+ }
+ sign(lunchWish,cx,y,z+.263,w-1.45,.75,'#fff3b9','',0,'sans')
+}
 function stall(x,z,width,n){
+ lunchSigns(x,z,width,n)
  wall(x,z,width,.368,1.272,timber,'cream')
  box(x,1.252,z+.148,width,.103,.605,'#dee1d9','metal')
  box(x,3.567,z,width,1.589,.362,timber,'cream')

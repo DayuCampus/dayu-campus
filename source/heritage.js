@@ -221,6 +221,53 @@ export function labI(){
  }
  for(let j=0;j<3;j++)box(mid,.26-j*.068,F+5+j*.319,9.68,.108,.361,'#bdb7af','stone')
 }
+// 从丽泽东端看到的是综合楼北面。中段五个开间，翼楼收在挑出的白柱之后。
+function generalNorth(H,h){
+ const trim='#828888',stone='#e6e6e0',light='#f9f8f3',edge='#c4c4bd'
+ const pane=(x,y,z,d,t,j)=>{
+  box(x,y,z,d+.13,t+.121,.102,trim,'metal')
+  box(x,y,z+.062,d,t,.072,j%3?'#d4dbdf':'#b2bfca',j%6===0?'lampglass':'glass')
+  const k=Math.max(2,Math.round(d/.65))
+  for(let i=1;i<k;i++)box(x+d*(i/k-.5),y,z+.112,.044,t,.041,trim,'metal')
+  box(x,y+t*.282,z+.12,d,.052,.046,trim,'metal')
+  box(x,y-t*.5-.053,z+.058,d+.238,.109,.312,edge,'stone')
+  if(j%2===0){
+   for(const s of [-1,1])for(let i=0;i<3;i++)box(x+s*(d*.5-.066-.075*i),y-t*.112,z+.094,.071,t*.744,.036,i%2?'#c2bdb3':'#c9c8ce')
+  }
+ }
+ for(let j=0;j<5;j++){
+  const y=H*j
+  for(let k=-2;k<=2;k++)pane(k*3.2,y+2.207,.136,2.843,2.087,k+4*j+7)
+  for(let s of [-1,1]){
+   for(let i=0;i<3;i++)pane((13.924+i*4.355)*s,y+2.138,.07,3.579,2.066,2*j+i+s+1)
+   pane(9.833*s,y+2.131,1.394,1.709,1.586,9)
+  }
+ }
+ for(let j=-2.5;j<3;j++)box(3.2*j,h/2,.325,.278,h+.14,.69,light,'cream')
+ box(0,h-.292,.249,16.371,.978,.586,stone)
+ for(const s of [-1,1]){
+  box(s*9.829,h*.554,.664,3.676,h*1.11,1.339,stone,'cream')
+  for(const u of [8.119,11.608])box(u*s,h*.566,.964,.349,h*1.132,1.594,light,'cream')
+  for(let k=0;k<4;k++)box(s*9.839,h-.373+.849*k,1.547,3.452,.193,.508,light)
+  box(s*9.849,h+2.528,.807,3.989,.19,2.091,light)
+  cyl(11.937*s,h/2,.579,.078,h,'#d4d2cd','metal')
+  for(let i=0;i<=3;i++){
+   const t=11.851+i*4.35
+   box(t*s,h*.494,.284,.273,h*.991,.622,light,'cream')
+  }
+  for(let v of [4.643,8.527,12.45])cooling(s*10.045,v,1.584)
+  for(let j=0;j<3;j++)cooling(s*(13.76+j*4.342),j===1?8.453:4.72,.37)
+ }
+ for(const k of [-2,-1,0,1,2])cooling(k*3.21,8.355,.415)
+ // 天台挑高段的一排白色斜撑，背衬向里退。
+ box(0,h+1.166,.043,15.982,1.758,.137,'#999e9e')
+ for(let j=0;j<8;j++){
+  let a=-7.997+j*2
+  box(a,h+1.192,.534,.126,1.786,.306,light)
+  for(const s of [-1,1])beam([a+1+s*.953,h+1.942,.609],[a+1,h+.466,.609],.131,light,'flat',4)
+ }
+ for(let y of [.185,2.139])box(0,h+y,.492,16.156,.32,.581,light)
+}
 export function comprehensive(){
  const {width:w,depth:d,H,x,z}=oldHalls.general,h=5*H
  at(x,z,0,()=>{
@@ -229,6 +276,7 @@ export function comprehensive(){
   wall(0,0,w,d,h,'#f0f1ee','cream')
   for(let s of [-1,1]){
    at(0,s*d/2,s===1?0:PI,()=>{
+    if(s===-1)return generalNorth(H,h)
     for(let j=0;j<5;j++){
      let y=j*H
      for(let k=-17;k<=17;k++){
@@ -261,6 +309,10 @@ export function comprehensive(){
     if(s===1)sign('综合教学楼',0,6.14,2.043,8.845,1.346,'#363031')
    })
    at(s*w/2,0,s*PI/2,()=>{
+    for(let k of [-1,1]){
+     box(1.837*k,h*.492,.188,.218,h*.984,.437,white,'cream')
+     cyl((d*.5-.266)*k,h*.5,.176,.075,h,edge,'metal')
+    }
     for(let j=0;j<5;j++){
      const y=j*H
      for(let k of [-1,0,1]){

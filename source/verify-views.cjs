@@ -26,7 +26,7 @@ async function check(){
  await key('j');await shot('gallery')
  let count=0
  for(let site of ['old','new']){
-  let expected=site==='old'?74:18
+  let expected=site==='old'?103:23
   if(site==='new') await c('viewNew')
   let ids=await p.locator('[data-view]').evaluateAll(bs=>bs.map(b=>b.dataset.view))
   assert.equal(ids.length,expected)
@@ -41,6 +41,17 @@ async function check(){
     assert(!await p.locator('body').evaluate(e=>e.classList.contains('no3d')))
     if(id==='courtsteps')assert.equal(await text('miniName'),'光华楼后 · 四级台阶')
     if(id==='libraryrocks')assert.equal(await text('miniName'),'图书馆北 · 树下景石')
+    if(id==='comingofage'||id==='dragon'||id==='sportsday'){
+     const active=id!=='sportsday'
+     assert.equal(await p.getAttribute('#festival','aria-pressed'),String(active))
+     assert.equal(await p.getAttribute('#festival','aria-label'),'成人礼')
+     if(id==='comingofage'){
+      await shot('ceremony')
+      await key('c');assert.equal(await p.getAttribute('#festival','aria-pressed'),'false')
+      await c('festival');assert.equal(await p.getAttribute('#festival','aria-pressed'),'true')
+      assert((await text('subtitle')).includes('成人礼'))
+     }
+    }
     if(id==='arcade'){
       assert.equal(await p.getAttribute('#festival','aria-pressed'),'true')
       await key('c');assert.equal(await p.getAttribute('#festival','aria-pressed'),'false')

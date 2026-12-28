@@ -50,7 +50,7 @@ export function survey({world,data,reference},canvas,choose){
    note('章　水',61,-144)
    if(!all||mode!=='whole'){
     note('篮球场',-118,-65)
-    note('灰砖堡',reference.brickHouse.x,reference.brickHouse.z,11)
+    note('烽火台',reference.brickHouse.x,reference.brickHouse.z,11)
     note('乒乓球区',-119,-157,11)
     note('看台舞台',-118,-191,11)
     note('老城墙',-39,-128,11)
@@ -61,6 +61,7 @@ export function survey({world,data,reference},canvas,choose){
   if(scale>1.85){
    const ft=reference.flagCourt
    note('升旗台',ft.x,ft.z+3,11)
+   if(scale>2.55)note('球场升旗台',reference.sportsFlag.x,reference.sportsFlag.z+3.6,11)
    note('金球',140,-11,11)
    note('古樟',-40,-34,11)
    note('大樟树',-73.32,-54.95,11)

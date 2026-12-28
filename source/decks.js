@@ -1,5 +1,7 @@
 // 教学楼的分间和楼层。数组从西到东，层号由下至上。数字只表示 2024 年春季的考场号。
 // O 办公室，B 备用教室，P 穿堂，R 阅览室，C 未编号教室，X 未标明用途，- 为屋面退台。
+import {homeroom} from './rooms/homerooms.js'
+import {libraryPose} from './libraryPlan.js'
 import {D} from './data.js'
 import {dimensions,southBlock} from './dimensions.js'
 const rows={
@@ -9,7 +11,21 @@ const rows={
  mei:[['X',15,14,'X'],['O',12,13,'O'],['O',11,10,9],[5,6,7,8],[4,3,2,1]]
 }
 export const firstRise=(b,s,f)=>s.rear&&f===0?2.39:b.H*.5
-export const entryRise=(b,s)=>b.H*s.entry.steps/(s.entry.steps+s.entry.upperSteps)
+// 丽泽楼穿堂两侧各一副折返梯，在三扇圆窗后共用最后一跑。各段踏步数和尺寸按层高推算。
+// 上层的梯井和踏步保持原位。二楼在梯井前留通道，绕过圆窗下的楼板开口。
+function liEntry(b){
+ const {B,F,H}=b,steps=7,finish=6,unit=H/(steps*2+finish)
+ return {start:B+2.65,knee:B+.89,turn:B+.20,back:B-.5,aisle:B+3.335,
+  join:B+3.395,top:B+1.025,exit:B+.505,office:B-.27,half:1.46,
+  steps,finish,rise:steps*unit,merge:2*steps*unit}
+}
+export function corridorZ(b,f,x){
+ if(b.lobby&&Math.abs(x-b.x)<=b.stairs[1].x-b.x+.48){
+  if(f===1)return b.lobby.exit
+  if(f===0)return b.lobby.aisle
+ }
+ return b.hall
+}
 export const CN='一二三四五六七八九'
 export const floorLabel=f=>CN[f]+'层'
 export const homeY=.173
@@ -27,20 +43,19 @@ export function wing(id,name,x,z,width,keys,modern=false){
  let t=x-width/2
  const b={id,name,x,z,width,n,d,H,F,N,front,hall,B,T,steps,modules,stairs,slots,modern,left:t,right:t+width,group:['mei','ying'].includes(id)?'east':id}
  b.y=f=>homeY+f*H
+ if(id==='li')b.lobby=liEntry(b)
  for(let key of keys){
   let wide=key==='r'&&outer&&(slots.length===0||slots.length===roomCount-1)
   let w=wide?outer:key==='r'&&config.centre&&slots.length===2?config.centre:weights[key],o={key,x:t+w/2,w,l:t,r:t+w}
   if(key==='s'){
    o.index=stairs.length
-   // 从车场向南看，左手边是上行梯段，右手边的回梯下方可沿地面穿过。
-   o.rear=id==='mei'||id==='ying'&&o.index===1
-   o.dir=(o.rear||id==='li'&&o.index===0)?1:-1
-   // 丽泽楼首层只有两跑。沿走廊向外起步，再转向楼后，二楼沿平层走出梯井。
-   if(id==='li'){
-    const start=o.x+o.dir*stair/2,knee=B+.59,top=T+1.83
-    o.entry={start,end:start-o.dir*2.52,z:(front-.11+knee)/2,depth:front-.11-knee,
-     turn:o.x-o.dir*1.34,divider:o.x-o.dir*.81,exit:o.x-o.dir*.4,
-     knee,opening:knee+.32,top,landing:top-.58,back:top-1.18,steps:8,upperSteps:12}
+   // 保留光华楼从走廊看左边上楼、右边出球场的方向。梅国、萤竹从车棚向南看右侧通行。
+   o.rear=!modern&&id!=='li'
+   o.dir=(id==='mei'||id==='ying'||id==='li'&&o.index===0)?1:-1
+   if(b.lobby){
+    // 回梯与穿堂之间另留通道，直通后门。
+    const split=o.x-o.dir*.55,inner=split+o.dir*.65,outer=split-o.dir*.65
+    o.entry={outer,inner,split,width:1.17,partition:o.x+o.dir*.77,pass:o.x+o.dir*1.35}
    }
    stairs.push(o)
   }
@@ -60,9 +75,11 @@ export function wing(id,name,x,z,width,keys,modern=false){
    let short=unit||label
    let cx=m.x,cz=(N+front)/2
    let door=m.w/2-1.06
-   // +1 表示黑板靠西、学生向西。丽泽楼西侧次间和东端教室反向排课桌。
-   const axis=id==='li'&&kind==='C'&&(m.index===1||m.index===4)?-1:1
-   return {...m,kind,code,exam,label,unit,short,open,cx,cz,door,f,wing:id,axis,boardX:m.x-axis*(m.w/2-.32)}
+   // 从正面由西往东数。+1 黑板在西端，-1 在东端，整室桌椅与讲台采用同一朝向。
+   const eastBoard=id==='li'?[1,4]:id==='guang'?[0,4]:id==='ying'?[3]:[]
+   const axis=(kind==='C'||kind==='B')&&eastBoard.includes(m.index)?-1:1
+   const plate=modern&&unit?homeroom(id,unit):undefined
+   return {...m,kind,code,exam,label,unit,short,plate,open,cx,cz,door,f,wing:id,axis,boardX:m.x-axis*(m.w/2-.32)}
   })
   let inds=cells.filter(q=>q.kind!=='-')
   return {f,cells,left:inds[0].l,right:inds.at(-1).r,y:b.y(f),rooms:cells.filter(q=>q.open)}
@@ -92,13 +109,15 @@ export const newBlocks=[
 ]
 export const allWings={old:oldBlocks,new:newBlocks}
 export function roomPose(b,f,r){
+ if(b.interior)return libraryPose(b,f,r)
  let through=r.kind==='P',reading=r.kind==='R',x=r.x+(through?0:reading?2.58:r.axis*(r.w/2-1.03)),z=through?b.hall:r.cz
  let suffix=r.unit?r.unit+' 教室':r.label
  return {id:'slot_'+b.id+'_'+f+'_'+r.index,name:b.name+' · '+(r.unit?suffix:floorLabel(f)+suffix),desc:through?'沿南北向穿过门洞。':reading?'书架和长桌沿窗布置。':'沿过道走向讲台，从前门或后门回到外廊。',rank:4,
   x:r.x,z:r.cz,h:b.y(f)+2,vx:x,vz:z,tx:r.boardX,tz:z,fy:b.y(f),pitch:(through?-1:reading?-4:-3)*D,block:b.id,f,slot:r.index}
 }
 export function hallPose(b,f,x=b.x,dir=1){
- return {id:'hall_'+b.id+'_'+f,name:b.name+' · '+floorLabel(f)+'走廊',rank:4,x,z:b.hall,h:b.y(f)+2,fy:b.y(f),vx:x,vz:b.hall,tx:x+dir*10,tz:b.hall+.5,pitch:-4.5*D,block:b.id,f}
+ let z=corridorZ(b,f,x)
+ return {id:'hall_'+b.id+'_'+f,name:b.name+' · '+floorLabel(f)+'走廊',rank:4,x,z,h:b.y(f)+2,fy:b.y(f),vx:x,vz:z,tx:x+dir*10,tz:z,pitch:-4.5*D,block:b.id,f}
 }
 export const roomByExam=num=>{
  for(let b of oldBlocks)for(let l of b.levels)for(let r of l.rooms)if(r.exam&&+r.exam===num)return {b,f:l.f,r}

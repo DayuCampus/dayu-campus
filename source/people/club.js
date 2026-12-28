@@ -3,7 +3,9 @@ import {examples,friends} from './peers.js'
 import {readRole,normalize,address,key} from '../roles/profile.js'
 import {byCode} from '../rooms/catalog.js'
 import {readJSON,unique,locationOf,parse} from '../rooms/replies.js'
+import {homeRooms,placementNote} from '../rooms/homerooms.js'
 import {recollections} from '../rooms/memories.js'
+const newRows=homeRooms.map(r=>({id:r.room,usage:r.label,year:r.inferred?'班级位置推演':'校友指认'}))
 import {arrive,codeOf,groupNames,hangDoorNames} from '../rooms/doors.js'
 import {choices} from './figure.js'
 const el=id=>document.getElementById(id)
@@ -30,11 +32,12 @@ export function club({open,close,travel,person,viewHere,mark,notify}){
  dlg.innerHTML=template
  let demo=examples.slice()
  const source=()=>el('memoSource').value
- const rowsForSource=()=>source()==='class19'?recollections:source()==='mine'?privateRows:[]
+ const rowsForSource=()=>source()==='class19'?(w?.data.id==='new'?newRows:recollections):source()==='mine'?privateRows:[]
  function tableRows(){return rowsForSource().filter(q=>!showYear||q.year===showYear)}
  function signs(){
   if(!w||!v)return
   removeSigns?.();names=groupNames(rowsForSource(),showYear)
+  v.context.namePlates(names)
   removeSigns=hangDoorNames(w,v.scene,names)
   mark()
  }
@@ -58,7 +61,9 @@ export function club({open,close,travel,person,viewHere,mark,notify}){
   }
  }
  function world(world0,viewer){
+  if(w?.data.id!==world0?.data.id)showYear=''
   w=world0;v=viewer
+  el('memoSource').options[0].textContent=w?.data.id==='new'?'新校区 · 班牌推演':'2019 级 · 2022 届回忆'
   if(v){update();signs()}
  }
  async function store(type,next,hidden=hideExamples){
@@ -104,7 +109,7 @@ export function club({open,close,travel,person,viewHere,mark,notify}){
    const btn=document.createElement('button');btn.textContent='显示所有示例同学'
    btn.onclick=safe(async()=>{await store('peers',wishes,[]);msg('示例同学已恢复。')});host.append(btn)
   }
-  text('memoIntro',source()==='class19'?'这是校友回忆。入学、分班和后来返校的记录分开看，2024 年的考场号单独保留。':'可导入房间标注页导出的 JSON 或文字。选好年份后，点门牌去看。')
+  text('memoIntro',source()==='class19'?w?.data.id==='new'?placementNote:'这是校友回忆。入学、分班和后来返校的记录分开看，2024 年的考场号单独保留。':'可导入房间标注页导出的 JSON 或文字。选好年份后，点门牌去看。')
   const years=Array.from(new Set(rowsForSource().map(q=>q.year).filter(Boolean)))
   if(!years.includes(showYear))showYear=''
   el('memoYear').replaceChildren(new Option('所有年份',''),...years.map(s=>new Option(s,s)))

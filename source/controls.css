@@ -120,3 +120,41 @@ body.still #atlas::backdrop{background:#e7eee7}
  body.walking:not(.detail):not(.travelling) #rail{gap:3px}
  .walking #rail .vgroup .icon{width:30px}
 }
+
+#views .trailLinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:13px 0}
+#views .trailLinks button{border:1px solid #b9d4c8;border-radius:12px;background:#e7f2eb;color:#0c5347;padding:10px 14px;text-align:left;display:grid;gap:3px;min-height:58px}
+#views .trailLinks button:hover,#views .trailLinks button:focus-visible{background:#d8ebe2;border-color:#438778}
+#views .trailLinks b{font-size:16px}#views .trailLinks small{font-size:13px;line-height:1.5;font-weight:500}
+@media(max-width:570px){#views .trailLinks{grid-template-columns:1fr;gap:6px}#views .trailLinks button{grid-template-columns:55px 1fr;align-items:center;padding:7px;min-height:46px}#views .trailLinks small{font-size:12px}#views .trailLinks b{font-size:14px}}
+
+#freeWalk{color:#fff;background:#15574e;border-radius:22px;min-height:35px;padding:6px 18px;font-size:13px;box-shadow:0 2px 12px #092f3040;pointer-events:auto}
+#freeWalk:hover,#transport #takeOver:hover{background:#0b433e;color:white}
+#freeWalk:not([hidden])+#hint{display:none}
+#transport #takeOver{width:auto;padding-inline:12px;white-space:nowrap;font-weight:650;color:#15574e;background:#e2ede5;font-size:13px}
+@media(max-width:430px){#transport{gap:3px}#transport #takeOver{padding-inline:7px;font-size:12px}#transport button{min-width:0}}
+@media(max-height:490px){#freeWalk{min-height:29px;padding:4px 12px;font-size:11px}}
+
+.campusLinks{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 11px;line-height:1.5}
+#manual .campusLinks a,.addHere{display:inline-flex;align-items:center;border-radius:12px;color:#17594e;font:600 13px var(--ui);padding:9px 13px;background:#eff4ed;text-decoration:none}
+#manual .campusLinks a:first-child{color:#fff;background:#17594e}
+.addHere{padding:0 0 9px;background:none;font-size:12px}
+.campusLinks a:hover,.addHere:hover{text-decoration:underline}
+@media(max-width:520px){#manual .campusLinks a{font-size:12px;padding:8px}.campusLinks{gap:5px}}
+
+/* 萤竹五楼，楼层牌下方的入口和全屏字幕。 */
+#nightPrompt{left:50%;top:calc(var(--top) + 110px);transform:translateX(-50%);display:flex;align-items:center;gap:8px;white-space:nowrap;padding:7px 10px 7px 14px;border-radius:24px;font-weight:700;color:#fff9ed;background:linear-gradient(115deg,#123644,#152539);border:1px solid #f0cd89;box-shadow:0 4px 18px #041a3044;letter-spacing:.035em}
+#nightPrompt svg,#nightPrompt small{color:#ffda95}
+#nightPrompt small{font-size:11px;font-weight:500;letter-spacing:.05em}
+#nightPrompt kbd{font:700 13px/22px system-ui;letter-spacing:0;background:#ffdda1;color:#172d3b;min-width:22px;border-radius:7px}
+#nightPrompt:is(:hover,:focus-visible){box-shadow:0 3px 22px #ffc86a8a;outline:2px solid #fff;outline-offset:2px}
+#ui:has(#nightPrompt:not([hidden])) #toast{top:calc(var(--top) + 160px)}
+@media(pointer:coarse){#nightPrompt kbd{display:none}#nightPrompt{padding-right:15px}}
+@media(max-width:715px){#nightPrompt{top:calc(var(--top) + 159px)}#ui:has(#nightPrompt:not([hidden])) #toast{top:calc(var(--top) + 211px)}}
+@media(max-height:540px) and (orientation:landscape){#nightPrompt{top:calc(var(--top) + 96px);font-size:13px;padding:4px 12px}#ui:has(#nightPrompt:not([hidden])) #toast{top:calc(var(--top) + 138px)}}
+body.inStory>:not(#scene,#nightScreen),body.inStory #scene>:not(#view){display:none!important}
+#nightScreen{position:fixed;inset:0;outline:none;z-index:100;touch-action:manipulation;cursor:none;background:linear-gradient(#060911 0 3.2%,#02071224 3.2%,transparent 18%,transparent 64%,#040a16b8 96.8%,#060911 96.8%);user-select:none}
+#nightScreen:after{content:"";position:absolute;inset:0;pointer-events:none;background:#050810;opacity:var(--night-fade,1)}
+#nightLine{position:absolute;bottom:max(9%,env(safe-area-inset-bottom));left:0;right:0;text-align:center;font:600 clamp(17px,min(2.4vw,4vh),36px)/1.55 "Songti SC","STSong","SimSun","Noto Serif CJK SC",serif;color:#fffdf5;letter-spacing:.072em;text-shadow:0 1px 4px #081328,0 1px 14px #010408,0 0 21px #071126}
+#nightVoice{color:#ffe4aa}
+#nightLine.shout #nightWords{font-weight:800}
+@media(max-aspect-ratio:9/10){#nightLine{font-size:clamp(15px,5.3vw,27px);bottom:16%;letter-spacing:.025em}#nightScreen{background:linear-gradient(#05081144,transparent 25%,transparent 52%,#030611c9)}}

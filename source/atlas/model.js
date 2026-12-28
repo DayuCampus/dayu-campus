@@ -1,11 +1,11 @@
 import {oldBlocks} from '../decks.js'
-import {flagCourt,trackSite,campuses} from '../data.js'
+import {flagCourt,sportsFlag,trackSite,campuses} from '../data.js'
 import {oldHalls,pavilion,brickHouse} from '../dimensions.js'
 import meters from './measurements.json'
 const ids=['A','B','C','D']
 const front=[
- ['arcade','五层。主干道看连拱，篮球场看北窗。中间九组窗位于两处楼梯间之间。'],
- ['archway','两端四层，中部五层。双楼梯夹着穿堂，穿过三拱门可走到樟树下。'],
+ ['arcade','五层。主干道看连拱，篮球场看北窗。中间九组窗位于两处楼梯间之间，梯下可走到球场。'],
+ ['archway','两端四层，中部五层。两边从外侧起步，折回内侧，在三扇圆窗后会合。穿过三拱门可走到樟树下。'],
  ['ying','六层，顶楼有浅色竖格栅。一楼是阅览室，东侧连梅国楼。'],
  ['mei','五层。两处楼梯都向楼后的车场开门，主楼与萤竹楼之间有连廊。']
 ]
@@ -31,4 +31,4 @@ export function buildings(){
  }
  return data.sort((a,b)=>a.key[0].localeCompare(b.key[0]))
 }
-export const reference={flagCourt,pavilion,brickHouse,trackSite,angle:campuses.old.angle}
+export const reference={flagCourt,sportsFlag,pavilion,brickHouse,trackSite,angle:campuses.old.angle}

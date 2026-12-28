@@ -79,12 +79,14 @@ async function browserTest(){
    await press('Escape')
   }
   let keys=await page.locator('#list button').evaluateAll(a=>a.map(b=>[b.dataset.key,b.childNodes[1].textContent]))
-  assert.equal(keys.length,id==='old'?24:17)
+  assert.equal(keys.length,id==='old'?25:17)
   for(let [key,name] of keys){
     await press('m');await visible('#atlas')
     await click('#list button[data-key="'+key+'"]');assert.equal(await val('#chosen'),name)
     await click('#gotoMap');await pause(126)
-    if(['class','study','room'].includes(key))assert.match(await label(),/光华楼|萤竹楼/)
+    if(key==='library')assert.match(await label(),/^图书馆/)
+    else if(key==='reading')assert.equal(await label(),'图书馆 · 一层 · 阅览室')
+    else if(['class','study','room'].includes(key))assert.match(await label(),/光华楼|萤竹楼/)
     else assert.equal(await label(),name)
   }
   console.log('PASS jump',id,keys.length)

@@ -34,15 +34,15 @@ async function check(){
   await hit('#help');assert(await $(touch?'#touchGuide':'#mouseGuide').isVisible())
   assert(await $(touch?'#mouseGuide':'#touchGuide').isHidden())
   await pic(touch?'help-touch':'help-desk')
-  assert.equal(await $('#speedMove').inputValue(),'1.3')
-  for(const n of [1,1.6,2]){
+  assert.equal(await $('#speedMove').inputValue(),'1')
+  for(const n of [.5,1,1.6,2,2.5]){
    await $('#speedMove').fill(String(n))
    assert.equal(await $('#moveRead').textContent(),n.toFixed(1)+'×')
    assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('dayu.control.v1')).moveSpeed),n)
   }
   await $('#speedLook').fill('135')
   assert.equal(await $('#speedRead').textContent(),'135%')
-  await hit('#resetLook');assert.equal(await $('#speedMove').inputValue(),'1.3');await hit('#closeHelp')
+  await hit('#resetLook');assert.equal(await $('#speedMove').inputValue(),'1');await hit('#closeHelp')
   if(touch){
    assert(await $('#stick').isVisible())
    await pic('touch')

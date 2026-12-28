@@ -1,5 +1,6 @@
 import {W,random as R,choose,loc,pos,at,mark,polyMark,lineMark,block,curb,item,box,ell,cyl,beam,face,sign,seg,strip,arc,rounded,pad,shadow,wall,zone,floorplan,stair} from './world.js'
 import {TAU,PI,D,clamp,mix,rng,inside,ground} from './data.js'
+import {academyFlowers} from './flowerBeds.js'
 import {gate,flagIsland} from './newGate.js'
 import {inscription as script} from './art/inscription.js'
 import {officeLetters} from './art/office.js'
@@ -159,7 +160,7 @@ export function newSite(){
  for(let i=0;i<6;i++)lamp(-232+18.442*i,-202.95,7.737)
  for(let i=0;i<3;i++)tree(-212+i*26,-161,6.28)
  utilWing(-187,-259,34,14.5,1,0,'','','old',gh(-187,-259))
- academy();backCampus();edges();W.seal()
+ academy();backCampus();edges();academyFlowers();W.seal()
 }
 function chineseRoof(w,d,y,h,lift=1.74){
  const s='#424b4e',wd=w/2,dep=d/2
@@ -416,9 +417,14 @@ function academic(x,z,w,d,n,id,name,opt={}){
    box(0,h-H,.154,d+.34,.314,.567,white)
    for(let k of [-1,1]){
      box(k*(d/2-.86),h*.498,.13,.45,h,.482,white)
-     for(let i=0;i<n-1;i++)glass(k*d*.265,2.351+i*H,.036,2.36,2.08,0,false,true)
+     if(!(side<0&&id==='west'))for(let i=0;i<n-1;i++)glass(k*d*.265,2.351+i*H,.036,2.36,2.08,0,false,true)
    }
-   if(name)sign(name,0,h-2.101,.281,Math.min(d*.81,name.length*1.94),1.611,'#ac6b32')
+   if(id==='west'&&side===-1){
+    for(let i=0;i<n;i++)glass(-1.043,2.34+i*H,.215,2.156,2.18,0,false,true)
+    for(let j of [-1,1])box(-1.043+j*1.1,h/2,.248,.136,h,.16,white)
+    for(let i=1;i<n;i++)box(-1.043,i*H,.26,2.36,.106,.102,white)
+    box(0,h-.16,.184,d+.71,.265,.737,white)
+   }else if(name)sign(name,0,h-2.101,.281,Math.min(d*.81,name.length*1.94),1.611,'#ac6b32')
    else windowRow(d-1,Math.round(d/2.48),h-1.85,.232,1.97,1.66,false,false)
   })
   if(e){

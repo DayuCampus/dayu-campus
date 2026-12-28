@@ -1,5 +1,9 @@
+import {stallDoors} from './stallDoors.js'
+import {petals} from './art/petals.js'
+import {classCard,clockFace,examBoard,offScreen} from './art/newClass.js'
 import {nationalFlag,display} from './art/teaching.js'
 import {regions} from './regions.js'
+import {ceremony,sportsMeet} from './ceremony.js'
 import {birthday} from './festival.js'
 import * as T from 'three'
 import {makeMat,paper,tile} from './materials.js'
@@ -9,8 +13,18 @@ const V=T.Vector3, Q=T.Quaternion, M=T.Matrix4, C=T.Color, Y=new V(0,1,0), color
 const neutral=new C(0xffffff)
 const rngr=rng(52917)
 function geom(tag) {
+ if(['glossLeaf','camellia','magnolia','osmanthus'].includes(tag))return petals(tag)
  let b
  if(tag==='box')b=new T.BoxGeometry()
+ if(tag==='softDesk'){
+  const t=new T.Shape(),s=.425
+  t.moveTo(-s,-.5);t.lineTo(s,-.5);t.quadraticCurveTo(.5,-.5,.5,-s)
+  t.lineTo(.5,s);t.quadraticCurveTo(.5,.5,s,.5)
+  t.lineTo(-s,.5);t.quadraticCurveTo(-.5,.5,-.5,s)
+  t.lineTo(-.5,-s);t.quadraticCurveTo(-.5,-.5,-s,-.5)
+  b=new T.ExtrudeGeometry(t,{steps:1,depth:1,bevelEnabled:false,curveSegments:2})
+  b.translate(0,0,-.5).rotateX(-PI/2)
+ }
  if(tag==='ball')b=new T.SphereGeometry(1,16,12)
  if(tag==='globe')b=new T.SphereGeometry(1,32,24)
  if(tag==='tiny')b=new T.IcosahedronGeometry(1,0)
@@ -60,7 +74,7 @@ function geom(tag) {
  b.setAttribute('color',new T.Float32BufferAttribute(cv,3))
  return b
 }
-const staticMat=['veil','ground','line','paving','asphalt','sport','paint','floor','grass','water','trim','canopy']
+const staticMat=['veil','ground','line','paving','asphalt','sport','paint','floor','terrazzo','grass','water','trim','canopy']
 export function surface(w,group) {
  // 离线模型一次性展开全部物件。
  const build=layers(w,group)
@@ -151,7 +165,7 @@ function* layers(w,group) {
  let labels=[],startX=3,startY=3,line=0,pages=[]
  const grouped=new Map()
  for(let l of w.signs){
-  let key=[l.t,l.w,l.h,l.col,l.bg,l.font,l.vertical].join('|')
+  let key=[l.t,l.w,l.h,l.col,l.bg,l.font,l.vertical,l.room].join('|')
   if(!grouped.has(key))grouped.set(key,[])
   grouped.get(key).push(l)
  }
@@ -159,6 +173,8 @@ function* layers(w,group) {
   let entry=copies[0]
   let {t,p,w,h,col,bg,a,font,vertical}=entry
   let scale=Math.min(210,Math.max(65,62*(vertical?t.length/h:t.length/w),65/Math.min(w,h)),1160/w,1190/h)
+  if(font==='classCard'||font==='dial'||font==='lectern')scale=420
+  if(font==='examBoard')scale=305
   let pw=Math.max(28,Math.round(w*scale)),ph=Math.max(28,Math.round(h*scale))
   if(startX+pw+4>2048){startY+=line+6;startX=3;line=0}
   if(startY+ph+4>2048){pages.push(labels);labels=[];startX=3;startY=3;line=0}
@@ -166,9 +182,24 @@ function* layers(w,group) {
   line=Math.max(line,ph);startX+=pw+7
  }
  if(labels.length)pages.push(labels)
+ const crests=[],cards=[]
+ let logo
+ const namePlates=names=>{
+  for(const card of cards){
+   const {atlas,sx,sy,pw,ph,room}=card
+   const title=names.get(room)||room.slice(-3)
+   if(card.title===title)continue
+   const g=atlas.image.getContext('2d')
+   g.save();g.translate(sx,sy)
+   classCard(g,pw,ph,title)
+   if(logo)g.drawImage(logo,pw*.173,ph*.07,pw*.225,pw*.225)
+   g.restore();atlas.needsUpdate=true;card.title=title
+  }
+ }
  for(let entries of pages){
   if(pause())yield .7
   let data=[],uv=[],ix=[]
+  let stamps=[]
   let atlas=paper(2048,2048,(g,N)=>{
    g.textAlign='center';g.textBaseline='middle'
    for(let l of entries){
@@ -176,6 +207,14 @@ function* layers(w,group) {
     if(!l.skip){g.save();g.translate(sx,sy)
     if(font==='flag')nationalFlag(g,pw,ph)
     else if(font==='lcd')display(g,pw,ph)
+    else if(font==='darkLcd')offScreen(g,pw,ph)
+    else if(font==='dial')clockFace(g,pw,ph)
+    else if(font==='examBoard')examBoard(g,pw,ph)
+    else if(font==='lectern')stamps.push([sx,sy,pw,ph])
+    else if(font==='classCard'){
+     classCard(g,pw,ph,t)
+     stamps.push([sx+pw*.173,sy+ph*.07,pw*.225,pw*.225])
+    }
     else{
     if(bg){g.fillStyle=bg;g.fillRect(0,0,pw,ph)}
     let fontsz=Math.floor(Math.min(vertical?pw:pw/t.length,vertical?ph/t.length:ph)*(font==='kai'?.945:.874))
@@ -196,6 +235,8 @@ function* layers(w,group) {
     ix.push(u,u+1,u+2,u,u+2,u+3)
    }
   })
+  for(const item of entries)if(!item.skip&&item.room)cards.push({...item,atlas,title:item.t})
+  if(stamps.length)crests.push({atlas,stamps})
   let geo=new T.BufferGeometry()
   geo.setAttribute('position',new T.Float32BufferAttribute(data,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(ix);geo.computeVertexNormals()
   let mt=new T.MeshBasicMaterial({map:atlas,transparent:true,alphaTest:.06,depthWrite:false,polygonOffset:true,polygonOffsetUnits:-1,polygonOffsetFactor:-1})
@@ -225,6 +266,12 @@ function* layers(w,group) {
    const stamp=new Image()
    stamp.onerror=()=>resolve(false)
    stamp.onload=()=>{
+    logo=stamp
+    for(const {atlas,stamps} of crests){
+     const brush=atlas.image.getContext('2d')
+     for(const pos of stamps)brush.drawImage(stamp,...pos)
+     atlas.needsUpdate=true
+    }
     const ctx=school.image.getContext('2d')
     ctx.drawImage(stamp,166,70,244,244)
     school.needsUpdate=true
@@ -259,7 +306,8 @@ function* layers(w,group) {
  for(let [p,sz] of w.flares){
   let sp=new T.Sprite(glowMat);sp.scale.setScalar(sz);sp.position.fromArray(p);group.add(sp)
  }
- return {materials,flags,glowMat,field,zones,geos,assetsReady}
+ const doors=stallDoors(w.cubicles,group,mat('flat'),geos.box)
+ return {materials,flags,glowMat,field,zones,geos,assetsReady,namePlates,doors}
 }
 const skyV='varying vec3 vSky;void main(){vSky=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.99999;}'
 const skyF=`
@@ -348,6 +396,8 @@ export class Viewer{
   await this.context.assetsReady
   this.scene.add(this.model)
   this.festival=null
+  this.meet=w.data.id==='new'?sportsMeet():null
+  if(this.meet)this.model.add(this.meet)
   this.zones=w.zones.map(o=>{let ob=new T.Box3(new V(-o.w/2,-o.h/2,-o.d/2),new V(o.w/2,o.h/2,o.d/2))
    let inv=new M().makeRotationY(o.a).setPosition(...o.p).invert();return {ob,inv,id:o.id}})
   this.sun.shadow.mapSize.setScalar(Math.min(this.r.capabilities.maxTextureSize,this.lite?2048:4096))
@@ -361,9 +411,9 @@ export class Viewer{
   }
  }
  celebrate(yes){
-  if(this.w.data.id!=='old')return
+  if(this.meet)this.meet.visible=!yes
   if(!this.festival&&yes){
-    this.festival=birthday()
+    this.festival=this.meet?ceremony():birthday()
     this.model.add(this.festival)
   }
   if(this.festival){
@@ -377,7 +427,7 @@ export class Viewer{
  partyLight(){
   const amount=this.festival?.visible?1-times[this.time].day:0
   this.context.field.party.value=amount
-  this.festival?.userData.lighting(amount)
+  this.festival?.userData.lighting?.(amount)
  }
  setTime(t){
   let a=times[t],{sun,sky,fill,w}=this
@@ -396,8 +446,8 @@ export class Viewer{
   for(let mat of Object.values(this.context.materials)){
    let k=mat.userData.key
    if(mat.emissive){
-    mat.emissive.set(0xffcc7f)
-    mat.emissiveIntensity=(k==='light'?1.25:k==='lampglass'?.52:k==='glass'?.027:k==='brass'?.17:k==='line'?.036:0)*(1-a.day)
+    mat.emissive.set(k==='towerStone'?0xc6e8ff:k==='towerGold'?0xffa036:k==='towerWall'?0xffba63:0xffcc7f)
+    mat.emissiveIntensity=(k==='towerGold'?2.14:k==='towerWall'?1.06:k==='towerStone'?1.8:k==='light'?1.25:k==='lampglass'?.52:k==='glass'?.027:k==='brass'?.17:k==='line'?.036:0)*(1-a.day)
    }
   }
   this.context.field.dark.value=(1-a.day)**1.7
@@ -425,8 +475,9 @@ export class Viewer{
    pos.needsUpdate=true;f.geometry.computeVertexNormals()
   }
   this.context.zones.update(view)
-  if(this.festival?.visible)this.festival.userData.tick(steady?0:t)
-  this.friends?.frame(view,t,!this.pass?.visible)
+  this.context.doors?.(view,t,steady)
+  if(this.festival?.visible)this.festival.userData.tick?.(steady?0:t)
+  this.friends?.frame(view,t,!this.pass?.visible&&!this.inStory)
   this.r.render(this.scene,cam)
   this.pass?.draw(this.r,t,this.time,steady)
  }

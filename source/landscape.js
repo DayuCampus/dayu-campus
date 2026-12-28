@@ -4,6 +4,7 @@ const shades=['#709641','#48723a','#769c4b','#648839','#47733e','#658e4d','#91a8
 const bright=['#92b758','#7aa443','#628937','#61954c','#6f9d4a','#809947','#96b353','#74a545']
 const bark=['#7b6448','#604f3b','#84705c','#80654a','#594531']
 const pale='#e7dfc9', verge='#94af75',tile='#e6ded1',edge='#c6c5b4'
+import {distantPagoda} from './kuixing.js'
 import {forest,oppositeBank} from './backdrop.js'
 export function groundBase(c){
  // 郊野起伏和城镇远景由程序生成，保持校园本身的主轴和河岸轮廓。
@@ -107,7 +108,7 @@ export function groundBase(c){
   W.rand=rng(2358671640)
  }
  mountains(cx,cz,modern)
- if(modern)forest();else oppositeBank()
+ if(modern)forest();else{oppositeBank();distantPagoda()}
 }
 export function tree(x,z,h=8,style='regular',dy=0) {
  const historic=style==='old',pop=style==='pop'
@@ -202,6 +203,8 @@ export function planter(x,z,w,d,r=.65,dy=0,shrubs=true) {
 }
 export function bench(x,z,angle=0,y=0){
  at(x,z,angle,()=>{
+  const [u,v]=pos(0,0)
+  W.benches.push({x:u,z:v,c:W.c,s:W.s,angle:W.a,base:W.oy})
   for(let i of [-1,1]){
    box(.83*i,.34,0,.11,.53,.55,'#394247','metal')
    box(.83*i,.69,-.24,.07,.91,.07,'#3c484c','metal')
@@ -242,14 +245,14 @@ export function lamp(x,z,h=4,style=0,dy=0){
   block(0,0,.2,.2,h)
  },dy)
 }
-export function flag(x,z,h=13,full=true,dy=0){
+export function flag(x,z,h=13,full=true,dy=0,direction=.61){
  at(x,z,0,()=>{
   box(0,.23,0,1.18,.42,1.18,'#b1aaa3','stone')
   cyl(0,h/2+.25,0,.095,h,'#d2d7d5','metal',.055,16)
   ell(0,h+.34,0,.12,.12,.12,'#dcb057','brass')
   if(full){
    const side=full==='school',w=side?2.72:3.56
-   W.flags.push([loc(0,h+.095-w/3,0),w,w*2/3,W.a+.61,side?'school':'national'])
+   W.flags.push([loc(0,h+.095-w/3,0),w,w*2/3,W.a+direction,side?'school':'national'])
   }
   block(0,0,.8,.8,h)
  },dy)

@@ -11,7 +11,7 @@ function valid(q){
 }
 const mark=(n,i)=>n.setAttribute('aria-pressed',String(i))
 function template(){
- return '<section id="idDesk"><div id="stageBox"><div id="studioTop"><svg class="badge"><use href="#badge"/></svg><b>大余中学</b><span>返校纪念</span></div><div id="stageMount"><canvas id="personView" aria-label="校服与发型预览"></canvas><canvas id="passView" aria-label="纪念校牌预览" hidden></canvas></div><div id="turnHint"><span id="showPerson">拖动看看侧面　<button id="faceClose" type="button">看正脸</button></span><span id="showPass" hidden>先看看校牌上的照片和班级</span></div></div>'+
+ return '<section id="idDesk"><div id="stageBox"><div id="studioTop"><svg class="badge"><use href="#badge"/></svg><b><em class="schoolInk">江西省大余中学</em></b><span>返校纪念</span></div><div id="stageMount"><canvas id="personView" aria-label="校服与发型预览"></canvas><canvas id="passView" aria-label="纪念校牌预览" hidden></canvas></div><div id="turnHint"><span id="showPerson">拖动看看侧面　<button id="faceClose" type="button">看正脸</button></span><span id="showPass" hidden>先看看校牌上的照片和班级</span></div></div>'+
  '<form id="makeID" autocomplete="off" novalidate><div id="steps"><span>01　形象</span><span>02　校牌</span><span>03　核对</span></div><h1 id="idTitle"></h1>'+
  '<div id="appearance"><div class="idGroup" id="looks"><b>人物</b><div id="styleSet"></div></div>'+
  '<label class="idField">体型<div id="buildWrap"><small>偏瘦</small><input id="slim" type="range" min="0" max="100" value="50"><small>偏胖</small></div></label>'+
@@ -99,7 +99,7 @@ export function issueCard(site,mode){
   draw()
   if(n===2){
    el('readBack').replaceChildren()
-   for(let [k,v] of [['昵称',p.name],['班级',p.year+'级'+p.grade+'班'],['校服',choices.kit[look.kit]],['配色',p.kind?'住校 · '+cards[p.kind][0]+' / '+shells[p.shell][0]:'走读 · 蓝色 / '+shells[p.shell][0]],['照片',using?'本机证件照':'捏脸头像']]){
+   for(let [k,v] of [['昵称',p.name],['人物',choices.style[look.style]],['班级',p.year+'级'+p.grade+'班'],['校服',choices.kit[look.kit]],['配色',p.kind?'住校 · '+cards[p.kind][0]+' / '+shells[p.shell][0]:'走读 · 蓝色 / '+shells[p.shell][0]],['照片',using?'本机证件照':'捏脸头像']]){
     let row=document.createElement('div'),label=document.createElement('span'),value=document.createElement('strong')
     label.textContent=k;value.textContent=v;row.append(label,value);el('readBack').append(row)
    }

@@ -1,5 +1,5 @@
 import {use,W,random as R,choose,loc,pos,at,mark,polyMark,lineMark,block,curb,item,box,ell,cyl,beam,face,sign,seg,strip,arc,rounded,pad,shadow,wall,zone,floorplan,stair} from './world.js'
-import {TAU,PI,D,clamp,mix,rng,inside,trackSite,trackRoad,flagCourt,ground,oldWalls,oldCourt,diningRoad} from './data.js'
+import {TAU,PI,D,clamp,mix,rng,inside,trackSite,trackRoad,flagCourt,flagTrees,ground,oldWalls,oldCourt,diningRoad} from './data.js'
 import {tree,planter,hedge,bench,flowerbed,lamp,flag,fence,street} from './landscape.js'
 import {cycleYard,sideShelters} from './cycleShelters.js'
 import {eastGarden,shadeCourt,libraryGarden,sidelines,labGarden,trackCorner,avenueDetails,canopyGroups} from './oldGarden.js'
@@ -9,6 +9,7 @@ import {annexes} from './oldAnnexes.js'
 import {riverWalls} from './riverWalls.js'
 import {oldHalls,schoolAxis,diningWestZ} from './dimensions.js'
 import {schoolBlocks} from './school.js'
+import {libraryLandings} from './school.js'
 import {library,iron} from './architecture.js'
 import {gateStreet} from './gateDetails.js'
 import {eastGate} from './eastEntrance.js'
@@ -66,7 +67,7 @@ export function oldSite(){
  pad(24.5,-60.864,45.7,2.938,.108,'#d0c8ba','stone')
  street(diningRoad,5.74,.121,true,true)
  street([[-129,54],[-86,53],[-81,61.4],[-38,61.4],[-34,51],[41,51],[48,61.8],[123,44]],5.42,.082,true)
- street([[134,0],[142,12],[142,39],[116,47],[112,13]],5.08,.083)
+ street([[138.75,.4],[142,12],[142,39],[116,47],[112,13]],5.08,.083)
  // 楼后只留一条推车小路，沿两栋教学楼的后墙错开。
  const rearPath=[[-4,-21.53],[78.8,-21.53],[81,-20.28],[112.8,-20.28],[125,-20.28]]
  strip(rearPath,2.04,.118,'#d4cfc4','paving')
@@ -121,7 +122,11 @@ export function oldSite(){
  eastGate();southGate();sculpture()
  schoolBlocks();cycleYard()
  labI();labII();comprehensive()
+ // 将馆内和宿舍院景观的随机序列分开，改室内时保留原有树形、枝叶和窗色。
+ W.rand=rng(1773725780)
  library()
+ libraryLandings(W.buildings.find(b=>b.interior))
+ W.rand=rng(-943024400)
  // 北侧宿舍错开布置，食堂临河。
  W.part='学生宿舍'
  for(const name of ['dormK','dormL','dormN','dormM'])dorm(oldHalls[name],name)
@@ -147,15 +152,22 @@ export function oldSite(){
  for(let j=0;j<4;j++)planter(121+j*6,32,4.19,6,1.83)
  // 从金球往第一实验楼看，升旗台在主路另一侧的香樟之间。
  W.part='升旗台'
- const {x:fx,z:fz,spacing}=flagCourt
- at(fx,fz,0,()=>{
-  zone('flags',0,0,11.75,3.6,15.55)
-  pad(0,.45,16,10.8,.105,'#cfc7b9','paving')
-  for(let j=0;j<3;j++)box(0,.18+j*.148,0,11.84-j*.54,.149,3.76-j*.55,j===2?'#dbcebc':'#974841','stone')
-  block(0,0,11.36,3.51,.56)
-  for(const i of [-1,0,1])flag(i*spacing,0,i===0?15.54:13.93,i===0?'national':'school',.544)
-  for(let j of [-1,1])flowerbed(6.98*j,.04,1.87,3.62)
-  mark(0,0,11.84,3.76,'#be644c',5)
+ const {x:fx,z:fz,angle,spacing,width,depth}=flagCourt
+ at(fx,fz,angle,()=>{
+  zone('flags',0,0,width,depth,15.55)
+  pad(0,.62,width+2.45,depth+2,.075,'#cfc7b9','paving')
+  for(let j=0;j<3;j++)box(0,.18+j*.148,0,width-j*.34,.149,depth-j*.44,j===2?'#dbcebc':'#974841','stone')
+  block(0,0,width-.05,depth-.05,.56)
+  for(const i of [-1,0,1])flag(i*spacing,0,i===0?15.54:13.93,i===0?'national':'school',.544,.87)
+  const saved=W.rand
+  W.rand=rng(19232023)
+  for(let j of [-1,1]){
+   const x=(width/2+.54)*j
+   flowerbed(x,.48,1.06,2.46)
+   block(x,.48,1.06,2.46,.48)
+  }
+  W.rand=saved
+  mark(0,0,width,depth,'#be644c',5)
  })
  W.part='道路与绿化'
  for(let k=0;k<4;k++)bench(-62+k*14,-33,PI)
@@ -167,7 +179,7 @@ export function oldSite(){
  // 城上路东门的香樟。枝叶越过墙头，给沿街树灯提供着落。
  W.part='东门行道树'
  const saved=W.rand;W.rand=rng(1923)
- for(let [x,z,h] of [[192.53,-21.71,11.8],[187.35,-24.92,10.8],[187.9,-29.91,11.41],[132.27,13,11.23],[117.17,13.79,10.8]]){
+ for(let [x,z,h] of [[192.53,-21.71,11.8],[187.35,-24.92,10.8],[187.9,-29.91,11.41],[...flagTrees[0],8.68],[...flagTrees[1],9.26]]){
    tree(x,z,h,'camphor')
  }
  W.rand=saved
