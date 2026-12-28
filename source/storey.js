@@ -119,7 +119,7 @@ function bridgeAt(w,x,z,y,r){
  return f<5&&f>=0&&Math.abs(b.y(f)-y)<.26&&z>b.front+r+.19&&z<b.F-r-.17
 }
 // 返回与上一步脚底高度相接的表面。即使上下层投影重叠，也不能穿过楼板。
-export function stepY(w,x,z,y,r=BODY){
+export function stepY(w,x,z,y,r=BODY,landing=null){
  if(!w.buildings)return w.walk(x,z,r)?w.height(x,z):null
  let b=wingAt(w,x,z)
  if(!b) {
@@ -128,7 +128,9 @@ export function stepY(w,x,z,y,r=BODY){
   if(onLink(w,x,z,y,r))return skyY
   if(bridgeAt(w,x,z,y,r))return w.buildings[2].y(Math.round((y-homeY)/w.buildings[2].H))
   let h=w.height(x,z)
-  return Math.abs(h-y)<.33&&w.walk(x,z,r)?h:null
+  // 仅室外地面允许跨越低障碍，楼梯、连廊和室内仍按原通行规则判断。
+  if(landing)landing.ground=h
+  return Math.abs(h-y)<.33&&w.walk(x,z,r,landing)?h:null
  }
  if(b.dining){
   const s=b.stairs[0]

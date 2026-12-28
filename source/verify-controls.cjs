@@ -65,8 +65,10 @@ async function check(){
    for(let [w,h]of [[320,620],[360,740],[390,844],[710,870],[720,800],[812,375],[568,320],[1050,720]]){
     await p.setViewportSize({width:w,height:h});await tick(250)
     const bad=await p.evaluate(()=>{
-     let keys=['brand','switcher','moments','utilities','rail','dock','stick','localFloor'].map(k=>document.getElementById(k)).filter(e=>e?.offsetWidth)
+     let keys=['brand','switcher','moments','utilities','rail','dock','stick','jumpBtn','localFloor'].map(k=>document.getElementById(k)).filter(e=>e?.offsetWidth)
      let out=[]
+     const mid=id=>{const r=document.getElementById(id).getBoundingClientRect();return r.y+r.height/2}
+     if(Math.abs(mid('stick')-mid('jumpBtn'))>1)out.push('jump button alignment')
      for(let [i,x]of keys.entries()){
       let a=x.getBoundingClientRect()
       if(a.left<-1||a.right>innerWidth+1||a.top<-1||a.bottom>innerHeight+1)out.push(x.id+' overflow')

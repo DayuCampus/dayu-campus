@@ -49,7 +49,7 @@ let viewer=null,w,c,plan,points,loaded=false,busy=false,
  mode='air',shown=true,tags=true,time=0,info=null,chosen=null,current=null,guide=null,
  speed=1,air,foot,view,focusMotion,dirty=true,repaintMap=true,pinData=[],lastRotate=0,lastRender=0,lastUI=0,
  lastTick=0,toastTimer=0,phase=0,autoClosing=false,holdMap=false
-let pointers=new Map(),keys=new Set(),joy={x:0,z:0},stickId=null,gesture=null
+let pointers=new Map(),keys=new Set(),joy={x:0,z:0},stickId=null,jumpId=null,gesture=null
 const walk=()=>mode==='walk'
 const ramparts=setupRamparts(id=>positionShot(id))
 function wallOverview(){
@@ -90,9 +90,38 @@ function pose(p){
  const level=p.fy??floorY(w,p.vx,p.vz)
  return {x:p.vx,z:p.vz,level,y:level+eye,yaw:Math.atan2(p.vx-p.tx,p.vz-p.tz),pitch:p.pitch,fov:68,ground:true}
 }
+// level 始终是地形或楼层标高，jump 记录脚底和支撑面相对该标高的高度。
+// 平地腾空约 0.54 秒。脚底收起 0.73 米，其中约 0.33 米来自屈膝。
+const jumpSpeed=5.4,jumpGravity=20,kneeBend=.45
+function takeOff(){
+ const j=foot.jump
+ if(j?.flying)return
+ const base=j?.base??0
+ foot.jump={height:base,base,origin:base,speed:jumpSpeed,flying:true}
+ markDirty()
+}
+function tickJump(dt){
+ if(foot.crouch){
+  foot.crouch=Math.max(0,foot.crouch-2*dt)
+  markDirty()
+ }
+ const j=foot.jump
+ if(!j?.flying)return
+ j.height+=dt*(j.speed-jumpGravity*dt/2)
+ j.speed-=jumpGravity*dt
+ j.bend=Math.max(0,j.height-j.origin)*kneeBend
+ if(j.height<=j.base&&j.speed<0){
+  // 落在高处时逐渐伸直双腿，避免镜头突然抬升。
+  foot.crouch=Math.max(0,j.base-j.origin)*kneeBend
+  j.height=j.base;j.speed=0;j.bend=0;j.flying=false
+  if(keys.has('Space')||jumpId!==null)takeOff()
+  else if(!j.base)foot.jump=null
+ }
+ markDirty()
+}
 function camera(){
  if(walk()&&foot.seat)return {...foot,...foot.seat,fov:steady()?foot.fov+(innerWidth/innerHeight<.84?12:0):foot.fov*(innerWidth/innerHeight<.84?1.08:.886)}
- if(walk())return {...foot,y:foot.y+(steady()?0:Math.sin(phase)*foot.bob||0),fov:foot.fov+(innerWidth/innerHeight<.84?12:0)}
+ if(walk())return {...foot,y:foot.y+(foot.jump?foot.jump.height-(foot.jump.bend||0):(steady()?0:Math.sin(phase)*foot.bob||0))-(foot.crouch||0),fov:foot.fov+(innerWidth/innerHeight<.84?12:0)}
  let {x,z,yaw,pitch,d}=air
  let radius=d*Math.cos(pitch)
  return {x:x+radius*Math.sin(yaw),z:z+radius*Math.cos(yaw),y:Math.max(27.6,(air.pivot??w.height(x,z))+Math.sin(pitch)*d),yaw,pitch:-pitch,fov:air.fov?Math.min(80,air.fov*(innerWidth/innerHeight<1?1.55:1)):46,ground:false}
@@ -363,6 +392,8 @@ function refresh(){
  el('pins').hidden=!shown||!tags||touring||wallOverview()
  wallHUD()
  el('stick').hidden=!walking||!isTouch()||touring||!shown
+ el('jumpBtn').hidden=el('stick').hidden||still()||!!foot?.seat||!!info
+ if(el('jumpBtn').hidden)stopJump()
  el('tag').innerHTML=icon(tags?'tag':'tagOff');pressed('tag',tags)
  el('mode').innerHTML=icon(walking?'air':'walk')+'<span>'+(walking?'返回鸟瞰':'步行漫游')+'</span>'
  el('dock').hidden=touring;el('travel').hidden=!touring
@@ -371,9 +402,9 @@ function refresh(){
  el('time').setAttribute('aria-label','当前'+times[time].name+'，切换时段')
  el('tour').querySelector('span').textContent=still()?'逐站看景':'自动导览'
  el('tour').title=still()?'用上一站和下一站切换地点  G':'从校门出发，按路线自动步行  G'
- if(still()&&viewer)set('hint',isTouch()?'点地点直接到达　·　滑动松手换方向':'定点看景　·　方向键转身　·　空格看地图')
+ if(still()&&viewer)set('hint',isTouch()?'点地点直接到达　·　滑动松手换方向':'定点看景　·　方向键转身　·　M 看地图')
  else set('hint',!viewer?'三维漫游需要支持 WebGL 2 的浏览器，当前为平面地图':walking?
-   (isTouch()?'左手摇杆移动　·　右手滑动转向':locked()?'WASD 移动　·　Esc 放开鼠标　·　空格看地图':mouseFollows()?'WASD 移动　·　点击画面跟随鼠标　·　空格看地图':'WASD 移动　·　按住拖动转向　·　? 操作'):
+   (isTouch()?'左手摇杆移动　·　右手滑动转向　·　长按跳跃连跳':locked()?'WASD 移动　·　Esc 放开鼠标　·　空格跳跃　·　M 地图':mouseFollows()?'WASD 移动　·　点击画面跟随鼠标　·　空格跳跃　·　M 地图':'WASD 移动　·　按住拖动转向　·　空格跳跃　·　M 地图'):
    (isTouch()?'拖动旋转　·　双指缩放　·　点地标查看':'拖动旋转　·　滚轮缩放　·　双击地面步行'))
  inputUI?.walkButton()
  if(touring)transport()
@@ -412,7 +443,7 @@ function drawPins(){
  }
  let obstacles=[]
  const cut=small&&sh>540?124:sh<541?59:89
- for(let id of ['brand','switcher','moments','campusBoard','boxTap','utilities','mini','rail','dock','card','stick']){
+ for(let id of ['brand','switcher','moments','campusBoard','boxTap','utilities','mini','rail','dock','card','stick','jumpBtn']){
   let u=el(id),r=u.getBoundingClientRect()
   if(!r.width||!r.height||getComputedStyle(u).visibility==='hidden')continue
   obstacles.push([r.left-5,r.top-6,r.right+5,r.bottom+7])
@@ -719,6 +750,7 @@ function nextLeg(){
 }
 function enterPath(route,p,index=-1,list=c.tour){
  if(foot?.seat)foot.seat=null
+ if(foot){foot.jump=null;foot.crouch=0}
  let length=0,dist=[0]
  for(let i=1;i<route.length;i++){length+=len(route[i-1],route[i]);dist.push(length)}
  guide={tour:index>=0,list,i:index,p,route,cursor:1,paused:false,dist,len:length,traveled:0,age:0}
@@ -743,7 +775,7 @@ function routeTo(target,p=null){
  if(!walk())jump(c.points[0])
  if(still()){
   const [x,z,h]=route.at(-1),level=h??floorY(w,x,z)
-  foot={...foot,x,z,level,y:level+eye,seat:null,bob:0};current=null;guide=null;info=null;resetInput();refresh()
+  foot={...foot,x,z,level,y:level+eye,jump:null,crouch:0,seat:null,bob:0};current=null;guide=null;info=null;resetInput();refresh()
   return
  }
  enterPath(route,p)
@@ -867,13 +899,21 @@ function wrongWashNotice(){
  toast('请从旁边的'+washNames[w.washStyle]+'入口进入',1680)
 }
 function moveBy(u,v){
- if(foot.seat){foot.seat=null;foot.pitch=-.041}
+ if(foot.seat){foot.seat=null;foot.pitch=-.041;refresh()}
  let count=Math.max(1,Math.ceil(Math.hypot(u,v)/.09)),dx=u/count,dz=v/count
  const attempt=(x,z)=>{
-  let h=stepY(w,x,z,foot.level,BODY)
+  const j=foot.jump
+  const landing=j?{feet:foot.level+j.height,top:-Infinity}:null
+  let h=stepY(w,x,z,foot.level,BODY,landing)
   if(h==null){
    if(wrongSide(w,x,z)&&foot.z>=w.washWing.front-.05&&foot.z<w.washWing.front+.4)wrongWashNotice()
    return false
+  }
+  if(j){
+   j.base=Math.max(0,landing.top-h)
+   j.height=Math.max(j.base,landing.feet-h)
+   if(j.height>j.base)j.flying=true
+   else if(!j.base&&!j.flying)foot.jump=null
   }
   foot.x=x;foot.z=z;foot.level=h;return true
  }
@@ -894,7 +934,7 @@ function takeStep(x,z,turn=0){
  markDirty()
 }
 function tickManual(dt,now){
- if(still())return
+ if(still()){if(walk())tickJump(dt);return}
  const has=code=>keys.has(code)?1:0
  let x=has('KeyD')-has('KeyA')+joy.x
  let z=has('KeyS')+has('ArrowDown')-has('KeyW')-has('ArrowUp')+joy.z
@@ -902,6 +942,7 @@ function tickManual(dt,now){
  let moving=Math.hypot(x,z)
  let fast=has('ShiftLeft')||has('ShiftRight')
  if(walk()){
+  tickJump(dt)
   if(rotate){
    foot.yaw+=rotate*dt*(steady()?.86:1.61)
    lastRotate=now;markDirty()
@@ -1036,6 +1077,7 @@ function benchSeat(){
  return best
 }
 function sit(){
+ if(foot?.jump)return
  if(!walk()||guide||!viewer||busy)return
  const a=currentLevel(),bench=!a&&benchSeat()
  if(!foot.seat&&!bench&&!a?.r?.unit){toast('靠近长椅或走进教室，按 E 坐下');return}
@@ -1325,6 +1367,7 @@ function mapTap(e){
 
 function resetInput(){
  keys.clear();pointers.clear();gesture=null;stepped=false;turnStamp=-1;turnX=turnY=0
+ stopJump()
  joy.x=joy.z=0;stickId=null
  el('thumb').style.transform=''
 }
@@ -1415,6 +1458,10 @@ function pointerUp(e){
  lastTap={p:[p.x,p.y],t:now}
  if(building)showCard(building)
 }
+function stopJump(e){
+ if(jumpId===null||e&&e.pointerId!==jumpId)return
+ jumpId=null;pressed('jumpBtn',false)
+}
 function stickMove(e){
  if(e.pointerId!==stickId)return
  let b=el('stick').getBoundingClientRect(),x=e.clientX-b.left-b.width/2,z=e.clientY-b.top-b.height/2,r=b.width*.34,h=Math.max(r,Math.hypot(x,z))
@@ -1468,7 +1515,7 @@ function keydown(e){
  }
  if(modal()){
   if(e.key==='Escape'){e.preventDefault();el('about').close();el('atlas').close();el('levels').close();el('club').close();el('postOffice').close()}
-  else if(code==='KeyM'&&el('atlas').open&&e.target.tagName!=='INPUT')el('atlas').close()
+  else if(!e.repeat&&code==='KeyM'&&el('atlas').open&&e.target.tagName!=='INPUT')el('atlas').close()
   return
  }
  if(code==='Escape'){
@@ -1493,7 +1540,7 @@ function keydown(e){
   }
   keys.add(code);e.preventDefault();return
  }
- if(e.repeat)return
+ if(e.repeat){if(code==='Space'&&keys.has(code))e.preventDefault();return}
  const funcs={
   KeyQ:()=>inputUI.freeWalk(),KeyE:()=>{const b=nearbyBox();if(b)openMail();else if(climbAvailable())climb();else sit()},KeyJ:()=>showHelp(2),KeyB:()=>openLevels(),KeyC:toggleFestival,KeyV:toggle,KeyG:()=>guide?endTrip():makeTour(),KeyR:overviewReset,
   KeyN:()=>companions?.show(),KeyK:()=>readyForStory()?playStory():viewer?.friends?.talk(),
@@ -1501,7 +1548,12 @@ function keydown(e){
   KeyL:()=>{tags=!tags;refresh()},Slash:showHelp,Digit1:()=>loadSite('old'),Digit2:()=>loadSite('new'),
   Equal:()=>zoom(.83),Minus:()=>zoom(1.205),NumpadAdd:()=>zoom(.83),NumpadSubtract:()=>zoom(1.205)
  }
- if(code==='Space'&&!e.target.matches('button:focus-visible,select,input')){e.preventDefault();if(guide&&!still())pause();else openAtlas();return}
+ if(code==='Space'&&!e.target.matches('button:focus-visible,select,input')){
+  e.preventDefault()
+  if(guide&&!still())pause()
+  else if(walk()&&!still()&&!foot.seat){keys.add('Space');takeOff()}
+  return
+ }
  if(funcs[code]){e.preventDefault();funcs[code]()}
 }
 function bind(){
@@ -1535,7 +1587,7 @@ function bind(){
  document.addEventListener('touchstart',e=>{
   tapButton=null
   let b=e.target.closest?.('button')
-  if(e.touches.length!==1||!b||b.disabled)return
+  if(e.touches.length!==1||!b||b.disabled||b.id==='jumpBtn')return
   let f=e.touches[0]
   tapButton={b,x:f.clientX,y:f.clientY,t:performance.now()}
  },{passive:true,capture:true})
@@ -1560,6 +1612,16 @@ function bind(){
  canvas.addEventListener('contextmenu',e=>e.preventDefault())
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();leaveStory();toast('画面正在恢复，请稍候',5500)})
  canvas.addEventListener('webglcontextrestored',()=>{if(viewer){viewer.setTime(time);markDirty()}})
+ const jumpBtn=el('jumpBtn')
+ jumpBtn.addEventListener('pointerdown',e=>{
+  if(e.button!==0||jumpId!==null||jumpBtn.hidden||busy)return
+  e.preventDefault()
+  jumpBtn.setPointerCapture(e.pointerId)
+  jumpId=e.pointerId;pressed('jumpBtn',true);takeOff()
+ })
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])jumpBtn.addEventListener(event,stopJump)
+ jumpBtn.addEventListener('contextmenu',e=>e.preventDefault())
+ jumpBtn.addEventListener('click',e=>{if(!e.detail&&!jumpBtn.hidden&&!busy)takeOff()})
  el('stick').addEventListener('pointerdown',e=>{if(stickId!==null)return;stickId=e.pointerId;el('stick').setPointerCapture(e.pointerId);stickMove(e)})
  el('stick').addEventListener('pointermove',stickMove)
  for(let event of ['pointerup','pointercancel','lostpointercapture'])el('stick').addEventListener(event,stopStick)

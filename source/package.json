@@ -22,7 +22,7 @@
     "test:profile": "node verify-profile.cjs",
     "test:washroom": "node verify-washroom.cjs",
     "test:fireworks": "node verify-fireworks.cjs",
-    "test:ui": "node verify-regions.cjs && node verify-ui.cjs && node verify-stairs.cjs && node verify-views.cjs && node verify-route-ui.cjs",
+    "test:ui": "node verify-regions.cjs && node verify-ui.cjs && node verify-jump.cjs && node verify-stairs.cjs && node verify-views.cjs && node verify-route-ui.cjs",
     "textures": "node art/textures.cjs",
     "thumbs": "node thumbnails.cjs 1600",
     "atlas": "node atlas/build.cjs",
