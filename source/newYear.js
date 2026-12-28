@@ -57,10 +57,8 @@ function schoolmates(w,group){
   dispose(){for(const {actor} of run)actor.dispose()}
  }
 }
-export function notify(active){
- if(parent!==window&&document.querySelector('meta[name="dayu-host"]')?.content==='launcher')
-  parent.postMessage({type:'dy:story',active},'*')
-}
+import {notify} from './people/storyMode.js'
+export {notify} from './people/storyMode.js'
 
 export function newYear(viewer,w){
  const sound=fireSounds(),group=new T.Group()

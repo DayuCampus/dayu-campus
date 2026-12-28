@@ -148,3 +148,12 @@
  .letterhead .gateStamp{top:3px}
  #postOffice #noteBody{min-height:calc(var(--rh) * 3);height:calc(var(--rh) * 4)}
 }
+
+#letterSheet:has(#letterWrite:not([hidden]) [data-phase=ok]) .deskFoot{display:none}
+
+#mapMail{display:none}
+.no3d #mapMail{display:inline-flex;width:auto;flex:none;white-space:nowrap;align-items:center;gap:6px;background:#0d594b;color:white;font-size:14px;padding:9px 13px;border-radius:24px;margin-left:auto;margin-right:0}
+.no3d #mapMail svg{width:17px;height:17px}
+@media(max-width:390px){.no3d #mapMail{font-size:13px;padding:8px}.no3d #mapMail i{display:none}}
+
+@media(max-width:366px){.no3d #atlas .windowTop{gap:6px}.no3d #atlas .windowTop>div{flex-direction:column-reverse;gap:0}.no3d #atlas .windowTop h2{font-size:16px}}

@@ -1,10 +1,14 @@
-import {choices,appearance} from './figure.js'
-import {portrait,photoStudio} from './studio.js'
+import {choices,appearance} from './profile.js'
 import {shells,cards,cropPhoto,readPhoto,printCard,renderCase,preloadPhoto} from './passart.js'
 import {personal} from './vault.js'
 import {mailArt} from './mailArt.js'
 import {mailFlow,allowedYear,yearOf} from './mailFlow.js'
-import {notify} from '../newYear.js'
+import {notify} from './storyMode.js'
+// 信纸的交互在场景脚本下载前就绪。只有真正需要人物时才等待三维模块。
+let supply
+const studioReady=new Promise(resolve=>{supply=resolve})
+export function mountStudio(views){supply(views)}
+
 const el=id=>document.getElementById(id)
 const range=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max
 const clean=(n,m)=>Array.from(String(n||'').trim().replace(/[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/g,'')).slice(0,m).join('')
@@ -32,6 +36,7 @@ function template(){
  '<p id="privatenote"></p><p id="idError" role="alert"></p><div id="confirmBar"><button type="button" id="idBack">上一步</button><button id="idNext" type="submit" class="primary"></button></div></form></section>'
 }
 export async function prepareCard(q){
+ const {portrait,photoStudio}=await studioReady
  if(!valid(q))throw Error('这张纪念校牌的数据不完整。')
  const person={...q,look:appearance(q.look)}
  const photo=await preloadPhoto(person.photo).catch(()=>null)
@@ -46,7 +51,7 @@ export async function prepareCard(q){
 export const admissionEdition=1
 export function signed(student){return student?.admission===admissionEdition}
 // 回访只读校牌。点修改才进入签收表单，取消修改回到本页。
-function returnVisit(card,ready){
+function returnVisit(card,ready,receipt){
  const dlg=el('issue')
  dlg.innerHTML=mailArt()
  dlg.classList.add('mailOpen');dlg.dataset.page='return'
@@ -88,31 +93,34 @@ function returnVisit(card,ready){
   dlg.onclose=()=>{if(!dlg.open)close('quit')}
   dlg.showModal()
   dlg.focus({preventScroll:true})
+  if(receipt?.action==='continue')next.click()
+  if(receipt?.action==='modify')edit.click()
  })
 }
-export async function startVisit(site,state,replay,ready){
+export async function startVisit(site,state,replay,ready,receipt){
  const {student,mode}=state
- if(!signed(student))return issueCard(site,mode,student,true,true)
+ if(!signed(student))return issueCard(site,mode,student,true,true,receipt)
  if(replay){
-  const entry=await issueCard(site,mode,student,true)
+  const entry=await issueCard(site,mode,student,true,false,receipt)
   return entry?{...entry,fresh:true}:prepareCard(student)
  }
  while(true){
-  const choice=await returnVisit(student,ready)
+  const choice=await returnVisit(student,ready||studioReady,receipt)
+  receipt=null
   if(choice==='quit')return null
   if(choice==='enter')return prepareCard(student)
   const entry=await issueCard(site,mode,student,true)
   if(entry)return {...entry,fresh:true}
  }
 }
-export async function issueCard(site,mode,original=null,replay=false,required=false){
+export async function issueCard(site,mode,original=null,replay=false,required=false,receipt=null){
  const dlg=el('issue'),existing=!!original,editing=existing&&!required
- const savedPhoto=existing?await preloadPhoto(original.photo):null
+ const savedPhoto=existing?await preloadPhoto(original.photo).catch(()=>null):null
  const withMail=!editing||replay
  dlg.innerHTML=template()+(withMail?mailArt():'')
  dlg.classList.toggle('editing',editing)
  const form=el('makeID'),field=form.elements,pm=el('passView'),preview=el('personView')
- let studio=null
+ let studio=null,photoStudio,portrait
  const setup=()=>studio||(studio=photoStudio(preview,[480,690]))
  const look=appearance(original?.look||{kit:site==='old'?1:0})
  let p={schema:'dayu.student.1',name:'',year:'',grade:'',kind:0,shell:0,look},step=0,pic=null,using=false,fullPortrait=null,card,doing=false,accept,angle=-.16,captured=false,warm=1,near=false
@@ -132,7 +140,13 @@ export async function issueCard(site,mode,original=null,replay=false,required=fa
   accept(value)
  }
  function cancel(){if(editing&&!doing)finish(null)}
- const mail=withMail?mailFlow({dlg,field,clean,editing,cancel,mode,proceed(){show(0)}}):null
+ async function startStudio(){
+  const views=await studioReady
+  if(ended)return false
+  photoStudio=views.photoStudio;portrait=views.portrait
+  return true
+ }
+ const mail=withMail?mailFlow({dlg,field,clean,editing,cancel,mode,startStudio,proceed(){show(0)}}):null
  dlg.oncancel=e=>{e.preventDefault();cancel()}
  dlg.onclose=()=>{if(!dlg.open)finish(null)}
  el('idCancel').onclick=cancel
@@ -170,7 +184,7 @@ export async function issueCard(site,mode,original=null,replay=false,required=fa
    return
   }
   update()
-  if(!fullPortrait)fullPortrait=portrait(setup(),look)
+  if(!using&&!fullPortrait)fullPortrait=portrait(setup(),look)
   // 仅改年级、昵称或外壳时沿用原有照片，避免反复压缩。
   const keep=using&&pic===savedPhoto&&fields[0]===1&&!fields[1]&&!fields[2]
   const img=using?(keep?pic:cropPhoto(pic,fields)):fullPortrait
@@ -202,6 +216,7 @@ export async function issueCard(site,mode,original=null,replay=false,required=fa
   el('idNext').textContent=editing?['回到校牌','预览修改','保存修改'][n]:['下一步，做校牌','预览并核对','确认领取，进入校园'][n]
   note(editing?['确认后回到校牌。保存修改前，原来的形象不会变。','照片只保存在本机。替换照片后，可以重新裁剪。','保存后，新校牌和人物形象会一起生效。'][n]:['人物和校服会用于校园漫游。','照片只在本机裁剪和保存，不会上传。','在校园按 I 举起校牌，按 P 保存合影。'][n])
   draw()
+  if(studio?.software)note('当前使用简易预览。无法打开三维画面时，仍可在校园地图里读信和写信。')
   if(n===2){
    el('readBack').replaceChildren()
    for(let [k,v] of [['昵称',p.name],['人物',choices.style[look.style]],['班级',p.year+'级'+p.grade+'班'],['校服',choices.kit[look.kit]],['配色',p.kind?'住校 · '+cards[p.kind][0]+' / '+shells[p.shell][0]:'走读 · 蓝色 / '+shells[p.shell][0]],['照片',using?'本机证件照':'捏脸头像']]){
@@ -274,7 +289,21 @@ export async function issueCard(site,mode,original=null,replay=false,required=fa
    warning('未能保存。请检查浏览器的本地存储空间，或返回使用捏脸头像。')
   }
  }
- if(mail){notify(true);mail.present()}
- else{dlg.showModal();show(1)}
+ if(mail){
+  notify(true);mail.present()
+  // 只接收外壳里刚填的两项，仍由正式签收表单校验。
+  if(receipt?.mode==='register'){
+   const year=el('mailYearInput'),name=el('mailName')
+   year.value=String(receipt.year||'').slice(0,5);name.value=String(receipt.name||'').slice(0,8)
+   year.oninput()
+   if(receipt.action==='sign')el('signMail').click()
+   else{
+    const input=receipt.focus==='year'?year:receipt.focus==='name'?name:null
+    input?.focus({preventScroll:true})
+    if(input&&Number.isInteger(receipt.tail))input.setSelectionRange(receipt.head,receipt.tail)
+   }
+  }
+ }
+ else if(await startStudio()){dlg.showModal();show(1)}
  return result
 }

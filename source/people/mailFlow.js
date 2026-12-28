@@ -90,7 +90,7 @@ function tiltPaper(paper){
  paper.ondragstart=e=>e.preventDefault()
  return {settle}
 }
-export function mailFlow({dlg,field,clean,editing,proceed,cancel,mode}){
+export function mailFlow({dlg,field,clean,editing,startStudio,proceed,cancel,mode}){
  let opening=false,turned=false,timer
  const landing=$('postLanding'),notice=$('noticeBox'),paper=$('noticePaper'),year=$('mailYearInput'),name=$('mailName')
  const desk=$('arrival'),move=$('packet').querySelector('.packetMove'),tilt=tiltPaper(paper),turn=$('turnMail')
@@ -187,12 +187,22 @@ export function mailFlow({dlg,field,clean,editing,proceed,cancel,mode}){
  turn.onclick=()=>{if(!opening)flip(!turned)}
  // 纸张只响应倾斜。松手时浏览器产生的合成点击也不会改变正反面。
  $('resign').onclick=present
- $('makePortrait').onclick=()=>{
-  if(opening||!turned)return
-  desk.hidden=true;$('idDesk').hidden=false
-  dlg.classList.remove('mailOpen')
-  dlg.setAttribute('aria-labelledby','idTitle')
-  proceed()
+ const next=$('makePortrait'),again=$('resign')
+ next.onclick=async()=>{
+  if(opening||!turned||next.disabled)return
+  const original=Array.from(next.childNodes)
+  next.disabled=again.disabled=turn.disabled=true
+  const timer=setTimeout(()=>{next.textContent='正在准备人物…'},140)
+  try{
+   if(!await startStudio())return
+   desk.hidden=true;$('idDesk').hidden=false
+   dlg.classList.remove('mailOpen')
+   dlg.setAttribute('aria-labelledby','idTitle')
+   proceed()
+  }finally{
+   clearTimeout(timer);next.replaceChildren(...original)
+   next.disabled=again.disabled=turn.disabled=false
+  }
  }
  return {present,read,close(){
   stop()

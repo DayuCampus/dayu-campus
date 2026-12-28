@@ -16,8 +16,7 @@ import {shots} from './viewpoints.js'
 import {thumbs} from './thumbs.js'
 import {Plan} from './map.js'
 import {controls,steady,still,locked,releaseMouse,mouseFollows,recentlyUnlocked,manualSpeed,speedFactor,isTouch} from './controls.js'
-import {personal} from './people/vault.js'
-import {issueCard,startVisit,signed} from './people/issue.js'
+import {portrait,photoStudio} from './people/studio.js'
 import {holder as makeHolder} from './people/holder.js'
 import {club} from './people/club.js'
 import {codeOf,arrive,cellInfo} from './rooms/doors.js'
@@ -33,6 +32,7 @@ let correspondence
 let companions
 // 仅本地快速检查页跳过校牌，不读取或写入个人档案。
 const usePersonal=!document.documentElement.hasAttribute('data-local-review')
+const {opening:firstVisit,personal,startVisit,issueCard}=window.takeAdmission?.({portrait,photoStudio})||{}
 let student=null,userState=null,waiting=false
 const el=id=>document.getElementById(id), body=document.body, canvas=el('view')
 const on=(id,f)=>el(id).addEventListener('click',f), set=(id,s)=>el(id).textContent=s
@@ -108,28 +108,16 @@ function liftCard(){
  if(visible&&guide&&!guide.paused)pause()
  refresh();canvas.focus({preventScroll:true})
 }
-async function beginAdmission(site){
- // 新访客和未签收过的旧校牌都走一次完整流程。签收期间分批加载校园。
- if(!usePersonal||student||waiting||!window.WebGL2RenderingContext||body.classList.contains('no3d'))return null
- try{
-  userState=await personal()
-  const replay=new URLSearchParams(location.search).get('mail')==='1'||!!document.querySelector('meta[name="dayu-letter"][content="1"]')
-  let release
-  const ready=new Promise(done=>{release=done})
-  const ticket=startVisit(site,userState,replay,ready)
-  performance.mark('admission')
-  await raf();await raf()
-  return {ticket,release,first:!signed(userState.student)}
- }catch(e){
-  console.warn('稍后重试校牌',e.message)
-  return null
- }
+async function beginAdmission(){
+ if(!usePersonal||student||waiting||body.classList.contains('no3d'))return null
+ const admission=await firstVisit
+ if(admission)userState=admission.state
+ return admission
 }
 async function identity(opening,admission){
  waiting=true
  try{
   if(!admission)userState=await personal()
-  admission?.release()
   const entry=await (admission?.ticket||startVisit(c.id,userState,false,Promise.resolve()))
   if(!entry)return
   userState.student=student=entry.person
@@ -227,12 +215,19 @@ async function loadSite(id,opening=null){
  }
  c=campuses[id]
  set('loadText','正在打开'+c.name+' · '+c.short)
- const started=beginAdmission(id)
+ const started=beginAdmission()
  const tilesReady=window.WebGL2RenderingContext&&beginTextures()
  await raf();await raf()
  try{
   const admission=await started
-  el('firstDesk')?.remove()
+  if(admission){
+   // 等用户收好信再创建 WebGL 上下文。下载与纹理解码在签收时照常进行。
+   const entry=await admission.ticket
+   if(entry?.person)userState.student=entry.person
+   set('loadText','正在打开'+c.name+' · '+c.short)
+   performance.mark('admission-finished')
+   await raf();await raf()
+  }
   if(!viewer&&!body.classList.contains('no3d')){
    try{
     if(!window.WebGL2RenderingContext)throw Error('WebGL 2')
@@ -250,7 +245,7 @@ async function loadSite(id,opening=null){
   if(viewer){
    set('loadText','正在铺开'+c.name+'的道路和楼栋')
    if(tilesReady)await Promise.race([tilesReady,new Promise(res=>setTimeout(res,55))])
-   await viewer.load(w,time,!!admission?.ticket)
+   await viewer.load(w,time)
   }
   performance.mark('materials');if(usePersonal&&student&&viewer)companions.world(w,viewer)
   mode='air';air=defaultAir();foot=pose(c.points[0]);tags=true
@@ -535,7 +530,8 @@ function mailHUD(){
  tag.style.transform='translate3d('+Math.round(x)+'px,'+Math.round(y-17)+'px,0) translate(-50%,-100%)'
 }
 function openMail(){
- if(!viewer||!loaded||busy||waiting||modal()||!shown||viewer.pass?.visible)return
+ if(!loaded||busy||waiting||modal()||!shown)return
+ if(viewer?.pass?.visible)liftCard()
  correspondence()
 }
 function drawHUD(){
@@ -605,7 +601,8 @@ function jump(p,flash=true){
  if(p===points.get('east')&&c.id==='old'&&innerWidth/innerHeight<.83){
   foot.yaw+=.426;foot.pitch=.012
  }
- resetInput();refresh()
+ // 显示楼层和落脚点一同切换，首帧较慢时也不残留上次的房号。
+ resetInput();syncLevel();refresh()
 }
 function land(pos){
  if(pos&&wrongSide(w,pos[0],pos[1])){wrongWashNotice();return}
@@ -1514,6 +1511,7 @@ function bind(){
   onClose(){lastTick=performance.now();markDirty()}
  })
  on('campusBoard',()=>openMail())
+ on('mapMail',()=>{if(busy||!loaded)return;el('atlas').close();openMail()})
  on('boxTap',()=>openMail())
  on('postOfficeLink',()=>{el('about').close();openMail()})
  on('nightPrompt',playStory);on('nightScreen',leaveStory)

@@ -17,6 +17,8 @@
     "test:dining": "node verify-dining.cjs",
     "test:mailbox": "node verify-mailbox.cjs",
     "test:admission": "node verify-admission.cjs",
+    "test:stream": "node release/stream-test.cjs",
+    "test:flat": "node verify-flat.cjs",
     "test:profile": "node verify-profile.cjs",
     "test:washroom": "node verify-washroom.cjs",
     "test:fireworks": "node verify-fireworks.cjs",

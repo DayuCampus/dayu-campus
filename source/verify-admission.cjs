@@ -48,7 +48,7 @@ async function run(browser,mobile){
   }
   await p.goto(target+'?walk=1#old/ying/5/east',{timeout:87000,waitUntil:'domcontentloaded'})
   await show('#receipt')
-  await p.waitForSelector('#loading[hidden]',{state:'attached',timeout:70000})
+  assert.equal(await p.evaluate(()=>performance.getEntriesByName('renderer').length),0)
   if(!mobile)await p.waitForTimeout(500)
   await fit();await snap('first')
   assert.equal(await p.innerText('.postByline'),'作者@送你一朵小冰花')
@@ -80,6 +80,28 @@ async function run(browser,mobile){
   assert.equal(await find('#noticePaper.turned').count(),0)
   await tap('#turnMail');if(!mobile)await p.waitForTimeout(960)
   assert(await find('#noticePaper.turned').isVisible());await fit();await snap('back')
+  for(const delta of [1,-1]){
+   if(mobile){
+    await press('touchStart',x,y);await press('touchMove',x+37*delta,y+10)
+    await press('touchMove',x-54*delta,y-45)
+   }else{
+    await p.mouse.move(x,y);await p.mouse.down()
+    await p.mouse.move(x+124*delta,y+53,{steps:4});await p.mouse.move(x-106*delta,y-51,{steps:5})
+   }
+   await show('#paperTilt.tilting')
+   assert.equal(await find('#noticePaper').evaluate(el=>getComputedStyle(el).filter),'none')
+   if(mobile)await press('touchEnd');else await p.mouse.up()
+   await p.waitForTimeout(310)
+   await show('#noticePaper.turned')
+   assert.equal(await find('#turnMail').getAttribute('aria-pressed'),'true')
+   assert.deepEqual(await anchor(),before)
+  }
+  if(!mobile){
+   await p.setViewportSize({width:846,height:835});await p.waitForTimeout(200);await fit()
+   await snap('embedded')
+   await p.setViewportSize({width:1366,height:800})
+  }
+  assert.equal(await p.evaluate(()=>performance.getEntriesByName('renderer').length),0)
   const text=()=>find('#mailLines').textContent()
   assert.match(await text(),/小余同学.*二零二三级新生.*百年.*二零二三年八月/)
   if(mobile){

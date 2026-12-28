@@ -5,7 +5,10 @@ const txt=(id,v)=>$(id).textContent=v
 const hidden=(id,v)=>$(id).hidden=v
 const on=(id,f)=>$(id).onclick=f
 const embedded=$('embedded')
-const shell='<!doctype html>\n'+document.documentElement.outerHTML.replace(embedded.outerHTML,()=>'<script id="embedded" type="application/json"><!--SIGNED_CONTENT--></script>')
+// 只导出空白的签收模板。外层控件和本机资料都不进入下载包。
+const shell='<!doctype html>\n'+document.documentElement.outerHTML
+ .replace(embedded.outerHTML,()=>'<script id="embedded" type="application/json"><!--SIGNED_CONTENT--></script>')
+ .replace(/<div id="firstDesk"(?: hidden(?:="")?)? /,'<div id="firstDesk" hidden ')
 const uncover=()=>$('firstDesk')?.remove()
 const pkg=client(JSON.parse(embedded.textContent))
 embedded.remove()
@@ -56,14 +59,17 @@ function put(k,source,r){
  const f=document.createElement('iframe')
  f.title=labels[k];f.id='frame-'+k
  f.setAttribute('sandbox','allow-scripts allow-forms allow-downloads allow-pointer-lock allow-popups allow-popups-to-escape-sandbox')
- f.setAttribute('allow','fullscreen; clipboard-write')
+ f.setAttribute('allow','fullscreen; clipboard-write'+(k==='scene'?'; focus-without-user-activation':''))
  f.setAttribute('allowfullscreen','')
  f.referrerPolicy='no-referrer'
  const meta=attributes(r)
  const bridge='<script>('+links.toString()+')()</script>'
  let html=decoder.decode(source).replace(/<head\b[^>]*>/i,h=>h+meta)
  if(k!=='scene')html=html.replace(/<\/body>/i,()=>bridge+'</body>')
- if(k==='scene')f.addEventListener('load',uncover,{once:true})
+ if(k==='scene')f.addEventListener('load',()=>{
+  if(!$('firstDesk')?.takeReceipt)uncover()
+  else setTimeout(uncover,6000)
+ },{once:true})
  f.srcdoc=html
  frames[k]=f
  $('pages').appendChild(f)
@@ -109,7 +115,7 @@ async function openPage(k,r=''){
   frame.contentWindow.postMessage({type:'dy:visit',route:routeOf(r)},'*')
  }
  hidden('standby',true);frame.hidden=false
- if(k==='scene')frame.focus({preventScroll:true})
+ if(k==='scene'&&$('firstDesk')?.hidden!==false)frame.focus({preventScroll:true})
 }
 function receive(e){
  const k=Object.keys(frames).find(k=>frames[k]?.contentWindow===e.source)
@@ -118,7 +124,13 @@ function receive(e){
  if(k==='scene'&&view==='scene'&&data?.type==='dy:story'){
   storyMode(data.active===true);uncover()
  }else if(k==='scene'&&data?.type==='dy:personal'){
-  receivePersonal(e,frames.scene.contentWindow)
+  const scene=frames.scene
+  receivePersonal(e,scene.contentWindow,async()=>{
+   const receipt=await $('firstDesk')?.takeReceipt?.()
+   // 在移去签收单之前把键盘交给已验证的场景，手机可继续输入。
+   if(receipt?.focus&&view==='scene'&&!scene.hidden)scene.focus({preventScroll:true})
+   return receipt
+  })
  }else if(k==='scene'&&data?.type==='dy:controls'){
   try{localStorage.setItem(controlsKey,JSON.stringify(dataOf(data.data)))}catch{}
   if(data.changeView===true)try{

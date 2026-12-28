@@ -1,22 +1,38 @@
-# 大余中学 · 双校区漫游
+# 江西省大余中学 · 双校区漫游
 
 这是一个由校友记忆和公开影像共同完善的非官方校园复原项目。
 
-**[回到校园 · 网页和离线自动更新版](https://jelsonwang.github.io/dayu-campus/)**　·　[只开 3D 漫游](https://jelsonwang.github.io/dayu-campus/scene.html)　·　[静看 126 个视点](https://jelsonwang.github.io/dayu-campus/guide.html#look)
+**[回到校园 · 网页和离线自动更新版](https://jelsonwang.github.io/dayu-campus/)**　·　[只开 3D 漫游](https://jelsonwang.github.io/dayu-campus/scene.html)　·　[静看 143 个视点](https://jelsonwang.github.io/dayu-campus/guide.html#look)
 
 [从建桂街到庾岭大道 · 4 分钟](https://jelsonwang.github.io/dayu-campus/watch.html)　·　[回到 2019 年的高一（2）班](https://jelsonwang.github.io/dayu-campus/watch.html#B202)　·　[新校区大门](https://jelsonwang.github.io/dayu-campus/watch.html#atgate)　·　[百年校庆之夜](https://jelsonwang.github.io/dayu-campus/watch.html#reunion)
 
-可以逐张翻看 58 个地点，选中地点后点画面开始播放。短片页不用开启 3D。
+可以逐张翻看 64 个地点，选中地点后点画面开始播放。短片页不用开启 3D。
 
 [一起补充校园](https://jelsonwang.github.io/dayu-campus/join.html#add)　·　[校友留言板](https://jelsonwang.github.io/dayu-campus/join.html#board)　·　[共建进度](https://jelsonwang.github.io/dayu-campus/join.html#progress)　·　[贡献指南](CONTRIBUTING.md)
 
 [![两座校园的三维复原画面，包括光华楼、丽泽楼、图书馆、老校区东门和新校区大门](docs/print/preview.jpg)](https://jelsonwang.github.io/dayu-campus/watch.html)
 
+## 从一封信开始
+
+输入入学年份和签收名，等信封翻面、拉条撕开。按住通知书拖动，能看看不同角度的纸面。点右边的小光圈翻面，姓名、年级和落款都在背面。周年数从 1923 年算起。这是校友制作的漫游纪念品，署名为 @送你一朵小冰花。
+
+确认后可以简单捏脸，或在本机裁剪证件照。填好班级、领到校牌就能进校。旧校牌第一次更新时会保留资料并补签一次。以后进校可以选「直接继续」或「修改信息」。在「操作与设置」里也能修改校牌，或[重新签收](https://jelsonwang.github.io/dayu-campus/scene.html?mail=1)。保存前退出，原校牌仍然有效。
+
+## 校友信箱
+
+[老校区东门](https://jelsonwang.github.io/dayu-campus/scene.html?walk=1#old/post) · [老校区南门](https://jelsonwang.github.io/dayu-campus/scene.html?walk=1#old/post/south) · [新校区正门](https://jelsonwang.github.io/dayu-campus/scene.html?walk=1#new/post)
+
+走近墨绿色信箱按 **E** 或点信箱，随时也可以点「校友寄语」。三个信箱共用一本留言册，可随机抽信或从全部来信中查找。寄语限 400 字，署名和年份选填。校牌、照片和班级都不会自动带到信里。
+
+写好后，勾选同意公开，点「投信」即可，无需账号。看到回执号表明信箱已收信，审核通过后才会出现在[留言板](https://jelsonwang.github.io/dayu-campus/join.html#board)。催审请将回执号发给 [jelson@qq.com](mailto:jelson@qq.com)。如未收到回执，可重试或选择邮件投递。详见[投稿说明](CONTRIBUTING.md)。
+
+校园地图右上角的「校友寄语」在三维画面无法启动时也能用。只想写信或读信，也可以[直接打开留言板](https://jelsonwang.github.io/dayu-campus/join.html#board)，跳过签收和领校牌。投递和读信时需要联网。
+
 ## 保存一份校园
 
-[完整离线版](https://github.com/JelsonWang/dayu-campus/releases/latest/download/dayu-offline.zip) · [自动更新单文件](https://github.com/JelsonWang/dayu-campus/releases/latest/download/dayu-campus.html) · [两座校园的 GLB 模型](https://github.com/JelsonWang/dayu-campus/releases/latest/download/dayu-models.zip) · [房间编号和标注包](https://github.com/JelsonWang/dayu-campus/releases/latest/download/dayu-rooms.zip) · [手机扫码海报](docs/print/play.png) · [3.1.0 文件校验值](docs/SHA256SUMS.txt) · [全部下载与校验值](https://github.com/JelsonWang/dayu-campus/releases/latest)
+[完整离线版](https://github.com/JelsonWang/dayu-campus/releases/latest/download/dayu-offline.zip) · [自动更新单文件](https://github.com/JelsonWang/dayu-campus/releases/latest/download/dayu-campus.html) · [两座校园的 GLB 模型](https://github.com/JelsonWang/dayu-campus/releases/latest/download/dayu-models.zip) · [房间编号和标注包](https://github.com/JelsonWang/dayu-campus/releases/latest/download/dayu-rooms.zip) · [手机扫码海报](docs/print/play.png) · [3.1.1 文件校验值](docs/SHA256SUMS.txt) · [全部下载与校验值](https://github.com/JelsonWang/dayu-campus/releases/latest)
 
-解压完整离线版，打开「从这里开始.html」即可断网浏览。模型包内有两份独立场景和导入预览。短片可以单独下载 [720p](https://github.com/JelsonWang/dayu-campus/releases/download/v3.1.0/dayu-mobile.mp4) 或 [1080p](https://github.com/JelsonWang/dayu-campus/releases/download/v3.1.0/dayu-walk.mp4)。
+解压完整离线版，打开「从这里开始.html」即可断网浏览。模型包内有两份独立场景和导入预览。短片可以单独下载 [720p](https://github.com/JelsonWang/dayu-campus/releases/download/v3.1.1/dayu-mobile.mp4) 或 [1080p](https://github.com/JelsonWang/dayu-campus/releases/download/v3.1.1/dayu-walk.mp4)。
 
 在主页右上角点版本号，可以保存单文件自动更新版。浏览器首次打开时可离线使用内置的漫游、楼距图和角色卡。联网发现新版会先下载并校验，下一次打开时切换。也可以手动切换、暂时保留上一版。影像对照首次查看需要联网，标注页另开。
 
@@ -24,6 +40,9 @@
 
 ## 去校园里走走
 
+- [沿河看老城墙](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#old/view/wallview) · [烽火台砖梯](https://jelsonwang.github.io/dayu-campus/scene.html?walk=1#old/view/fortstair) · [篮球场旁的器械](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#old/view/exercise)。砖梯转向、级数按校友回忆推演。禁止攀登牌旁有一段游戏剧情。
+- [食堂东门的过道](https://jelsonwang.github.io/dayu-campus/scene.html?walk=1#old/view/stallpath) · [二楼仓库](https://jelsonwang.github.io/dayu-campus/scene.html?walk=1#old/dining/2/1) · [结账口](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#old/view/checkout)。上楼先朝南，再折回北侧。货架和冷柜的位置按回忆布置。
+- [第一实验楼前](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#old/view/labcourt) · [红白花砖](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#old/view/redcourt) · [白玉兰](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#old/view/magnolia)。
 - [从南门走回宿舍](https://jelsonwang.github.io/dayu-campus/scene.html?walk=1#old/walk/axis)。沿着拱洞穿过图书馆和丽泽楼，从老樟树下走进宿舍院。
 - [从宿舍去吃饭](https://jelsonwang.github.io/dayu-campus/scene.html?walk=1#old/walk/meal)。沿蓝顶小屋走到食堂西门，看看售饭窗前的价目和卷帘门外的院子。
 - [萤竹楼五楼的跨年夜](https://jelsonwang.github.io/dayu-campus/scene.html?walk=1#old/ying/5/east)。到楼梯口按 **K** 或点提示进入剧情。有烟花声和亮光，按 **M** 静音，**Esc** 提前返回。
@@ -48,7 +67,7 @@
 
 [建桂街百年校庆](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#old/view/reunion) · [旗台前合影](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#old/view/book) · [灯光喷泉](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#old/view/fountain)
 
-首次进入选择新校服或老校服，领取一张纪念校牌。手机点「收起校牌」后，左手推摇杆，右手滑动画面。电脑用 WASD，点击步行画面后转动鼠标，按 Esc 释放。点右上角「操作」可切换方式和调节灵敏度。随时按 I 举牌，按 P 保存照片。照片和校牌在本机处理，清除本地数据会丢失。
+手机点「收起校牌」后，左手推摇杆，右手滑动画面。电脑用 WASD，点击步行画面后转动鼠标，按 Esc 释放。点右上角「操作」可切换方式和调节灵敏度。随时按 I 举牌，按 P 保存照片。照片和校牌在本机处理，清除本地数据会丢失。
 
 [打开手机标注页](https://jelsonwang.github.io/dayu-campus/rooms.html) · [老校区教学楼正面图](docs/print/facades.png) · [主路南侧正面图](docs/print/labs.png) · [食堂和宿舍](docs/print/living.png) · [老校区逐楼打印版](docs/print/old.pdf) · [双校区打印版](docs/print/campuses.pdf)
 
@@ -94,7 +113,7 @@
 
 ## 本地构建
 
-安装 Node.js 和 Chrome，在 `source` 下执行 `npm ci`。已有渲染缩略图时，`npm run build` 可以直接生成离线漫游。完整构建使用 `npm run build:all`，它会用本地浏览器生成 126 个视点，再构建漫游和影像对照。使用 Edge 时设置环境变量 `BROWSER_CHANNEL=msedge`。生成的网页和表格保存在项目根目录的 `outputs` 内。
+安装 Node.js 和 Chrome，在 `source` 下执行 `npm ci`。已有渲染缩略图时，`npm run build` 可以直接生成离线漫游。完整构建使用 `npm run build:all`，它会用本地浏览器生成 143 个视点，再构建漫游和影像对照。使用 Edge 时设置环境变量 `BROWSER_CHANNEL=msedge`。生成的网页和表格保存在项目根目录的 `outputs` 内。
 
 - `npm run test:atlas` 检查 14 个楼体、全部两两距离、地图交互与 CSV 导出。
 - `npm run test:guide` 核对 98 个标记、另一帧的 83 个窗心、74 个考场入口和自动上楼路线。
@@ -102,6 +121,7 @@
 - `npm run test:washroom` 检查两端各层的隔间、角色通行和存档重开。运行 `npm run test:fireworks` 检查剧情，运行 `npm run test:community` 检查共建页和投递流程。
 - `npm run export` 和 `npm run validate` 导出两份独立 GLB，在浏览器中重新导入并用 glTF Validator 检查。文件保存在 `source/models`。
 - `npm run bundle` 和 `npm run test:bundle` 可在生成模型后打包和检查离线合集。运行 `node film.cjs check` 预览短片镜头，完整渲染方式见[短片说明](PUBLISH.md#合影和漫游短片)。
+- `npm run test:stream` 在本机暂停下载，验证签收、姓名输入与光标交接。`npm run test:flat` 关闭 WebGL，检查人物预览、平面地图和寄语入口。两项检查都使用 `docs/` 中已生成的页面，不向信箱提交数据。
 - `npm run test:release` 用临时测试密钥演练更新、离线重开与回退。`npm run test:pages` 可离线核对仓库里的整套签名网页。常规构建和这些测试都不需要项目的发布私钥。
 
 感谢 [HankQuan669](https://github.com/HankQuan669/dayu-campus) 对老校区场景与步行控制的增补，以及提供照片、回忆与位置校正的校友。南门中轴、宿舍与食堂等改动见[增补版合入记录](HANK-REVIEW.md)。

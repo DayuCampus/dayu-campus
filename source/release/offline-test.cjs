@@ -52,6 +52,6 @@ const start=pathToFileURL(path.resolve(root,'大余中学·离线校园/从这�
   await p.locator('#atlas').click()
   await p.locator('#edge').waitFor()
   assert.deepEqual(errors,[])
-  console.log('PASS offline start, file links, still view, 2019, two annotation pages, role, 130 views and atlas',urls.length)
+  console.log('PASS offline start, file links, still view, 2019, two annotation pages, role, 143 views and atlas',urls.length)
  }finally{await browser.close()}
 })().catch(e=>{console.error(e.stack);process.exitCode=1})

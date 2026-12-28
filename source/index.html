@@ -17,6 +17,7 @@
   <image id="emblem" x="0" y="0" width="280" height="280" href="__SCHOOL_EMBLEM__"/>
  </symbol></defs>
 </svg>
+<dialog id="issue" aria-labelledby="idTitle"></dialog>
 <main id="scene" aria-label="校园三维地图">
  <canvas id="view" tabindex="0" aria-label="三维校园。可拖动或用方向键操作，按问号查看说明"></canvas>
  <div id="wallLayer" hidden>
@@ -144,11 +145,11 @@
 <dialog id="club" aria-label="校园同学录"></dialog>
 <div id="chat" class="glass" hidden><div aria-live="polite"><b id="chatName"></b><span id="chatWords"></span></div><button id="speak" title="对话  K">回应</button><button id="chatEnd" aria-label="结束对话">×</button></div>
 <dialog id="postOffice" aria-label="校友寄语"></dialog>
-<dialog id="issue" aria-labelledby="idTitle"></dialog>
 <button id="overlayHelp" class="glass" hidden>操作</button>
 <button id="showui" class="glass icon" title="显示界面  H" aria-label="显示界面" hidden><i data-icon="eye"></i></button>
 <dialog id="atlas" aria-label="校园地图">
  <div class="windowTop"><div><div class="kicker" id="mapTitle"></div><h2>校园地图</h2></div>
+ <button class="glass" id="mapMail"><i data-icon="letter"></i>校友寄语</button>
  <button class="icon" id="closeMap" title="关闭地图" aria-label="关闭地图"><i data-icon="close"></i></button></div>
  <div class="split">
   <section id="planArea">

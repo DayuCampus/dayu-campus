@@ -45,7 +45,7 @@ async function check(b,width,height,hash,details=false){
   await loaded()
   await p.evaluate(()=>Promise.all([...document.images].map(im=>im.decode())))
   const count=await p.locator('option').count()
-  assert.equal(count,58)
+  assert.equal(count,64)
   const index=id=>p.evaluate(id=>filmShots.findIndex(s=>s.id===id),id)
   assert((await p.getAttribute('#enter','href')).endsWith(hash))
   await p.screenshot({path:path.join(dest,'watch-'+width+'.png'),fullPage:true})

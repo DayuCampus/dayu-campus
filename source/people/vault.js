@@ -106,8 +106,14 @@ function viaHost(cmd,value){
   parent.postMessage({type:'dy:personal',cmd,value},'*',[pipe.port2])
  })
 }
-export function receivePersonal(event,from){
+export function receivePersonal(event,from,receipt){
  const p=event.ports[0]
  if(!p||!from||event.source!==from||event.data?.type!=='dy:personal')return
- access(event.data.cmd,event.data.value).then(output=>p.postMessage({ok:true,output})).catch(()=>p.postMessage({ok:false})).finally(()=>p.close())
+ access(event.data.cmd,event.data.value).then(async output=>{
+  if(event.data.cmd==='read'&&receipt){
+   const draft=await receipt()
+   if(draft)output={...output,receipt:draft}
+  }
+  p.postMessage({ok:true,output})
+ }).catch(()=>p.postMessage({ok:false})).finally(()=>p.close())
 }
