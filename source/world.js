@@ -113,6 +113,14 @@ export function zone(id,x,z,w,d,h){
 // 楼体范围包含后窗凸出部分。树干位置固定，只修到碰墙的一侧。
 export function envelopes(w){
  const areas=(w.buildings||[]).filter(b=>!b.interior).map(b=>[b.left-.44,b.right+.44,b.N-(b.id==='li'?1.46:.43),b.F+.61,b.H*b.n+1])
+ for(const b of w.buildings||[])if(b.lobby){
+  const p=b.lobby.porch
+  areas.push([b.x-p.half-.32,b.x+p.half+.32,b.F,b.lobby.porch.front+.64,b.y(2)+1.5])
+ }
+ for(const b of w.buildings||[])if(b.terrace){
+  const t=b.terrace
+  areas.push([t.left-.3,t.right+.3,b.F,t.front+.3,b.y(t.last+1)+.1])
+ }
  if(w.data.id==='old')for(const b of Object.values(oldHalls))areas.push([b.x-b.width/2-.44,b.x+b.width/2+.44,b.z-b.depth/2-.6,b.z+b.depth/2+.6,b.H*b.floors+1])
  // 旗杆上方须留出净空。树冠可以遮住花坛，不能穿过旗面和旗绳。
  const flags=w.zones.find(z=>z.id==='flags')

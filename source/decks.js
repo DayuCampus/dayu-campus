@@ -4,7 +4,7 @@ import {homeroom} from './rooms/homerooms.js'
 import {diningPose} from './diningPlan.js'
 import {libraryPose} from './libraryPlan.js'
 import {D} from './data.js'
-import {dimensions,southBlock} from './dimensions.js'
+import {dimensions,southBlock,liPorch,terrace} from './dimensions.js'
 const rows={
  guang:[['X','B','B','B','O'],[70,71,72,73,74],[69,68,67,66,65],[60,61,62,63,64],[59,58,57,56,55]],
  li:[[54,53,'P',52,51],[48,49,'O',50,'O'],[47,46,'O',45,44],[39,40,41,42,43],['-',38,37,36,'-']],
@@ -15,9 +15,10 @@ export const firstRise=(b,s,f)=>s.rear&&f===0?2.39:b.H*.5
 // 丽泽楼穿堂两侧各一副折返梯，在三扇圆窗后共用最后一跑。各段踏步数和尺寸按层高推算。
 // 首层的梯下与穿堂相通。朝北的凸窗和后门在转台之后，二楼从共用梯段直接进入横廊。
 function liEntry(b){
- const {B,H}=b,steps=7,finish=6,unit=H/(steps*2+finish)
- return {start:B+2.58,knee:B+.63,turn:B-.09,back:B-.81,aisle:B+3.335,
-  join:B+3.395,top:B+.92,exit:B+.44,office:B-.92,half:2.96,
+ const {B,H}=b,steps=8,finish=4,unit=H/(steps*2+finish)
+ // 首层转台向南错开，回梯起步处避开二层横廊的板边。
+ return {porch:{...liPorch,front:b.F+liPorch.depth},start:B+2.72,knee:B+.906,turn:B+.186,back:B-.534,aisle:B+3.47,
+  join:B+3.54,top:B+.883,exit:B+.388,office:B-.92,half:2.96,
   steps,finish,rise:steps*unit,merge:2*steps*unit}
 }
 export function corridorZ(b,f,x){
@@ -45,6 +46,7 @@ export function wing(id,name,x,z,width,keys,modern=false){
  const b={id,name,x,z,width,n,d,H,F,N,front,hall,B,T,steps,modules,stairs,slots,modern,left:t,right:t+width,group:['mei','ying'].includes(id)?'east':id}
  b.y=f=>homeY+f*H
  if(id==='li')b.lobby=liEntry(b)
+ if(id==='ying')b.terrace=terrace
  for(let key of keys){
   let wide=key==='r'&&outer&&(slots.length===0||slots.length===roomCount-1)
   let w=wide?outer:key==='r'&&config.centre&&slots.length===2?config.centre:weights[key],o={key,x:t+w/2,w,l:t,r:t+w}
@@ -132,12 +134,22 @@ export const roomByExam=num=>{
 export function deskRows(b,r){
  const n=r.w>11.8?8:r.w>=9.85?7:r.w<8.5?4:6
  const columns=b.front-b.N<8.5?[-3.456,-2.782,-1.406,-.732,.732,1.406,2.782,3.456]:[-3.52,-2.844,-1.488,-.812,.812,1.488,2.844,3.52]
- return {n,columns,first:-r.w/2+2.19,last:r.w/2-2.226}
+ // 行号从黑板向后算，外窗在北侧。桌椅随教室转向时，北侧对应的列也要翻转。
+ const taken=b.id==='guang'&&r.unit==='205'?{row:3,col:r.axis===1?0:columns.length-1}:null
+ return {n,columns,first:-r.w/2+2.19,last:r.w/2-2.226,taken}
 }
+function windowSeat(){
+ const b=oldBlocks.find(b=>b.id==='guang'),r=b.levels[1].rooms.find(r=>r.unit==='205')
+ const {n,columns,first,last,taken}=deskRows(b,r)
+ const x=r.x+r.axis*(first+(last-first)*taken.row/(n-1)),z=r.cz+r.axis*columns[taken.col]
+ return {x,y:b.y(r.f),z,b,r,dir:-r.axis*Math.PI/2}
+}
+export const coralDesk=windowSeat()
 export function seatNear(b,r,x,z){
- const {n,columns,first,last}=deskRows(b,r)
+ const {n,columns,first,last,taken}=deskRows(b,r)
  let best=null,min=Infinity
- for(let i=0;i<n;i++)for(let col of columns){
+ for(let i=0;i<n;i++)for(let [j,col] of columns.entries()){
+  if(i===taken?.row&&j===taken.col)continue
   let u=r.x+r.axis*(first+(last-first)*i/(n-1)+.365),v=r.cz+r.axis*col
   let d=(x-u)**2+(z-v)**2
   if(d<min){best=[u,v];min=d}

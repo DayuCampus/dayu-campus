@@ -1,6 +1,7 @@
 import {W,random as R,choose,loc,pos,at,mark,polyMark,lineMark,block,curb,item,box,ell,cyl,beam,face,sign,seg,strip,arc,rounded,pad,shadow,wall,zone,floorplan,stair} from './world.js'
 import {TAU,PI,D,clamp,mix,rng,inside,ground} from './data.js'
 import {academyFlowers} from './flowerBeds.js'
+import {orangeSpot} from './dimensions.js'
 import {gate,flagIsland} from './newGate.js'
 import {inscription as script} from './art/inscription.js'
 import {officeLetters} from './art/office.js'
@@ -286,6 +287,7 @@ function academy(){
    mark(0,14.7,15,4.8,'#685f56',4)
   },B)
  })
+ block(orangeSpot.x,orangeSpot.z,.602,.615,orangeSpot.y+1.407,orangeSpot.y)
  terrace()
 }
 function quadrangle(){

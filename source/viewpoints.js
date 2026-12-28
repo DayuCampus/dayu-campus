@@ -1,6 +1,7 @@
 // 取景数据。空拍采用拟合的相机位置，行走视点固定在可通行表面。
 // 俯仰和水平角以弧度记录，末项为垂直视场角。取景参考链接只在手动访问时联网。
-import {schoolAxis,diningWestZ} from './dimensions.js'
+import {schoolAxis,diningWestZ,terrace,dimensions} from './dimensions.js'
+import {homeY,oldBlocks} from './decks.js'
 import {flagCourt,flagPoint} from './data.js'
 import {approach} from './community/mailLocations.js'
 function letterView(id,site,gate,desc){
@@ -44,6 +45,7 @@ export const shots=[
  {id:'rear',name:'楼后 · 自行车场',source:'校友回忆',link:'./rooms.html#D',desc:'贴着萤竹楼后墙的小路通往梅国楼，单车沿银灰棚的两侧停放，中间留出推车的过道。',walk:[31,-21.54,1.24,.042,73]},
  {id:'archway',name:'丽泽楼 · 双梯与穿堂',source:'校友现场指认与校庆相册',link:album,desc:'两边从外侧起步，折到内侧，在三扇圆窗后会合，走中间的短梯上二楼。平台尺寸和踏步数为估算。',walk:[schoolAxis,-8.84,0,-.064,70],portrait:[schoolAxis,-5.46,0,-.023,90]},
  {id:'southcourt',name:'图书馆 · 南门方向',source:'校友回忆',link:'./rooms.html#F',desc:'面朝图书馆，左手是水池，右手是小亭。',walk:[schoolAxis,71.26,0,.245,64],portrait:[schoolAxis,79.25,0,.138,74]},
+ {id:'meiplaques',name:'梅国楼 · 三楼的题字',source:'校友实拍',desc:'抬头看三楼的白色栏杆，三块方形字牌顺着外廊排开。',walk:[110.4,1.78,.55,.52,49],portrait:[110.4,1.78,.539,.507,73]},
  {id:'mei',name:'梅国楼 · 白栏外廊',source:'校庆相册 10:53',link:album,desc:'一层的柱列、上层细栏与校庆条幅。',party:true,walk:[80.37,1.564,-1.148,.336,69]},
  {id:'lab',name:'第二实验楼',source:'校庆相册 10:45',link:album,desc:'两座圆窗梯塔与转角窗，底层为内凹入口。',walk:[-111.63,53.9,0,.363,64]},
  {id:'physics',name:'第一实验楼',source:'校园航拍 01′46″',link:campus+106,desc:'从南侧场地看门前的平挑檐、敞开的楼梯和长外廊。',poi:'lab1'},
@@ -115,13 +117,14 @@ export const shots=[
  {id:'bankrelic',name:'东门外 · 古城墙遗段',source:'东门旁老城墙近照',link:'https://www.meipian.cn/5p7dj4z8',desc:'这段旧墙约一米半高，从停车场边沿河延伸到桥头附近。墙线和高度依据校友指认。',walk:[166,-52,-1.603,-.085,59]},
  {id:'mealshade',name:'食堂南门 · 临路大樟',source:'校友实拍与现场指认',desc:'从南门出来右转，雨篷柱前的大樟就在路沿，隔着车道是银灰色单车棚。',walk:[24.75,-55.45,1.27,.131,66]},
  {id:'libraryrocks',name:'图书馆北 · 树下景石',source:'校友指认与校园影集',link:original,desc:'景石在丽泽楼与图书馆之间，分列图书馆北侧通道两旁，间距为估算。',walk:[-41.02,11.56,2.24,.137,64]},
+ {id:'eastguard',name:'东门 · 传达室前',source:'校友实拍 · 城上路',desc:'从黄色网格线走进校门。右手是传达室，走近时黄黑相间的闸杆会抬起来。',walk:[200.7,-6.33,1.445,.081,54],portrait:[201,-8.96,1.38,.082,66]},
  {id:'eastfront',name:'城上路 · 东门全景',source:'老校区影集与校庆相册',link:original,desc:'沿城上路看红砖门塔、校名石墙、花带与门卫室。',walk:[213,-9,1.559,.248,53]},
  {id:'dormgate',name:'宿舍围墙 · 中轴圆拱门',source:'校友指认与卫星影像',desc:'沿南门中轴穿过图书馆和丽泽楼，从实心院墙中间的圆拱门进院。经南排和中排穿堂，可以走到最后一栋宿舍。',walk:[schoolAxis,-51.38,0,.065,66]},
  {id:'bluehouse',name:'宿舍路口 · 蓝顶小屋',source:'校友圈注与卫星影像',desc:'蓝色铁皮顶的小屋临路开着两扇窗。西边是通往宿舍院的路口，东边的院墙斜接食堂西南角。',walk:[-13.25,-50.82,-.355,.065,62]},
  {id:'housedoor',name:'蓝顶小屋 · 门和西窗',source:'校友现场指认',desc:'从路口走向宿舍院，右手就是小屋的侧门。靠近路边是门，再往里是一扇窗。',walk:[-16.68,-61.71,-1.56,.025,60]},
  letterView('southpost','old','south','沿着红柱走近信箱，打开信纸。无论从哪扇校门进来，都能读到同一批寄语。'),
  {id:'axisentry',name:'南大门 · 正望图书馆',source:'校友指认 · HankQuan669 中轴复原',desc:'从南门洞里抬头看，图书馆前左边是水池，右边是小亭。沿树荫一直走，几道拱门正对着。',walk:[schoolAxis,82.2,0,.04,46],portrait:[schoolAxis,82.2,0,.075,67]},
- {id:'liinside',name:'丽泽楼 · 穿堂两侧的楼梯',source:'校友指认 · HankQuan669 补绘',desc:'两边从外侧上楼，折回内侧，在圆窗后会合。沿 B103 穿堂直走，就到了老樟树下。',walk:[schoolAxis,-7.9,0,.074,82],portrait:[schoolAxis,-3.9,0,.09,91]},
+ {id:'liinside',name:'丽泽楼 · 穿堂两侧的楼梯',source:'校友指认 · HankQuan669 补绘',desc:'两边从外侧上楼，折回内侧，在圆窗后会合。沿 B103 穿堂直走，就到了老樟树下。',walk:[schoolAxis,-8.33,0,.039,87],portrait:[schoolAxis,-3.9,0,.09,91]},
  {id:'axisback',name:'宿舍穿堂 · 回望南门',source:'校友指认 · HankQuan669 中轴复原',desc:'从北排宿舍门前往回看，几栋宿舍、丽泽楼和图书馆的门洞串成一线。',walk:[schoolAxis,-101.66,Math.PI,.01,22],portrait:[schoolAxis,-101.66,Math.PI,.01,38]},
  {id:'northmeal',name:'食堂 · 沿售饭窗往东',source:'校友实拍与回忆 · HankQuan669 补绘',desc:'从西门进来，沿北面的售饭窗往东。桌旁是蓝色圆凳，窗前留出了一条排队买饭的过道。',walk:[6,-86.62,-1.405,-.027,60],portrait:[6,-86.62,-1.32,-.045,80]},
  {id:'lunchwish',name:'打饭窗 · 好好吃饭呀',source:'校友回忆 · 当年的饭价与今天的寄语',desc:'面向北侧打饭窗，靠石磨肠粉的右端写着“5元一素 6元一荤一素 7元两荤一素”。下方的红横幅是送给余中人的一句话。',walk:[25.3,-85.76,.153,-.055,91],portrait:[28.625,-83.9,.358,-.052,118]},
@@ -129,12 +132,16 @@ export const shots=[
  {id:'guangwindow',name:'光华楼 · 梯间望球场',source:'校友回忆',desc:'站在东梯的半层平台，隔着窗格看球场。右边那面红旗在场边的台阶上。',walk:[-101.05,-18.98,0,-.029,84],level:2.563},
  {id:'guangwest',name:'光华楼 · 西头的教室',source:'校友回忆',desc:'第一列教室的黑板靠东墙。坐下时，前排课桌和讲台都在东边。',room:['guang',3,1]},
  {id:'guangeast',name:'光华楼 · 东头的教室',source:'校友回忆',desc:'第五列教室也向东看。从后排看讲台，走廊在右手边。',room:['guang',3,5]},
- {id:'lizelow',name:'丽泽楼 · 一层的水泥栏板',source:'校友指认',desc:'从西边沿街望过去，两翼一层的水泥栏板一直连到穿堂外墙。走到两端的拱门或楼中间再进去。',walk:[-71.89,-2.5,-.979,.087,74]},
- {id:'lizejoin',name:'丽泽楼 · 两梯汇合处',source:'校友回忆 · 踏步尺寸推算',desc:'两侧从外边起步，向内折回。到三扇圆窗下便成了一座整台，沿宽梯一起走到二楼。',walk:[-42,-10.89,0,.025,89],level:2.707},
+ {id:'lizelow',name:'丽泽楼 · 西侧的穿堂格窗',source:'校友实拍 · 进深推算',desc:'从西边沿街向东望，灰色水泥栏板接到穿堂侧墙。铁格窗上是一道斜屋面，圆窗那一面更靠近主路。',walk:[-77.75,-4.38,-1.62,.26,50],portrait:[-77.75,-4.38,-1.351,.26,54]},
+ {id:'lizefront',name:'丽泽楼 · 三拱穿堂',source:'校友实拍 · 门洞尺寸推算',desc:'圆窗下是一道宽阔的平口。走近了，能看见往里收的三道拱门，正中的一道通向老樟树。',walk:[schoolAxis,12.75,0,.196,42],portrait:[schoolAxis,14.45,0,.218,51]},
+ {id:'lizeeast',name:'丽泽楼 · 树荫下回望',source:'校友实拍',desc:'站在主路南侧往西看。穿堂东墙的格窗正对萤竹楼，落水管沿着墙角通到地面。',walk:[10,5.02,1.5,.109,38],portrait:[12,5.18,1.31,.116,34]},
+ {id:'westterrace',name:'萤竹楼 · 西端外廊',source:'校友实拍 · 楼层与机位推算',desc:'从三楼外廊向西望，右手是丽泽楼的穿堂，路对面是树荫里的图书馆。',walk:terrace.camera,portrait:terrace.portrait,level:homeY+terrace.viewFloor*dimensions.ying.H},
+ {id:'lizejoin',name:'丽泽楼 · 两梯汇合处',source:'校友回忆 · 踏步尺寸推算',desc:'两侧从外边起步，向内折回。到三扇圆窗下便成了一座整台，沿宽梯一起走到二楼。',walk:[schoolAxis,-10.89,0,.025,89],level:homeY+oldBlocks.find(b=>b.id==='li').lobby.merge},
  {id:'lizeround',name:'丽泽楼 · 从圆窗望向图书馆',source:'校友回忆与实拍',desc:'走上二楼再回头。三扇圆窗正对主干道，沿中间的轴线能看到图书馆。',walk:[-42,-13.86,Math.PI,-.076,90],level:3.793},
  {id:'plane',name:'古樟树旁 · 法国梧桐',source:'校友指认',desc:'长椅前的小树上挂着一块白底黑字的树牌，上面写着“法国梧桐”。',walk:[-49.8,-39.2,-2.94,-.022,56]},
  {id:'courtflag',name:'篮球场 · 方形升旗台',source:'校友指认 · 尺寸推算',desc:'沿球场东侧的台阶往上，是铺着大块棕色瓷砖的方形旗台。这里升一面国旗。',walk:[-99,-70.3,-1.57,.367,72],portrait:[-101,-70.3,-1.57,.342,73]},
  {id:'brush',name:'图书馆西墙 · 练字台',source:'校友指认 · 台面尺度估算',desc:'从光华楼这头走到图书馆西墙，字板下有一条写毛笔字的长台。板上是“博学、审问、慎思、明辨、笃行”。',walk:[-72.69,34.58,-1.265,-.01,61],portrait:[-76.184,35.91,-1.258,-.008,89]},
+ {id:'shouzheng',name:'守正大道 · 树下的路牌',source:'校友实拍 · 位置推算',desc:'路牌后面是景石和蓝色池沿。顺着树荫往前走，就到了图书馆。',walk:[-45.35,51.03,1.294,.07,55],portrait:[-45.35,51.03,1.065,.04,67]},
  {id:'librarywest',name:'图书馆 · 打印室与课本库房',source:'2019 级校友回忆',desc:'从南门方向进入穿堂后左转，沿内廊可以走到 F104 打印室和 F105 档案室、仓库。当年在这里领教科书。',walk:[-54,29.959,Math.PI,.116,94],portrait:[-51,30.22,Math.PI,.18,89]},
  {id:'libraryoffice',name:'图书馆 · 二楼团委',source:'2019 级校友回忆',desc:'打印室和库房上面是 F204 团委学生会和 F205 团委办公室，门都开向内廊。',walk:[-54,29.898,Math.PI,.14,92],portrait:[-51,30.22,Math.PI,.184,89],level:4.003},
  {id:'libraryturn',name:'图书馆 · 西侧内梯',source:'校友回忆 · 平面推算',desc:'面向丽泽楼，穿堂左侧的楼梯在馆内。向东穿过三跨，还能走到另一侧内梯。',walk:[-47.08,31.76,.76,.176,80]},
@@ -152,8 +159,9 @@ export const shots=[
  {id:'examdesk',site:'new',name:'考前 · 讲台边',source:'校友实拍 · 教室',desc:'桌面已经收空。电子屏右侧写着考场提示，柜机靠在门边，讲台前露出一排蓝边桌椅。',walk:[-81.74,-77.314,1.197,-.101,63],portrait:[-80.125,-79.505,1.57,-.044,81],level:8.213},
  {id:'newlesson',site:'new',name:'萤竹楼 · 教室',source:'校友实拍 · 课堂',desc:'从课桌间看讲台。电子屏上是数学例题，左右留出两块书写板。',poi:'room'},
  {id:'foodhall',site:'new',name:'学生食堂',source:'校园图集',link:newAlbum,desc:'沿坡向北走，食堂入口朝向教学区，外墙在这里转成圆弧。',poi:'food'},
- {id:'comingofage',site:'new',name:'十八而志 · 高三成人礼',source:'校友实拍 · 2026 届',desc:'从队列后方遥看主席台。红旗、讲台和蓝边座椅照照片布置，排数为推演。按 C 可收起会场。',walk:[-169.36,-55.264,1.479,.06,24],portrait:[-170,-62,1.571,.059,57],ceremony:true},
- {id:'dragon',site:'new',name:'成人礼 · 双龙拱门',source:'校友实拍 · 2026 届',desc:'在舞台前沿球场中线回望，双龙拱门后是教学区与连廊。',walk:[-236.79,-62,-1.515,.125,32],portrait:[-231.85,-62,-1.57,.087,60],ceremony:true},
+ {id:'stoneflag',site:'new',name:'田径场 · 夜色里的旗台',source:'校友实拍 · 田径场',desc:'沿路望向三根旗杆。石栏背后是跑道，再远处是山脚下的主席台。',walk:[-134.54,-60.21,1.687,.094,52],portrait:[-134.54,-60.21,1.69,.192,76],night:true},
+ {id:'comingofage',site:'new',name:'十八而志 · 高三成人礼',source:'校友实拍 · 成人礼',desc:'主席台上写着校牌入学三年后的届别。红旗和蓝边座椅参照 2026 届实拍，排数为推演。按 C 可收起会场。',walk:[-169.36,-55.264,1.479,.06,24],portrait:[-170,-62,1.571,.059,57],ceremony:true},
+ {id:'dragon',site:'new',name:'成人礼 · 双龙拱门',source:'校友实拍 · 成人礼',desc:'在舞台前沿球场中线回望，双龙拱门后是教学区与连廊。',walk:[-236.79,-62,-1.515,.125,32],portrait:[-231.85,-62,-1.57,.087,60],ceremony:true},
  {id:'sportsday',site:'new',name:'第六十二届田径运动会',source:'校友实拍 · 运动会',desc:'走到主席台正前面，横幅上方是学校的圆形校徽。',walk:[-224.12,-62,1.570796,.142,33],portrait:[-192,-62,1.570796,.065,57]},
  {id:'eastlane',site:'new',name:'教学区东侧 · 彩色花箱',source:'校友实拍 · 校道',desc:'顺着教学楼往北走。彩色长花箱沿路边排开，地面有双向箭头和黄色消防通道标记。',walk:[137.25,-33.84,.12,-.133,59]},
  {id:'courtline',site:'new',name:'山脚下的篮球场',source:'校友实拍 · 球场',desc:'蓝色球架、透明篮板和红绿相间的球场。',walk:[-160.62,-181.62,.606,.024,55]},

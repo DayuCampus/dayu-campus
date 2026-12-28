@@ -19,18 +19,23 @@ function upperWindow(x,y,z,w,H){
   for(let k of [-1,1])box(k*(1.687+r)/2,y+H/2,0,1.687-r,H,.324,white,'cream')
   box(0,y+.533,0,w,1.066,.324,white,'cream')
   arch(0,0,r,h,y+H,.324,white,'cream',.046)
-  face([[-r,t,.097],[-r,h,.097],[r,h,.097],[r,t,.097]],'#7a9da6','clearPane')
+  face([[-r,t,.097],[-r,h,.097],[r,h,.097],[r,t,.097]],'#4e8db0','clearPane')
   for(let i=0;i<20;i++){
    const pt=a=>[Math.cos(a)*r,h+Math.sin(a)*r,.097]
    const a=pt(i*PI/20),b=pt((i+1)*PI/20)
-   face([[0,h,.097],a,b],'#7a9da6','clearPane')
+   face([[0,h,.097],a,b],'#4e8db0','clearPane')
    beam(a,b,.04,mid,'metal',6)
   }
-  for(let j=-2;j<=2;j++){
-   const v=j*r/2,top=h+Math.sqrt(r*r-v*v)
-   box(v,(t+top)/2,.112,.058,top-t,.072,iron)
+  for(let j=-2;j<=2;j++)box(j*r/2,(t+h)/2,.112,.046,h-t,.065,iron)
+  for(const v of [t,t+.357,t+.716,h])box(0,v,.113,w,.045,.071,iron)
+  for(let j=1;j<8;j++){
+   const a=PI*j/8
+   beam([0,h,.13],[Math.cos(a)*r,h+Math.sin(a)*r,.13],.015,'#a7afae','metal',6)
   }
-  for(const v of [t,t+.657,h])box(0,v,.113,w,.056,.071,iron)
+  for(let j=0;j<12;j++){
+   const pt=a=>[Math.cos(a)*r*.57,h+Math.sin(a)*r*.57,.133]
+   beam(pt(PI*j/12),pt(PI*(j+1)/12),.018,'#a7afae','metal',6)
+  }
  })
 }
 export function guangRear(b){
@@ -102,21 +107,26 @@ export function liDetails(b){
   for(let j=0;j<4;j++)box(x+s*1.683,2.058-j*.127,b.front+.637,.289,.017,.013,'#d9d9c8')
  }
  cooling(x+2.396,4.722,b.N-.394,PI)
- cooling(x+4.994,4.359,z+.811)
- beam([x+5.634,4.368,z+.897],[x+5.634,.198,z+.897],.058,edge)
+ z=b.lobby.porch.front-.494
+ cooling(x+5.994,4.359,z+.811)
+ beam([x+6.634,4.368,z+.897],[x+6.634,.198,z+.897],.058,edge)
  // 3410 中东墙的配电箱和遮雨板紧靠落水管，入口中间保持净空。
- box(x+5.057,3.757,z+.688,1.612,.125,.934,mid,'metal')
+ box(x+6.057,3.757,z+.688,1.612,.125,.934,mid,'metal')
  for(const offset of [-.31,.31]){
-  const u=x+5.05+offset
+  const u=x+6.05+offset
   box(u,2.56,z+.632,.587,1.063,.322,'#b5bcbb','metal')
   box(u,2.54,z+.8,.539,.949,.035,'#e6e6dc','metal')
   box(u+.163,2.54,z+.833,.047,.133,.041,iron,'metal')
+  const hazard=(r,depth,c)=>face([[u,2.689+r,z+depth],[u-r,2.689-r*.74,z+depth],[u+r,2.689-r*.74,z+depth]],c)
+  hazard(.192,.823,'#1a2a31');hazard(.142,.827,'#f4cf48')
+  box(u,2.714,z+.83,.033,.107,.013,'#192432')
+  box(u,2.624,z+.83,.033,.027,.013,'#192432')
   for(let i=0;i<3;i++)box(u,2.171+i*.055,z+.827,.302,.014,.015,mid)
   beam([u,2.04,z+.559],[u,.167,z+.559],.039,iron,'metal')
  }
- box(x+5.046,3.165,z+.762,1.412,.098,.698,'#608c88','metal')
- beam([x+4.673,4.32,z+.86],[x+3.32,4.32,z+.553],.03,iron,'metal')
- beam([x+3.32,4.32,z+.553],[x+4.112,3.69,z+.551],.032,iron,'metal')
+ box(x+6.046,3.165,z+.762,1.412,.098,.698,'#608c88','metal')
+ beam([x+5.673,4.32,z+.86],[x+4.32,4.32,z+.553],.03,iron,'metal')
+ beam([x+4.32,4.32,z+.553],[x+5.112,3.69,z+.551],.032,iron,'metal')
  box(x,3.581,b.N-.183,.182,.144,.317,white)
  box(x,3.579,b.N-.349,.137,.085,.029,iron)
 }

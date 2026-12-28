@@ -92,7 +92,7 @@ async function check(){
   assert(!await page.locator('#bar').isVisible())
   await choice.tap()
   await page.locator('#bar').waitFor()
-  assert(await frame.evaluate(()=>document.querySelector('#campus-pictures')&&Object.keys(JSON.parse(document.querySelector('#campus-pictures').textContent)).length===143))
+  assert(await frame.evaluate(()=>document.querySelector('#campus-pictures')&&Object.keys(JSON.parse(document.querySelector('#campus-pictures').textContent)).length===150))
   assert(await $('#jumpBtn').isVisible())
   await shot('upgrade')
   await page.locator('[data-page=role]').tap()

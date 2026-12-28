@@ -2,7 +2,7 @@ import * as T from 'three'
 const pi=Math.PI,TAU=pi*2,V=T.Vector3
 import {appearance} from './profile.js'
 export {choices,appearance} from './profile.js'
-function loft(profile,num=28){
+export function loft(profile,num=28){
  const p=[],i=[]
  for(let [y,w,d,z=0,x=0]of profile){
   for(let a=0;a<num;a++)p.push(x+w*Math.sin(TAU*a/num),y,z+d*Math.cos(TAU*a/num))
@@ -16,7 +16,7 @@ function loft(profile,num=28){
  return g
 }
 // 把随同一关节移动的实色小部件合并。眼睛、头、手臂和道具仍可单独活动。
-function consolidate(pivot,mat){
+export function consolidate(pivot,mat){
  let data=[],norm=[],rgb=[],index=[],parts=pivot.children.filter(o=>o.isMesh)
  if(parts.length<2)return
  for(let part of parts){

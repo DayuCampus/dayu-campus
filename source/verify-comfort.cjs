@@ -29,6 +29,12 @@ run(async({page,call,wait})=>{
   }
  })
  console.log('PASS both first-floor corridor stairs in both directions')
+ const boom=await page.evaluate(()=>[204,198,193.55,183,193.55,204].map(x=>{
+  art.view(x,-8.95,Math.PI/2)
+  art.still()
+  return art.session().viewer.model.getObjectByName('东门 · 黄黑道闸').rotation.x
+ }))
+ assert(boom[0]===0&&boom[1]>0&&boom[1]<1.5&&boom[2]>1.5&&boom[3]===0&&boom[4]>1.5&&boom[5]===0,'东门双向抬杆 '+boom)
  // 用相同的模拟时长比较手动移动量，避免把不同设备的帧率当成速度差。
  const samples=await page.evaluate(()=>[1,.5,1.3,2,2.5].map(rate=>{
   art.view(205,-9,Math.PI/2)
@@ -36,7 +42,7 @@ run(async({page,call,wait})=>{
   slider.value=rate;slider.dispatchEvent(new Event('input'))
   const key=(type,code)=>document.getElementById('view').dispatchEvent(new KeyboardEvent(type,{code,bubbles:true}))
   const x=foot.x,yaw=foot.yaw
-  for(const code of ['KeyW','ArrowLeft']){
+  for(const code of ['ArrowUp','KeyZ']){
    key('keydown',code)
    for(let i=0;i<10;i++)tickManual(.025,performance.now())
    key('keyup',code)
@@ -49,6 +55,33 @@ run(async({page,call,wait})=>{
  }
  assert(Math.abs(samples[0][0]-.25*3.85)<.025,'default outdoor pace')
  await page.evaluate(()=>document.getElementById('resetLook').click())
+ // 方向键与 WASD 同速。斜向归一化，同向不叠加，释放时按物理键区分。
+ const dirs=await page.evaluate(()=>{
+  const key=(type,code,target=document.getElementById('view'))=>target.dispatchEvent(new KeyboardEvent(type,{code,bubbles:true,cancelable:true}))
+  function trial(codes,release,target){
+   art.view(205,-9,0)
+   const {foot,tickManual}=art.session()
+   for(const code of codes)key('keydown',code,target)
+   if(release)key('keyup',release)
+   for(let i=0;i<10;i++)tickManual(.025,performance.now())
+   for(const code of codes)key('keyup',code)
+   return [foot.x-205,foot.z+9,foot.yaw]
+  }
+  const list=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyS','KeyA','KeyD'].map(k=>trial([k]))
+  list.push(trial(['ArrowUp','ArrowRight']),trial(['ArrowUp','KeyW','KeyD']),trial(['ArrowLeft','KeyA'],'KeyA'),
+   trial(['ArrowLeft','KeyD']),trial(['ArrowUp','ShiftLeft']),trial(['ArrowLeft'],null,document.getElementById('roomCode')))
+  return list
+ })
+ const delta=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i]))
+ const stride=3.85*.25
+ for(const [i,d] of [[0,-stride,0],[0,stride,0],[-stride,0,0],[stride,0,0]].entries()){
+  assert(delta(dirs[i],d)<1e-6&&delta(dirs[i+4],d)<1e-6)
+ }
+ assert(delta(dirs[8],[stride/Math.SQRT2,-stride/Math.SQRT2,0])<1e-6)
+ assert.deepEqual(dirs[8],dirs[9]);assert.deepEqual(dirs[10],dirs[2])
+ for(const i of [11,13])assert.equal(Math.hypot(...dirs[i]),0)
+ assert(delta(dirs[12],[0,-.25*7.6,0])<1e-6)
+ console.log('PASS 箭头平移、WASD 混用、斜走、Shift、文本框')
  await call('view',205,-9,Math.PI/2,0)
  await page.focus('#view')
  const start=await look()
@@ -64,6 +97,11 @@ run(async({page,call,wait})=>{
  assert(Math.abs(dist(a,stop)-.96)<.001)
  assert.deepEqual(await look(),a)
  await key('ArrowRight')
+ const right=await look()
+ assert(Math.abs(a.yaw-right.yaw)<.0001&&Math.abs(dist(a,right)-.96)<.001)
+ await key('ArrowLeft')
+ assert(dist(a,await look())<.0001)
+ await key('x')
  assert(Math.abs(a.yaw-(await look()).yaw-Math.PI/6)<.0001)
  await page.mouse.move(496,314)
  await page.mouse.click(496,314)
@@ -88,6 +126,9 @@ run(async({page,call,wait})=>{
  assert.deepEqual(await look(),t)
  await key('Escape');await key('m')
  assert(await page.evaluate(()=>document.querySelector('#atlas').open))
+ const inMap=await look()
+ await key('ArrowDown')
+ assert.deepEqual(await look(),inMap)
  await key('Escape')
  await wait(320)
  await viewMode('classic')

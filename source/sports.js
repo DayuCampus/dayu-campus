@@ -168,6 +168,33 @@ function goals(w,d){
   box(0,h+.15,z,gw,.127,.135,white);block(0,z+1.7,gw,.11,1.1)
  })
 }
+// 田径场东侧旗台。沿车道的一面有五扇石栏板，跑道一面留出入口。
+function flagRailing(){
+ const stone='#ddd7c6',shade='#b3aa9b',width=7.36,z=-.794
+ function post(x,z){
+  box(x,.848,z,.197,1.318,.201,stone,'stone')
+  for(const y of [.269,1.365])box(x,y,z,.242,.107,.242,'#cec7b7','stone')
+  cyl(x,1.539,z,.123,.107,stone,'stone',.097,8)
+ }
+ const step=width/5
+ for(let j=0;j<=5;j++)post(step*(j-2.5),z)
+ function panel(w){
+  box(0,.683,0,w,.826,.118,stone,'stone')
+  for(const h of [.304,.99,1.14])box(0,h,0,w,.078,.166,'#eee7d5','stone')
+  box(0,.646,-.064,w-.36,.485,.026,shade,'stone')
+  for(let i=-2;i<=2;i++){
+   const dx=i*.16
+   ell(dx,.645+.084*Math.cos(2.47*i),-.082,.153,.086,.033,stone,'stone','tiny')
+  }
+  block(0,0,w+.151,.219,1.46)
+ }
+ for(let j=-2;j<=2;j++)at(j*step,z,0,()=>panel(step))
+ for(const k of [-1,1]){
+  post(k*width/2,-z)
+  at(k*width/2,0,k*PI/2,()=>panel(-2*z))
+ }
+}
+
 export function stadium(x,z,angle,modern){
  at(x,z,angle,()=>{
   W.part='田径场与看台'
@@ -255,6 +282,7 @@ export function stadium(x,z,angle,modern){
    at(51.72,0,-PI/2,()=>{
     pad(0,0,7.638,1.89,.193,'#b2afab','stone',.139)
     for(const j of [-1,0,1])flag(j*2.32,0,j?12.89:13.86,!j&&'national',.167,2.72)
+    flagRailing()
     zone('fieldstaff',0,0,7.638,1.89,13.86)
    })
   }

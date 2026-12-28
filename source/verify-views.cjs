@@ -29,10 +29,23 @@ async function check(){
  await key('j');await shot('gallery')
  let count=0
  for(let site of ['old','new']){
-  let expected=site==='old'?119:24
+  let expected=site==='old'?125:25
   if(site==='new') await c('viewNew')
   let ids=await p.locator('[data-view]').evaluateAll(bs=>bs.map(b=>b.dataset.view))
   assert.equal(ids.length,expected)
+  assert(!ids.some(id=>id==='coral'||id==='orange'),'彩蛋不应出现在影像视点')
+  // 沿相册逐屏滑过，确保启用懒加载的缩略图实际进入可见区域后再检查解码。
+  await p.locator('#thumbnails img').evaluateAll(async imgs=>{
+   let bottom=-Infinity
+   for(const img of imgs){
+    const y=img.getBoundingClientRect().top
+    if(y<=bottom)continue
+    img.scrollIntoView({block:'center',behavior:'instant'})
+    bottom=img.getBoundingClientRect().top+Math.max(1,img.height*.5)
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+   }
+   imgs[0]?.scrollIntoView({block:'center',behavior:'instant'})
+  })
   await p.waitForFunction(()=>Array.from(document.querySelectorAll('#thumbnails img')).every(i=>i.naturalWidth>=250))
   assert.equal(await p.locator('#thumbnails img').count(),expected)
   assert.equal(await p.locator('#thumbnails a[href],#thumbnails .photoCredit:not([href])').count(),expected)

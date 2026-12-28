@@ -4,6 +4,7 @@ import {groundBase} from './landscape.js'
 import {oldSite} from './old.js'
 import {placementNote} from './rooms/homerooms.js'
 import {newSite} from './new.js'
+import {ceremonyTitle} from './ceremonyPlan.js'
 import {beginTextures} from './materials.js'
 import {Viewer, times} from './render.js'
 import {campusWalks,trailPath} from './walks.js'
@@ -22,10 +23,11 @@ import {club} from './people/club.js'
 import {codeOf,arrive,cellInfo} from './rooms/doors.js'
 import {byCode} from './rooms/catalog.js'
 import {landing,newYear} from './newYear.js'
-import {fortSurface,atSummit,atStairFoot,summit} from './fortPlan.js'
+import {fortSurface,atSummit,atStairFoot,summit,stairBase,FortVisit} from './fortPlan.js'
 import {fortEncounter} from './fortEncounter.js'
 import {wallCamera,setupRamparts} from './rampartGuide.js'
 let activeStory=null
+const fortVisit=new FortVisit()
 import {letterDesk} from './community/desk.js'
 import {mailboxes,approach as mailboxPose} from './community/letterboxes.js'
 let correspondence
@@ -50,6 +52,11 @@ let viewer=null,w,c,plan,points,loaded=false,busy=false,
  speed=1,air,foot,view,focusMotion,dirty=true,repaintMap=true,pinData=[],lastRotate=0,lastRender=0,lastUI=0,
  lastTick=0,toastTimer=0,phase=0,autoClosing=false,holdMap=false
 let pointers=new Map(),keys=new Set(),joy={x:0,z:0},stickId=null,jumpId=null,gesture=null
+const keySteps={
+ KeyW:[0,-1],KeyS:[0,1],KeyA:[-1,0],KeyD:[1,0],
+ KeyZ:[0,0,1],KeyX:[0,0,-1]
+}
+const arrows={ArrowUp:'KeyW',ArrowDown:'KeyS',ArrowLeft:'KeyA',ArrowRight:'KeyD'}
 const walk=()=>mode==='walk'
 const ramparts=setupRamparts(id=>positionShot(id))
 function wallOverview(){
@@ -159,6 +166,7 @@ async function identity(opening,admission){
    if(a?.r?.kind==='W')jump(washApproach(w,a.b,a.f,a.r),false)
   }
   viewer.pass=makeHolder(student,entry.paper)
+  if(c.id==='new')syncFestival()
   companions.setup(userState)
   companions.world(w,viewer)
   el('friendsBtn').hidden=el('memoButton').hidden=false
@@ -187,6 +195,7 @@ async function editProfile(replay=false){
   viewer.pass=holder;old?.dispose()
   userState.student=student=entry.person
   roleAccess(w,student.look)
+  if(c.id==='new')syncFestival()
   el('about').close()
   // 若换了角色，原来所在的卫生间或导航终点可能已不适合进入。
   let msg=userState.mode==='memory'?'已更新，本次打开有效':'个人信息已保存'
@@ -357,15 +366,17 @@ function render2d(){
  }
  plan.draw(flat,mapState(),true)
 }
+const classTitle=()=>ceremonyTitle((student||userState?.student)?.year)
 function syncFestival(){
  const available=!!viewer,modern=c.id==='new',label=modern?'成人礼':'百年校庆'
  const btn=el('festival')
  btn.querySelector('span').textContent=label
- btn.title='切换 '+(modern?'2026 届高三成人礼':'2023 年百年校庆')+'布置  C'
+ const title=modern?classTitle():'2023 年百年校庆'
+ btn.title='切换 '+title+'布置  C'
  btn.setAttribute('aria-label',label)
  el('festival').hidden=!available
  el('openViews').hidden=!viewer;el('viewsTab').hidden=!viewer
- if(available)viewer.celebrate(celebration)
+ if(available)viewer.celebrate(celebration,title)
  pressed('festival',available&&celebration)
  set('subtitle',c.short+' · '+(available&&celebration?(modern?'高三成人礼':label):c.stamp))
  markDirty()
@@ -379,7 +390,7 @@ function toggleFestival(){
  if(!viewer||busy)return
  if(c.id==='new'&&!celebration){
   positionShot('comingofage')
-  toast('2026 届高三成人礼　·　沿中线回望双龙拱门',2350)
+  toast(classTitle()+'　·　沿中线回望双龙拱门',2350)
   return
  }
  celebration=!celebration
@@ -410,9 +421,9 @@ function refresh(){
  el('time').setAttribute('aria-label','当前'+times[time].name+'，切换时段')
  el('tour').querySelector('span').textContent=still()?'逐站看景':'自动导览'
  el('tour').title=still()?'用上一站和下一站切换地点  G':'从校门出发，按路线自动步行  G'
- if(still()&&viewer)set('hint',isTouch()?'点地点直接到达　·　滑动松手换方向':'定点看景　·　方向键转身　·　M 看地图')
+ if(still()&&viewer)set('hint',isTouch()?'点地点直接到达　·　滑动松手换方向':'方向键走一步　·　Z / X 转身　·　M 看地图')
  else set('hint',!viewer?'三维漫游需要支持 WebGL 2 的浏览器，当前为平面地图':walking?
-   (isTouch()?'左手摇杆移动　·　右手滑动转向　·　长按跳跃连跳':locked()?'WASD 移动　·　Esc 放开鼠标　·　空格跳跃　·　M 地图':mouseFollows()?'WASD 移动　·　点击画面跟随鼠标　·　空格跳跃　·　M 地图':'WASD 移动　·　按住拖动转向　·　空格跳跃　·　M 地图'):
+   (isTouch()?'左手摇杆移动　·　右手滑动转向　·　长按跳跃连跳':'WASD 或 ↑↓←→ 移动　·　'+(locked()?'Esc 放开鼠标':mouseFollows()?'点击画面跟随鼠标':'按住拖动转向')+'　·　空格跳跃　·　M 地图'):
    (isTouch()?'拖动旋转　·　双指缩放　·　点地标查看':'拖动旋转　·　滚轮缩放　·　双击地面步行'))
  inputUI?.walkButton()
  if(touring)transport()
@@ -522,10 +533,10 @@ function climbAvailable(){
 function climb(){
  if(!climbAvailable())return
  resetInput();releaseMouse()
- routeTo(summit)
+ routeTo(atSummit(w,foot)?stairBase:summit)
 }
 function onSummit(){
- if(!walk()||!atSummit(w,foot))return false
+ if(!walk()||!fortVisit.arrive(w,foot))return false
  if(viewer.pass?.visible)liftCard()
  resetInput();releaseMouse()
  guide=null;info=null;focusMotion=null;current=null
@@ -953,10 +964,11 @@ function takeStep(x,z,turn=0){
 }
 function tickManual(dt,now){
  if(still()){if(walk())tickJump(dt);return}
- const has=code=>keys.has(code)?1:0
- let x=has('KeyD')-has('KeyA')+joy.x
- let z=has('KeyS')+has('ArrowDown')-has('KeyW')-has('ArrowUp')+joy.z
- let rotate=has('ArrowLeft')-has('ArrowRight')
+ // 分别记录物理键。同向只计一次，松开其中一键时另一键仍然有效。
+ const has=code=>keys.has(code)||keys.has(arrows[code])?1:0
+ let x=has('ArrowRight')-has('ArrowLeft')+joy.x
+ let z=has('ArrowDown')-has('ArrowUp')+joy.z
+ let rotate=has('KeyZ')-has('KeyX')
  let moving=Math.hypot(x,z)
  let fast=has('ShiftLeft')||has('ShiftRight')
  if(walk()){
@@ -1016,7 +1028,7 @@ function step(now){
  }
  if(dirty&&now-lastRender<13.8)return
  const inRoom=walk()&&wingAt(w,foot.x,foot.z)&&!viewer.software
- const renderCard=viewer.pass?.animate(now/1000)||(!lowMotion&&viewer.friends?.active(view))
+ const renderCard=viewer.pass?.animate(now/1000)||(!lowMotion&&(viewer.friends?.active(view)||viewer.neighbors?.active(view)))
  if(!dirty&&renderCard&&now-lastRender<(viewer.pass?.fast(now/1000)?16:viewer.software?250:47))return
  if(!dirty&&!renderCard&&now-lastRender<(lowMotion?8000:viewer.software?2500:inRoom?41:walk()?116:335))return
  if(!dirty&&!renderCard&&(!walk()||Math.abs(foot.x)>155))return
@@ -1119,6 +1131,13 @@ function syncLevel(){
  const bench=!a&&!link&&!!benchSeat()
  const ascent=!!climbAvailable()
  el('climb').hidden=!ascent
+ if(ascent){
+  const down=atSummit(w,foot),text=down?'沿阶下行':'沿阶上行'
+  if(el('climb').textContent!==text){
+   set('climb',text)
+   el('climb').title=down?'点击或按 E 沿砖阶回到台下':'点击或按 E 沿砖阶走到台顶'
+  }
+ }
  el('localFloor').classList.toggle('ascent',ascent)
  el('localFloor').hidden=(!a&&!link&&!bench&&!ascent)||!!info
  el('localFloor').classList.toggle('bench',bench)
@@ -1350,7 +1369,7 @@ function positionShot(key,flash=true){
   syncFestival()
  }else{
   celebration=!!q.ceremony
-  celebrationTime(celebration,1)
+  celebrationTime(celebration||!!(q.night||q.dusk),q.night?2:1)
   syncFestival()
  }
  if(q.wall){
@@ -1549,12 +1568,11 @@ function keydown(e){
   return
  }
  if(!viewer&&!['Digit1','Digit2','KeyM','Slash'].includes(code))return
- if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyA','KeyW','KeyS','KeyD','ShiftLeft','ShiftRight'].includes(code)){
+ if(e.isComposing||e.target.isContentEditable||e.target.matches?.('input,textarea,select'))return
+ const step=keySteps[arrows[code]||code]
+ if(step||code==='ShiftLeft'||code==='ShiftRight'){
   if(still()){
-   if(!e.repeat){
-    const step={KeyA:[-1,0],KeyD:[1,0],KeyW:[0,-1],KeyS:[0,1],ArrowLeft:[0,0,1],ArrowRight:[0,0,-1],ArrowUp:[0,-1],ArrowDown:[0,1]}[code]
-    if(step)takeStep(...step)
-   }
+   if(!e.repeat&&step)takeStep(...step)
    e.preventDefault();return
   }
   keys.add(code);e.preventDefault();return

@@ -47,7 +47,7 @@ export function birthday(){
  for(let i=0;i<26;i++)ribbon(guang.left+1.49+i*1.672,guang.y(3)+1.04,4.613,guang.F+.371,1.078,.216)
  for(let i=0;i<6;i++)ribbon(guang.stairs[1].x+2.863+1.748*i,guang.y(3)+1.04,4.613,guang.F+.371,1.087,.213)
  for(let s of [-1,1]){
-  for(let i=0;i<6;i++)ribbon(li.x+s*(11.158+i*2.638),li.y(3),3.759,li.F+.268,1.283)
+  for(let i=0;i<6;i++)ribbon(li.x+s*(12.45+i*2.58),li.y(3),3.759,li.F+.268,1.283)
   for(let i=0;i<7;i++)ribbon(ying.x+s*(8.442+i*3.917),ying.y(4)+.57,4.283,ying.F+.923,1.29,.619)
  }
  for(let i=0;i<18;i++)ribbon(mei.left+2.28+i*2.52,mei.y(4)+.21,4.205,mei.F+.285,1.348,1.223)
@@ -75,7 +75,7 @@ export function birthday(){
  }
  for(let j=1;j<points.length;j++)line(points[j-1],points[j])
  for(let p of [points[0],points.at(-1)])line(p,[p[0],8.98,10])
- for(let x of [li.x-2.733,li.x+2.733])lantern(x,2.957,li.F+.301,.832,.216)
+ for(let x of [li.x-2.733,li.x+2.733])lantern(x,3.062,li.lobby.porch.front+.288,.832,.216)
  for(let s of [-1,1]){
   for(let i=0;i<5;i++)lantern(-42+s*6.374,4.487,41.726+i*8.742,1.415,.426)
   line([-42+s*6.374,5.899,40.24],[-42+s*6.374,5.899,79.09])

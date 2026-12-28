@@ -2,6 +2,7 @@ const fs=require('node:fs'),esp=require('esbuild'),path=require('node:path'),{pa
 const mock=fs.readFileSync('app.js','utf8')+`
 window.art={
  viewset:()=>shots, position:k=>positionShot(k,false),
+ fortVisit:()=>fortVisit,
  jump:(id,f,unit,pitch=null)=>{let b=w.buildings.find(q=>q.id===id);if(b&&f){let r=b.levels[f-1].rooms.find(o=>o.index+1===unit);jump(r?roomPose(b,f-1,r):hallPose(b,f-1),false)}else jump(points.get(id),false);if(pitch!==null)foot.pitch=pitch;markDirty()},
  view:(x,z,yaw,pitch=0,y=null,fov=68)=>{if(!walk())jump(c.points[0],false);let h=y??floorY(w,x,z);Object.assign(foot,{x,z,level:h,y:h+eye,yaw,pitch,fov});current=null;guide=null;refresh()},
  look:(yaw,pitch=0,fov=68)=>{Object.assign(foot,{yaw,pitch,fov});markDirty()},

@@ -60,7 +60,7 @@ export function controls({refresh,walking,beginWalk,canLock,rotate,reset,toast,h
   $('motion').value=viewMode
   body.classList.toggle('steady',steady())
   body.classList.toggle('still',still())
-  $('motionNote').textContent=still()?'点地点直接到达。拖动松手换方向，方向键每按一次转 30°。按移动键或推一次摇杆只走一步。':steady()?'镜头不随脚步起伏。步速和转向可分开调节。':'保留脚步起伏。步速和转向可分开调节。'
+  $('motionNote').textContent=still()?'点地点直接到达。按方向键、WASD 或推一次摇杆走一步。拖动松手换方向，按 Z 或 X 转 30°。':steady()?'镜头不随脚步起伏。步速和转向可分开调节。':'保留脚步起伏。步速和转向可分开调节。'
   $('inputName').textContent=(scheme==='auto'?'自动识别 · ':'当前 · ')+(touch?'触屏':'键盘和鼠标')
   $('inputScheme').value=scheme;$('speedLook').value=sensitivity
   $('speedMove').value=moveSpeed
@@ -103,7 +103,7 @@ export function controls({refresh,walking,beginWalk,canLock,rotate,reset,toast,h
   else if(e.pointerType==='mouse'&&!e.sourceCapabilities?.firesTouchEvents)mode(false)
  },true)
  window.addEventListener('keydown',e=>{
-  if(/^(Key[AWDS]|Arrow)/.test(e.code)&&!e.target.matches('input,textarea,select'))mode(false)
+  if(/^(Key[AWDSZX]|Arrow)/.test(e.code)&&!e.isComposing&&!e.target.isContentEditable&&!e.target.matches('input,textarea,select'))mode(false)
  },true)
  document.addEventListener('pointerlockchange',()=>{
   if(locked())failed=false

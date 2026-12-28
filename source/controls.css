@@ -209,3 +209,26 @@ body.holding #wallLayer,body.photoOnly #wallLayer{display:none}
 #nightScreen.atFort{background:none}
 #nightScreen.atFort:after{background:#000}
 #nightScreen.atFort #nightLine{display:none}
+#fortWarning{display:none}
+#nightScreen.atFort #fortWarning:not([hidden]){position:absolute;z-index:1;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.42em;padding:0 4vw;color:#f7f5ee;font:600 clamp(16px,min(6.12vw,7.5vh),42px)/1.55 "Microsoft YaHei","PingFang SC",sans-serif;letter-spacing:.065em;text-align:center;pointer-events:none}
+#fortWarning strong{font:inherit}
+#fortWarning small{font-size:max(12px,.57em);font-weight:400;letter-spacing:.04em;color:#c3c2c0}
+#ui #npcLine{left:50%;transform:translateX(-50%);bottom:calc(var(--bottom) + 107px);width:max-content;max-width:94vw;padding:.33em .78em;color:white;background:rgba(12,11,14,.75);font:600 clamp(16px,2vw,21px)/1.42 "Microsoft YaHei","PingFang SC",sans-serif;text-align:center;text-shadow:1px 2px 0 #24212b;pointer-events:none}
+body:has(#chat:not([hidden])) #npcLine,.holding #npcLine{display:none}
+body:has(#npcLine:not([hidden])) #aim{visibility:hidden}
+@media(max-width:740px) and (orientation:portrait){
+ /* 窄屏借用操作提示的位置，避开头像、眼镜、摇杆和跳跃键。 */
+ #ui #npcLine{bottom:var(--bottom);padding:.18em .7em;font-size:clamp(15px,4.1vw,17px)}
+ #ui:has(#npcLine:not([hidden])) #hint{visibility:hidden}
+ #ui:has(#npcLine:not([hidden])) #freeWalk:not([hidden]){margin-bottom:30px}
+ body.nearNpc.walking:not(.detail):not(.travelling) #rail{top:46%;bottom:auto;flex-direction:column;transform:translateY(-50%);gap:5px}
+ .nearNpc.walking #rail .vgroup{flex-direction:column}
+ .nearNpc.walking #rail .vgroup .divider{width:20px;height:1px}
+ .nearNpc.walking #rail .vgroup .icon{height:35px;width:34px}
+}
+@media(max-height:540px){#ui #npcLine{bottom:calc(var(--bottom) + 61px);font-size:15px}}
+@media(max-height:540px) and (orientation:landscape){
+ .nearNpc #localFloor{top:calc(var(--top) + 97px);left:var(--left);transform:none;max-width:37vw}
+ .nearNpc #localFloor button{padding-inline:6px;font-size:12px}
+ .nearNpc #localFloor #locationText{min-width:0;overflow:hidden;text-overflow:ellipsis}
+}

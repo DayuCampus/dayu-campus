@@ -28,6 +28,7 @@
 </main>
 <section id="nightScreen" tabindex="-1" role="button" aria-label="跨年烟花。点一下或按 Esc 退出，M 静音" hidden>
  <div id="nightLine" aria-live="polite" aria-atomic="true"><span id="nightVoice"></span><span id="nightWords"></span></div>
+ <div id="fortWarning" role="status" aria-live="polite" hidden><strong>都说了禁止攀爬就不听</strong><small>或许下次……可以舞死该扎长拐</small></div>
 </section>
 <div id="ui">
  <button id="nightPrompt" hidden aria-keyshortcuts="K" title="按 K 或点击观看，按 M 静音，按 Esc 或点画面退出">
@@ -135,6 +136,7 @@
   </div>
  </article>
  <div id="toast" role="status" aria-live="polite"></div>
+ <div id="npcLine" role="status" aria-live="polite" hidden></div>
 </div>
 <div id="holding" hidden class="glass" aria-label="校牌合影">
  <button id="holdingHelp" title="操作指南  ?">操作</button>
@@ -244,7 +246,7 @@
   </div>
   <div id="mouseGuide">
    <div class="moveLine"><b>按 Q 自由步行</b><span>结束导览或定点看景，从原地跟随鼠标。按 Esc 放开鼠标，再点画面继续。</span></div>
-   <div class="moveLine"><b>W A S D</b><span>前、左、后、右移动，按住 Shift 加速。</span></div>
+   <div class="moveLine"><b>WASD 或 ↑↓←→</b><span>前后左右移动。按住 Shift 加速，Z / X 左右转身。</span></div>
    <div class="moveLine"><b>跟随鼠标</b><span>步行时单击画面，移动鼠标就能看四周。按 Esc 或点右键可放开鼠标，重新操作菜单。</span></div>
    <div class="moveLine"><b>走到指定位置</b><span>放开鼠标后，按住 Alt 点地面。也可以在上方切换为按住拖动，再直接点地面。</span></div>
    <div class="moveLine"><b>鸟瞰</b><span>拖动旋转，右键平移，滚轮缩放。双击空地落到地面。</span></div>
@@ -265,7 +267,7 @@
   <h3>从空中看校园</h3>
   <p>拖动旋转，滚轮拉近或拉远。按住右键拖动可平移。手机上用双指缩放、平移。点击楼栋或名字查看介绍，双击空地就能落到地面。</p>
   <h3>沿路走一走</h3>
-  <p>选择「步行漫游」从校门出发。按 <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> 移动，按住 <kbd>Shift</kbd> 加速，拖动视野环顾四周。移动速度默认 1 倍，可调到 0.5～2.5 倍。加快步速不会加快转向。自动导览可单独调速。方向键也能前进、后退和转身。手机上用左下角摇杆移动，右手拖动画面转向。</p>
+  <p>选择「步行漫游」从校门出发。按 <kbd>WASD</kbd> 或 <kbd>↑↓←→</kbd> 移动，按住 <kbd>Shift</kbd> 加速。用鼠标环顾四周，也能按 <kbd>Z</kbd> 向左转、<kbd>X</kbd> 向右转。移动速度默认 1 倍，可调到 0.5～2.5 倍。加快步速不会加快转向。自动导览可单独调速。手机上用左下角摇杆移动，右手拖动画面转向。</p>
   <p>手机点地面可自动走过去，电脑可以按住 Alt 点击地面。打开校园地图，点击编号或名称，选择「到这里」直接抵达，或选「步行前往」沿路走到目的地。手动移动会结束自动行走。</p>
   <h3>沿中轴走，去食堂吃饭</h3>
   <p>打开「影像视点」，在老校区选择「走中轴」或「去食堂」。定点看景时点左右箭头逐站切换。按 Esc 或点右上角的关闭按钮后，可以自己接着走。</p>
