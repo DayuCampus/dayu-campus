@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#154d42">
-<title>建桂街旧校园 · 楼距和影像对照</title>
+<title>建桂街旧校园 · 楼距和影像对照｜基于 JelsonWang/dayu-campus</title>
 <style>/*SHEET*/</style>
 </head>
 <body><main>
@@ -47,12 +47,12 @@
  <div class="sectionHead"><h2>逐栋估算</h2><div><button id="exportPairs">导出楼距表</button> <button id="exportBlocks">导出楼栋表</button></div></div>
  <p>单位为米。模型高度取层数乘层高。表中屋顶读数来自影像拟合，受屋面边缘、女儿墙和透视影响。点楼名可在图上替换一栋。</p>
  <div class="scroll" tabindex="0"><table><thead><tr><th>楼栋</th><th>层数</th><th>楼宽</th><th>进深</th><th>层高</th><th>模型高度</th><th>屋顶读数</th><th>查看</th></tr></thead><tbody id="rows"></tbody></table></div>
- <p class="tip">丽泽楼中部五层，两端四层。第一实验楼分西段和东段。南排宿舍的年代和范围不明确，按推定轮廓表示。</p>
+ <p class="tip">丽泽楼中部五层，两端四层。第一实验楼分西段和东段。沿河宿舍按卫星图推定轮廓，层数和建成年代待核。</p>
 </section>
 <section id="references" class="paper">
 <h2>这些尺寸是怎么来的</h2>
 <div class="method">
-<div><h3>平面位置</h3><p>以主干道为横轴，结合 <a href="https://livingatlas.arcgis.com/wayback/" target="_blank" rel="noopener">Esri 历史影像</a> 中两期屋顶边界和 <a href="https://ygteacher.com/article/90db555a7907ebe15fe106047338a68a.html" target="_blank" rel="noopener">2024 年考点图</a> 确认相对位置。以 2019 年 11 月影像为主，2011 年 8 月影像只用来核对当时已存在的楼。萤竹楼采用较晚的外形。</p></div>
+<div><h3>平面位置</h3><p>以主干道为横轴，结合 <a href="https://livingatlas.arcgis.com/wayback/" target="_blank" rel="noopener">Esri 历史影像</a> 中两期屋顶边界和 <a href="https://ygteacher.com/article/90db555a7907ebe15fe106047338a68a.html" target="_blank" rel="noopener">2024 年考点图</a> 确认相对位置。以 2019 年 11 月影像为主，2011 年 8 月影像只用来核对当时已存在的楼。萤竹楼采用较晚的外形。沿河宿舍另核对了高德和 <a href="https://www.google.com/maps/@25.394728,114.35094,480m/data=!3m1!1e3?hl=zh-CN" target="_blank" rel="noopener">Google 地图卫星影像</a>。</p></div>
 <div><h3>高度和层级</h3><p>对照 <a href="https://www.bilibili.com/video/BV1mJ41157Eq/" target="_blank" rel="noopener">老校区航拍</a> 里的窗列、屋檐、退台和楼角，估算相机位置和楼高。光华楼是定标参照之一。影像读数和模型共用部分参照点，无法当作两次独立测量。没有可靠读数的地方保留空缺。</p></div>
 <div><h3>两栋楼的距离</h3><p>在俯视平面上取两个矩形最近的一对点。若横向有重叠，量两条平行边间的距离。若相互错开，量最近两角的直线距离。挑檐、门廊、连廊和道路均不计入外框。实际步行要沿门口和通道绕行。</p></div>
 </div>

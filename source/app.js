@@ -2,25 +2,31 @@ import {campuses, PI, TAU, D, len, mix, clamp, smooth, inside, ground} from './d
 import {use} from './world.js'
 import {groundBase} from './landscape.js'
 import {oldSite} from './old.js'
+import {placementNote} from './rooms/homerooms.js'
 import {newSite} from './new.js'
 import {beginTextures} from './materials.js'
 import {Viewer, times} from './render.js'
+import {campusWalks,trailPath} from './walks.js'
 import {Navigator, guidePath, BODY} from './nav.js'
 import {icon,decorate} from './icons.js'
+import {roleAccess,wrongSide,washSide,washNames,washApproach} from './washroomPlan.js'
 import {route3,inPassage,stepY,floorY,wingAt,inspectFloor,roomRay} from './storey.js'
 import {seatNear,roomPose,hallPose,floorLabel,roomByExam} from './decks.js'
 import {shots} from './viewpoints.js'
 import {thumbs} from './thumbs.js'
 import {Plan} from './map.js'
-import {controls,steady,still,locked,releaseMouse,mouseFollows,recentlyUnlocked,speedFactor,isTouch} from './controls.js'
+import {controls,steady,still,locked,releaseMouse,mouseFollows,recentlyUnlocked,manualSpeed,speedFactor,isTouch} from './controls.js'
 import {personal} from './people/vault.js'
 import {issueCard,prepareCard} from './people/issue.js'
 import {holder as makeHolder} from './people/holder.js'
 import {club} from './people/club.js'
 import {codeOf,arrive,cellInfo} from './rooms/doors.js'
 import {byCode} from './rooms/catalog.js'
+import {landing,newYear} from './newYear.js'
+let nightStory=null
 let companions
-const usePersonal=true
+// 仅本地快速检查页跳过校牌，不读取或写入个人档案。
+const usePersonal=!document.documentElement.hasAttribute('data-local-review')
 let student=null,userState=null,waiting=false
 const el=id=>document.getElementById(id), body=document.body, canvas=el('view')
 const on=(id,f)=>el(id).addEventListener('click',f), set=(id,s)=>el(id).textContent=s
@@ -39,7 +45,7 @@ let viewer=null,w,c,plan,points,loaded=false,busy=false,
  lastTick=0,toastTimer=0,phase=0,autoClosing=false,holdMap=false
 let pointers=new Map(),keys=new Set(),joy={x:0,z:0},stickId=null,gesture=null
 const walk=()=>mode==='walk'
-const modal=()=>waiting||el('issue').open||el('levels').open||el('atlas').open||el('about').open||el('club').open
+const modal=()=>!!nightStory||waiting||el('issue').open||el('levels').open||el('atlas').open||el('about').open||el('club').open
 function toast(msg,delay=2450){
  clearTimeout(toastTimer)
  let t=el('toast');t.textContent=msg;t.classList.add('active')
@@ -106,6 +112,14 @@ async function identity(opening,admission){
   if(!admission)userState=await personal()
   const entry=await (admission?.ticket||(userState.student?prepareCard(userState.student):issueCard(c.id,userState.mode)))
   student=entry.person
+  roleAccess(w,student.look)
+  // 房号链接可以在首次办卡前就打开，此时先停在公用走廊，领卡后再对准这一侧。
+  const startRoom=opening?.startsWith('code/')&&byCode(opening.slice(5))
+  if(startRoom&&cellInfo(w,startRoom)?.r.kind==='W')jump(arrive(w,startRoom),false)
+  else if(walk()&&wrongSide(w,foot.x,foot.z)){
+   const a=currentLevel()
+   if(a?.r?.kind==='W')jump(washApproach(w,a.b,a.f,a.r),false)
+  }
   viewer.pass=makeHolder(student,entry.paper)
   companions.setup(userState)
   companions.world(w,viewer)
@@ -124,6 +138,7 @@ async function identity(opening,admission){
 }
 let nextVisit=''
 function visitFromMenu(path){
+ leaveStory()
  if(busy||waiting){nextVisit=path;return}
  if(viewer?.pass?.visible)liftCard()
  let [site,kind,key]=path.split('/')
@@ -142,6 +157,7 @@ function start(path=location.hash.slice(1)||document.querySelector('meta[name="c
  loadSite(site,hash.slice(1).join('/'))
 }
 async function loadSite(id,opening=null){
+ leaveStory()
  if(busy||!['old','new'].includes(id))return
  if(loaded&&c?.id===id&&!opening)return
  performance.mark('site-start');releaseMouse();busy=true;resetInput();focusMotion=null;guide=null;current=null;info=null;chosen=null
@@ -150,7 +166,7 @@ async function loadSite(id,opening=null){
  const loader=el('loading')
  loader.hidden=false
  loader.classList.toggle('quick',loaded);loader.classList.remove('ready')
- if(id==='new'){
+ if(id!==c?.id||id==='new'){
   if(daytime!==null)celebrationTime(false)
   celebration=false
  }
@@ -171,6 +187,7 @@ async function loadSite(id,opening=null){
   if(admission?.ticket)await raf()
   groundBase(c)
   if(id==='old')oldSite();else newSite()
+  roleAccess(w,(student||userState?.student)?.look)
   await raf()
   performance.mark('layout');plan=new Plan(w)
   points=new Map(c.points.map(p=>[p.id,p]))
@@ -184,7 +201,7 @@ async function loadSite(id,opening=null){
   syncFestival()
   set('mapTitle',c.name+'　'+c.short)
   pressed('old',id==='old');pressed('new',id==='new')
-  document.title='大余中学 · '+c.name+'漫游'
+  document.title='江西省大余中学 · '+c.name+'漫游'
   el('mini').classList.toggle('folded',innerHeight<490||innerWidth<390)
   buildPins();buildList();refresh()
   if(!opening&&admission?.ticket&&viewer)jump(points.get(c.id==='old'?'east':'main'),false)
@@ -195,9 +212,15 @@ async function loadSite(id,opening=null){
    const code=block==='code'&&byCode(f)
    if(code&&code.building.site===id){tags=false;jump(arrive(w,code),false)}
    else if(block==='view')positionShot(f,false)
+   else if(block==='walk'&&id==='old'&&Object.prototype.hasOwnProperty.call(campusWalks,f))startWalk(f,unit)
    else if(b&&b.levels[+f-1]){
     let r=b.levels[f-1].rooms.find(o=>o.index+1===+unit)
-    const dest=r?roomPose(b,f-1,r):hallPose(b,f-1)
+    const east=b.id==='ying'&&+f===5&&unit==='east'
+    const dest=r?roomPose(b,f-1,r):hallPose(b,f-1,east?b.stairs[1].x:b.x)
+    if(east){
+     const x=b.stairs[1].x-.83
+     Object.assign(dest,{vx:x,vz:b.F-.60,tx:x+7.26,tz:b.F+6.27,pitch:.021,fy:b.y(4)})
+    }
     if(arrival==='walk'){
      tags=false
      walkFromEntry(b,dest,false)
@@ -246,21 +269,30 @@ function render2d(){
  plan.draw(flat,mapState(),true)
 }
 function syncFestival(){
- const available=c.id==='old'&&!!viewer
+ const available=!!viewer,modern=c.id==='new',label=modern?'成人礼':'百年校庆'
+ const btn=el('festival')
+ btn.querySelector('span').textContent=label
+ btn.title='切换 '+(modern?'2026 届高三成人礼':'2023 年百年校庆')+'布置  C'
+ btn.setAttribute('aria-label',label)
  el('festival').hidden=!available
  el('openViews').hidden=!viewer;el('viewsTab').hidden=!viewer
  if(available)viewer.celebrate(celebration)
  pressed('festival',available&&celebration)
- set('subtitle',c.short+' · '+(available&&celebration?'百年校庆':c.stamp))
+ set('subtitle',c.short+' · '+(available&&celebration?(modern?'高三成人礼':label):c.stamp))
  markDirty()
 }
-function celebrationTime(enabled){
- if(enabled&&time!==2){daytime=time;time=2}
+function celebrationTime(enabled,setting=2){
+ if(enabled&&time!==setting){daytime??=time;time=setting}
  if(!enabled&&daytime!==null){time=daytime;daytime=null}
  if(viewer.time!==time)viewer.setTime(time)
 }
 function toggleFestival(){
- if(!viewer||c.id!=='old'||busy)return
+ if(!viewer||busy)return
+ if(c.id==='new'&&!celebration){
+  positionShot('comingofage')
+  toast('2026 届高三成人礼　·　沿中线回望双龙拱门',2350)
+  return
+ }
  celebration=!celebration
  celebrationTime(celebration)
  syncFestival();refresh()
@@ -290,6 +322,7 @@ function refresh(){
  else set('hint',!viewer?'三维漫游需要支持 WebGL 2 的浏览器，当前为平面地图':walking?
    (isTouch()?'左手摇杆移动　·　右手滑动转向':locked()?'WASD 移动　·　Esc 放开鼠标　·　空格看地图':mouseFollows()?'WASD 移动　·　点击画面跟随鼠标　·　空格看地图':'WASD 移动　·　按住拖动转向　·　? 操作'):
    (isTouch()?'拖动旋转　·　双指缩放　·　点地标查看':'拖动旋转　·　滚轮缩放　·　双击地面步行'))
+ inputUI?.walkButton()
  if(touring)transport()
  if(info)cardContent()
  foldIcon()
@@ -374,7 +407,30 @@ function mapState(){
  let u=walk()?foot:air,route=guide?.route,path=route?[[u.x,u.z],...route.slice(guide.cursor)]:[]
  return {x:u.x,z:u.z,yaw:u.yaw,walk:walk(),active:el('atlas').open?chosen?.id:(guide?.p?.id||info?.id||current?.id),path}
 }
+function walkPlaceName(){
+ if(current)return current.name
+ // 取景点可能比实际拍摄的地标更靠近另一栋楼。
+ const shot=foot.shot
+ if(shot&&Math.hypot(foot.x-shot.x,foot.z-shot.z)<2)return shot.name
+ return nearestPlace().name
+}
+function readyForStory(){
+ return !!viewer&&walk()&&shown&&!viewer.pass?.visible&&!guide&&!info&&!modal()&&landing(w,foot)
+}
+function playStory(){
+ if(!loaded||busy||!readyForStory())return
+ resetInput();releaseMouse()
+ el('nightPrompt').hidden=true
+ nightStory=newYear(viewer,w)
+}
+function leaveStory(){
+ if(!nightStory)return
+ nightStory.close();nightStory=null
+ resetInput();lastTick=performance.now()
+ canvas.focus({preventScroll:true});refresh();markDirty()
+}
 function drawHUD(){
+ el('nightPrompt').hidden=!readyForStory()
  if(!shown||viewer?.pass?.visible||!loaded&&!points)return
  el('needle').style.transform='rotate('+(c.angle+(walk()?foot.yaw:air.yaw))+'rad)'
  let loc=syncLevel()
@@ -382,7 +438,7 @@ function drawHUD(){
  if(repaintMap){
   if(!el('mini').classList.contains('folded')&&el('mini').offsetWidth>0)plan.draw(el('smallMap'),mapState())
   if(el('atlas').open)plan.draw(el('bigMap'),mapState(),true)
-  let name=loc|| (walk()?(current||nearestPlace()).name:air.title|| (air.d<185?nearestPlace().name+'附近':'全校鸟瞰'))
+  let name=loc|| (walk()?walkPlaceName():air.title|| (air.d<185?nearestPlace().name+'附近':'全校鸟瞰'))
   if(el('miniName').textContent!==name)set('miniName',name)
   repaintMap=false
  }
@@ -392,11 +448,31 @@ function showCard(p){
  if(!p||guide||!viewer)return
  info=p;refresh()
 }
+function communityLink(tab,spot,room=''){
+ const u=new URL('https://jelsonwang.github.io/dayu-campus/join.html')
+ u.searchParams.set('site',c.id)
+ if(room)u.searchParams.set('room',room)
+ else if(spot)u.searchParams.set('spot',spot)
+ u.hash=tab
+ return u.href
+}
+function updateCommunity(){
+ if(!viewer||!c)return
+ const a=currentLevel()
+ const room=a?.r?codeOf(a.b,a.f,a.r):''
+ const s=walk()&&foot.shot
+ const view=s&&Math.hypot(foot.x-s.x,foot.z-s.z)<2?s.id:!walk()?air.shot:null
+ const where=info?.id||guide?.p?.id||(view?'view-'+view:points.has(current?.id)?current.id:
+  current?.id?.startsWith('walk-')?current.id:walk()||air.d<185?nearestPlace().id:'')
+ el('postNote').href=communityLink('board',where,room)
+ el('addSpot').href=communityLink('add',where,room)
+}
 function cardContent(){
  let p=info
  el('enterBlock').hidden=!buildingFor(p)
  set('cardType',c.name+'　/　'+(p.rank===4?'示意室内':c.short))
  set('cardName',p.name);set('cardText',p.desc)
+ el('cardJoin').href=communityLink('add',p.id)
  el('second').innerHTML=walk()?icon('walk')+'步行前往':icon('focus')+'俯瞰'
 }
 function closeCard(){
@@ -405,6 +481,7 @@ function closeCard(){
 }
 function jump(p,flash=true){
  if(!viewer)return
+ if(wrongSide(w,p.vx,p.vz)){wrongWashNotice();return}
  if(flash)transition()
  focusMotion=null;guide=null;info=null;current=p;mode='walk'
  foot=pose(p)
@@ -414,6 +491,7 @@ function jump(p,flash=true){
  resetInput();refresh()
 }
 function land(pos){
+ if(pos&&wrongSide(w,pos[0],pos[1])){wrongWashNotice();return}
  let safe=pos&&w.safe(...pos,6,.4)
  if(!safe){toast('请在校园内的空地上落脚');return}
  let yaw=air.yaw
@@ -464,8 +542,8 @@ function orient(){
  else animateAir({...air,yaw:-c.angle})
  markDirty()
 }
-function pan(x,y){
- let k=air.d*.85/innerHeight,ca=Math.cos(air.yaw),sa=Math.sin(air.yaw)
+function pan(x,y,scale=manualSpeed()){
+ let k=air.d*.85*scale/innerHeight,ca=Math.cos(air.yaw),sa=Math.sin(air.yaw)
  let a=x*k,b=y*k/Math.max(.33,Math.sin(air.pitch))
  air.title=null;air.x-=ca*a+sa*b;air.z-=ca*b-sa*a
  let [l,t,r,d]=w.bounds
@@ -494,35 +572,47 @@ function rotate(dx,dy){
  markDirty()
 }
 
-function makeTour(index=0){
+function startWalk(key,station='1'){
+ if(!viewer||c.id!=='old'||!Object.prototype.hasOwnProperty.call(campusWalks,key))return
+ tags=false
+ const list=campusWalks[key]
+ const i=Number(station)-1
+ makeTour(Number.isInteger(i)&&i>=0&&i<list.length?i:0,list)
+}
+const tourPoint=(list,i)=>typeof list[i]==='string'?points.get(list[i]):list[i]
+function makeTour(index=0,list=c.tour){
  if(!viewer)return
- let p=points.get(c.tour[index])
+ let p=tourPoint(list,index)
  jump(p)
- guide={tour:true,i:index,p,route:null,wait:5.9,age:0,paused:still(),cursor:1}
+ guide={tour:true,list,i:index,p,route:null,wait:5.9,age:0,paused:still(),cursor:1}
  lastRotate=0;refresh()
 }
 function nextLeg(){
- if(guide.i===c.tour.length-1){
+ const list=guide.list
+ if(guide.i===list.length-1){
   let p=guide.p;endTrip()
   current=p;toast('已到达最后一站，可以自由漫游')
   return
  }
- let index=guide.i+1,p=points.get(c.tour[index])
- let route=guidePath(w,[foot.x,foot.z],p)
- if(!route){makeTour(index);return}
- enterPath(route,p,index)
+ let index=guide.i+1,p=tourPoint(list,index)
+ const from=[foot.x,foot.z]
+ let route=list===c.tour?guidePath(w,from,p):trailPath(from,p)
+ if(!route){makeTour(index,list);return}
+ enterPath(route,p,index,list)
 }
-function enterPath(route,p,index=-1){
+function enterPath(route,p,index=-1,list=c.tour){
  if(foot?.seat)foot.seat=null
  let length=0,dist=[0]
  for(let i=1;i<route.length;i++){length+=len(route[i-1],route[i]);dist.push(length)}
- guide={tour:index>=0,i:index,p,route,cursor:1,paused:false,dist,len:length,traveled:0,age:0}
+ guide={tour:index>=0,list,i:index,p,route,cursor:1,paused:false,dist,len:length,traveled:0,age:0}
  lastRotate=0;info=null;current=null
  resetInput();refresh()
 }
 function routeTo(target,p=null){
  if(!viewer)return
  let from=walk()?[foot.x,foot.z,foot.level]:[c.points[0].vx,c.points[0].vz]
+ const goal=p?[p.vx,p.vz]:target
+ if(goal&&wrongSide(w,goal[0],goal[1])){wrongWashNotice();return}
  let dest=p?(p.fy==null?[p.vx,p.vz]:[p.vx,p.vz,p.fy]):target?.length===3?target:w.safe(...target,3.8,.38)
  if(!dest){toast('请在校园内选择能到达的地面');return}
  if(still()&&p){jump(p,false);return}
@@ -555,13 +645,13 @@ function transport(){
  if(!g)return
  let tour=g.tour,p=g.p
  el('pause').hidden=el('speed').hidden=still()
- set('travelNo',tour?String(g.i+1).padStart(2,'0')+' / '+c.tour.length:'步行')
+ set('travelNo',tour?String(g.i+1).padStart(2,'0')+' / '+g.list.length:'步行')
  set('travelName',(g.route&&p?'前往':'')+(p?.name||'选定位置'))
  el('travelText').hidden=!!g.route||!p
  set('travelText',p?.desc||'')
  for(let key of ['prev','next'])el(key).hidden=!tour
  el('prev').disabled=g.i===0
- el('next').disabled=tour&&g.i===c.tour.length-1&&!g.route
+ el('next').disabled=tour&&g.i===g.list.length-1&&!g.route
  el('pause').innerHTML=icon(g.paused?'play':'pause')
  el('pause').setAttribute('aria-label',g.paused?'继续':'暂停')
  set('speed',speed+'×');travelLive()
@@ -570,8 +660,8 @@ function travelLive(){
  let g=guide
  if(!g)return
  let fraction=g.route?g.traveled/Math.max(.01,g.len):1
- if(g.tour)fraction=(g.i+fraction)/c.tour.length
- let msg=still()?'定点看景':g.paused?'已暂停':g.route?'约 '+Math.ceil(Math.max(0,g.len-g.traveled))+' 米':g.i===c.tour.length-1?'终点':'停留中'
+ if(g.tour)fraction=(g.i+fraction)/g.list.length
+ let msg=still()?'定点看景':g.paused?'已暂停':g.route?'约 '+Math.ceil(Math.max(0,g.len-g.traveled))+' 米':g.i===g.list.length-1?'终点':'停留中'
  if(el('travelDist').textContent!==msg)set('travelDist',msg)
  el('travelTrack').firstElementChild.style.width=clamp(fraction*100,0,100)+'%'
 }
@@ -623,7 +713,7 @@ function tickTrip(dt,now){
   }
   lookAt(facing,pitch,1-Math.exp(-dt*4.5),dt)
  }
- let step=dt*(steady()?(inner?1.21:g.tour?2.68:2.08):g.tour?5.68:inner?Math.abs(slope)>.19?1.67:2.31:4.12)*k*speed
+ let step=dt*(steady()?(g.tour?(inner?1.21:2.68):inner?Math.abs(slope)>.19?1.58:2.23:3.65):g.tour?5.68:inner?Math.abs(slope)>.19?1.67:2.31:4.12)*k*speed
  if(canLook&&turn>2.2&&remaining>5)step*=.25
  g.traveled=Math.min(g.len,g.traveled+step)
  while(g.cursor<r.length&&g.dist[g.cursor]<=g.traveled)g.cursor++
@@ -652,12 +742,22 @@ function tickTrip(dt,now){
  }
  markDirty()
 }
+let lastWashNotice=-2000
+function wrongWashNotice(){
+ const now=performance.now()
+ if(now-lastWashNotice<1800)return
+ lastWashNotice=now
+ toast('请从旁边的'+washNames[w.washStyle]+'入口进入',1680)
+}
 function moveBy(u,v){
  if(foot.seat){foot.seat=null;foot.pitch=-.041}
  let count=Math.max(1,Math.ceil(Math.hypot(u,v)/.09)),dx=u/count,dz=v/count
  const attempt=(x,z)=>{
   let h=stepY(w,x,z,foot.level,BODY)
-  if(h==null)return false
+  if(h==null){
+   if(wrongSide(w,x,z)&&foot.z>=w.washWing.front-.05&&foot.z<w.washWing.front+.4)wrongWashNotice()
+   return false
+  }
   foot.x=x;foot.z=z;foot.level=h;return true
  }
  for(let i=0;i<count;i++){
@@ -686,15 +786,16 @@ function tickManual(dt,now){
  let fast=has('ShiftLeft')||has('ShiftRight')
  if(walk()){
   if(rotate){
-   foot.yaw+=rotate*dt*(steady()?(fast?1.22:.86):fast?2.56:1.61)
+   foot.yaw+=rotate*dt*(steady()?.86:1.61)
    lastRotate=now;markDirty()
   }
   if(moving>.07){
    if(guide)endTrip()
    if(info)closeCard()
    const inside=wingAt(w,foot.x,foot.z)
-   const pace=steady()?(inside?(fast?2.06:1.32):(fast?3.35:1.78)):inside?(fast?5.15:2.34):fast?9.2:joy.x||joy.z?4.9:3.82
-   let k=pace*dt/Math.max(1,moving)
+   // 走速与转向、镜头晃动分开。手柄和键盘满幅向前时同速。
+   const pace=inside?(fast?5.15:2.55):(fast?7.6:3.85)
+   let k=pace*dt*manualSpeed()/Math.max(1,moving)
    let ca=Math.cos(foot.yaw),sa=Math.sin(foot.yaw),prev=[foot.x,foot.z]
    moveBy((x*ca+z*sa)*k,(z*ca-x*sa)*k)
    let traveled=len(prev,[foot.x,foot.z])
@@ -712,7 +813,12 @@ function tickManual(dt,now){
 }
 function step(now){
  requestAnimationFrame(step)
- let dt=clamp((now-lastTick)/1000,0,steady()?.056:.083);lastTick=now
+ const elapsed=clamp((now-lastTick)/1000,0,.12)
+ let dt=Math.min(elapsed,steady()?.056:.083);lastTick=now
+ if(nightStory){
+  if(!document.hidden&&!nightStory.frame(now))leaveStory()
+  return
+ }
  if(!loaded||!viewer||busy||document.hidden||modal())return
  if(focusMotion){
   let {a,b,duration}=focusMotion
@@ -725,8 +831,12 @@ function step(now){
   if(s>=1){focusMotion=null;air.fov=b.fov;air.pivot=b.pivot;air.title=b.title}
   markDirty()
  }
- tickManual(dt,now)
- if(guide)tickTrip(dt,now)
+ // 低帧率下按短步补足实际经过的时间，避免一帧跨墙或一次大角度转身。
+ const parts=Math.max(1,Math.ceil(elapsed/.04))
+ for(let i=0;i<parts;i++){
+  tickManual(elapsed/parts,now)
+  if(guide)tickTrip(elapsed/parts,now)
+ }
  if(dirty&&now-lastRender<13.8)return
  const inRoom=walk()&&wingAt(w,foot.x,foot.z)&&!viewer.software
  const renderCard=viewer.pass?.animate(now/1000)||(!lowMotion&&viewer.friends?.active(view))
@@ -769,7 +879,7 @@ function selectList(p,scroll=false){
 }
 function filterList(){
  let query=el('query').value.trim().toLowerCase(),first=null,count=0
- let alias={sports:'运动场操场足球场跑道',track:'运动场操场足球场跑道',east:'东门校门入口',south:'南门校门',main:'校门正门入口大门',academy:'书院道源',res:'宿舍学生公寓寝室',li:'丽泽楼过道拱门',class:'光华楼教室',reading:'图书馆阅览室',room:'萤竹楼教室',office:'行政楼办公楼芷宾楼芷賓樓',court:'球场',tree:'樟树香樟',sculpt:'水池雕像金球'}
+ let alias={dining:'饭堂餐厅老食堂',canteen:'饭堂餐厅售饭窗口',sports:'运动场操场足球场跑道',track:'运动场操场足球场跑道',east:'东门校门入口',south:'南门校门',main:'校门正门入口大门',academy:'书院道源',res:'宿舍学生公寓寝室',li:'丽泽楼过道拱门',class:'光华楼教室',reading:'图书馆阅览室',room:'萤竹楼教室',office:'行政楼办公楼芷宾楼芷賓樓',court:'球场',tree:'樟树香樟',sculpt:'水池雕像金球'}
  for(let [i,b] of [...el('list').querySelectorAll('button')].entries()){
   let p=points.get(b.dataset.key)
   let ok=!query||[p.name,alias[p.id]||'',String(i+1).padStart(2,'0'),p.rank===4?'室内':''].some(t=>t.includes(query))
@@ -788,37 +898,61 @@ function buildingFor(p){
 function currentLevel(){
  return walk()&&foot?inspectFloor(w,foot.x,foot.z,foot.level):null
 }
+function benchSeat(){
+ if(!walk()||!foot||guide)return null
+ if(foot.seat)return foot.seat.bench?foot.seat:null
+ let closest=1.52,best=null
+ for(const b of w.benches){
+  const x=foot.x-b.x,z=foot.z-b.z
+  if(Math.abs(x)>2.42||Math.abs(z)>2.42||Math.abs(b.base-foot.level)>.56)continue
+  const u=x*b.c-z*b.s,t=x*b.s+z*b.c
+  const offset=Math.max(-.747,Math.min(.747,u)),distance=Math.hypot(u-offset,t)
+  if(distance>=closest)continue
+  const sx=b.x+offset*b.c,sz=b.z-offset*b.s
+  // 不隔着灌木或围墙坐下。座前留一小段空地，原来的站位留给起身使用。
+  if(!w.walk(sx+.61*b.s,sz+.61*b.c,.175))continue
+  closest=distance
+  best={x:sx+.044*b.s,z:sz+.044*b.c,y:b.base+1.385,yaw:b.angle+Math.PI,bench:true}
+ }
+ return best
+}
 function sit(){
  if(!walk()||guide||!viewer||busy)return
- const a=currentLevel()
- if(!a?.r?.unit){toast('走进一间教室，按 E 可以在课桌前坐下');return}
+ const a=currentLevel(),bench=!a&&benchSeat()
+ if(!foot.seat&&!bench&&!a?.r?.unit){toast('靠近长椅或走进教室，按 E 坐下');return}
  transition();resetInput()
  if(foot.seat){
   foot.seat=null;foot.pitch=-.035
+ }else if(bench){
+  const {yaw,...position}=bench
+  foot.seat=position;foot.pitch=-.028;foot.yaw=yaw;foot.bob=0
  }else{
   const {b,r,f}=a
   let desk=seatNear(b,r,foot.x,foot.z)
   foot.seat={x:desk[0],z:desk[1],y:b.y(f)+1.211}
   foot.yaw=Math.atan2(desk[0]-r.boardX,desk[1]-r.cz)
-  foot.pitch=Math.atan2(.538,Math.hypot(desk[0]-r.l,desk[1]-r.cz));foot.bob=0
+  foot.pitch=Math.atan2(.538,Math.hypot(desk[0]-r.boardX,desk[1]-r.cz));foot.bob=0
  }
- refresh()
+ syncLevel();refresh()
 }
 function syncLevel(){
  let a=currentLevel(),link=walk()&&foot&&inPassage(w,foot.x,foot.z,foot.level)
- el('localFloor').hidden=(!a&&!link)||!!info
- el('sit').hidden=!a?.r?.unit||!!guide
+ const bench=!a&&!link&&!!benchSeat()
+ el('localFloor').hidden=(!a&&!link&&!bench)||!!info
+ el('localFloor').classList.toggle('bench',bench)
+ el('sit').hidden=(!a?.r?.unit&&!bench)||!!guide
  let seated=!!foot?.seat
  if(el('sit').textContent!==(seated?'起身':'坐下')){
    set('sit',seated?'起身':'坐下');pressed('sit',seated)
  }
+ if(bench)return ''
  if(link){
   let label=c.id==='new'?(foot.x>0?'东侧':'西侧')+' · 二层连廊':'萤竹楼 — 梅国楼外廊'
   set('locationText',label);el('upOne').disabled=true;el('downOne').disabled=true
   return label
  }
  if(!a)return ''
- let room=a.s?'楼梯':a.r?.unit?a.r.unit:a.r?.kind==='S'?'楼梯口':a.r?.label||'走廊'
+ let room=a.s?'楼梯':a.r?.kind==='W'?washNames[washSide(w,foot.x,foot.z)]||a.r.label:a.r?.unit?a.r.unit:a.r?.kind==='S'?'楼梯口':a.r?.label||(a.b.interior?'内廊':'走廊')
  let name=a.b.name+' · '+floorLabel(a.f)+(a.s?'至'+floorLabel(a.f+1):'')+' · '+room
  if(el('locationText').textContent!==name)set('locationText',name)
  el('upOne').disabled=a.f>=a.b.n-1
@@ -848,7 +982,7 @@ function findCode(){
  el('levels').close()
  travelTo(code.building.site,()=>{
   const info=cellInfo(w,code)
-  const label=info?info.r.open?'教室内':'门口':'附近地标'
+  const label=info?.r.kind==='W'?(washNames[w.washStyle]||'卫生间')+'入口':code.b==='F'?'馆内':info?info.r.open?'教室内':'门口':'附近地标'
   const name=companions?.usage(code.id)
   toast([code.id,code.building.name,name,label].filter(Boolean).join(' · '),3000)
   return arrive(w,code)
@@ -890,10 +1024,18 @@ function selectCell(r){
 }
 function targetCell(){
  let b=bPick,r=rPick
+ if(r?.kind==='W')return washApproach(w,b,fPick,r)
  if(!r||r.kind==='S'){
   let x=r?.x??b.x
   let q=hallPose(b,fPick,x,x>b.x?-1:1)
-  if(r){q.name=b.name+' · '+floorLabel(fPick)+r.label+'口';q.tx=r.x+r.dir*(fPick===b.n-1?-1.06:1.06);q.tz=b.B;q.vx=q.tx;q.pitch=fPick===b.n-1?-.32:.12}
+  if(r){
+   q.name=b.name+' · '+floorLabel(fPick)+r.label+'口'
+   if(r.entry&&fPick===0){
+    q.vx=q.tx=r.entry.outer;q.vz=b.lobby.aisle;q.tz=b.lobby.knee;q.pitch=.12
+   }else{
+    q.tx=r.x+r.dir*(fPick===b.n-1?-1.06:1.06);q.tz=b.B;q.vx=q.tx;q.pitch=fPick===b.n-1?-.32:.12
+   }
+  }
   return q
  }
  return roomPose(b,fPick,r)
@@ -916,11 +1058,11 @@ function buildLevel(){
  }
  let row=document.createElement('div');row.className='floorRow'
  let reading=l.rooms[0]?.kind==='R',main=reading?l.rooms[Math.floor(l.rooms.length/2)]:l.rooms[Math.floor((l.rooms.length-1)/2)]
- if(!rPick)rPick=main
+ if(!rPick)rPick=b.interior&&f===0?l.rooms.find(r=>r.slot===3):main
  if(rPick?.kind==='R')rPick=main
  for(let [i,r] of l.cells.entries()){
   if(r.kind==='R'&&r!==main)continue
-  let stair=r.kind==='S',usable=r.open||stair
+  let stair=r.kind==='S',usable=r.open||stair||r.kind==='W'
   let e=document.createElement(usable?'button':'span')
   e.className='unit kind'+r.kind.replace('-','Void')
   e.style.flexGrow=(r.kind==='R'?l.rooms.length:1)*(r.w<6?.62:1)
@@ -945,9 +1087,9 @@ function buildLevel(){
  }
  plan.append(row)
  let hall=document.createElement('button');hall.id='walkway';hall._room=null
- hall.innerHTML='<i></i><b>外廊</b><i></i>';hall.onclick=()=>selectCell(null);plan.append(hall)
- set('levelNote',old?'三位室号按楼层和从西到东的位置编排，仅用于漫游。“考”对应 2024 年 3 月考场图。'+(b.id==='ying'&&f===5?' 六层分间据外观推演。':' 灰色区域只展示外观。'):'南北楼分间与连廊层位按建筑外观推演。二层外廊通往同侧楼栋，室号仅用于漫游。')
- selectCell(rPick)
+ hall.innerHTML='<i></i><b>'+(b.interior?'内廊':'外廊')+'</b><i></i>';hall.onclick=()=>selectCell(null);plan.append(hall)
+ set('levelNote',b.interior?'从南门向北看。打印室和仓库在左手，走廊对面是靠丽泽楼的内梯。灰色区域的具体用途待补充。':old?'三位室号按楼层和从西到东的位置编排，仅用于漫游。“考”对应 2024 年 3 月考场图。'+(b.id==='ying'?' 点“卫”可到走廊两端的卫生间入口。'+(f===5?'六层分间据外观推演。':''):' 灰色区域只展示外观。'):placementNote)
+ selectCell(rPick??null)
 }
 function goUnit(method){
  let b=bPick,d=targetCell()
@@ -958,7 +1100,7 @@ function goUnit(method){
 }
 function walkFromEntry(b,d,flash=true){
    let s=b.stairs.slice().sort((m,n)=>Math.abs(m.x-d.vx)-Math.abs(n.x-d.vx))[0]
-  let x=s.x+s.dir*1.06,z=b.F+3.8,src=w.safe(x,z,4,.4)
+  let x=s.entry||b.interior?b.x:s.x+s.dir*1.06,z=b.F+3.8,src=w.safe(x,z,4,.4)
   if(!src)src=[x,b.hall]
   jump({vx:src[0],vz:src[1],tx:x,tz:b.B,pitch:.04,id:'entry_'+b.id,block:b.id,name:b.name+'楼前'},flash)
    routeTo(null,d)
@@ -977,7 +1119,7 @@ function openAtlas(){
  requestAnimationFrame(()=>plan.draw(el('bigMap'),mapState(),true))
 }
 function showHelp(page=0){
- releaseMouse();inputUI?.update()
+ updateCommunity();releaseMouse();inputUI?.update()
  if(el('about').open)return
  helpPage(typeof page==='number'?page:0)
  resetInput();el('about').showModal()
@@ -992,6 +1134,7 @@ function helpPage(i){
  if(i===2)drawGallery(c?.id||'old')
 }
 function drawGallery(site){
+ el('trailLinks').hidden=site!=='old'||!viewer
  pressed('viewOld',site==='old');pressed('viewNew',site==='new')
  let wall=el('thumbnails')
  wall.replaceChildren()
@@ -999,7 +1142,7 @@ function drawGallery(site){
   let item=document.createElement('article'),b=document.createElement('button'),a=document.createElement('a')
   b.type='button'
   b.dataset.view=q.id
-  b.innerHTML='<div class="picture">'+(thumbs[q.id]?'<img alt="" src="'+thumbs[q.id]+'">':'')+'<small>'+(q.air?'鸟瞰':q.room?'楼内':q.party?'校庆':'步行')+'</small></div><strong>'+q.name+'</strong><span>'+q.desc+'</span>'
+  b.innerHTML='<div class="picture">'+(thumbs[q.id]?'<img alt="" src="'+thumbs[q.id]+'">':'')+'<small>'+(q.air?'鸟瞰':q.room?'楼内':q.ceremony?'成人礼':q.party?'校庆':'步行')+'</small></div><strong>'+q.name+'</strong><span>'+q.desc+'</span>'
   b.addEventListener('click',()=>{
     el('about').close()
     if(q.site!==c.id)loadSite(q.site,'view/'+q.id)
@@ -1018,20 +1161,24 @@ function positionShot(key,flash=true){
  if(flash)transition()
  resetInput();focusMotion=null;guide=null;info=null;current=null;tags=false
  if(c.id==='old'){
-  celebrationTime(!!q.night)
+  celebrationTime(!!(q.night||q.dusk),q.dusk?1:2)
   celebration=!!q.party
+  syncFestival()
+ }else{
+  celebration=!!q.ceremony
+  celebrationTime(celebration,1)
   syncFestival()
  }
  if(q.air){
   let [vx,vz,yaw,down,h,fov]=q.air,pitch=-down
   let pivot=q.pivot||0,d=(h+eye-pivot)/Math.sin(pitch)
   let x=vx-d*Math.cos(pitch)*Math.sin(yaw),z=vz-d*Math.cos(pitch)*Math.cos(yaw)
-  mode='air';air={x,z,yaw,pitch,d,fov,pivot,title:q.name}
+  mode='air';air={x,z,yaw,pitch,d,fov,pivot,title:q.name,shot:q.id}
  }else if(q.walk){
   // 竖屏从更远的落脚点入景，以免把横排题字截断。
   let [x,z,yaw,pitch,fov]=q.portrait&&innerWidth/innerHeight<.84?q.portrait:q.walk
-  let level=floorY(w,x,z)
-  foot={x,z,level,y:level+eye,yaw,pitch,fov,ground:true}
+  let level=q.level??floorY(w,x,z)
+  foot={x,z,level,y:level+eye,yaw,pitch,fov,ground:true,shot:{x,z,id:q.id,name:q.name}}
   mode='walk'
  }else if(q.room){
   let [block,f,unit,x,dir]=q.room,b=w.buildings.find(o=>o.id===block)
@@ -1078,7 +1225,7 @@ function pointerMove(e){
   let last=gesture;adoptGesture()
   if(gesture&&last.d>0&&gesture.d>0){
    zoom(last.d/gesture.d)
-   if(!walk())pan(gesture.x-last.x,gesture.y-last.y)
+   if(!walk())pan(gesture.x-last.x,gesture.y-last.y,1)
   }
   return
  }
@@ -1101,7 +1248,11 @@ function pointerUp(e){
   else u.pitch=walk()?clamp(u.pitch-Math.sign(dy)*PI/12,-1.31,1.31):clamp(u.pitch+Math.sign(dy)*PI/12,.32,1.54)
   markDirty();return
  }
- if(e.type!=='pointerup'||p.moved||p.pan||performance.now()-p.t>670||guide||locked())return
+ if(e.type!=='pointerup'||p.moved||p.pan||performance.now()-p.t>670||locked())return
+ if(guide){
+  if(walk()&&e.pointerType==='mouse'&&!e.altKey&&mouseFollows())inputUI.freeWalk()
+  return
+ }
  if(walk()&&e.pointerType==='mouse'&&!e.altKey&&!e.shiftKey&&!info&&inputUI.capture())return
  if(viewer.pass?.visible||!shown)return
  let hit=viewer.pick(p.x,p.y),pos=hit.pos
@@ -1174,6 +1325,12 @@ function photo(){
 function keydown(e){
  if(!loaded||busy||waiting||e.ctrlKey||e.altKey||e.metaKey)return
  let code=e.code
+ if(nightStory){
+  e.preventDefault()
+  if(!e.repeat&&['Escape','Enter','Space'].includes(code))leaveStory()
+  else if(!e.repeat&&code==='KeyM')nightStory.mute()
+  return
+ }
  if(modal()){
   if(e.key==='Escape'){e.preventDefault();el('about').close();el('atlas').close();el('levels').close();el('club').close()}
   else if(code==='KeyM'&&el('atlas').open&&e.target.tagName!=='INPUT')el('atlas').close()
@@ -1203,8 +1360,8 @@ function keydown(e){
  }
  if(e.repeat)return
  const funcs={
-  KeyE:sit,KeyJ:()=>showHelp(2),KeyB:()=>openLevels(),KeyC:toggleFestival,KeyV:toggle,KeyG:()=>guide?endTrip():makeTour(),KeyR:overviewReset,
-  KeyN:()=>companions?.show(),KeyK:()=>viewer?.friends?.talk(),
+  KeyQ:()=>inputUI.freeWalk(),KeyE:sit,KeyJ:()=>showHelp(2),KeyB:()=>openLevels(),KeyC:toggleFestival,KeyV:toggle,KeyG:()=>guide?endTrip():makeTour(),KeyR:overviewReset,
+  KeyN:()=>companions?.show(),KeyK:()=>readyForStory()?playStory():viewer?.friends?.talk(),
   KeyI:liftCard,KeyP:photo,KeyF:fullscreen,KeyH:hideUI,KeyT:syncTime,KeyM:openAtlas,
   KeyL:()=>{tags=!tags;refresh()},Slash:showHelp,Digit1:()=>loadSite('old'),Digit2:()=>loadSite('new'),
   Equal:()=>zoom(.83),Minus:()=>zoom(1.205),NumpadAdd:()=>zoom(.83),NumpadSubtract:()=>zoom(1.205)
@@ -1214,6 +1371,7 @@ function keydown(e){
 }
 function bind(){
  decorate()
+ on('nightPrompt',playStory);on('nightScreen',leaveStory)
  if(usePersonal){
   companions=club({
    open:()=>{releaseMouse();resetInput();if(viewer?.pass?.visible)liftCard()},
@@ -1224,7 +1382,11 @@ function bind(){
   on('friendsBtn',()=>companions.show())
   on('memoButton',()=>{el('levels').close();companions.show(true)})
  }
- inputUI=controls({onMotion:()=>{guide=null;focusMotion=null;speed=1;if(foot){foot.bob=0;foot.y=foot.level+eye}},bounceMap:openAtlas,walking:walk,reset:resetInput,canLock:()=>loaded&&!!viewer&&walk()&&!guide&&!info&&!busy&&!modal(),refresh:()=>{if(loaded&&!busy)refresh()},rotate,toast,help:()=>showHelp(0)})
+ inputUI=controls({beginWalk:()=>{
+  if(busy||!loaded||!viewer||waiting||modal()||viewer.pass?.visible)return false
+  if(!walk())jump(info||c.points[0],false)
+  info=null;return true
+ },onMotion:()=>{guide=null;focusMotion=null;speed=1;if(foot){foot.bob=0;foot.y=foot.level+eye}},bounceMap:openAtlas,walking:walk,reset:resetInput,canLock:()=>loaded&&!!viewer&&walk()&&!guide&&!info&&!busy&&!modal(),refresh:()=>{if(loaded&&!busy)refresh()},rotate,toast,help:()=>showHelp(0)})
  // 移动端在一次滑动后可能只派发触摸事件。仅接管单指短按，列表滚动和地图的多指手势仍交给原控件。
  let tapButton=null
  document.addEventListener('touchstart',e=>{
@@ -1253,7 +1415,7 @@ function bind(){
   if(loaded&&!busy&&viewer&&!modal())zoom(Math.exp(clamp(e.deltaY*(e.deltaMode?18:1)*.0012,-.32,.32)))
  },{passive:false})
  canvas.addEventListener('contextmenu',e=>e.preventDefault())
- canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();toast('画面正在恢复，请稍候',5500)})
+ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();leaveStory();toast('画面正在恢复，请稍候',5500)})
  canvas.addEventListener('webglcontextrestored',()=>{if(viewer){viewer.setTime(time);markDirty()}})
  el('stick').addEventListener('pointerdown',e=>{if(stickId!==null)return;stickId=e.pointerId;el('stick').setPointerCapture(e.pointerId);stickMove(e)})
  el('stick').addEventListener('pointermove',stickMove)
@@ -1261,7 +1423,7 @@ function bind(){
  window.addEventListener('keydown',keydown)
  window.addEventListener('keyup',e=>keys.delete(e.code))
  window.addEventListener('blur',resetInput)
- document.addEventListener('visibilitychange',()=>{resetInput();lastTick=performance.now()})
+ document.addEventListener('visibilitychange',()=>{nightStory?.pause(document.hidden);resetInput();lastTick=performance.now()})
  window.addEventListener('resize',()=>{
   // 校牌出现后模型可能还在构建。转屏时及时更新取景比例和照片画布。
   if(viewer)viewer.resize()
@@ -1278,6 +1440,12 @@ function bind(){
  on('enlargeID',()=>{set('enlargeID',viewer.pass?.zoom()?'拉远':'拉近');markDirty()})
  on('festival',toggleFestival);on('time',syncTime);on('full',fullscreen);on('shot',photo);on('mode',()=>{toggle();if(walk())inputUI.capture()});on('home',overviewReset)
  on('zoomin',()=>zoom(.813));on('zoomout',()=>zoom(1/.813))
+ for(const btn of document.querySelectorAll('[data-trail]'))btn.onclick=()=>{
+  const route=btn.dataset.trail
+  el('about').close()
+  if(c.id!=='old')loadSite('old','walk/'+route)
+  else startWalk(route)
+ }
  on('north',orient);on('tour',()=>makeTour());on('help',showHelp);on('showui',hideUI)
  on('tag',()=>{tags=!tags;refresh()})
  on('fold',()=>{el('mini').classList.toggle('folded');foldIcon();markDirty()})
@@ -1285,8 +1453,8 @@ function bind(){
  on('closeCard',closeCard);on('go',()=>jump(info))
  on('second',()=>walk()?routeTo(null,info):overhead(info))
  on('endTour',endTrip);on('pause',pause)
- on('next',()=>{if(guide?.tour)makeTour(Math.min(guide.i+(guide.route?0:1),c.tour.length-1))})
- on('prev',()=>{if(guide?.tour)makeTour(Math.max(0,guide.i-1))})
+ on('next',()=>{if(guide?.tour)makeTour(Math.min(guide.i+(guide.route?0:1),guide.list.length-1),guide.list)})
+ on('prev',()=>{if(guide?.tour)makeTour(Math.max(0,guide.i-1),guide.list)})
  on('speed',()=>{speed=speed===1?2:speed===2?3:speed===3?.5:1;transport()})
  on('openViews',()=>showHelp(2));on('viewsTab',()=>helpPage(2))
  on('viewOld',()=>drawGallery('old'));on('viewNew',()=>drawGallery('new'))
@@ -1327,6 +1495,7 @@ if(document.querySelector('meta[name="dayu-host"]')?.content==='launcher'&&paren
  })
 }
 window.addEventListener('hashchange',()=>{
+ leaveStory()
  let [id,kind,key,unit]=location.hash.slice(1).split('/')
  if(busy||waiting)return
  if(byCode(id)){start();return}

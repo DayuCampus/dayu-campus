@@ -17,6 +17,11 @@ function mound(sign){
   let a=line(border,z),x=a+sign*u
   const q=.76+.21*Math.sin(z*.026)+.095*Math.sin(u*.08+z*.017)+.16*Math.cos(.016*u-.043*z)
   let h=g(x,z)-.14+.46*Math.min(120,u)*q+8*smooth((u-6)/65)+.1*Math.max(0,u-120)
+  if(sign<0){
+   // 主席台背后的山坡向南端降低，北半段露出一段红土切坡。
+   const field=smooth((z+216)/104)*smooth((98-z)/70)
+   h=g(x,z)-.14+(h-g(x,z)+.14)*(1-field*(.62+.29*smooth((z+95)/55)))
+  }
   return [x,h,z]
  }
  let rows=[]
@@ -38,6 +43,7 @@ function mound(sign){
     let u=mix(edges[i-1],edges[i],R()),p=point(u,z+R(-1,5))
     let r=i<4?R(2.63,4.1):R(4.45,8)*(i>9?1.24:1)
     let color=choose(i<9&&R()<.58?leaf:dark)
+    if(sign<0&&z>-158&&z<30)r*=.47
     ell(p[0],p[1]+r*.12,p[2],r,r*R(.79,1.38),r*R(.74,1.16),color,'canopy','grove',R(0,TAU))
    }
   }
@@ -119,11 +125,18 @@ function neighborhood(a,b,angle,n,rows,pitch,offset=0){
 export function oppositeBank(){
  let rand=W.rand;W.rand=rng(16925)
  // 城区街坊沿河台地排布，留出河岸步道。
- const boulevard=[[-230,-686],[-119,-589],[-48,-478],[19,-395],[70,-307],[123,-224],[181,-172],[242,-152],[356,-137]]
+ const boulevard=[[-230,-661],[-119,-607],[-47,-512],[-16,-470],[10,-410],[43,-357],[84,-278],[119,-229],[153,-192],[206,-148],[245,-124],[305,-99],[361,-89],[447,-73],[522,-82],[590,-84]]
  strip(boulevard,9,.049,'#8b8a83','asphalt')
  strip([[-331,-407],[-195,-317],[-138,-187],[-147,-94]],5.53,.046,'#9c9686','asphalt')
- neighborhood(25,-367,-.864,13,3,21)
- neighborhood(179,-216,-.19,16,4,22)
+ // 桥两端与临河街区，留开桥头交叉口。
+ strip([[-94,-340],[-83,-347]],13.6,.071,'#8a8983','asphalt')
+ strip([[6,-404],[34,-422],[59,-471]],11,.083,'#898c86','asphalt')
+ neighborhood(47,-473,.34,9,3,22)
+ neighborhood(-79,-567,-.88,6,3,21)
+ neighborhood(-128,-383,.59,3,2,18)
+ neighborhood(-181,-423,.58,5,2,20)
+ neighborhood(51,-390,-.864,13,3,21)
+ neighborhood(196,-194,-.29,20,4,22)
  neighborhood(12,-423,-.32,6,2,21)
  neighborhood(-242,-238,-1.33,12,1,21)
  riverBend()
@@ -143,10 +156,10 @@ export function oppositeBank(){
   if(x>-180&&z>-283||z<x*.66-211)continue
   urbanTree(x,z,R(3.43,6.75))
  }
- strip([[-127,-591],[-91,-537],[-35,-449],[13,-371],[49,-306],[72,-266],[112,-190],[164,-144],[230,-114],[332,-95]],5.86,.062,'#999388','asphalt')
+ strip([[360,5],[382,-80],[398,-133],[426,-192]],14,.073,'#888b86','asphalt')
  for(let k=0;k<34;k++){
   let x=R(80,209),z=R(-225,-163)
-  if(z>.64*x-252)continue
+  if(z>1.07*x-379)continue
   urbanTree(x,z,R(3.1,5.4))
  }
  W.rand=rand

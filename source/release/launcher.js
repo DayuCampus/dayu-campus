@@ -20,14 +20,15 @@ function landing(){
 function at(k){return Object.prototype.hasOwnProperty.call(labels,k)}
 function dataOf(v){
  const scheme=['touch','mouse','auto'].includes(v?.scheme)?v.scheme:'auto'
- const sensitivity=+v?.sensitivity
- return {scheme,viewMode:['still','classic'].includes(v?.viewMode)?v.viewMode:'stable',dragOnly:v?.dragOnly===true,sensitivity:sensitivity>=35&&sensitivity<=180?sensitivity:100}
+ const sensitivity=+v?.sensitivity,moveSpeed=+v?.moveSpeed
+ return {scheme,moveSpeed:moveSpeed>=.5&&moveSpeed<=2.5?moveSpeed:1,viewMode:['still','classic'].includes(v?.viewMode)?v.viewMode:'stable',dragOnly:v?.dragOnly===true,sensitivity:sensitivity>=35&&sensitivity<=180?sensitivity:100}
 }
 function attributes(r){
  let controls
  try{controls=JSON.parse(localStorage.getItem(controlsKey))}catch{}
- if(new URLSearchParams(location.search).get('still')==='1'||location.hash==='#still')controls={...controls,viewMode:'still'}
- return '<meta name="dayu-host" content="launcher"><meta name="campus-route" content="'+routeOf(r)+'"><meta name="dayu-controls" content="'+encodeURIComponent(JSON.stringify(dataOf(controls)))+'">'
+ const q=new URLSearchParams(location.search)
+ const visit=q.get('walk')==='1'?'walk':q.get('still')==='1'||location.hash==='#still'?'still':''
+ return '<meta name="dayu-host" content="launcher"><meta name="dayu-visit" content="'+visit+'"><meta name="campus-route" content="'+routeOf(r)+'"><meta name="dayu-controls" content="'+encodeURIComponent(JSON.stringify(dataOf(controls)))+'">'
 }
 // 保持漫游页的视角。外部出处由新窗口打开，不会在校牌所在的框内导航。
 function links(){
@@ -70,12 +71,22 @@ function wait(msg,again=false){
  hidden('standby',false)
  txt('message',msg);hidden('retry',!again);hidden('return',!again)
 }
+let savedBar=null
+function storyMode(active){
+ if(active){
+  if(!savedBar)savedBar=[$('bar').hidden,$('expand').hidden]
+  hidden('bar',true);hidden('expand',true)
+ }else if(savedBar){
+  hidden('bar',savedBar[0]);hidden('expand',savedBar[1]);savedBar=null
+ }
+}
 async function openPage(k,r=''){
  if(!ready||!at(k))return
+ storyMode(false)
  view=k
  const seq=++pageToken
  for(const btn of document.querySelectorAll('[data-page]'))btn.setAttribute('aria-pressed',String(btn.dataset.page===k))
- document.title='大余中学 · '+labels[k]
+ document.title='江西省大余中学 · '+labels[k]
  for(let f of Object.values(frames))f.hidden=true
  const pack=pkg.current
  let frame=frames[k]
@@ -101,10 +112,18 @@ function receive(e){
  const k=Object.keys(frames).find(k=>frames[k]?.contentWindow===e.source)
  if(!k||e.origin!=='null')return
  const data=e.data
- if(k==='scene'&&data?.type==='dy:personal'){
+ if(k==='scene'&&view==='scene'&&data?.type==='dy:story'){
+  storyMode(data.active===true)
+ }else if(k==='scene'&&data?.type==='dy:personal'){
   receivePersonal(e,frames.scene.contentWindow)
  }else if(k==='scene'&&data?.type==='dy:controls'){
   try{localStorage.setItem(controlsKey,JSON.stringify(dataOf(data.data)))}catch{}
+  if(data.changeView===true)try{
+   const url=new URL(location.href)
+   url.searchParams.delete('still');url.searchParams.delete('walk')
+   if(url.hash==='#still')url.hash=''
+   history.replaceState(history.state,'',url)
+  }catch{}
  }else if(data?.type==='dy:open'&&at(data.page)){
   openPage(data.page,routeOf(data.route))
  }
@@ -117,7 +136,7 @@ function report(s){
  txt('banner',newer?pkg.pin?'已保留旧版':pkg.writable?'新版已下载，下次打开生效':'新版已就绪':pending?'正在检查更新':pkg.pin?'已保留旧版':'')
  $('versions').classList.toggle('ready',newer)
  txt('version',newer?(pkg.pin?'版本':'新版'):'v'+now.version)
- txt('release','大余中学　'+now.version)
+ txt('release','江西省大余中学　'+now.version)
  txt('build',day+' 发布　·　'+now.notes)
  txt('log',s+(!pkg.writable&&pkg.supported?' 此处无法长期保存更新，可另存 HTML。':''))
  hidden('changes',!newer)
@@ -158,6 +177,7 @@ function download(name,body){
 function hideBar(fold){hidden('bar',fold);hidden('expand',!fold);if(view==='scene')frames.scene?.focus()}
 async function boot(){
  $('annotate').href=pkg.site+'rooms.html'
+ $('join').href=pkg.site+'join.html'
  $('repo').href=pkg.repo
  $('packages').href=pkg.repo+'/releases'
  $('direct').href=pkg.site+'scene.html'

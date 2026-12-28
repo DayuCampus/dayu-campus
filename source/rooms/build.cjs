@@ -21,7 +21,7 @@ const plateName=b=>b.code+'-'+safe(b.name)+'.png'
 const summaries=[
  ['ABCD','老校区 · 教学楼正面图','面向教学楼，左边往主路尽头，右边往金球和东大门。','01-老校区四栋教学楼.png'],
  ['EFGH','老校区 · 主路南侧正面图','站在各栋楼的南侧，面朝北。左边往西墙，右边往东大门。','02-老校区主路南侧.png'],
- ['JKLMN','老校区 · 食堂和宿舍','K、L、N 先按四层定位。M 为考点图另标的一排，请补年代。','03-老校区生活区.png'],
+ ['JKLMN','老校区 · 食堂和宿舍','K、L、N 先按四层定位。M 为沿河一排，请补充层数和建成年代。','03-老校区生活区.png'],
  [['XA','XB','XC'],'新校区 · 萤竹楼和丽泽南楼','按漫游模型分格，南楼指同组中较靠校门的一排。','04-新校区教学楼上.png'],
  [['XD','XE','XF'],'新校区 · 丽泽北楼和梅国楼','按漫游模型分格，南楼指同组中较靠校门的一排。','05-新校区教学楼下.png'],
  [['XG','XH','XJ'],'新校区 · 校前广场三栋楼','进校门左边是光华楼，右边是东风楼，正对面是芷宾楼。','06-新校区校前广场.png'],
@@ -63,7 +63,7 @@ async function paper(){
     const cards=sections.filter(b=>keys.includes(b.code))
     await page.setContent(html(summary(cards,code(keys[0]),[title,sub])))
     await page.evaluate(()=>document.fonts.ready)
-    const overflow=await page.locator('.frontCell').evaluateAll(ns=>ns.filter(p=>{let r=p.querySelector('.plaque').getBBox(),b=p.querySelector('text').getBBox();return b.x<r.x||b.x+b.width>r.x+r.width}).map(p=>p.dataset.id))
+    const overflow=await page.locator('.frontCell').evaluateAll(ns=>ns.filter(p=>{const r=p.querySelector('.plaque').getBBox();return Array.from(p.querySelectorAll('text')).some(t=>{const b=t.getBBox();return b.x<r.x||b.x+b.width>r.x+r.width})}).map(p=>p.dataset.id))
     if(overflow.length)throw Error('过宽 '+overflow.slice(0,10))
     console.log(name,await page.locator('.summary').boundingBox())
     await page.locator('.summary').screenshot({path:path.join(dir,name),scale:'device'})

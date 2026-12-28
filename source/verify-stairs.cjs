@@ -24,7 +24,7 @@ async function check(){
   const arrived=async(timeout=99000)=>{await page.waitForSelector('#travel[hidden]',{state:'attached',timeout});await page.waitForTimeout(120)}
   assert.equal(await page.locator('#old').getAttribute('aria-pressed'),'true')
   await key('b')
-  assert.equal(await page.locator('#wings button').count(),4)
+  assert.equal(await page.locator('#wings button').count(),5)
   await shot('menu')
   for(let k of [1,16,36,55,74]){
    await page.fill('#exam',String(k));await click('examFind')
@@ -66,7 +66,7 @@ async function check(){
   assert.equal(await loc(),'萤竹楼 · 四层 · 405')
   await shot('merge')
   console.log('PASS continuous fourth-floor walk from 梅国楼 to 萤竹楼')
-  for(let [camp,expected] of [['old',21],['new',30]]){
+  for(let [camp,expected] of [['old',25],['new',30]]){
     if(camp==='new'){await click('new');await page.waitForSelector('#loading[hidden]',{state:'attached',timeout:55000})}
     await click('floors')
     let floors=0
@@ -76,7 +76,8 @@ async function check(){
      let count=await page.locator('#floorList button').count()
      for(let f=1;f<=count;f++){
       await page.click('[data-level="'+f+'"]')
-      assert.equal(await page.locator('#floorPlan button[aria-pressed=true]').count(),1)
+      assert.equal(await page.locator('#floorPlan button[aria-pressed=true]').count(),1,b+' '+f)
+      if(b==='library'&&f>=3)assert.equal(await page.locator('#walkway').getAttribute('aria-pressed'),'true')
       assert(await page.locator('#pickedLevel').textContent())
       await click('visitNow');await page.waitForTimeout(218)
       let name=await loc()

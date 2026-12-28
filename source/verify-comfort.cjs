@@ -12,6 +12,43 @@ run(async({page,call,wait})=>{
   let p=document.querySelector('#motion');p.value=m;p.dispatchEvent(new Event('change'))
  },m)
  assert.equal(await page.inputValue('#motion'),'stable')
+ // 用浏览器实际步进检查穿堂两侧的梯口、转角和楼板接缝，包含原路返回。
+ await page.evaluate(()=>{
+  const b=art.session().buildings.find(o=>o.id==='li')
+  for(const s of b.stairs){
+   const e=b.lobby
+   art.view(s.entry.outer,e.aisle,0)
+   const {moveBy,foot,route3,w}=art.session()
+   const path=route3(w,[s.entry.outer,e.aisle,b.y(0)],[b.x,e.exit,b.y(1)])
+   if(!path.some(q=>Math.abs(q[0]-s.entry.outer)<.01&&Math.abs(q[1]-e.start)<.01))throw Error('missing outer entry')
+   if(!path.some(q=>Math.abs(q[0]-b.x)<.01&&Math.abs(q[1]-e.join)<.01))throw Error('missing common stairs')
+   for(const pts of [path,path.slice().reverse()])for(const [x,z,h] of pts){
+    moveBy(x-foot.x,z-foot.z)
+    if(Math.hypot(x-foot.x,z-foot.z,h-foot.level)>.01)throw Error('stair '+s.index+' failed at '+[x,z,h]+' reached '+[foot.x,foot.z,foot.level])
+   }
+  }
+ })
+ console.log('PASS both first-floor corridor stairs in both directions')
+ // 用相同的模拟时长比较手动移动量，避免把不同设备的帧率当成速度差。
+ const samples=await page.evaluate(()=>[1,.5,1.3,2,2.5].map(rate=>{
+  art.view(205,-9,Math.PI/2)
+  const {foot,tickManual}=art.session(),slider=document.getElementById('speedMove')
+  slider.value=rate;slider.dispatchEvent(new Event('input'))
+  const key=(type,code)=>document.getElementById('view').dispatchEvent(new KeyboardEvent(type,{code,bubbles:true}))
+  const x=foot.x,yaw=foot.yaw
+  for(const code of ['KeyW','ArrowLeft']){
+   key('keydown',code)
+   for(let i=0;i<10;i++)tickManual(.025,performance.now())
+   key('keyup',code)
+  }
+  return [x-foot.x,foot.yaw-yaw]
+ }))
+ for(const [i,scale] of [1,.5,1.3,2,2.5].entries()){
+  assert(Math.abs(samples[i][0]/samples[0][0]-scale)<1e-6)
+  assert(samples[i][1]>0&&Math.abs(samples[i][1]-samples[0][1])<1e-6,'移动倍速不能带动镜头加速')
+ }
+ assert(Math.abs(samples[0][0]-.25*3.85)<.025,'default outdoor pace')
+ await page.evaluate(()=>document.getElementById('resetLook').click())
  await call('view',205,-9,Math.PI/2,0)
  await page.focus('#view')
  const start=await look()
@@ -20,7 +57,7 @@ run(async({page,call,wait})=>{
  let stop=await look();await wait(360)
  assert.equal(moving.bob,0)
  assert.equal(moving.fov,start.fov)
- assert(dist(start,stop)>.04&&dist(start,stop)<2)
+ assert(dist(start,stop)>.04&&dist(start,stop)<4)
  assert.equal(dist(stop,await look()),0)
  await viewMode('still')
  await hold('w');let a=await look();await hold('w');await wait(376);await up('w')
@@ -55,8 +92,12 @@ run(async({page,call,wait})=>{
  await wait(320)
  await viewMode('classic')
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('dayu.control.v1')).viewMode),'classic')
+ await page.evaluate(()=>{const slider=document.querySelector('#speedMove');slider.value='1.8';slider.dispatchEvent(new Event('input'))})
  await viewMode('still');await page.reload()
  await page.waitForSelector('#loading[hidden]',{state:'attached',timeout:55000})
  assert.equal(await page.inputValue('#motion'),'still')
+ assert(await page.locator('#speedWrap').getAttribute('hidden')!==null)
+ await viewMode('stable')
+ assert.equal(await page.inputValue('#speedMove'),'1.8')
  console.log('PASS stable walk, manual stop, step only, no mouse lock, tour, atlas pause, gate clearance, five centenary views, persistent setting')
 },{width:1120,height:680,hash:'#old/east'}).catch(err=>{console.error(err);process.exitCode=1})

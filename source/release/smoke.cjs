@@ -38,6 +38,12 @@ const uri=site+'?still=1&v='+id.revision+'#old/view/archway'
   }
   await q('#issue[open]').waitFor()
   await capture('first')
+  assert.equal(await p.locator('#join').getAttribute('href'),site+'join.html')
+  for(const title of ['#studioTop','#brand','#loading']){
+   const el=q(title+' .schoolInk')
+   assert.equal(await el.textContent(),'江西省大余中学')
+   assert(await el.evaluate(e=>getComputedStyle(e).backgroundImage.includes('data:image/png;base64,')))
+  }
   assert.equal(await q('#motion').inputValue(),'still')
   await q('#idNext').click()
   await q('[name=nickname]').fill('校友测试')
@@ -47,6 +53,14 @@ const uri=site+'?still=1&v='+id.revision+'#old/view/archway'
   await q('#putAway').click()
   await q('#loading').waitFor({state:'hidden'})
   await capture('lize')
+  await q('#help').click()
+  for(const [button,anchor] of [['#postNote','#board'],['#addSpot','#add']]){
+   const link=new URL(await q(button).getAttribute('href'))
+   assert.equal(link.origin+link.pathname,site+'join.html')
+   assert.equal(link.hash,anchor)
+   assert.equal(link.searchParams.get('site'),'old')
+  }
+  await q('#closeHelp').click()
   await open('atlas')
   const a=s=>frame('atlas').locator(s)
   await a('.toMap').click()
@@ -58,7 +72,8 @@ const uri=site+'?still=1&v='+id.revision+'#old/view/archway'
   const g=s=>frame('guide').locator(s)
   await g('a[href="#look"]').first().click()
   await g('[data-id=party]').click()
-  assert.equal(await g('#cards article').count(),10)
+  assert.equal(await g('#cards article').count(),12)
+  await g('.cardFoot a[href$="/view/congratulations"]').waitFor({state:'attached'})
   await capture('album')
   await g('.cardFoot a[href$="/view/reunion"]').click()
   await q('#idBtn').waitFor()
@@ -86,7 +101,7 @@ const uri=site+'?still=1&v='+id.revision+'#old/view/archway'
   assert(await q('#issue').isHidden())
   await open('guide')
   await g('#cards article').first().waitFor()
-  assert.equal(await g('#cards article').count(),59)
+  assert.equal(await g('#cards article').count(),126)
   await open('atlas');await a('#edge').waitFor()
   await capture('atlas')
   await open('scene');await capture('offline')

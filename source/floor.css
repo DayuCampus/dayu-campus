@@ -208,3 +208,7 @@ span.unit b,.kindS b{font-size:12px;font-weight:500}
  .walking #ui #mini{display:none}
  #ui:has(#localFloor:not([hidden])) #mini{display:none}
 }
+
+#localFloor.bench button:not(#sit){display:none}
+#localFloor.bench #sit{padding:0 18px;background:var(--green,#10584d);color:#fff}
+#localFloor.bench #sit[aria-pressed="false"]::before{content:"长椅 · "}

@@ -22,6 +22,10 @@ npm run test:atlas
 npm run test:rooms
 npm run test:guide
 npm run test:players
+npm run test:fireworks
+npm run test:washroom
+npm run test:community
+npm run test:tour
 npm run test:ui
 npm run test:release
 npm run test:pages
@@ -30,6 +34,25 @@ npm run test:pages
 完整构建先生成房间表、角色卡、楼距图，再离屏渲染两个校区的视点，刷新 `thumbs.js` 并打包离线漫游与影像对照。浏览器字体和图形驱动会影响渲染结果。若只想改动并查看漫游，`npm run build` 可以复用仓库内的模型缩略图。用 `npm run export` 可生成标准 GLB，`npm run validate` 检查导出文件。
 
 `npm run test:release` 在临时目录验证下载、回退和异常处理。`npm run test:pages` 使用本地静态目录演练正式页面间的切换，包含两种浏览方式、楼距、校庆、角色卡、更新和离线打开。
+
+## 共建簿与校友留言
+
+`npm run community` 将共建页和缩略图写到 `docs`。留言板读取同站的 `docs/community.json`，更新页面不会清空已收录的记录。投稿人可以用 GitHub 议题递交密封内容，也可以保存密封文件私下传给维护者。使用公开议题时，GitHub 账号、时间和密文对外可见。
+
+只有持收件密钥的维护者能解读密封包。收件密钥与版本签名密钥分开，公开仓库仅保存公钥。Windows 本地保管使用 DPAPI，换机前用 `node community/key.cjs backup 仓库外的完整文件路径` 导出加密备份并分开保管口令，换机后用 `node community/key.cjs restore 仓库外的完整文件路径`。口令由 `DAYU_MAIL_PASSPHRASE` 提供，至少 16 个字符，勿写入仓库、脚本或命令历史。
+
+维护者在 `source` 目录按需执行以下命令。先登录有权限的 GitHub CLI。审核时依照 [投稿和收录规则](CONTRIBUTING.md)，把议题文字当作待审材料。以下编号为示例，替换为实际议题号。
+
+```sh
+node community/key.cjs check
+node community/review.cjs inbox
+node community/review.cjs show "#123"
+node community/review.cjs accept "#123" 校验值
+node community/review.cjs check
+node community/test.cjs --owner
+```
+
+只对同意公开且已通过审核的内容执行 `accept`，所用校验值来自刚才的 `show`。条目有改动需重新审核。收录写入本地公开清单，先检查差异再发布。撤下条目用 `node community/review.cjs hide 记录ID`，同样需发布清单。历史提交和公开议题仍可能保留痕迹。无需为一篇留言重发整套软件。上线后可运行 `node community/test.cjs --owner --live`，该检查不会代用户创建议题。
 
 ## 合影和漫游短片
 
@@ -68,9 +91,9 @@ ffmpeg -i dayu-walk.mp4 -an -vf "scale=1280:720:flags=lanczos,format=yuv420p" -c
 
 1. 发布渠道由 `source/release/channel.json` 中的账号、仓库名、分支和公钥确定。私钥只在维护者设备上，用 `npm run release:check` 核对。代码和独立网页的构建都不依赖私钥。
 2. 更新 `source/package.json`、锁文件的版本号和 `source/release/notes.json` 的简短说明。完整构建并通过测试后，在 `source` 下运行 `npm run release:stage`。程序读取 `outputs` 的四份 HTML，写入 `docs` 并生成签名清单、主页和离线缓存脚本。对同一份内容重复运行会沿用现有修订号。
-3. 更新房间数据时，将标注成品分别更新到 `docs/rooms.html` 和 `docs/new-rooms.html`，同步对应的印刷图、PDF 与表格。它们可独立访问，另行维护。
+3. 更新房间数据时，运行 `npm run rooms:stage`，将标注成品分别更新到 `docs/rooms.html` 和 `docs/new-rooms.html`，同步对应的印刷图、PDF 与表格。它们可独立访问，另行维护。
 4. 运行 `npm run test:pages`。先检查差异，确认没有个人资料、相册、原始影像、访问凭据和临时文件。将对应的源码、许可和静态文件一次提交到发布分支。Pages 使用 `main` 的 `/docs`。发布后运行 `node release/smoke.cjs --live`，用临时浏览器打开正式网址，核对版本与离线重开。
-5. 完整 GLB、视频和离线合集通过 GitHub Releases 分发。网页另保留一份 720p 影片供点播。与本版本相同的源码和渲染资源遵守项目许可。第三方标识和校友保存在本机的资料不在开放许可内。
+5. 完整 GLB、视频和离线合集通过 GitHub Releases 分发。对每个下载文件计算 SHA-256，核对平台回报的摘要，随发布附件和 `docs/SHA256SUMS.txt` 各保留一份清单。网页另保留一份 720p 影片供点播。与本版本相同的源码和渲染资源遵守项目许可。第三方标识和校友保存在本机的资料不在开放许可内。
 
 ## 独立分支
 

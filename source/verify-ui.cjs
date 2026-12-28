@@ -73,13 +73,20 @@ async function browserTest(){
  console.log('PASS desktop entry, keys, mouse, touch-down location, route, search, tour, lighting and help')
  for(let id of ['old','new']){
   await click('#'+id);await ready();await pause(320)
+  if(id==='old'){
+   await click('.pin[data-id="dining"]')
+   assert.equal(await val('#cardName'),'食堂')
+   await press('Escape')
+  }
   let keys=await page.locator('#list button').evaluateAll(a=>a.map(b=>[b.dataset.key,b.childNodes[1].textContent]))
-  assert.equal(keys.length,id==='old'?24:17)
+  assert.equal(keys.length,id==='old'?25:17)
   for(let [key,name] of keys){
     await press('m');await visible('#atlas')
     await click('#list button[data-key="'+key+'"]');assert.equal(await val('#chosen'),name)
     await click('#gotoMap');await pause(126)
-    if(['class','study','room'].includes(key))assert.match(await label(),/光华楼|萤竹楼/)
+    if(key==='library')assert.match(await label(),/^图书馆/)
+    else if(key==='reading')assert.equal(await label(),'图书馆 · 一层 · 阅览室')
+    else if(['class','study','room'].includes(key))assert.match(await label(),/光华楼|萤竹楼/)
     else assert.equal(await label(),name)
   }
   console.log('PASS jump',id,keys.length)
@@ -147,6 +154,9 @@ async function browserTest(){
  assert.equal(await phone.locator('#miniName').textContent(),'道源书院')
  await touch('#old')
  await phone.waitForSelector('#loading[hidden]',{state:'attached',timeout:45000})
+ await touch('.pin[data-id="dining"]')
+ assert.equal(await phone.locator('#cardName').textContent(),'食堂')
+ await phone.keyboard.press('Escape')
  await phone.setViewportSize({width:812,height:375});await phone.waitForTimeout(340);await touch('#places')
  assert(await phone.locator('#gotoMap').isVisible())
  await touch('#list button[data-key="south"]');await touch('#gotoMap')

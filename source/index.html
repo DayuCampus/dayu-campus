@@ -7,7 +7,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; worker-src blob:; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="theme-color" content="#154e43">
 <meta name="color-scheme" content="light">
-<title>大余中学 · 双校区漫游 3.0</title>
+<title>江西省大余中学 · 双校区漫游</title>
 <meta name="description" content="江西省大余中学建桂街老校区与黄龙镇新校区的三维步行地图。切换两座校园，沿主干道和教学楼外廊漫步。">
 <style>/*STYLE*/</style>
 </head>
@@ -22,10 +22,17 @@
  <div id="pins"></div><div id="aim" hidden></div>
  <div id="fade"></div>
 </main>
+<section id="nightScreen" tabindex="-1" role="button" aria-label="跨年烟花。点一下或按 Esc 退出，M 静音" hidden>
+ <div id="nightLine" aria-live="polite" aria-atomic="true"><span id="nightVoice"></span><span id="nightWords"></span></div>
+</section>
 <div id="ui">
+ <button id="nightPrompt" hidden aria-keyshortcuts="K" title="按 K 或点击观看，按 M 静音，按 Esc 或点画面退出">
+  <svg viewBox="0 0 30 30" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><path d="M14 3v4m0 9v10M4 12h4m12 0h4M7 5l3 3m8 8 3 3m0-14-3 3m-8 8-4 4M24 21v6m-3-3h6"/><circle cx="14" cy="12" r="1" fill="currentColor"/></svg>
+  <span>跨年烟花</span><small>有声</small><kbd>K</kbd>
+ </button>
  <header id="brand" class="glass">
   <svg class="badge" aria-hidden="true"><use href="#badge"/></svg>
-  <div><div class="logotype">大余中学</div><div id="subtitle">双校区漫游</div></div>
+  <div><div class="logotype"><em class="schoolInk">江西省大余中学</em></div><div id="subtitle">双校区漫游</div></div>
  </header>
  <nav id="switcher" class="glass" aria-label="切换校区">
   <button id="old" aria-pressed="false">老校区</button>
@@ -75,7 +82,7 @@
   <button id="downOne" title="走到下一层" aria-label="下楼"><i data-icon="down"></i></button>
   <button id="locationText" title="当前楼层与教室"></button>
   <button id="upOne" title="走到上一层" aria-label="上楼"><i data-icon="down"></i></button>
-  <button id="sit" hidden aria-pressed="false" title="在课桌前坐下或起身  E">坐下</button>
+  <button id="sit" hidden aria-pressed="false" title="在长椅或课桌前坐下或起身  E">坐下</button>
  </div>
  <div id="dock">
   <div id="bar" class="glass">
@@ -84,6 +91,7 @@
    <button id="floors" title="选择楼层与教室  B"><i data-icon="stairs"></i><span>进教学楼</span></button>
    <button id="tour" title="从校门出发，按路线自动步行  G"><i data-icon="tour"></i><span>自动导览</span></button>
   </div>
+  <button id="freeWalk" hidden>自由步行</button>
   <div id="hint"></div>
  </div>
  <div id="travel" class="glass" hidden>
@@ -96,12 +104,14 @@
    <button id="pause" class="icon primary" aria-label="暂停" title="暂停或继续  空格"><i data-icon="pause"></i></button>
    <button id="next" class="icon" aria-label="下一站" title="下一站"><i data-icon="next"></i></button>
    <button id="speed" title="切换行走速度">1×</button>
+   <button id="takeOver" title="结束导览，从这里自由步行">自由走</button>
   </div>
  </div>
  <article id="card" class="glass" hidden>
   <div class="row"><span id="cardType" class="kicker"></span><button class="icon sm" id="closeCard" title="关闭" aria-label="关闭地点介绍"><i data-icon="close"></i></button></div>
   <h2 id="cardName"></h2>
   <p id="cardText"></p>
+  <a class="addHere" id="cardJoin" target="_blank" rel="noopener noreferrer">补充这个地点 ↗</a>
   <div id="cardBtns" class="actions">
    <button id="go" class="primary"><i data-icon="loc"></i>到这里</button>
    <button id="enterBlock" hidden>选楼层</button>
@@ -170,32 +180,46 @@
  </footer>
 </dialog>
 <dialog id="about" aria-label="使用说明与资料来源">
- <div class="windowTop"><h2><svg class="manualBadge" aria-hidden="true"><use href="#badge"/></svg>大余中学 · 双校区漫游</h2><button class="icon" id="closeHelp" aria-label="关闭说明" title="关闭说明"><i data-icon="close"></i></button></div>
+ <div class="windowTop"><h2><svg class="manualBadge" aria-hidden="true"><use href="#badge"/></svg><em class="schoolInk">江西省大余中学</em><small>双校区漫游</small></h2><button class="icon" id="closeHelp" aria-label="关闭说明" title="关闭说明"><i data-icon="close"></i></button></div>
  <nav id="pages"><button id="manualTab" aria-pressed="true">操作指南</button><button id="viewsTab" aria-pressed="false">影像视点</button><button id="sourceTab" aria-pressed="false">建模依据</button></nav>
  <section id="views" class="prose" hidden>
  <header><div><button id="viewOld" aria-pressed="true">老校区</button><button id="viewNew" aria-pressed="false">新校区</button></div><span>点击画面进入模型</span></header>
- <p>缩略图由模型渲染。点击图下的来源可联网打开原片或相册。部分角度按行走视高调整。</p>
+ <div id="trailLinks" class="trailLinks" aria-label="建桂街步行路线">
+  <button data-trail="axis"><b>走中轴</b><small>南大门 → 图书馆 → 丽泽楼 → 宿舍</small></button>
+  <button data-trail="meal"><b>去食堂</b><small>宿舍院 → 西门 → 售饭窗 → 东院</small></button>
+ </div>
+ <p><a href="https://jelsonwang.github.io/dayu-campus/join.html" target="_blank" rel="noopener noreferrer">对照旧景，一起补充 ↗</a>　缩略图由模型渲染。点击图下的来源可联网打开原片或相册。部分角度按行走视高调整。</p>
  <div id="thumbnails"></div>
  </section>
  <section id="manual" class="prose">
+  <nav class="campusLinks" aria-label="校友共建">
+   <a id="postNote" target="_blank" rel="noopener noreferrer">校友留言板 ↗</a>
+   <a id="addSpot" target="_blank" rel="noopener noreferrer">补充这里 ↗</a>
+   <a href="https://jelsonwang.github.io/dayu-campus/join.html#progress" target="_blank" rel="noopener noreferrer">共建进度 ↗</a>
+  </nav>
   <div id="device">
    <div><strong id="inputName">自动识别</strong><select id="inputScheme" aria-label="操作方式"><option value="auto">自动识别</option><option value="touch">触屏摇杆</option><option value="mouse">键盘和鼠标</option></select></div>
-   <label class="motionPick">漫游方式<select id="motion"><option value="stable">舒适步行</option><option value="still">定点看景</option><option value="classic">原速步行</option></select></label>
+   <label class="motionPick">漫游方式<select id="motion"><option value="stable">舒适步行</option><option value="still">定点看景</option><option value="classic">经典步行</option></select></label>
    <div id="motionChoice"><span id="motionNote"></span><button id="restMap">静止地图</button></div>
    <div id="mouseSettings"><label>步行视角<select id="turnStyle"><option value="free">跟随鼠标</option><option value="drag">按住鼠标拖动</option></select></label><button id="startMouse" class="primary">开始鼠标跟随</button></div>
-   <div id="speedWrap"><label>转向快慢<input type="range" min="35" max="180" id="speedLook" step="5"><span id="speedRead">100%</span></label><button id="resetLook">恢复</button></div>
+   <div id="speedWrap">
+    <label>移动速度<input type="range" min="0.5" max="2.5" step="0.1" value="1" id="speedMove" aria-label="移动速度"><span id="moveRead">1.0×</span></label>
+    <label>转向灵敏度<input type="range" min="35" max="180" id="speedLook" step="5" aria-label="转向灵敏度"><span id="speedRead">100%</span></label>
+    <button id="resetLook" aria-label="恢复默认速度和操作方式">恢复</button>
+   </div>
   </div>
   <div id="touchGuide">
    <div class="moveLine"><b>左下角摇杆</b><span>按住往想去的方向推，推得越远走得越快。</span></div>
    <div class="moveLine"><b>右手滑动画面</b><span>左右转身，上下抬头低头。两只手可以同时操作。</span></div>
    <div class="moveLine"><b>点地面</b><span>让人物自己走过去，推摇杆就能接手。</span></div>
    <div class="moveLine"><b>进教学楼</b><span>选楼、选层、点房间，可直接进教室或从一楼走上去。</span></div>
-   <div class="moveLine"><b>坐下和起身</b><span>进入教室后点上方「坐下」，推摇杆也能起身。</span></div>
+   <div class="moveLine"><b>坐下和起身</b><span>靠近长椅或进入教室后点「坐下」，推摇杆也能起身。</span></div>
    <div class="moveLine"><b>校牌和合影</b><span>点校牌图标，换边或拉近，再点「合影」。</span></div>
    <div class="moveLine"><b>校园同学录</b><span>点双人图标，可导入同学、读入门牌。走近同学，点对话框聊一聊。</span></div>
    <div class="moveLine"><b>返回鸟瞰</b><span>单指旋转，双指缩放和平移，双击空地落到地面。</span></div>
   </div>
   <div id="mouseGuide">
+   <div class="moveLine"><b>按 Q 自由步行</b><span>结束导览或定点看景，从原地跟随鼠标。按 Esc 放开鼠标，再点画面继续。</span></div>
    <div class="moveLine"><b>W A S D</b><span>前、左、后、右移动，按住 Shift 加速。</span></div>
    <div class="moveLine"><b>跟随鼠标</b><span>步行时单击画面，移动鼠标就能看四周。按 Esc 或点右键可放开鼠标，重新操作菜单。</span></div>
    <div class="moveLine"><b>走到指定位置</b><span>放开鼠标后，按住 Alt 点地面。也可以在上方切换为按住拖动，再直接点地面。</span></div>
@@ -209,7 +233,7 @@
    <b><kbd>I</kbd> 举牌或收起</b><b><kbd>P</kbd> 保存照片</b>
    <b><kbd>1</kbd><kbd>2</kbd> 切换校区</b><b><kbd>G</kbd> 自动导览</b>
    <b><kbd>空格</kbd> 暂停或看地图</b><b><kbd>J</kbd> 影像视点</b>
-   <b><kbd>T</kbd> 切换时段</b><b><kbd>C</kbd> 百年校庆</b>
+   <b><kbd>T</kbd> 切换时段</b><b><kbd>C</kbd> 校庆 / 成人礼</b>
    <b><kbd>L</kbd> 地点标注</b><b><kbd>H</kbd> 收起界面</b>
    <b><kbd>R</kbd> 初始视角</b><b><kbd>F</kbd> 全屏</b>
   </div>
@@ -217,13 +241,15 @@
   <h3>从空中看校园</h3>
   <p>拖动旋转，滚轮拉近或拉远。按住右键拖动可平移。手机上用双指缩放、平移。点击楼栋或名字查看介绍，双击空地就能落到地面。</p>
   <h3>沿路走一走</h3>
-  <p>选择「步行漫游」从校门出发。按 <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> 移动，按住 <kbd>Shift</kbd> 加速，拖动视野环顾四周。方向键也能前进、后退和转身。手机上用左下角摇杆移动，右手拖动画面转向。</p>
+  <p>选择「步行漫游」从校门出发。按 <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> 移动，按住 <kbd>Shift</kbd> 加速，拖动视野环顾四周。移动速度默认 1 倍，可调到 0.5～2.5 倍。加快步速不会加快转向。自动导览可单独调速。方向键也能前进、后退和转身。手机上用左下角摇杆移动，右手拖动画面转向。</p>
   <p>手机点地面可自动走过去，电脑可以按住 Alt 点击地面。打开校园地图，点击编号或名称，选择「到这里」直接抵达，或选「步行前往」沿路走到目的地。手动移动会结束自动行走。</p>
+  <h3>沿中轴走，去食堂吃饭</h3>
+  <p>打开「影像视点」，在老校区选择「走中轴」或「去食堂」。定点看景时点左右箭头逐站切换。按 Esc 或点右上角的关闭按钮后，可以自己接着走。</p>
   <h3>走进一间教室</h3>
   <p>点「进教学楼」或按 <kbd>B</kbd>，选择楼栋、楼层和教室。首次进入老校区时，默认选中光华楼三层 303。「从楼下走起」从楼前出发，沿楼梯、外廊进入教室。「直接进入」落在教室后排。步行中还可以选「从这里走」，接着当前位置走到另一间教室。</p>
   <p>输入标注图上的编号可直接传送，例如 A303 和 XA303。点「回忆门牌」可读入自己或同学导出的标注，按年份复原门牌。只有外观的位置会到附近地标。</p>
-  <p>进入教室后点「坐下」或按 <kbd>E</kbd>，从最近的座位看向黑板。可以拖动画面环顾四周。点「起身」、再按一次 <kbd>E</kbd> 或移动即可回到过道。</p>
-  <p>楼梯在中间平台折返。面向楼梯口时，左边上楼，右边下楼。点上方楼层两侧的箭头可沿楼梯上下一层。走动时可随时按移动键接手，按 <kbd>Esc</kbd> 停在原地。</p>
+  <p>走近长椅或进入教室，点「坐下」或按 <kbd>E</kbd>。坐在长椅上可以环顾四周，坐在课桌前会面向黑板。点「起身」、再按一次 <kbd>E</kbd> 或移动即可站起来。</p>
+  <p>多数楼梯在中间平台折返。丽泽楼一层从穿堂往两边上楼。点上方楼层两侧的箭头可沿楼梯上下一层。走动时可随时按移动键接手，按 <kbd>Esc</kbd> 停在原地。</p>
   <p>老校区萤竹楼和梅国楼一至五层的外廊相接。新校区可沿二层连廊在同侧教学楼之间走动。连廊接入层位按总图与外观推演。</p>
   <h3>和校牌一起拍张照</h3>
   <p>按 <kbd>I</kbd> 或点「校牌」随时举牌、收起。举牌时可换边和拉近，按 <kbd>P</kbd> 或点「合影」就能存一张带校牌的校园照片。照片上会显示你填的昵称、班级和头像。发给别人前请看一下内容。</p>
@@ -238,8 +264,10 @@
   <p class="soft">鸟瞰图与平面图的上方沿校园主轴，红色指针指向估计的正北。地图比例和路程均为模型估计值。</p>
  </section>
  <section id="sources" class="prose" hidden>
+  <h3>江西省大余中学 · 校友共建</h3>
+  <p><a href="https://github.com/JelsonWang/dayu-campus">JelsonWang</a> 发起双校区漫游。<a href="https://github.com/HankQuan669/dayu-campus">HankQuan669</a> 结合校友实拍、圈注和卫星影像，补充了老食堂、南门中轴、丽泽楼双梯、宿舍院、车棚、运动场和城墙等细节。程序采用 MIT 许可，原创模型及渲染图采用 <a href="https://github.com/JelsonWang/dayu-campus/blob/main/LICENSE-ASSETS.md">CC BY 4.0</a> 许可。</p>
   <h3>建桂街老校区</h3>
-  <p>老校区位于南安镇建桂街城上路。模型呈现 2024 年秋季搬迁前的高中校园。主路北侧由西向东为光华楼、丽泽楼、萤竹楼、梅国楼。旧址后来设立大余中学初中部，当前建筑和用途可能已有调整。</p>
+  <p>老校区位于南安镇建桂街城上路。模型以 2024 年秋季搬迁前的高中校园为基础，部分场景参考后来的照片和校友回忆。主路北侧由西向东为光华楼、丽泽楼、萤竹楼、梅国楼。旧址后来设立大余中学初中部，当前建筑和用途可能已有调整。</p>
   <a href="https://www.jxdy.gov.cn/dyxxxgk/jyty/202408/f3de5d8468204ad8a11a07384f466bcb.shtml">大余县教育体育局 · 2024 年校区调整公告</a>
   <p>光华楼的比例通过卫星图和不同角度的窗列估计。模型取楼长约 61 米、进深约 10 米、层高约 3.9 米，两端各四组窗，梯间以外的中段分九组。2017 年教学综合楼招标数据未注明“光华楼”，没有套用到这栋五层楼上。</p>
   <p>高德地点检索用于核对校门与相邻道路。两校区共六张地点照片补充了东门石墙和花带、南门瓦顶、新校区校训石与看台。拍摄年代不同，保留高中搬迁前的老校名。</p>
@@ -275,10 +303,10 @@
  </section>
 </dialog>
 <div id="loading" role="status" aria-live="polite">
- <svg class="badge" aria-hidden="true"><use href="#badge"/></svg><h1>大余中学</h1><span id="loadText">正在打开校园</span>
+ <svg class="badge" aria-hidden="true"><use href="#badge"/></svg><h1><em class="schoolInk">江西省大余中学</em></h1><span id="loadText">正在打开校园</span>
  <div class="progress"><b></b></div>
 </div>
-<noscript>请在启用 JavaScript 的浏览器中打开这份地图。</noscript>
+<noscript><style>#loading #loadText,#loading .progress{visibility:hidden}</style>请在启用 JavaScript 的浏览器中打开这份地图。</noscript>
 <!-- /*LICENSE*/ -->
 <script>/*APP*/</script>
 </body>

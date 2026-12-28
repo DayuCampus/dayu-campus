@@ -47,7 +47,7 @@ function consolidate(pivot,mat){
  for(let [k,v]of [['position',data],['normal',norm],['color',rgb]])geom.setAttribute(k,new T.Float32BufferAttribute(v,3))
  geom.setIndex(index);pivot.add(new T.Mesh(geom,mat))
 }
-export function figure(input={}){
+export function figure(input={},animatedLegs=false){
  let q=appearance(input)
  const root=new T.Group(),skin=['#f4cfb0','#edb38a','#cd8e63','#9f6847'][q.skin],rosy=['#e4a688','#d68a6a','#b26d4d','#88503b'][q.skin]
  let mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.79,metalness:0}),variants={},segments=[]
@@ -216,11 +216,26 @@ export function figure(input={}){
   curve(clothes,'#604c3a',.021,[[-.126,.513,-.093],[-.139,.527,.072],[-.074,.405,.147],[.112,.185,.14],[.194,.076,.06]])
   ball(clothes,'#af7950',.171,.073,-.018,.105,.114,.086)
  }
+ const legs=[]
  for(let s of [-1,1]){
-  const leg=group(base,.094*s*tw,0,s*.021)
+  const hip=animatedLegs?group(base,.094*s*tw,.80,s*.021):null
+  const knee=hip&&group(hip,0,-.37,.018)
+  const leg=knee?group(knee,0,-.43,-.018):group(base,.094*s*tw,0,s*.021)
+  if(hip)legs.push({hip,knee,s})
   leg.rotation.z=-s*.03;leg.rotation.y=s*.085
-  H(leg,pants,[[.087,.055,.056],[.107,.066,.063],[.15,.072,.068],[.174,.063,.064],[.376,.072,.079,.012],[.443,.079,.074,.032],[.511,.076,.089,.014],[.68,.085*factor,.095],[.79,.097*tw,.113],[.81,.072*tw,.09]])
-  for(let i of [-1,1])curve(leg,trim,.0046,[[s*.067,.137,.012*i],[s*.077,.438,.028+.012*i],[s*.094*factor,.784,.012*i]])
+  const seam=[[.087,.055,.056],[.107,.066,.063],[.15,.072,.068],[.174,.063,.064],[.376,.072,.079,.012],[.443,.079,.074,.032],[.511,.076,.089,.014],[.68,.085*factor,.095],[.79,.097*tw,.113],[.81,.072*tw,.09]]
+  if(hip){
+   const thigh=group(hip,0,-.8,0)
+   H(thigh,pants,seam.slice(4));H(leg,pants,seam.slice(0,6))
+   ball(knee,pants,0,.006,.007,.078,.083,.078)
+   for(let i of [-1,1]){
+    curve(leg,trim,.0046,[[s*.067,.137,.012*i],[s*.072,.30,.012*i],[s*.077,.438,.028+.012*i]])
+    curve(thigh,trim,.0046,[[s*.077,.438,.028+.012*i],[s*.081,.58,.015+.012*i],[s*.094*factor,.784,.012*i]])
+   }
+  }else{
+   H(leg,pants,seam)
+   for(let i of [-1,1])curve(leg,trim,.0046,[[s*.067,.137,.012*i],[s*.077,.438,.028+.012*i],[s*.094*factor,.784,.012*i]])
+  }
   H(leg,'#eeeae0',[[.012,.066,.136,.052],[.04,.073,.141,.052],[.064,.073,.135,.052],[.09,.06,.082,.009],[.129,.057,.071,.002]])
   H(leg,'#9ea59f',[[0,.063,.135,.052],[.02,.075,.144,.052],[.031,.075,.14,.052]])
   for(let i=0;i<3;i++)line(leg,blue,.0043,[-.043,.093-i*.008,.052+.019*i],[.043,.093-i*.008,.053+.019*i])
@@ -304,5 +319,23 @@ export function figure(input={}){
   }
  }
  pose(0,0,true)
- return {root,pose,head,dispose(){root.traverse(o=>o.geometry?.dispose());mat.dispose();for(let c of Object.values(variants))c.dispose()}}
+ // 只给跑向栏杆的同学增加髋、膝两个关节，常驻人物沿用合批模型。
+ function run(t,strength,look,phase,cheer){
+  pose(t,cheer&&look>.79?3:0)
+  const a=Math.sin(phase),b=Math.cos(phase)
+  base.position.y=strength*(.045*a*a-.014)
+  chest.rotation.x=.17*strength
+  chest.rotation.y=.12*a*strength
+  head.rotation.x=-.43*look-.084*strength
+  head.rotation.y=.18*look+.073*Math.cos(t*1.7)
+  for(const {s,hip,knee} of legs){
+   hip.rotation.x=(-.51*s*a-.22)*strength
+   knee.rotation.x=(.14+.97*Math.max(0,s*b))*strength
+  }
+  if(strength>.001)for(const arm of arms){
+   const x=arm.s,drive=-a*x
+   solve(arm,new V(x*.237*tw,-.045+strength*(.231+.139*drive),.05+strength*(.16+.192*drive)),new V(.098*x,-.26,-.69),[2.31,x*1.45,x*.21])
+  }
+ }
+ return {root,pose,run,head,dispose(){root.traverse(o=>o.geometry?.dispose());mat.dispose();for(let c of Object.values(variants))c.dispose()}}
 }

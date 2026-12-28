@@ -9,10 +9,10 @@ const ctx={
  G:['图书馆','往第二实验楼','F','第一实验楼','去东大门','H','面前是综合楼广场，楼后隔路是萤竹楼','长窗与白框 · 屋顶斜撑'],
  H:['综合楼','广场方向','G','东大门','升旗台方向','gate','左低右高，右边的升旗台正对主路另一侧的金球','两段高低 · 门廊旁楼梯'],
  J:['学生宿舍','往篮球场','dorm','河岸树丛','卫生间方向','tree','面朝食堂长立面，章水在楼后','回廊与大方框 · 楼后临河'],
- K:['篮球场','光华楼后','basket','东段短楼','再到食堂','dorm','靠章水的一排，面向楼时身后是中排','位置暂按宿舍排次'],
+ K:['篮球场','光华楼后','basket','东段短楼','再到食堂','dorm','与东段短楼平齐，北面是沿河排','位置暂按宿舍排次'],
  L:['篮球场','光华楼后','basket','食堂','生活区路口','J','长楼以南，中央有一排浅色遮阳板','浅色遮阳板 · 红色檐边'],
- M:['篮球场','光华楼后','basket','食堂方向','靠樟树','tree','考点图上的南排，年代和位置待补','按考点图回忆 · 楼层待核'],
- N:['北排宿舍','篮球场方向','dorm','食堂','靠章水','J','生活区东侧短楼，靠近食堂','位置暂按宿舍排次'],
+ M:['篮球场','光华楼后','basket','食堂方向','靠樟树','tree','靠章水的一排，南面是中排宿舍','卫星图推定 · 楼层待核'],
+ N:['中排宿舍','篮球场方向','dorm','食堂','靠章水','J','生活区东侧短楼，靠近食堂','位置暂按宿舍排次'],
  P:['南大门','红瓦拱门','south','东大门','红色门柱','gate','各位置分散，按地标找附近的用房','分散地标'],
  XA:['田径场','西看台方向','track','校前广场','办公楼方向','office','萤竹楼中靠近校门的一排，北楼在后面','南楼 · 红砖白廊'],
  XB:['田径场','西看台方向','track','办公楼','校园中轴','office','同组靠北一排，面朝楼时身后是南楼','北楼 · 红砖白廊'],
@@ -452,13 +452,16 @@ function painted(b,p,land,interactive){
   start(0,0,1,attrs)
   R(u,y,v,h,'#ffffff00')
   add('<g class="numberPlate">')
-  let big=label&&!simple&&!c.aux&&v>180
-  const ww=big?Math.min(v-6,tw+label.length*24+20):tw
+  const big=label&&!simple&&!c.aux&&v>180
+  const numberWidth=size*(.81+.59*(c.id.length-1)),gap=10
+  const labelSize=big?Math.min(24,Math.floor((v-36-numberWidth)/label.length)):0
+  const wordWidth=big?label.length*labelSize:0
+  const ww=big?Math.min(v-6,numberWidth+gap+wordWidth+24):tw
   R(cx-ww/2+2,cy-th/2+4,ww,th,'#18343448',6)
   R(cx-ww/2,cy-th/2,ww,th,c.aux?'#f8edd6':'#fffdf2',6,'class="plaque" stroke="'+accent+'" stroke-width="2.6"'+(c.loose?' stroke-dasharray="9 5"':''))
-  let a=cx-(big?(label.length*24+10)/2:0)
+  const a=cx-(big?(wordWidth+gap)/2:0)
   T(a,cy+size*.345,c.id,size,accent,800,'font-family="Arial"')
-  if(big)T(a+tw/2+10+label.length*11,cy+8,label,23,accent)
+  if(big)T(cx+(numberWidth+gap)/2,cy+labelSize*.34,label,labelSize,accent)
   if(c.aux)T(cx,cy-22,'卫',17,accent)
   end()
   end()
@@ -498,10 +501,10 @@ export function locationDiagram(b,interactive=false,extra=''){
  if(!newer){
   P('M0 2H910V26Q759 28 535 16T0 23Z','#bcd9d9')
   T(722,17,'章　水',16,'#377678')
-  block('',8,26,155,49,'篮球场');block('K',188,5,104,25,'北排',true)
-  block('L',188,34,104,25,'中排',true);block('M',188,63,104,25,'南排',true)
-  block('N',299,14,108,26,'东段',true);block('J',417,22,119,47,'食堂')
-  O(345,67,14,'#6d8a4c');T(393,75,'樟树',17)
+  block('',8,26,155,49,'篮球场');block('M',188,5,104,25,'沿河排',true)
+  block('K',188,34,104,25,'中排',true);block('L',188,63,104,25,'南排',true)
+  block('N',299,34,108,25,'东段',true);block('J',417,22,119,47,'食堂')
+  O(345,75,12,'#6d8a4c');T(393,81,'樟树',17)
   R(8,135,859,33,'#d8d6c6',8);T(152,159,'←  主 干 道',20,'#5e624e')
   T(504,159,'进校方向  ←',18,'#5e624e')
   for(let [k,x,w,n]of [['A',8,178,'光华楼'],['B',191,181,'丽泽楼'],['C',398,223,'萤竹楼'],['D',628,151,'梅国楼']])block(k,x,93,w,37,n)
@@ -511,7 +514,7 @@ export function locationDiagram(b,interactive=false,extra=''){
   O(207,225,9,'#6bb2bf','#477b84',1.7);T(240,231,'水池',16,'#285d67')
   P('M351 224h18l-9 -10Z','#9c3d33');R(356,224,8,9,'#b6422b')
   T(303,232,'↓ 南大门',16,'#845433');T(390,232,'小亭',15,'#98492f')
-  // 从南面向北看，自西往东为校旗、国旗、校旗。
+  // 旗台斜对路口，面对台阶依次为校旗、国旗、校旗。
   for(let k of [-1,0,1]){
    let x=794+k*16,y=k?182:174
    L(x,y,x,204,'#576b64',2)
