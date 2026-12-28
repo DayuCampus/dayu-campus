@@ -354,6 +354,7 @@ export const times=[
  {name:'黄昏',sky:0x5885b8,fog:0xffcc98,far:1000,hemi:0xa4bded,base:0xefbb99,amb:1.76,light:0xffbb6a,key:2.82,sun:[-.9,.41,.53],halo:0xffca83,cloud:.89,day:.62},
  {name:'入夜',sky:0x0b1c43,fog:0x425477,far:1030,hemi:0x8ab4f1,base:0x727b94,amb:.69,light:0xc2d7ff,key:.41,sun:[-.3,.85,.5],halo:0x283851,cloud:.057,day:.06}
 ]
+import {figure} from './people/figure.js'
 export class Viewer{
  constructor(canvas){
   this.canvas=canvas;this.lite=innerWidth<800||navigator.hardwareConcurrency<6
@@ -482,8 +483,23 @@ export class Viewer{
   if(spin)spin.value=this.stillFans?0:(t*1.587)%TAU
   this.scene.fog.near=42+Math.max(view.y-20,0)*1.28
   this.scene.fog.far=times[this.time].far+Math.max(view.y-20,0)*.48
-  cam.position.set(view.x,view.y,view.z)
-  cam.rotation.set(view.pitch,view.yaw,0,'YXZ')
+  const follow=view.follow,position=follow||view
+  if(this.avatar)this.avatar.root.visible=!!follow
+  if(follow){
+   if(!this.avatar||this.avatarLook!==follow.look){
+    this.avatar?.root.removeFromParent()
+    this.avatar?.dispose()
+    this.avatarLook=follow.look
+    this.avatar=figure(follow.look,true)
+    this.scene.add(this.avatar.root)
+   }
+   const {root,run}=this.avatar
+   root.position.set(view.x,follow.feet,view.z)
+   root.rotation.y=view.yaw+Math.PI
+   run(t,follow.stride,0,follow.phase,false)
+  }
+  cam.position.set(position.x,position.y,position.z)
+  cam.rotation.set(position.pitch,view.yaw,0,'YXZ')
   let near=view.ground?.076:clamp(view.y*.011,.32,2.9)
   if(cam.fov!==view.fov||cam.near!==near){cam.fov=view.fov;cam.near=near;cam.updateProjectionMatrix()}
   this.sky.position.copy(cam.position)

@@ -119,9 +119,28 @@ function tickJump(dt){
  }
  markDirty()
 }
+let thirdPerson=false
+function followCamera(v){
+ if(!thirdPerson||viewer?.pass?.visible||viewer?.inStory)return v
+ // Keep navigation and interactions at eye level. Sweep the camera back in short steps.
+ const pitch=clamp(v.pitch-.16,-1.25,1.15)
+ const dx=Math.sin(v.yaw)*Math.cos(pitch),dz=Math.cos(v.yaw)*Math.cos(pitch),dy=-Math.sin(pitch)
+ let distance=0
+ for(let i=1;i<=30;i++){
+  const d=i*.12,x=v.x+d*dx,z=v.z+d*dz,y=v.y+d*dy
+  if(y<v.level+.25||y>v.level+3.1||w.solid(x,z,.2,y-.2))break
+  distance=d
+ }
+ if(distance<.84)return v
+ const touring=guide?.route&&!guide.paused&&guide.traveled<guide.len
+ const stride=steady()?0:(v.jump?.height>0 ? .45 : (v.bob||touring ? .72 : 0))
+ v.follow={x:v.x+distance*dx,y:v.y+distance*dy,z:v.z+distance*dz,pitch,
+  feet:v.y-eye,look:(student||userState?.student)?.look,phase:touring?guide.traveled*3.5:phase,stride}
+ return v
+}
 function camera(){
  if(walk()&&foot.seat)return {...foot,...foot.seat,fov:steady()?foot.fov+(innerWidth/innerHeight<.84?12:0):foot.fov*(innerWidth/innerHeight<.84?1.08:.886)}
- if(walk())return {...foot,y:foot.y+(foot.jump?foot.jump.height-(foot.jump.bend||0):(steady()?0:Math.sin(phase)*foot.bob||0))-(foot.crouch||0),fov:foot.fov+(innerWidth/innerHeight<.84?12:0)}
+ if(walk())return followCamera({...foot,y:foot.y+(foot.jump?foot.jump.height-(foot.jump.bend||0):(steady()?0:Math.sin(phase)*foot.bob||0))-(foot.crouch||0),fov:foot.fov+(innerWidth/innerHeight<.84?12:0)})
  let {x,z,yaw,pitch,d}=air
  let radius=d*Math.cos(pitch)
  return {x:x+radius*Math.sin(yaw),z:z+radius*Math.cos(yaw),y:Math.max(27.6,(air.pivot??w.height(x,z))+Math.sin(pitch)*d),yaw,pitch:-pitch,fov:air.fov?Math.min(80,air.fov*(innerWidth/innerHeight<1?1.55:1)):46,ground:false}
@@ -584,6 +603,7 @@ function openMail(){
  correspondence()
 }
 function drawHUD(){
+ el('perspective').hidden=!walk()||!!foot.seat||!!viewer?.inStory
  mailHUD()
  el('nightPrompt').hidden=!readyForStory()
  if(!shown||viewer?.pass?.visible||!loaded&&!points)return
@@ -1663,6 +1683,14 @@ function bind(){
  on('idBtn',liftCard);on('putAway',liftCard);on('captureID',photo)
  on('changeHand',()=>{viewer.pass?.swap();body.classList.toggle('rightHand',viewer.pass?.right);markDirty()})
  on('enlargeID',()=>{set('enlargeID',viewer.pass?.zoom()?'拉远':'拉近');markDirty()})
+ on('perspective',()=>{
+  thirdPerson=!thirdPerson
+  const button=el('perspective')
+  button.setAttribute('aria-pressed',String(thirdPerson))
+  button.textContent=thirdPerson?'第一人称':'第三人称'
+  button.title='切换到'+button.textContent
+  markDirty()
+ })
  on('festival',toggleFestival);on('time',syncTime);on('full',fullscreen);on('shot',photo);on('mode',()=>{toggle();if(walk())inputUI.capture()});on('home',overviewReset)
  on('zoomin',()=>zoom(.813));on('zoomout',()=>zoom(1/.813))
  for(const btn of document.querySelectorAll('[data-trail]'))btn.onclick=()=>{
