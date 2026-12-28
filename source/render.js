@@ -521,10 +521,10 @@ export class Viewer{
     this.avatar=figure(follow.look,true)
     this.scene.add(this.avatar.root)
    }
-   const {root,run}=this.avatar
+   const {root,locomotion}=this.avatar
    root.position.set(view.x,follow.feet,view.z)
-   root.rotation.y=view.yaw+Math.PI
-   run(t,follow.stride,0,follow.phase,false)
+   root.rotation.y=view.yaw+Math.PI+follow.turn
+   locomotion(t,follow)
   }
   cam.position.set(position.x,position.y,position.z)
   cam.rotation.set(position.pitch,view.yaw,0,'YXZ')

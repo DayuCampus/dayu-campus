@@ -210,7 +210,9 @@ export function figure(input={},animatedLegs=false){
   const hip=animatedLegs?group(base,.094*s*tw,.80,s*.021):null
   const knee=hip&&group(hip,0,-.37,.018)
   const leg=knee?group(knee,0,-.43,-.018):group(base,.094*s*tw,0,s*.021)
-  if(hip)legs.push({hip,knee,s})
+  const ankle=hip&&group(leg,0,.09,0)
+  const shoe=ankle?group(ankle,0,-.09,0):leg
+  if(hip)legs.push({hip,knee,ankle,s})
   leg.rotation.z=-s*.03;leg.rotation.y=s*.085
   const seam=[[.087,.055,.056],[.107,.066,.063],[.15,.072,.068],[.174,.063,.064],[.376,.072,.079,.012],[.443,.079,.074,.032],[.511,.076,.089,.014],[.68,.085*factor,.095],[.79,.097*tw,.113],[.81,.072*tw,.09]]
   if(hip){
@@ -225,9 +227,9 @@ export function figure(input={},animatedLegs=false){
    H(leg,pants,seam)
    for(let i of [-1,1])curve(leg,trim,.0046,[[s*.067,.137,.012*i],[s*.077,.438,.028+.012*i],[s*.094*factor,.784,.012*i]])
   }
-  H(leg,'#eeeae0',[[.012,.066,.136,.052],[.04,.073,.141,.052],[.064,.073,.135,.052],[.09,.06,.082,.009],[.129,.057,.071,.002]])
-  H(leg,'#9ea59f',[[0,.063,.135,.052],[.02,.075,.144,.052],[.031,.075,.14,.052]])
-  for(let i=0;i<3;i++)line(leg,blue,.0043,[-.043,.093-i*.008,.052+.019*i],[.043,.093-i*.008,.053+.019*i])
+  H(shoe,'#eeeae0',[[.012,.066,.136,.052],[.04,.073,.141,.052],[.064,.073,.135,.052],[.09,.06,.082,.009],[.129,.057,.071,.002]])
+  H(shoe,'#9ea59f',[[0,.063,.135,.052],[.02,.075,.144,.052],[.031,.075,.14,.052]])
+  for(let i=0;i<3;i++)line(shoe,blue,.0043,[-.043,.093-i*.008,.052+.019*i],[.043,.093-i*.008,.053+.019*i])
  }
  H(base,pants,[[.724,.091*tw,.09],[.75,.152*tw,.111],[.78,.178*tw,.127],[.814,.181*tw,.121],[.849,.16*tw,.099]])
  const arms=[]
@@ -308,7 +310,38 @@ export function figure(input={},animatedLegs=false){
   }
  }
  pose(0,0,true)
- // 只给跑向栏杆的同学增加髋、膝两个关节，常驻人物沿用合批模型。
+ // 玩家和跑向栏杆的同学使用活动髋膝，常驻同学保留合批模型。
+ function locomotion(t,{phase,weight,run,flight,landing,bend}){
+  pose(t)
+  const air=Math.sin(pi*flight),rise=Math.cos(pi*flight)
+  const stride=weight*(1-air),a=Math.sin(phase),b=Math.cos(phase)
+  const crouch=Math.min(1,landing+bend*3)
+  const swing=a*stride
+  chest.rotation.set((.042+.16*run)*stride+.17*air+.21*crouch,
+   (.095+.08*run)*swing,.032*swing)
+  head.rotation.x=-.62*chest.rotation.x
+  head.rotation.y=-.7*chest.rotation.y
+  let support=0
+  for(const {s,hip,knee,ankle} of legs){
+   const lift=Math.max(0,s*b)*stride
+   hip.rotation.x=-(.38+.32*run)*s*swing-(.09+.16*run)*lift
+    -air*(.91+.24*s+.13*rise)-.46*crouch
+   knee.rotation.x=.09*stride+(.47+.68*run)*lift+air*(1.72+.17*s)+.88*crouch
+   const h=hip.rotation.x,k=h+knee.rotation.x
+   // 支撑脚保持水平，离地后脚尖自然下垂。
+   ankle.rotation.x=-k+.43*lift+.58*air
+   support=Math.max(support,.37*Math.cos(h)+.34*Math.cos(k)+.09+.018*(Math.sin(h)-Math.sin(k)))
+  }
+  // 支撑腿着地，腾空时由跳跃物理控制骨盆高度。
+  base.position.y=(support-.8)*(1-air)+.053*run*stride*b*b+bend
+  for(const arm of arms){
+   const s=arm.s,drive=-s*swing
+   const x=s*((.253+.029*broad)*(1-air)+.45*air)
+   const y=-.067+stride*(.053+.18*run)+drive*(.05+.10*run)+air*(.56+.28*rise)
+   const z=.082+.105*run*stride+drive*(.22+.09*run)+.16*air+.17*crouch
+   solve(arm,new V(x,y,z),new V(s*.11,-.28,-.72),[pi-.087-.75*run*stride-.88*air,s*1.405,s*.105])
+  }
+ }
  function run(t,strength,look,phase,cheer){
   pose(t,cheer&&look>.79?3:0)
   const a=Math.sin(phase),b=Math.cos(phase)
@@ -326,5 +359,5 @@ export function figure(input={},animatedLegs=false){
    solve(arm,new V(x*.237*tw,-.045+strength*(.231+.139*drive),.05+strength*(.16+.192*drive)),new V(.098*x,-.26,-.69),[2.31,x*1.45,x*.21])
   }
  }
- return {root,pose,run,head,dispose(){root.traverse(o=>o.geometry?.dispose());mat.dispose();for(let c of Object.values(variants))c.dispose()}}
+ return {root,pose,run,locomotion,head,dispose(){root.traverse(o=>o.geometry?.dispose());mat.dispose();for(let c of Object.values(variants))c.dispose()}}
 }

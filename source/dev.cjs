@@ -14,7 +14,7 @@ window.art={
  time:i=>{time=i;viewer.setTime(i);refresh()},
  site:id=>loadSite(id),
  access:style=>roleAccess(w,{style}),
- session:()=>({c,w,viewer,foot,story:activeStory,points,guide,routeTo,washApproach,wrongSide,buildings:w.buildings,moveBy,route3,enterPath,pose,jump,tickTrip,tickManual,drawHUD,stepY,roomPose,hallPose,inspectFloor,syncLevel,markDirty,camera,refresh})
+ session:()=>({c,w,viewer,foot,story:activeStory,points,guide,routeTo,washApproach,wrongSide,buildings:w.buildings,moveBy,route3,enterPath,pose,jump,tickTrip,tickManual,advanceGait,drawHUD,stepY,roomPose,hallPose,inspectFloor,syncLevel,markDirty,camera,refresh})
 }
 `
 function write(){

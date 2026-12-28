@@ -126,7 +126,33 @@ function tickJump(dt){
  }
  markDirty()
 }
-let thirdPerson=false,boom=null
+let thirdPerson=false,boom=null,gait=null
+// 用实际位移计步，撞墙、暂停导览或切换地点时不原地跑动。
+function advanceGait(dt,owner,x,z){
+ if(!thirdPerson||!walk()||foot.seat||owner!==foot){gait=null;return}
+ if(!dt)return
+ const dx=foot.x-x,dz=foot.z-z,d=Math.hypot(dx,dz)
+ if(d>1.5){gait=null;return}
+ if(gait?.owner!==foot)gait={owner:foot,phase:0,weight:0,run:0,landing:0,turn:0}
+ const g=gait,j=foot.jump,speed=d/dt
+ const moving=speed>.05
+ const running=guide?speed>4.6:keys.has('ShiftLeft')||keys.has('ShiftRight')
+ const blend=1-Math.exp(-dt*18)
+ g.weight=mix(g.weight,moving?Math.min(1,.45+speed*.32):0,blend)
+ g.run=mix(g.run,running&&moving?1:0,blend)
+ if(moving){
+  const angle=Math.atan2(dx,dz)-foot.yaw-Math.PI
+  g.turn+=delta(g.turn,angle)*blend
+  if(!j?.flying)g.phase+=Math.min(d*mix(3.1,1.95,g.run),dt*16)
+ }else g.turn=delta(0,g.turn)*(1-blend)
+ if(g.landing)dirty=true
+ g.landing=g.airborne&&!j?.flying ? .18 : Math.max(0,g.landing-dt)
+ g.airborne=!!j?.flying
+ if(!moving&&(g.weight||g.landing||Math.abs(g.turn)>.001)){
+  if(g.weight<.005)g.weight=0
+  dirty=true
+ }
+}
 function followCamera(v){
  if(!thirdPerson||viewer?.pass?.visible||viewer?.inStory){boom=null;return v}
  // Keep the eye fixed while walking. Only the character follows the stride.
@@ -168,10 +194,12 @@ function followCamera(v){
  boom={owner:foot,time:now,d:distance,x:v.x,z:v.z,show,recovering:distance<target}
  if(distance<.01)return v
  const blend=clamp((distance-.28)/.6,0,1)
- const touring=guide?.route&&!guide.paused&&guide.traveled<guide.len
- const stride=steady()?0:(v.jump?.height>0 ? .45 : (v.bob||touring ? .72 : 0))
+ const g=gait?.owner===foot?gait:null
+ const flight=v.jump?.flying?clamp((jumpSpeed-v.jump.speed)/(2*jumpSpeed),0,1):0
  v.follow={x:v.x+distance*dx,y:v.y+distance*dy,z:v.z+distance*dz,pitch:mix(v.pitch,pitch,blend),show,
-  feet:v.y-eye,look:(student||userState?.student)?.look,phase:touring?guide.traveled*3.5:phase,stride}
+  feet:v.y-eye,look:(student||userState?.student)?.look,phase:g?.phase||0,
+  weight:g?.weight||0,run:g?.run||0,turn:g?.turn||0,flight,
+  landing:Math.sin(Math.PI*(g?.landing||0)/.18),bend:v.crouch||0}
  return v
 }
 function camera(){
@@ -1072,8 +1100,10 @@ function step(now){
  // 低帧率下按短步补足实际经过的时间，避免一帧跨墙或一次大角度转身。
  const parts=Math.max(1,Math.ceil(elapsed/.04))
  for(let i=0;i<parts;i++){
+  const owner=foot,x=foot?.x,z=foot?.z
   tickManual(elapsed/parts,now)
   if(guide)tickTrip(elapsed/parts,now)
+  if(thirdPerson)advanceGait(elapsed/parts,owner,x,z)
   if(onSummit())return
  }
  if(dirty&&now-lastRender<13.8)return
@@ -1733,6 +1763,7 @@ function bind(){
  on('enlargeID',()=>{set('enlargeID',viewer.pass?.zoom()?'拉远':'拉近');markDirty()})
  on('perspective',()=>{
   thirdPerson=!thirdPerson
+  gait=null
   boom=null
   body.classList.toggle("thirdPerson",thirdPerson)
   const button=el('perspective')
