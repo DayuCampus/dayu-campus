@@ -4,7 +4,8 @@ import {personal} from './vault.js'
 import {mailArt} from './mailArt.js'
 import {mailFlow,allowedYear,yearOf} from './mailFlow.js'
 import {notify} from './storyMode.js'
-// 信纸的交互在场景脚本下载前就绪。只有真正需要人物时才等待三维模块。
+import {withPhoto} from './album.js'
+// 录取通知书、人物、场景依次就绪。签收无需等待人物和场景。
 let supply
 const studioReady=new Promise(resolve=>{supply=resolve})
 export function mountStudio(views){supply(views)}
@@ -80,7 +81,7 @@ function returnVisit(card,ready,receipt){
    if(next.disabled)return
    next.disabled=edit.disabled=true
    const timer=setTimeout(()=>{next.textContent='正在进校…'},260)
-   await ready;clearTimeout(timer)
+   await withPhoto(ready,'正在准备返校');clearTimeout(timer)
    if(closed)return
    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
     dlg.classList.add('depart')
@@ -100,7 +101,7 @@ function returnVisit(card,ready,receipt){
 export async function startVisit(site,state,replay,ready,receipt){
  const {student,mode}=state
  if(!signed(student))return issueCard(site,mode,student,true,true,receipt)
- if(replay){
+ if(replay||receipt?.mode==='register'){
   const entry=await issueCard(site,mode,student,true,false,receipt)
   return entry?{...entry,fresh:true}:prepareCard(student)
  }
@@ -141,7 +142,7 @@ export async function issueCard(site,mode,original=null,replay=false,required=fa
  }
  function cancel(){if(editing&&!doing)finish(null)}
  async function startStudio(){
-  const views=await studioReady
+  const views=await withPhoto(studioReady,'正在准备人物')
   if(ended)return false
   photoStudio=views.photoStudio;portrait=views.portrait
   return true
@@ -296,7 +297,11 @@ export async function issueCard(site,mode,original=null,replay=false,required=fa
    const year=el('mailYearInput'),name=el('mailName')
    year.value=String(receipt.year||'').slice(0,5);name.value=String(receipt.name||'').slice(0,8)
    year.oninput()
-   if(receipt.action==='sign')el('signMail').click()
+   if(receipt.page==='notice'&&allowedYear(yearOf(year.value))&&clean(name.value,8)){
+    field.entry.value=yearOf(year.value);field.nickname.value=clean(name.value,8)
+    mail.read(receipt.back===true,true)
+    if(receipt.action==='studio'&&receipt.back)el('makePortrait').click()
+   }else if(receipt.action==='sign')el('signMail').click()
    else{
     const input=receipt.focus==='year'?year:receipt.focus==='name'?name:null
     input?.focus({preventScroll:true})

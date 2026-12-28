@@ -6,7 +6,7 @@ const {publicEntry,readContent,parseIssue,readFile}=require('./community/mail.cj
 const {openLetter}=require('./community/review.cjs')
 const owner=process.argv.includes('--owner')
 const key=owner?require('./community/key.cjs').openKey():null
-const origin='https://jelsonwang.github.io/dayu-campus/'
+const origin='https://dayucampus.github.io/dayu-campus/'
 const target=process.env.CAMPUS_HTML||'../outputs/大余中学·双校区漫游3.0.html'
 const file=target.startsWith('https:')?target:pathToFileURL(path.resolve(target)).href
 const example={schema:'dayu.mail.1',type:'note',alias:'笔友',body:'花开的时候，记得去看玉兰。',year:'2023 级',allow:true,guess:false,evidence:''}
@@ -46,7 +46,7 @@ async function run(browser,mobile){
   }
   async function fit(){
    const bad=await p.evaluate(()=>{
-    const list=['#campusBoard','#switcher','#utilities','#brand','#moments button:not(#campusBoard)','#localFloor','#boxTap','#rail']
+    const list=['#campusBoard','#switcher','#utilities','#brand','#moments button:not(#campusBoard)','#localFloor','#boxTap','#rail','#jumpBtn','#stick']
     const data=list.flatMap(key=>[...document.querySelectorAll(key)]).map(e=>[e.id,e.getBoundingClientRect()]).filter(([,r])=>r.width&&r.height)
     const bad=[]
     for(const [id,r]of data){
@@ -142,6 +142,14 @@ async function run(browser,mobile){
   if(mobile)await p.touchscreen.tap(x,y);else await p.mouse.click(x,y)
   await show('#noteBody');await tap('#closeDesk');await wait(200)
   await open('main','new/post')
+  if(mobile){
+   const original=p.viewportSize()
+   for(const [width,height]of [[320,568],[360,660],[390,844],[844,390]]){
+    await p.setViewportSize({width,height});await wait(320);await show('#boxTap')
+    await shot('gate-'+width)
+   }
+   await p.setViewportSize(original);await wait(320)
+  }
   await tap('#boxTap');await show('#noteBody')
   mode='offline';await tap('#allLetters')
   await p.waitForFunction(()=>document.querySelector('#readState').textContent.includes('联网'))

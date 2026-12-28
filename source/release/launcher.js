@@ -68,7 +68,7 @@ function put(k,source,r){
  if(k!=='scene')html=html.replace(/<\/body>/i,()=>bridge+'</body>')
  if(k==='scene')f.addEventListener('load',()=>{
   if(!$('firstDesk')?.takeReceipt)uncover()
-  else setTimeout(uncover,6000)
+  else setTimeout(uncover,10500)
  },{once:true})
  f.srcdoc=html
  frames[k]=f

@@ -5,7 +5,8 @@ const {readFile,readContent,publicEntry,parseIssue,checkSeal}=require('./mail.cj
 const {openKey}=require('./key.cjs')
 const {validRef,reader}=require('./reader.cjs')
 const {kid}=require('./mailbox.json')
-const {owner,repo}=require('../release/channel.json')
+const {owner:channelOwner,siteOwner,repo}=require('../release/channel.json')
+const owner=siteOwner||channelOwner
 const {validatePlace,checkBoard}=require('./validate.cjs')
 const pathBoard=path.join(__dirname,'../../docs/community.json')
 const fileOf=()=>JSON.parse(fs.readFileSync(pathBoard,'utf8'))

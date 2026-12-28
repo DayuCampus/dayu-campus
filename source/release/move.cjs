@@ -18,6 +18,15 @@ function redirect(c,file) {
     'const to=new URL("'+next+'");'+(file==='index.html'?'if(!location.pathname.endsWith("/index.html"))to.pathname="/dayu-campus/";':'')+
     'to.search=location.search;to.hash=location.hash;location.replace(to.href)}</script>'
 }
+function mobileRoute(c,file){
+ const site=destination(c)
+ if(!site||!['index.html','scene.html'].includes(file))return ''
+ // 手机常规漫游先走分段版。离线文件、辅助页面、内嵌帧和手动选择的完整包不跳转。
+ return '<script data-dayu-light>(()=>{if(top!==window||!location.href.startsWith("'+site+'")||!navigator.onLine)return;'+
+  'const q=new URLSearchParams(location.search);if(q.get("full")==="1"||/^#(atlas|guide|role)$/.test(location.hash))return;'+
+  'if(q.has("play")||matchMedia("(pointer:coarse),(max-width:900px)").matches){'+
+  'const next=new URL("play.html",location.href);next.search=location.search;next.hash=location.hash;location.replace(next)}})()</script>'
+}
 function withRedirect(c,file,data){
   if(!destination(c))return data
   const start=data.subarray(0,1024).toString()
@@ -25,7 +34,7 @@ function withRedirect(c,file,data){
   if(!charset)throw Error('不能定位网页头 '+file)
   if(start.includes('data-dayu-move'))throw Error('请从原始构建生成网页，不能重复加入跳转')
   const pos=Buffer.byteLength(start.slice(0,charset.index+charset[0].length))
-  const tag='\n<meta name="referrer" content="no-referrer">'+redirect(c,file)
+  const tag='\n<meta name="referrer" content="no-referrer">'+redirect(c,file)+mobileRoute(c,file)
   return Buffer.concat([data.subarray(0,pos),Buffer.from(tag),data.subarray(pos)])
 }
-module.exports={legacy,destination,redirect,withRedirect}
+module.exports={legacy,destination,redirect,withRedirect,mobileRoute}

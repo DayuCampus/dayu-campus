@@ -13,7 +13,7 @@ import {roleAccess,wrongSide,washSide,washNames,washApproach} from './washroomPl
 import {route3,inPassage,stepY,floorY,wingAt,inspectFloor,roomRay} from './storey.js'
 import {seatNear,roomPose,hallPose,floorLabel,roomByExam} from './decks.js'
 import {shots} from './viewpoints.js'
-import {thumbs} from './thumbs.js'
+import {pictureOf} from './people/gallery.js'
 import {Plan} from './map.js'
 import {controls,steady,still,locked,releaseMouse,mouseFollows,recentlyUnlocked,manualSpeed,speedFactor,isTouch} from './controls.js'
 import {portrait,photoStudio} from './people/studio.js'
@@ -236,6 +236,7 @@ async function loadSite(id,opening=null){
  if(modal()){el('atlas').close();el('about').close();el('levels').close();el('club').close();el('postOffice').close()}
  el('toast').classList.remove('active')
  const loader=el('loading')
+ window.campusAlbum?.select(id)
  loader.hidden=false
  loader.classList.toggle('quick',loaded);loader.classList.remove('ready')
  if(id!==c?.id||id==='new'){
@@ -244,6 +245,7 @@ async function loadSite(id,opening=null){
  }
  c=campuses[id]
  set('loadText','正在打开'+c.name+' · '+c.short)
+ if(loaded)window.campusAlbum?.step('正在打开'+c.name)
  const started=beginAdmission()
  const tilesReady=window.WebGL2RenderingContext&&beginTextures()
  await raf();await raf()
@@ -258,6 +260,7 @@ async function loadSite(id,opening=null){
    await raf();await raf()
   }
   if(!viewer&&!body.classList.contains('no3d')){
+   window.campusAlbum?.step('正在布置校园')
    try{
     if(!window.WebGL2RenderingContext)throw Error('WebGL 2')
     viewer=new Viewer(canvas);viewer.stillFans=lowMotion
@@ -318,12 +321,14 @@ async function loadSite(id,opening=null){
   await raf();await raf()
   busy=false
   performance.mark('campus');loader.classList.add('ready')
+  window.campusAlbum?.finish()
   setTimeout(()=>{if(!busy)loader.hidden=true},420)
   if(viewer&&usePersonal&&!student&&!waiting)await identity(opening,admission)
   if(!viewer&&el('issue').open)el('issue').close()
   if(!viewer)toast('浏览器未启用 WebGL 2，已打开平面地图',5400)
  }catch(e){
   busy=false
+  window.campusAlbum?.finish()
   if(el('issue').open)el('issue').close()
   console.error(e)
   if(w&&plan&&c?.points){
@@ -553,12 +558,22 @@ function mailboxTarget(x,y){
 }
 function mailHUD(){
  const tag=el('boxTap'),b=nearbyBox(10)
- tag.hidden=true
- if(!b)return
+ if(!b){tag.hidden=true;return}
  const [x,y,off]=viewer.project([b.x,b.y+1.63,b.z])
- if(off||x<64||x>innerWidth-64||y<Math.min(176,innerHeight*.38)||y>innerHeight-88)return
- tag.hidden=false
- tag.style.transform='translate3d('+Math.round(x)+'px,'+Math.round(y-17)+'px,0) translate(-50%,-100%)'
+ const minY=isTouch()&&innerWidth>innerHeight?Math.min(130,innerHeight*.3):Math.min(176,innerHeight*.38)
+ if(off||x<64||x>innerWidth-64||y<minY||y>innerHeight-88){tag.hidden=true;return}
+ if(tag.hidden)tag.hidden=false
+ let bottom=Math.round(y-17)
+ if(isTouch()){
+  // 窄屏上工具栏在跳跃键上方，信箱提示随镜头避开这两排触控区。
+  const half=tag.offsetWidth/2,h=tag.offsetHeight
+  for(const id of ['dock','stick','jumpBtn','rail']){
+   const r=el(id).getBoundingClientRect()
+   if(r.width&&r.height&&x+half>r.left-4&&x-half<r.right+4&&bottom>r.top-5&&bottom-h<r.bottom+5)
+    bottom=Math.floor(r.top-5)
+  }
+ }
+ tag.style.transform='translate3d('+Math.round(x)+'px,'+bottom+'px,0) translate(-50%,-100%)'
 }
 function openMail(){
  if(!loaded||busy||waiting||modal()||!shown)return
@@ -588,7 +603,7 @@ function showCard(p){
  info=p;refresh()
 }
 function communityLink(tab,spot,room=''){
- const u=new URL('https://jelsonwang.github.io/dayu-campus/join.html')
+ const u=new URL('https://dayucampus.github.io/dayu-campus/join.html')
  u.searchParams.set('site',c.id)
  if(room)u.searchParams.set('room',room)
  else if(spot)u.searchParams.set('spot',spot)
@@ -607,7 +622,7 @@ function letterPlace(){
 function updateCommunity(){
  if(!viewer||!c)return
  const {spot:where,room}=letterPlace()
- el('postNote').href='https://jelsonwang.github.io/dayu-campus/join.html#board'
+ el('postNote').href='https://dayucampus.github.io/dayu-campus/join.html#board'
  el('addSpot').href=communityLink('add',where,room)
 }
 function cardContent(){
@@ -1306,13 +1321,14 @@ function drawGallery(site){
   let item=document.createElement('article'),b=document.createElement('button'),a=document.createElement('a')
   b.type='button'
   b.dataset.view=q.id
-  b.innerHTML='<div class="picture">'+(thumbs[q.id]?'<img alt="" src="'+thumbs[q.id]+'">':'')+'<small>'+(q.air?'鸟瞰':q.room?'楼内':q.ceremony?'成人礼':q.party?'校庆':'步行')+'</small></div><strong>'+q.name+'</strong><span>'+q.desc+'</span>'
+  b.innerHTML='<div class="picture"><small>'+(q.air?'鸟瞰':q.room?'楼内':q.ceremony?'成人礼':q.party?'校庆':'步行')+'</small></div><strong>'+q.name+'</strong><span>'+q.desc+'</span>'
+  pictureOf(q.id,b.firstChild)
   b.addEventListener('click',()=>{
     el('about').close()
     if(q.site!==c.id)loadSite(q.site,'view/'+q.id)
     else positionShot(q.id,true)
   })
-  if(q.link){a.href=q.link.replace(/^\.\/rooms\.html/,location.protocol==='file:'?'大余中学·房间回忆标注.html':'https://jelsonwang.github.io/dayu-campus/rooms.html');a.target='_blank';a.rel='noopener noreferrer'}
+  if(q.link){a.href=q.link.replace(/^\.\/rooms\.html/,location.protocol==='file:'?'大余中学·房间回忆标注.html':'https://dayucampus.github.io/dayu-campus/rooms.html');a.target='_blank';a.rel='noopener noreferrer'}
   else a.className='photoCredit'
   a.textContent=q.source
   item.append(b,a);wall.appendChild(item)

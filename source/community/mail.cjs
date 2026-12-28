@@ -57,7 +57,7 @@ function issueText(token){
   '~~~dayu-mail\n'+checkSeal(token)+'\n~~~'
 }
 function issueURL(token,kind){
- const url=new URL('https://github.com/JelsonWang/dayu-campus/issues/new')
+ const url=new URL('https://github.com/DayuCampus/dayu-campus/issues/new')
  url.searchParams.set('title',accepts(kinds,kind)?'【'+kinds[kind]+'】密封投递':'【校园共建】密封代投')
  url.searchParams.set('body',issueText(token))
  return url.href

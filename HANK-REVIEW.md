@@ -4,7 +4,7 @@
 
 ## 审查范围与版本
 
-两边的共同起点是 [515aea6](https://github.com/JelsonWang/dayu-campus/commit/515aea60947c97028c19e76b51267ea6f55a19ad)。审查覆盖从该点到增补版 [ce0281a](https://github.com/HankQuan669/dayu-campus/commit/ce0281a678f89fae15af9421ad3ee58a9b115688) 的 61 个文件。其中 `source/` 目录有 53 个文件，增加 2,646 行，删去 873 行。这个口径包含生成的缩略图和题字轮廓。
+两边的共同起点是 [515aea6](https://github.com/DayuCampus/dayu-campus/commit/515aea60947c97028c19e76b51267ea6f55a19ad)。审查覆盖从该点到增补版 [ce0281a](https://github.com/HankQuan669/dayu-campus/commit/ce0281a678f89fae15af9421ad3ee58a9b115688) 的 61 个文件。其中 `source/` 目录有 53 个文件，增加 2,646 行，删去 873 行。这个口径包含生成的缩略图和题字轮廓。
 
 | 提交 | 主要内容 | 合入时重点核对 |
 | --- | --- | --- |
@@ -13,19 +13,19 @@
 | [664ffeb](https://github.com/HankQuan669/dayu-campus/commit/664ffeb37068581a05ac1f393224f70bc7aa5c9e) | 食堂西门南移一跨 | 门洞、门口视点、宿舍横路和可行走区域能否对齐 |
 | [ce0281a](https://github.com/HankQuan669/dayu-campus/commit/ce0281a678f89fae15af9421ad3ee58a9b115688) | 丽泽楼相对双梯、墙裙、手动调速 | 梯面高度与走廊接口、导航上楼、旧操作设置兼容性 |
 
-集成提交 [fe93e1b](https://github.com/JelsonWang/dayu-campus/commit/fe93e1b) 保留两条提交历史，`source/` 与增补版该次提交完全相同。其余八个文件是增补版的说明、仓库属性、五张预览图和一份编译后的 HTML。主站继续使用自己的说明、构建入口和发布渠道。打包前从源码重建场景，预览文件只用于图像对照。
+集成提交 [fe93e1b](https://github.com/DayuCampus/dayu-campus/commit/fe93e1b) 保留两条提交历史，`source/` 与增补版该次提交完全相同。其余八个文件是增补版的说明、仓库属性、五张预览图和一份编译后的 HTML。主站继续使用自己的说明、构建入口和发布渠道。打包前从源码重建场景，预览文件只用于图像对照。
 
 ## 按地点核对
 
 | 地点 | 增补版提供的依据 | 3.1.0 处理与复查入口 |
 | --- | --- | --- |
-| 南门、图书馆、丽泽楼、宿舍 | `dimensions.js`、`heritage.js`、`southEntrance.js` 中的门、柱和共用中轴 | 保留三排宿舍与蓝顶小屋。让建筑实体、楼层入口和碰撞共用门洞位置。[从南门直走](https://jelsonwang.github.io/dayu-campus/scene.html?walk=1#old/walk/axis)沿模型横坐标 −42，约 202 米，途中无需绕到楼外。 |
-| 丽泽楼 | 首层白墙、深墙裙、相向开口和折返梯 | 保留中央通路。两边各走 7 级、折回 7 级，在三扇圆窗背后并到末段 6 级。踏步数按层高估算。二楼留出绕行口，两翼一楼走廊外沿补连续矮墙，模型与碰撞同步。[在穿堂看两边](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#old/view/liinside) |
-| 图书馆 | 原有柱廊、院子和三道拱门 | 从南侧小亭望向主路，打印室、档案室等在左手边。首层中段贯通，楼梯收进靠丽泽的一侧。西侧题字板贴墙，下面有练字长台。[西侧内廊](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#old/view/librarywest) |
-| 食堂 | `canteen.js` 的西门、东侧卷帘门、室内桌椅与院路 | 沿用西门南移的位置。北面九个售饭窗，东面五个档口，保留卷帘门通道。价格、台面和打饭动线一起调整。[从宿舍去吃饭](https://jelsonwang.github.io/dayu-campus/scene.html?walk=1#old/walk/meal)约 109 米。 |
-| 教学楼后 | `cycleShelters.js` 的棚顶中心线、弯道和推车通道 | 从梅国楼后窗的照片复核车棚、公共厕所和老樟树。对穿出屋面的树留洞，梁、车辆、树影和小地图同步。萤竹楼内原有两端的“卫”格另做隔间，与楼后独立公厕分开。[后窗夕照](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#old/view/eveningyard) |
-| 田径场、篮球场、乒乓区 | 一米高差、四级台阶、弯道缓坡与老舞台 | 保留高差与缓坡，检查跨过台阶时视线高度的连续性。球场边旗台与第一实验楼旁的三旗台分别定位。[篮球场边](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#old/view/courtsteps) |
-| 老城墙和章水 | 临河边界、堤岸和河湾 | 灰砖墙从长树的烽火台渐接河坝，临河段保持同高。墙面做青苔与旧砖。烽火台不开放，导览停在墙外。[从墙下看](https://jelsonwang.github.io/dayu-campus/scene.html?still=1#old/view/brickhouse) |
+| 南门、图书馆、丽泽楼、宿舍 | `dimensions.js`、`heritage.js`、`southEntrance.js` 中的门、柱和共用中轴 | 保留三排宿舍与蓝顶小屋。让建筑实体、楼层入口和碰撞共用门洞位置。[从南门直走](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/walk/axis)沿模型横坐标 −42，约 202 米，途中无需绕到楼外。 |
+| 丽泽楼 | 首层白墙、深墙裙、相向开口和折返梯 | 保留中央通路。两边各走 7 级、折回 7 级，在三扇圆窗背后并到末段 6 级。踏步数按层高估算。二楼留出绕行口，两翼一楼走廊外沿补连续矮墙，模型与碰撞同步。[在穿堂看两边](https://dayucampus.github.io/dayu-campus/scene.html?still=1#old/view/liinside) |
+| 图书馆 | 原有柱廊、院子和三道拱门 | 从南侧小亭望向主路，打印室、档案室等在左手边。首层中段贯通，楼梯收进靠丽泽的一侧。西侧题字板贴墙，下面有练字长台。[西侧内廊](https://dayucampus.github.io/dayu-campus/scene.html?still=1#old/view/librarywest) |
+| 食堂 | `canteen.js` 的西门、东侧卷帘门、室内桌椅与院路 | 沿用西门南移的位置。北面九个售饭窗，东面五个档口，保留卷帘门通道。价格、台面和打饭动线一起调整。[从宿舍去吃饭](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/walk/meal)约 109 米。 |
+| 教学楼后 | `cycleShelters.js` 的棚顶中心线、弯道和推车通道 | 从梅国楼后窗的照片复核车棚、公共厕所和老樟树。对穿出屋面的树留洞，梁、车辆、树影和小地图同步。萤竹楼内原有两端的“卫”格另做隔间，与楼后独立公厕分开。[后窗夕照](https://dayucampus.github.io/dayu-campus/scene.html?still=1#old/view/eveningyard) |
+| 田径场、篮球场、乒乓区 | 一米高差、四级台阶、弯道缓坡与老舞台 | 保留高差与缓坡，检查跨过台阶时视线高度的连续性。球场边旗台与第一实验楼旁的三旗台分别定位。[篮球场边](https://dayucampus.github.io/dayu-campus/scene.html?still=1#old/view/courtsteps) |
+| 老城墙和章水 | 临河边界、堤岸和河湾 | 灰砖墙从长树的烽火台渐接河坝，临河段保持同高。墙面做青苔与旧砖。烽火台不开放，导览停在墙外。[从墙下看](https://dayucampus.github.io/dayu-campus/scene.html?still=1#old/view/brickhouse) |
 | 老街、东门和主路 | `oldTown.js`、`eastEntrance.js`、`oldGarden.js` 及校名轮廓 | 保留校门、街区轮廓和庭院。按实拍补景石、法桐树牌、四季桂、玉兰和茶花。远山的小塔按走廊视线定位，不作测绘坐标。 |
 
 ## 容易遗漏的交互差异

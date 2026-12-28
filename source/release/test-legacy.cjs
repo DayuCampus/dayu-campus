@@ -82,7 +82,7 @@ async function run(){
   for(const name of ['scene','atlas','role','guide']){
     const pathName=name+'.html'
     const data=read(pub,pathName)
-    const clean=Buffer.from(data.toString().replace(/\n<meta name="referrer" content="no-referrer"><script data-dayu-move>[^<]*<\/script>/,''))
+    const clean=Buffer.from(data.toString().replace(/\n<meta name="referrer" content="no-referrer"><script data-dayu-move>[^<]*<\/script>/,'').replace(/<script data-dayu-light>.*?<\/script>/,''))
     files[name]=withRedirect(config,pathName,clean)
     assert.throws(()=>withRedirect(config,pathName,files[name]),/重复/)
   }
@@ -99,6 +99,9 @@ async function run(){
     assert(manual.includes('<a name="workflow-merge"></a>'))
     assert(manual.includes('https://github.com/Campus-Example-Test/dayu-campus/blob/main/AGENTS.md'))
     assert(manual.includes('https://github.com/Campus-Example-Test/dayu-campus/tree/main/source/'))
+    assert(manual.includes(target+'cooperate.html'))
+    assert(manual.includes('JelsonWang/JelsonWang.github.io'))
+    assert(!manual.includes('https://github.com/DayuCampus/dayu-campus/'))
     assert(manual.includes('1513808898'))
     assert(!/\]\((?!https?:|mailto:|#)/.test(manual))
   }

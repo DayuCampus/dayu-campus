@@ -8,7 +8,7 @@ const {accepted,openLetter,fingerprint}=require('./review.cjs')
 const owner=process.argv.includes('--owner'),live=process.argv.includes('--live')
 const docs=path.resolve(__dirname,'../../docs'),screens=path.resolve(__dirname,'../test-images')
 const {kid}=require('./mailbox.json')
-const host='https://jelsonwang.github.io/dayu-campus/'
+const host='https://dayucampus.github.io/dayu-campus/'
 const base=host+'join.html'
 const example={schema:'dayu.mail.1',site:'old',type:'note',alias:'小纸条',year:'2019 级',room:'B202',spot:'',body:'临时测试用文字',allow:true,evidence:'',guess:false}
 const stamp='2026-12-28'
@@ -80,7 +80,7 @@ async function run(){
   await page.route('**/*',async route=>{
    const req=route.request(),url=req.url()
    if(req.method()!=='GET'){failures.push(req.method());return route.abort()}
-   if(url.startsWith('https://api.github.com/repos/JelsonWang/dayu-campus/issues?')){
+   if(url.startsWith('https://api.github.com/repos/DayuCampus/dayu-campus/issues?')){
     return route.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:[{number:3,state:'open',title:'外部未经审核',body:'测试内容'}, {number:4,state:'closed',pull_request:{merged_at:stamp}}, {number:'五',state:'open'}]})
    }
    if(!url.startsWith(host)){failures.push('非预期请求 '+new URL(url).origin);return route.abort()}

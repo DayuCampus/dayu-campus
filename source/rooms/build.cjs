@@ -4,7 +4,7 @@ process.chdir(__dirname)
 const OUT=path.resolve('../../outputs'),dir=path.join(OUT,'房间编号图')
 const read=p=>fs.readFileSync(p,'utf8')
 const channel=JSON.parse(read('../release/channel.json'))
-const url='https://'+channel.owner.toLowerCase()+'.github.io/'+channel.repo+'/rooms.html'
+const url='https://'+(channel.siteOwner||channel.owner).toLowerCase()+'.github.io/'+channel.repo+'/rooms.html'
 const pack=(key,options={})=>esbuild.buildSync({absWorkingDir:__dirname,entryPoints:[key],write:false,bundle:true,charset:'utf8',target:'es2020',legalComments:'none',...options}).outputFiles[0].text
 function get(what){
  let module={exports:{}}

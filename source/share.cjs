@@ -1,5 +1,5 @@
 const fs=require('node:fs'),path=require('node:path'),{chromium}=require('playwright-core'),qrcode=require('qrcode-generator'),{pathToFileURL}=require('node:url')
-const config=require('./release/channel.json'),link='https://'+config.owner.toLowerCase()+'.github.io/'+config.repo+'/'
+const config=require('./release/channel.json'),link='https://'+(config.siteOwner||config.owner).toLowerCase()+'.github.io/'+config.repo+'/'
 const dir=path.resolve('../outputs')
 function code(path){
  const q=qrcode(0,'M');q.addData(link+path);q.make()

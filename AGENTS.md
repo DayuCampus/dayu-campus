@@ -4,9 +4,11 @@
 
 涉及多人或多设备时，先读[校园共创协作协议](README.md#workflow)。以 GitHub 仓库 ID `1513808898` 核对当前全名。先区分原项目、Fork、旧网站兼容目录和离线快照。遇到旧分支先找独有提交，再决定整合范围。按[冲突与合并规则](README.md#workflow-conflict)保留双方修改，按[审阅流程](README.md#workflow-merge)检查最新 PR。交付时分别说明个人分支、主线、线上页面与发行包的真实状态。
 
+校园的 Git 远端为 `https://github.com/DayuCampus/dayu-campus.git`。组织简介放在 `DayuCampus/.github`，旧网址放在 `JelsonWang/JelsonWang.github.io`。后两处只维护入口和指南。源码、审阅和合并均在主仓库进行。更新正式网页和指南时，同步核对[兼容站和组织主页](PUBLISH.md#迁移组织和保留旧网址)。
+
 ## 每次开工先查 GitHub 主线
 
-每次开始或恢复本地任务，从仓库根目录运行 `node source/mainline.cjs --sync`。提交前、推送或发布前，再运行 `node source/mainline.cjs`。每次都会抓取 `JelsonWang/dayu-campus` 的最新 `main`。记录远端短提交号、落后数量和新提交涉及的内容。抓取失败时报告“主线未核实”，保留本地工作，联网复查后再同步或推送。
+每次开始或恢复本地任务，从仓库根目录运行 `node source/mainline.cjs --sync`。提交前、推送或发布前，再运行 `node source/mainline.cjs`。每次都会抓取 `DayuCampus/dayu-campus` 的最新 `main`。记录远端短提交号、落后数量和新提交涉及的内容。抓取失败时报告“主线未核实”，保留本地工作，联网复查后再同步或推送。
 
 - `--sync` 仅在当前目录处于干净、单纯落后的 `main` 时自动快进。核对新增提交及更新后的协作约定。任务分支只比较主线，换设备时按[跨设备步骤](README.md#agent-connect)接续本人的分支。
 - 若在任务分支、两侧各有提交或本地有修改，先核对差异，按 [同步与提交步骤](README.md#agent-pr) 整合并重测。不同任务可另开工作树。禁止为图省事而清空、硬重置或强推。

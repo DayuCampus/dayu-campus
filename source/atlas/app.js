@@ -9,7 +9,7 @@ const {data,reference}=cfg
 const index=new Map(data.map(b=>[b.key,b])),get=k=>index.get(k)
 const standalone=location.protocol==='file:'
 const scene=standalone?'大余中学·双校区漫游3.0.html':'scene.html'
-const group=standalone?'大余中学·房间回忆标注.html':'https://jelsonwang.github.io/dayu-campus/rooms.html'
+const group=standalone?'大余中学·房间回忆标注.html':'https://dayucampus.github.io/dayu-campus/rooms.html'
 const controls=[$('origin'),$('target')]
 const plates=b=>sections.find(t=>t.code===b.code)
 const setState=(b,v)=>b.setAttribute('aria-pressed',String(v))

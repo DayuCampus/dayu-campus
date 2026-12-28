@@ -1,14 +1,14 @@
 # 一起把大余中学补完整
 
-改模型或代码时，可以从[校园共创](https://jelsonwang.github.io/dayu-campus/cooperate.html)查看最新主线、打开自己的分支，换电脑时按[跨设备协作步骤](README.md#agent-connect)接着做。
+改模型或代码时，可以从[校园共创](https://dayucampus.github.io/dayu-campus/cooperate.html)查看最新主线、打开自己的分支，换电脑时按[跨设备协作步骤](README.md#agent-connect)接着做。
 
-[补充地点](https://jelsonwang.github.io/dayu-campus/join.html#add)　·　[校友留言板](https://jelsonwang.github.io/dayu-campus/join.html#board)　·　[看看共建进度](https://jelsonwang.github.io/dayu-campus/join.html#progress)
+[补充地点](https://dayucampus.github.io/dayu-campus/join.html#add)　·　[校友留言板](https://dayucampus.github.io/dayu-campus/join.html#board)　·　[看看共建进度](https://dayucampus.github.io/dayu-campus/join.html#progress)
 
 ## 想起一处细节
 
 最有帮助的是告诉我们从哪里看、面朝哪边、记得的是哪一年。比如“从小亭往丽泽楼走，打印室在穿堂左手边，贴墙的长台在图书馆西面”。不确定的地方可以勾选“有些细节记不太准”。
 
-- 在漫游里从所在位置进入共建页，或先在[编号图](https://jelsonwang.github.io/dayu-campus/rooms.html)查找房间。已经在本机填过图，也可以挑一条记录带入表单。
+- 在漫游里从所在位置进入共建页，或先在[编号图](https://dayucampus.github.io/dayu-campus/rooms.html)查找房间。已经在本机填过图，也可以挑一条记录带入表单。
 - “补充地点”可写 400 字，适合改楼层、方位、班级和陈设。记忆中的年份可以帮助区分不同届的用法。出处栏只供审核时参考。
 - 两座校园的信箱和留言板共用“校友寄语”。每封最多 400 字，署名和年份可以留空。审核通过后可以随机抽信或翻阅全部来信。请勿填写联系方式、学号、私人住址或同学名单。
 - 想补实拍时，可以描述画面、年代、拍摄方向和可公开的来源。请勿把未获许可的照片、校牌、带人脸的原图或聊天记录直接贴到议题或代码里。

@@ -9,6 +9,7 @@
 #manual .campusLinks #postOfficeLink{padding:8px 11px;background:#18594e;color:white;font-size:13px;border-radius:12px}
 #boxTap{top:0;left:0;background:#0f594ff2;border:1px solid #fbf3ce96;box-shadow:0 3px 12px #092c263d;
  font:600 13px var(--ui);border-radius:40px;min-height:35px;color:#fff9dd;gap:6px;padding:6px 12px}
+body:has(#postOffice[open]) #boxTap{display:none}
 #boxTap:after{content:"";position:absolute;top:100%;left:50%;width:1px;height:15px;background:#fff6db}
 #boxTap kbd{font:600 11px var(--ui);border:1px solid #fff9dd87;border-radius:4px;padding:1px 4px}
 #boxTap i svg{width:17px;height:17px}

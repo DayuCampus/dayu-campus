@@ -2,7 +2,11 @@
 
 ## 使用者
 
-直接[打开校园](https://jelsonwang.github.io/dayu-campus/)。容易晕 3D 的同学可以从[定点看景](https://jelsonwang.github.io/dayu-campus/?still=1#old/view/archway)或[静态影像](https://jelsonwang.github.io/dayu-campus/guide.html#look)开始。
+手机可以直接打开[轻量版](https://dayucampus.github.io/dayu-campus/play.html)。签收、阅读录取通知书时可同时下载人物，随后下载校园。断线时在原页重试会保留已经校验的分段。下文的版本菜单和离线下载请用[完整网页](https://dayucampus.github.io/dayu-campus/?full=1)。
+
+直接[打开校园](https://dayucampus.github.io/dayu-campus/)。容易晕 3D 的同学可以从[定点看景](https://dayucampus.github.io/dayu-campus/?still=1#old/view/archway)或[静态影像](https://dayucampus.github.io/dayu-campus/guide.html#look)开始。
+
+> 发布者在 `source` 下按下文完成 `npm run build` 和 `npm run release:stage` 后，要把 `docs/play.html` 和 `docs/mobile/` 连同完整网页一并发布。轻量页会按 SHA-256 校验各段，单独更换其中一项会让旧入口读到不匹配的文件。用 `npm run test:mobile` 检查触屏签收、重试、校牌及跳跃，用 `npm run test:legacy` 检查旧地址。发布后再运行 `node release/mobile-test.cjs --live` 验证正式站。
 
 首次签收后进入校园，右上角显示版本号。选择“保存自动更新版”，即可把当前漫游、楼距图和校园角色卡带走。单文件可在断网时打开，首次查看完整的影像册需要联网，也可下载对照册。浏览器清除网站数据或处于无痕模式时，本地存档与离线缓存可能不会保留。
 
@@ -97,7 +101,7 @@ ffmpeg -i dayu-walk.mp4 -an -vf "scale=1280:720:flags=lanczos,format=yuv420p" -c
 - `dayu-models.zip` 包含两份 GLB、导入预览和许可。GLB 不含漫游控制和校庆动态布置。
 - `npm run rooms` 另在 `outputs` 生成两种房间标注包和发群文字。执行 `node rooms/cohort.cjs` 会生成 2019 级的独立回忆包。打包前检查示意图与编号，保持个人回忆文件和公开素材分开。
 
-校友只想复用已公开的版本时，可以直接从 [Releases](https://github.com/JelsonWang/dayu-campus/releases) 下载，无需安装开发工具。
+校友只想复用已公开的版本时，可以直接从 [Releases](https://github.com/DayuCampus/dayu-campus/releases) 下载，无需安装开发工具。
 
 ## 维护发布
 
@@ -109,15 +113,19 @@ ffmpeg -i dayu-walk.mp4 -an -vf "scale=1280:720:flags=lanczos,format=yuv420p" -c
 
 ## 迁移组织和保留旧网址
 
-仓库以 [GitHub 固定编号 1513808898](https://api.github.com/repositories/1513808898) 为准。迁移步骤与权限核对见[协作协议](README.md#workflow-move)。从项目根目录运行以下命令，输出目录是示例，必须位于主仓库外、上级目录已存在且目标目录尚未创建。工具只生成本地文件，不会创建仓库、推送或改变权限。
+对外优先分享 [dayucampus.github.io](https://dayucampus.github.io/)。短网址由 [DayuCampus/DayuCampus.github.io](https://github.com/DayuCampus/DayuCampus.github.io) 的 main 根目录维护。发布后分别打开根路径、`dyhs/`、`dyzx/` 和带参数、锚点的旧链接，确认都能进入本次主线构建。只有网址变化时才需要调整短网址仓库。
 
-1. 在转移之前，确认本地版本、GitHub 主线与 Pages 已部署版本相同。在根目录执行 `node source/release/legacy.cjs --standby ../campus-before-move`。输出的 `personal/docs/dayu-campus/` 是现行站点的副本，网页仍然正常打开。先保留当前站点作为过渡。未完成转移时不指向未确认的域名。
-2. 通过 GitHub 的转移功能移交原项目。原 Git 仓库地址由 GitHub 接管重定向，旧网页由个人站点仓库 `JelsonWang/JelsonWang.github.io` 的 `docs/dayu-campus/` 兼容。先检查个人站点是否存在、发布目录与自定义域名是否有别的用途。已有站点只合入校园子目录，保留其他页面和配置。不要在个人账号下重建同名的 `dayu-campus` 仓库。
-3. 在确认接收方后，为 `source/release/channel.json` 增加 `siteOwner` 字段，值为实际组织登录名。保持 `owner`、`repo`、`branch` 和公钥不变，让已下载的版本能继续验证同一频道。更新项目文档、共创页、场景源码、资源与测试中的现行域名。保留作者署名、旧域名兼容代码、收件服务地址和已有收件密钥。核对新站能否访问投递服务，未经授权不要发送真实来信。
+项目已从个人名下转入 [DayuCampus/dayu-campus](https://github.com/DayuCampus/dayu-campus)。仓库编号仍为 [1513808898](https://api.github.com/repositories/1513808898)。常规发布沿用这一配置。维护者先查[新旧仓库分工](README.md#workflow-move)，再按以下顺序发布。
+
+1. 核对 GitHub 主线、本地基线和版本号。主站用 `DayuCampus/dayu-campus` 的 `main /docs`。原网址来自 [JelsonWang/JelsonWang.github.io](https://github.com/JelsonWang/JelsonWang.github.io)，发布来源是 `main /docs`，校园位于 `docs/dayu-campus/`。不要在个人名下重建原项目同名仓库。其他个人站点内容保留原状。
+2. `source/release/channel.json` 的 `siteOwner` 决定现行网址。签名频道的 `owner`、`repo`、`branch` 和验证公钥沿用原值。新旧客户端都能验证同一频道。署名、收件服务和收件密钥各自独立。用模拟信核对投递，未经授权不要发送真实来信。
+3. 从 `source` 重新生成需要更新的页面。扫码海报用 `node share.cjs` 生成，把 `outputs/手机扫码进校园.png` 复制到 `docs/print/play.png`。房间图用 `npm run rooms` 和 `npm run rooms:stage` 生成。旧印刷品上的二维码仍需实测。
 4. 正常构建、测试并按上方发布流程签发新版本。四个受签名保护的网页在签名前加入旧域名判断。复制到旧站时必须逐字节相同。新域名、本机打开和内嵌离线页面继续正常运行。严禁在签名后自行改写网页。
-5. 新站已部署后运行 `node source/release/legacy.cjs --redirect ../campus-after-move`。命令会检查项目归属、构建提交、网页摘要及签名。生成的 `personal/` 用于旧网址兼容。生成的 `organization/profile/README.md` 可放入组织公开的 `.github` 仓库。两份说明均引用项目的同一份协作协议。已有简介或说明时人工合并，保留其他项目的内容。
+5. 新站已部署后运行 `node source/release/legacy.cjs --redirect ../campus-after-move`。从主仓库根目录运行，选择仓库外尚不存在的输出目录。命令会检查项目归属、构建提交、网页摘要及签名，只生成本机文件。生成的 `personal/` 用于旧网址兼容。把 `organization/profile/README.md` 与 `organization/AGENTS.md` 对应同步到 [DayuCampus/.github](https://github.com/DayuCampus/.github)。两份说明均引用项目的同一份协作协议。已有简介或说明时人工合并，保留其他项目的内容。
 6. 启用旧站前后都要检查首页、`scene.html?play=3`、`join.html#board`、`watch.html#B202`、`rooms.html?year=2019#B`、`cooperate.html` 和二维码。带查询参数和锚点的地址应停在新站的同一页面。旧版离线缓存退出后，下次访问进入新站。已有标签页的操作和本机资料会保留，跨域后可能需要重新签收。
 7. 后续发布涉及网页、更新清单、公开寄语、协作协议或旧版下载资源时，重新生成兼容目录，比较差异，只同步本次涉及的文件。签名清单与对应页面一并发布。若新站不可用，优先恢复此前通过校验的旧站目录，保留所有 Git 历史和已有附件。
+
+`--standby` 只服务于尚未迁移的历史版本。现行频道用 `--redirect`。旧站更新后，从 GitHub Pages 的部署记录核对兼容站的提交号，再请求旧网址。若地址多出一层 `docs/`，核对发布来源和最新成功构建，避免把仓库根目录当作站点目录。
 
 安装依赖后，可在根目录运行 `node source/release/test-legacy.cjs`。测试用临时密钥和本机模拟站点验证新旧地址、浏览器返回、历史更新文件、缓存退出和两份指南。它不使用项目私钥，不执行真实迁移。正式迁移后还需从真实旧网址逐项验证。
 

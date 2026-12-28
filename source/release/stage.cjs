@@ -1,7 +1,7 @@
 'use strict'
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto')
 const {load,keyName}=require('./key.cjs')
-const {withRedirect}=require('./move.cjs')
+const {withRedirect,mobileRoute}=require('./move.cjs')
 const read=name=>fs.readFileSync(path.join(__dirname,name),'utf8')
 const sha256=b=>crypto.createHash('sha256').update(b).digest('hex')
 const schema='dycampus.1'
@@ -38,10 +38,13 @@ function stage(pack,dir,local){
  const {config,ticket,files,manifest}=pack
  fs.mkdirSync(dir,{recursive:true})
  for(const name of Object.keys(outputNames))fs.writeFileSync(path.join(dir,name+'.html'),files[name])
- const index=launcher(pack)
+ const index=launcher(pack).replace('<meta charset="utf-8">',s=>s+mobileRoute(config,'index.html'))
  const sw=read('worker.js').replace('/*CACHE_ID*/',()=>JSON.stringify('dy-campus-'+keyName(config.key)+'-'+sha256(index)))
  for(const [name,data]of [['.nojekyll',''],['index.html',index],['sw.js',sw],['channel.json',JSON.stringify(ticket)+'\n']])fs.writeFileSync(path.join(dir,name),data)
- if(local)fs.writeFileSync(path.join(local,autoName),index)
+ if(local){
+  fs.writeFileSync(path.join(local,autoName),index)
+  require('./mobile.cjs').mobile(fs.readFileSync(path.join(local,outputNames.scene)),dir,manifest.version)
+ }
  return manifest
 }
 function readManifest(dir,config){

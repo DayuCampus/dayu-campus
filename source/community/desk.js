@@ -4,7 +4,7 @@ import {outbox,stationery} from './deliver.js'
 import {notify} from '../newYear.js'
 
 // 只读已审核的公开清单。写信与密封在当前页完成，投递由写信人亲自确认。
-const approvedURL='https://jelsonwang.github.io/dayu-campus/community.json'
+const approvedURL='https://dayucampus.github.io/dayu-campus/community.json'
 const $=id=>document.getElementById(id)
 const txt=(id,s)=>$(id).textContent=s
 const hidden=(id,yes)=>$(id).hidden=yes

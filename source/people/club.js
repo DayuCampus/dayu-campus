@@ -166,7 +166,7 @@ export function club({open,close,travel,person,viewHere,mark,notify}){
  on('self',personalRole);on('noSelf',()=>el('selfEdit').hidden=true)
  on('openRole',()=>{
   if(document.querySelector('meta[name="dayu-host"]'))parent.postMessage({type:'dy:open',page:'role'},'*')
-  else window.open('https://jelsonwang.github.io/dayu-campus/role.html','_blank','noopener,noreferrer')
+  else window.open('https://dayucampus.github.io/dayu-campus/role.html','_blank','noopener,noreferrer')
  })
  for(let s of ['myIdle','myHi'])el(s).replaceChildren(...choices.action.map((l,i)=>new Option(l,i)))
  el('myHi').value='3'

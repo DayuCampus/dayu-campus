@@ -4,7 +4,7 @@ JelsonWang 以 [知识共享署名 4.0 国际许可协议（CC BY 4.0）](https:
 
 老校区增补包含 [HankQuan669](https://github.com/HankQuan669/dayu-campus) 的程序和建模贡献，详见[合入记录](HANK-REVIEW.md)。
 
-建议署名为“大余中学 · 双校区漫游，JelsonWang、HankQuan669 及项目贡献者，https://github.com/JelsonWang/dayu-campus ，CC BY 4.0”。
+建议署名为“大余中学 · 双校区漫游，JelsonWang、HankQuan669 及项目贡献者，https://github.com/DayuCampus/dayu-campus ，CC BY 4.0”。
 
 程序源代码采用 [MIT](LICENSE)。第三方软件各自遵循原许可。外部地图、影像、资料链接对应的内容及原作者权利不在本授权范围内。校徽、校名、楼匾与石刻题字依据校友提供的实物图样还原，仅用于本项目中的学校辨识。入口校名图 `source/art/school-name.png` 与两座校门共用“江西省大余中学”的题字轮廓，可用 `node art/wordmark.cjs` 在 `source/` 重新排印。上述标识、图样和对应轮廓文件不在 MIT 或 CC BY 4.0 授权范围内。本项目与学校无隶属关系。
 

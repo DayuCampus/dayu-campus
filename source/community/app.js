@@ -8,7 +8,7 @@ import {stationery,outbox} from './deliver.js'
 
 const $=id=>document.getElementById(id)
 $('letterMark').insertAdjacentHTML('beforeend',stamp)
-const repo='JelsonWang/dayu-campus',hub='https://github.com/'+repo
+const repo='DayuCampus/dayu-campus',hub='https://github.com/'+repo
 const route=(place,mode='still')=>'./scene.html?'+mode+'=1#'+locate(place).hash
 function node(tag,cls='',text=''){
  const n=document.createElement(tag)

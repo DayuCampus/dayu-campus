@@ -5,7 +5,7 @@ const {chromium}=require('playwright-core')
 const live=process.argv.includes('--live')
 const config=require('./release/channel.json')
 const file=path.resolve(process.argv.find(a=>a.endsWith('watch.html'))||'../docs/watch.html')
-const root=live?'https://'+config.owner.toLowerCase()+'.github.io/'+config.repo+'/watch.html':pathToFileURL(file).href
+const root=live?'https://'+(config.siteOwner||config.owner).toLowerCase()+'.github.io/'+config.repo+'/watch.html':pathToFileURL(file).href
 const dest=path.resolve('test-images')
 fs.mkdirSync(dest,{recursive:true})
 async function check(b,width,height,hash,details=false){

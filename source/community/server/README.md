@@ -1,6 +1,6 @@
 # 校友信箱服务
 
-[校友共建页](https://jelsonwang.github.io/dayu-campus/join.html#board)和漫游信箱调用同一服务。客户端见 [deliver.js](../deliver.js)，审核端见 [review.cjs](../review.cjs)。这里是线上 Worker 的接收模块和建表 SQL，包含读取凭据的公钥与收件公钥标识。
+[校友共建页](https://dayucampus.github.io/dayu-campus/join.html#board)和漫游信箱调用同一服务。客户端见 [deliver.js](../deliver.js)，审核端见 [review.cjs](../review.cjs)。这里是线上 Worker 的接收模块和建表 SQL，包含读取凭据的公钥与收件公钥标识。
 
 - `POST /api/deliver` 接收一封 `text/plain` 格式的 JWE 密封信。浏览器不附带用户登录状态。服务检查格式、收件标识、大小和全站每分钟与每小时的收件总量。正文内容及 400 字限制由写信及审核两端另行检查。
 - 回执号取密封包 SHA-256 的前 16 位十六进制字符，加上 `DY-` 前缀。在同一个事务中去重写入并核对原密文。重试原信会取得相同的回执。回执号不授予读信权限。

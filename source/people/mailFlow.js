@@ -1,4 +1,3 @@
-const $=id=>document.getElementById(id)
 const NS='http://www.w3.org/2000/svg'
 const num='零一二三四五六七八九'
 export const yearOf=v=>v.normalize('NFKC').replace(/\s+/g,'').replace(/[级年]$/,'')
@@ -22,7 +21,7 @@ export function noticeCopy(year,name){
  ]
  return {ageText,english,lines}
 }
-function printNotice(year,name){
+function printNotice($,year,name){
  const {ageText,english,lines}=noticeCopy(year,name)
  $('coverYear').textContent=year
  $('coverAge').textContent=ageText
@@ -51,7 +50,7 @@ function printNotice(year,name){
 }
 
 // 鼠标、手指和笔使用同一套局部坐标。纸面中心固定，只有朝向和反光随拖动变化。
-function tiltPaper(paper){
+function tiltPaper($,paper){
  const frame=$('paperTilt'),rest=$('letterRest')
  let grip,task=0
  paper.onpointerdown=e=>{
@@ -91,9 +90,10 @@ function tiltPaper(paper){
  return {settle}
 }
 export function mailFlow({dlg,field,clean,editing,startStudio,proceed,cancel,mode}){
- let opening=false,turned=false,timer
+ const root=dlg.getRootNode(),$=id=>root.getElementById(id)
+ let opening=false,turned=false,timer,settled
  const landing=$('postLanding'),notice=$('noticeBox'),paper=$('noticePaper'),year=$('mailYearInput'),name=$('mailName')
- const desk=$('arrival'),move=$('packet').querySelector('.packetMove'),tilt=tiltPaper(paper),turn=$('turnMail')
+ const desk=$('arrival'),move=$('packet').querySelector('.packetMove'),tilt=tiltPaper($,paper),turn=$('turnMail')
  $('closeMail').hidden=!editing
  $('closeMail').onclick=cancel
  if(mode==='memory')$('registerMail').querySelector('.mailPrivate').textContent='浏览器未允许存档，信息仅本次有效'
@@ -113,7 +113,7 @@ export function mailFlow({dlg,field,clean,editing,startStudio,proceed,cancel,mod
   dlg.setAttribute('aria-labelledby',reading?'noticeText':'postHeading')
   $('idDesk').hidden=true;desk.hidden=false
   notice.hidden=!reading;landing.hidden=reading
-  if(!dlg.open)dlg.showModal()
+  if(!dlg.open)dlg.showModal?.()
   dlg.scrollTop=0;desk.scrollTop=0
   dlg.focus({preventScroll:true})
  }
@@ -145,6 +145,7 @@ export function mailFlow({dlg,field,clean,editing,startStudio,proceed,cancel,mod
  }
  function stop(){
   opening=false;clearTimeout(timer);move.onanimationend=null
+  settled?.();settled=null
   window.removeEventListener('resize',align)
   desk.classList.remove('opening')
   for(const section of [notice,landing])section.removeAttribute('inert')
@@ -153,11 +154,11 @@ export function mailFlow({dlg,field,clean,editing,startStudio,proceed,cancel,mod
   if(!opening)return
   stop();openPage(true)
  }
- function read(back=false){
+ function read(back=false,restoring=false){
   const y=yearOf(field.entry.value),n=clean(field.nickname.value,8)
   if(!allowedYear(y)||!n){present();return}
-  printNotice(y,n);flip(back)
-  if(back||matchMedia('(prefers-reduced-motion: reduce)').matches){
+  printNotice($,y,n);flip(back)
+  if(restoring||back||matchMedia('(prefers-reduced-motion: reduce)').matches){
    stop();openPage(true);return
   }
   // 先排版通知书，再把外袋的末帧对到纸面。
@@ -204,7 +205,7 @@ export function mailFlow({dlg,field,clean,editing,startStudio,proceed,cancel,mod
    next.disabled=again.disabled=turn.disabled=false
   }
  }
- return {present,read,close(){
+ return {present,read,settle:()=>opening?new Promise(done=>{settled=done}):Promise.resolve(),close(){
   stop()
   dlg.classList.remove('mailOpen')
   dlg.setAttribute('aria-labelledby','idTitle')

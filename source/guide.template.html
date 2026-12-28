@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#164c43">
-<title>大余中学 · 双校区影像对照｜基于 JelsonWang/dayu-campus</title>
+<title>大余中学 · 双校区影像对照｜基于 DayuCampus/dayu-campus</title>
 <style>
 :root{--green:#124f45;--dark:#193c36;--red:#994a32;--gold:#b28d53;--line:#d6dcd4;--hint:#50645e;--pale:#e6eee7;--song:'Noto Serif SC','STSong','Songti SC','SimSun',serif}
 *{box-sizing:border-box}
@@ -206,7 +206,7 @@ footer{padding:23px 0 52px;display:flex;justify-content:space-between;gap:18px}
  <p class="note">本页 __COUNT__ 幅图均由三维场景渲染。离线使用时，把本页和同版漫游、楼距图、房间回忆页放在同一目录。查看外部出处需要联网。</p>
 </section>
 </main>
-<footer><span>江西省大余中学　·　建桂街老校区与庾岭大道新校区</span><a href="https://jelsonwang.github.io/dayu-campus/join.html" target="_blank" rel="noopener noreferrer">校友共建与留言 ↗</a><a href="#top">回到页首 ↑</a></footer>
+<footer><span>江西省大余中学　·　建桂街老校区与庾岭大道新校区</span><a href="https://dayucampus.github.io/dayu-campus/join.html" target="_blank" rel="noopener noreferrer">校友共建与留言 ↗</a><a href="#top">回到页首 ↑</a></footer>
 </div>
 <dialog id="zoom" aria-labelledby="photoTitle"><header><h3 id="photoTitle"></h3><div><button id="previous">上一张</button><button id="next">下一张</button><button id="exit">关闭</button></div></header><img id="photo" alt=""><div class="links"><p id="photoText"></p><a id="photoVisit" class="btn" target="_blank" rel="noopener">在校园里打开 ↗</a></div></dialog>
 <script>
@@ -214,7 +214,7 @@ const {shots,wings,overlay,holdout}=/*DATA*/
 const get=id=>document.getElementById(id)
 const local=location.protocol==='file:'
 const root=(local?'大余中学·双校区漫游3.0.html':'scene.html')+'#'
-const roomPage=local?'大余中学·房间回忆标注.html':'https://jelsonwang.github.io/dayu-campus/rooms.html'
+const roomPage=local?'大余中学·房间回忆标注.html':'https://dayucampus.github.io/dayu-campus/rooms.html'
 get('atlas').href=local?'建桂街·逐栋楼与高德对照3.0.html':'atlas.html'
 get('annotate').href=roomPage+'?year=2019#B'
 document.querySelector('.hero a').href=root+'old/exam/67/walk'

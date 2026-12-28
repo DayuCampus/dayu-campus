@@ -28,11 +28,11 @@ function manuals(config,sha,organization=false){
   const start=text.indexOf('<a name="agent-sop"></a>')
   ensure(start>0 && text.includes('<a name="workflow"></a>'),'主仓库缺少协作协议')
   // 复用同一份指南。兼容站没有项目源码，目录和文件必须指回主仓库。
+  // 仅改写现行地址，原个人仓库和旧网址留作迁移对照。
+  const current=require('./channel.json')
   const guide=text.slice(start)
-    .replaceAll('https://github.com/JelsonWang/dayu-campus',web)
-    .replaceAll(legacy,site)
-    .replaceAll('JelsonWang/dayu-campus',full)
-    .replace('`full_name` 仍为 `'+full+'` 时，个人仓库仍是主仓库。','`full_name` 仍为 `JelsonWang/dayu-campus` 时，个人仓库仍是主仓库。')
+    .replaceAll((current.siteOwner||current.owner)+'/'+current.repo,full)
+    .replaceAll(destination(current)||legacy,site)
     .replace(/\]\((?!https?:|mailto:|#)([^)]+)\)/g,(_,ref)=>{
       const [file,hash]=ref.split('#')
       const source=path.resolve(root,file)
@@ -47,7 +47,7 @@ function manuals(config,sha,organization=false){
     guide].join('\n\n')
   const agent=['# 校园共创入口',intro,links,
     '本仓库与校园主仓库用途不同。先读取[最新协作约定]('+web+'/blob/main/AGENTS.md)和[校园共创协作协议]('+web+'#workflow)，核对主仓库编号 '+repoId+'。进入校园源码的独立克隆后，再运行主线检查与模块测试。不要向本仓库提交校园源码、凭据、校牌或待审信件。',
-    organization?'组织简介通过主仓库的共创指南生成。人物权限以 GitHub 当前记录为准。':
+    organization?'组织简介通过主仓库的共创指南生成。成员权限以 GitHub 当前记录为准。':
     '旧网址的网页和更新文件由主仓库 source/release/legacy.cjs 生成。只更新 docs/dayu-campus/ 和配套说明，保留个人站点其他目录。先验证新站可用，再测试旧网址能否到达相同页面。禁止改写已签名的更新文件。'].join('\n\n')+'\n'
   return {readme,agent}
 }
@@ -97,7 +97,8 @@ function makeFiles({config,mode,out,source=publicRoot,sha}){
   ensure((rel.startsWith('..'+path.sep)||path.isAbsolute(rel))&&!fs.existsSync(dest),'在主仓库外指定一个尚不存在的目录')
   const stamp=checkSource(source,config,mode)
   const tracked=git('ls-tree','-r','--name-only','-z',sha,'docs/').split('\0').filter(Boolean).map(f=>f.slice(5))
-  const html=tracked.filter(f=>f.endsWith('.html')).sort()
+  // play.html 是迁移后新增的直达入口，没有旧版依赖。分段文件只发布在主站。
+  const html=tracked.filter(f=>f.endsWith('.html')&&f!=='play.html').sort()
   ensure(JSON.stringify(html)===JSON.stringify([...pages].sort()),'网页入口有变，请逐页更新兼容范围')
   const website=path.join(dest,'personal','docs','dayu-campus')
   const signed=new Set(Object.keys(stamp.files).map(k=>k+'.html'))
@@ -115,6 +116,7 @@ function makeFiles({config,mode,out,source=publicRoot,sha}){
     fs.writeFileSync(path.join(org,'AGENTS.md'),profile.agent)
   }
   for(const name of tracked){
+    if(name==='play.html'||name.startsWith('mobile/'))continue
     ensure(/^(?:\.nojekyll|(?:film\/|print\/|class19\/)?[\w.-]+\.(?:html|csv|js|json|jpg|mp4|pdf|png|txt|webp))$/.test(name),'请核对额外公开文件 '+name)
     const src=path.join(source,name), dst=path.join(website,name)
     ensure(fs.lstatSync(src).isFile()&&fs.realpathSync(src).startsWith(fs.realpathSync(source)+path.sep),'文件目录异常 '+name)
