@@ -29,9 +29,51 @@ run(async({page,call,click,ready,shot})=>{
    }finally{w.solid=solid}
   }))
   await shot('follow-'+site)
+  assert(await page.evaluate(()=>{
+   const aim=document.querySelector('#aim')
+   const hidden=aim.hidden
+   aim.hidden=false
+   const invisible=getComputedStyle(aim).display==='none'
+   aim.hidden=hidden
+   return invisible
+  }))
+  const wall=await page.evaluate(()=>{
+   const {buildings,camera,moveBy}=art.session()
+   const b=buildings[0],room=b.levels[1].rooms.find(r=>r.unit)||b.levels[1].rooms[0]
+   art.view(room.x,b.hall,Math.PI,0,b.y(1))
+   const {foot}=art.session()
+   const start=performance.now()
+   let min=Infinity
+   for(let i=0;i<500;i++){
+    foot.yaw=Math.PI+.4*Math.sin(i*.04)
+    const v=camera()
+    min=Math.min(min,(v.follow||v).z-b.front)
+   }
+   const ms=(performance.now()-start)/500
+   moveBy(0,-3)
+   return {min,body:foot.z-b.front,ms}
+  })
+  console.log('2F classroom clearance and camera ms',wall)
+  assert(wall.min>.18&&wall.body>.21)
+  if(site==='old'){
+   const result=await page.evaluate(()=>{
+    const {buildings,w,inspectFloor,moveBy,camera}=art.session()
+    const b=buildings.find(b=>b.id==='guang'),s=b.stairs[0]
+    const x=s.x+s.dir*1.06,z=b.B-.45
+    const floor=inspectFloor(w,x,z,b.y(1))
+    art.view(x,z,s.dir*Math.PI/2,0,floor.high)
+    const {foot}=art.session(),edge=s.w/2
+    const cam=camera().follow
+    moveBy(s.dir*2,0)
+    return {cam:cam&&Math.abs(cam.x-s.x),body:Math.abs(foot.x-s.x),edge}
+   })
+   console.log('Guanghua 2F stair',result)
+   assert(result.cam>1.06&&result.cam<result.edge-.18)
+   assert(result.body>1.06&&result.body<result.edge-.21)
+  }
   await click('perspective')
   await page.waitForFunction(()=>!art.session().viewer.avatar.root.visible)
-  assert.deepEqual(await location(),start)
+  assert.equal(await button.getAttribute('aria-pressed'),'false')
   console.log(site,'PASS')
  }
 })

@@ -119,26 +119,56 @@ function tickJump(dt){
  }
  markDirty()
 }
-let thirdPerson=false
+let thirdPerson=false,boom=null
 function followCamera(v){
- if(!thirdPerson||viewer?.pass?.visible||viewer?.inStory)return v
- // Keep navigation and interactions at eye level. Sweep the camera back in short steps.
+ if(!thirdPerson||viewer?.pass?.visible||viewer?.inStory){boom=null;return v}
+ // Keep the eye fixed while walking. Only the character follows the stride.
+ if(!v.jump)v.y=foot.y-(foot.crouch||0)
+ const indoor=wingAt(w,v.x,v.z)
  const pitch=clamp(v.pitch-.16,-1.25,1.15)
  const dx=Math.sin(v.yaw)*Math.cos(pitch),dz=Math.cos(v.yaw)*Math.cos(pitch),dy=-Math.sin(pitch)
- let distance=0
- for(let i=1;i<=30;i++){
-  const d=i*.12,x=v.x+d*dx,z=v.z+d*dz,y=v.y+d*dy
-  if(y<v.level+.25||y>v.level+3.1||w.solid(x,z,.2,y-.2))break
-  distance=d
+ const limit=indoor?2.35:3.6
+ let distance=0,level=v.level
+ // Trace connected surfaces on the actual storey, including half landings.
+ function clear(d){
+  const x=v.x+d*dx,z=v.z+d*dz,y=v.y+d*dy
+  if(indoor||wingAt(w,x,z)){
+   const h=stepY(w,x,z,level,.19)
+   if(h==null||y<h+.25||y>h+2.95)return false
+   level=h
+   return true
+  }
+  return y>v.level+.25&&!w.solid(x,z,.19,y-.19)
  }
- if(distance<.84)return v
+ while(distance<limit){
+  let next=Math.min(limit,distance+.18)
+  if(clear(next)){distance=next;continue}
+  for(let i=0;i<5;i++){
+   const mid=(distance+next)/2
+   if(clear(mid))distance=mid
+   else next=mid
+  }
+  break
+ }
+ // Retract immediately for safety, then ease out without oscillating at door edges.
+ const now=performance.now(),target=distance
+ const continuous=boom&&boom.owner===foot&&Math.hypot(v.x-boom.x,v.z-boom.z)<2
+ if(continuous&&!steady()){
+  const dt=Math.min(.06,(now-boom.time)/1000)
+  if(distance>boom.d+.01)distance=Math.min(distance,boom.d+dt*3.6)
+ }
+ const show=distance>(continuous&&boom.show ? .45 : .62)
+ boom={owner:foot,time:now,d:distance,x:v.x,z:v.z,show,recovering:distance<target}
+ if(distance<.01)return v
+ const blend=clamp((distance-.28)/.6,0,1)
  const touring=guide?.route&&!guide.paused&&guide.traveled<guide.len
  const stride=steady()?0:(v.jump?.height>0 ? .45 : (v.bob||touring ? .72 : 0))
- v.follow={x:v.x+distance*dx,y:v.y+distance*dy,z:v.z+distance*dz,pitch,
+ v.follow={x:v.x+distance*dx,y:v.y+distance*dy,z:v.z+distance*dz,pitch:mix(v.pitch,pitch,blend),show,
   feet:v.y-eye,look:(student||userState?.student)?.look,phase:touring?guide.traveled*3.5:phase,stride}
  return v
 }
 function camera(){
+ if(!walk()||foot.seat)boom=null
  if(walk()&&foot.seat)return {...foot,...foot.seat,fov:steady()?foot.fov+(innerWidth/innerHeight<.84?12:0):foot.fov*(innerWidth/innerHeight<.84?1.08:.886)}
  if(walk())return followCamera({...foot,y:foot.y+(foot.jump?foot.jump.height-(foot.jump.bend||0):(steady()?0:Math.sin(phase)*foot.bob||0))-(foot.crouch||0),fov:foot.fov+(innerWidth/innerHeight<.84?12:0)})
  let {x,z,yaw,pitch,d}=air
@@ -1043,7 +1073,7 @@ function step(now){
  view=camera()
  viewer.frame(view,now/1000)
  if(now-lastUI>27||(!guide&&!focusMotion&&!pointers.size)){
-  drawHUD();lastUI=now;dirty=false
+  drawHUD();lastUI=now;dirty=!!(thirdPerson&&walk()&&boom?.recovering)
  }
  lastRender=now
 }
@@ -1685,6 +1715,8 @@ function bind(){
  on('enlargeID',()=>{set('enlargeID',viewer.pass?.zoom()?'拉远':'拉近');markDirty()})
  on('perspective',()=>{
   thirdPerson=!thirdPerson
+  boom=null
+  body.classList.toggle("thirdPerson",thirdPerson)
   const button=el('perspective')
   button.setAttribute('aria-pressed',String(thirdPerson))
   button.textContent=thirdPerson?'第一人称':'第三人称'

@@ -484,8 +484,8 @@ export class Viewer{
   this.scene.fog.near=42+Math.max(view.y-20,0)*1.28
   this.scene.fog.far=times[this.time].far+Math.max(view.y-20,0)*.48
   const follow=view.follow,position=follow||view
-  if(this.avatar)this.avatar.root.visible=!!follow
-  if(follow){
+  if(this.avatar)this.avatar.root.visible=!!follow?.show
+  if(follow?.show){
    if(!this.avatar||this.avatarLook!==follow.look){
     this.avatar?.root.removeFromParent()
     this.avatar?.dispose()
