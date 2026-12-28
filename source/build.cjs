@@ -4,7 +4,7 @@ const target=path.resolve(__dirname,'../outputs/大余中学·双校区漫游3.0
 fs.mkdirSync(path.dirname(target),{recursive:true});
 const {studio,campus:js}=require('./release/parts.cjs').createParts()
 const pictures=JSON.parse(fs.readFileSync('thumbs.js','utf8').split('export const thumbs=')[1])
-const slides=Object.fromEntries(['eastfront','rosewalk','reunion','atgate','newlesson'].map(id=>[id,pictures[id]]))
+const slides=require('./release/previews.cjs').slides()
 const code=fs.readFileSync('index.html','utf8').replace('/*STYLE*/',()=>fs.readFileSync('style.css','utf8')+fs.readFileSync('floor.css','utf8')+fs.readFileSync('people/issue.css','utf8')+fs.readFileSync('people/mail.css','utf8')+fs.readFileSync('controls.css','utf8')+fs.readFileSync('people/club.css','utf8')+fs.readFileSync('community/desk.css','utf8')+fs.readFileSync('community/reply.css','utf8')).replace('/*LICENSE*/',()=>fs.readFileSync('node_modules/three/LICENSE','utf8')+'\n'+fs.readFileSync('node_modules/fflate/LICENSE','utf8')).replace('/*APP*/',()=>js.replace(/<\/script/gi,'<\\/script'));
 const html=require('./art/brand.cjs')(require('./people/preface.cjs')(code))
  .replace('</head>',()=>'<style>'+fs.readFileSync('people/album.css','utf8')+'</style>\n</head>')

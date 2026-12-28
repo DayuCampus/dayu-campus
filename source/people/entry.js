@@ -9,13 +9,18 @@ const route=location.hash.slice(1)||meta('campus-route')||''
 const site=/^(?:new(?:\/|$)|X[A-Z]\d)/i.test(route)?'new':'old'
 const enabled=!document.documentElement.hasAttribute('data-local-review')
 const album=prepareAlbum(site)
-const opening=enabled?personal().then(state=>{
+const light=document.documentElement.hasAttribute('data-light-campus')
+let gate
+if(light&&parent!==window)try{gate=parent.dayuLoading}catch{}
+const opening=enabled?personal().then(async state=>{
+ if(gate)state.receipt=await gate.resume(window)
  const ticket=startVisit(site,state,replay,undefined,state.receipt)
  ticket.then(()=>{
   performance.mark('admission-issued')
   if(!performance.getEntriesByName('campus').length)album.step('正在打开校园')
  },()=>{})
  delete state.receipt
+ gate?.visible(window)
  performance.mark('admission')
  return {state,ticket,first:!signed(state.student)}
 }).catch(e=>{

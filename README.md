@@ -10,9 +10,11 @@
 
 **[校园共创 · 打开最新主线或接着改自己的分支](https://dayucampus.github.io/dayu-campus/cooperate.html)**　电脑和手机均可查看。进入或切回页面时会重新查询 GitHub。
 
-**[手机轻量版](https://dayucampus.github.io/dayu-campus/play.html)**　·　[完整网页和离线自动更新版](https://dayucampus.github.io/dayu-campus/?full=1)　·　[独立单页](https://dayucampus.github.io/dayu-campus/scene.html?full=1)　·　[静看 143 个视点](https://dayucampus.github.io/dayu-campus/guide.html#look)
+**[标准版和离线下载](https://dayucampus.github.io/)**　·　[独立单页](https://dayucampus.github.io/dayu-campus/scene.html?full=1)　·　[静看 143 个视点](https://dayucampus.github.io/dayu-campus/guide.html#look)
 
-手机上先签收和读信，人物、校园和影像册分开加载。拍立得下方显示下载进度。网络中断后点重试即可补齐缺失文件。需要保存离线版时请打开完整网页。
+手机和电脑都先打开标准版。准备签收单、人物或校园时，若等了 8 秒还没好，可以继续等待，也可以选「切换轻量版」。已经签收的姓名和年份会留在本机，轻量版分开加载人物、校园和影像。断线时点「重试」即可补齐缺失文件。
+
+漫游时标准版继续在后台准备。看到「标准版已就绪」后，点「启用标准版」可在当前位置打开楼距图、影像、角色卡和下载菜单。点「稍后」会把提示收成一个小按钮，随时可以再点。
 
 [从建桂街到庾岭大道 · 4 分钟](https://dayucampus.github.io/dayu-campus/watch.html)　·　[回到 2019 年的高一（2）班](https://dayucampus.github.io/dayu-campus/watch.html#B202)　·　[新校区大门](https://dayucampus.github.io/dayu-campus/watch.html#atgate)　·　[百年校庆之夜](https://dayucampus.github.io/dayu-campus/watch.html#reunion)
 

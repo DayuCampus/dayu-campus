@@ -1,17 +1,20 @@
 import {client} from './cache.js'
+import {segment} from './hydrate.cjs'
 import {receivePersonal} from '../people/vault.js'
 const $=id=>document.getElementById(id)
 const txt=(id,v)=>$(id).textContent=v
 const hidden=(id,v)=>$(id).hidden=v
 const on=(id,f)=>$(id).onclick=f
 const embedded=$('embedded')
+const gate=window.dayuLoading
 // 只导出空白的签收模板。外层控件和本机资料都不进入下载包。
-const shell='<!doctype html>\n'+document.documentElement.outerHTML
- .replace(embedded.outerHTML,()=>'<script id="embedded" type="application/json"><!--SIGNED_CONTENT--></script>')
- .replace(/<div id="firstDesk"(?: hidden(?:="")?)? /,'<div id="firstDesk" hidden ')
-const uncover=()=>$('firstDesk')?.remove()
 const pkg=client(JSON.parse(embedded.textContent))
+embedded.textContent='<!--SIGNED_CONTENT-->'
+const shell='<!doctype html>\n'+document.documentElement.outerHTML
+ .replace(gate?.frame?.outerHTML||'','')
+ .replace(/<div id="firstDesk"(?: hidden(?:="")?)? /,'<div id="firstDesk" hidden ')
 embedded.remove()
+const uncover=()=>$('firstDesk')?.remove()
 const labels={scene:'双校区漫游',atlas:'老校区楼距图',role:'校园角色卡',guide:'影像对照'}
 const decoder=new TextDecoder()
 const controlsKey='dayu.control.v1'
@@ -119,10 +122,22 @@ async function openPage(k,r=''){
 }
 function receive(e){
  const k=Object.keys(frames).find(k=>frames[k]?.contentWindow===e.source)
- if(!k||e.origin!=='null')return
+ if(!k)return
+ if(k==='scene'&&gate?.frame===frames.scene&&e.origin===location.origin){
+  if(e.data?.type==='dy:story'&&view==='scene'&&gate.enabled)storyMode(e.data.active===true)
+  return
+ }
+ if(e.origin!=='null')return
  const data=e.data
  if(k==='scene'&&view==='scene'&&data?.type==='dy:story'){
   storyMode(data.active===true);uncover()
+ }else if(k==='scene'&&view==='scene'&&data?.type==='dy:request-light'&&gate&&!gate.chosen){
+  const draft=data.draft
+  frames.scene.remove()
+  delete frames.scene
+  storyMode(false);hidden('bar',true);hidden('expand',true)
+  gate.startLight(draft)
+  frames.scene=gate.frame
  }else if(k==='scene'&&data?.type==='dy:personal'){
   const scene=frames.scene
   receivePersonal(e,scene.contentWindow,async()=>{
@@ -190,6 +205,32 @@ function download(name,body){
  setTimeout(()=>URL.revokeObjectURL(url),45000)
 }
 function hideBar(fold){hidden('bar',fold);hidden('expand',!fold);if(view==='scene')frames.scene?.focus()}
+function enableStandard(){
+ // 只取已校验场景里的视点数据，当前相机、操控和校牌都原地保留。
+ const frame=gate.frame,doc=frame.contentDocument
+ const source=decoder.decode(pkg.current.files.scene)
+ const token='<script type="application/json" id="campus-pictures">'
+ const start=source.indexOf(token),end=source.indexOf('</script>',start)
+ if(doc&&start>=0&&end>start&&!doc.getElementById('campus-pictures')){
+  const gallery=doc.createElement('script')
+  gallery.type='application/json';gallery.id='campus-pictures'
+  gallery.textContent=source.slice(start+token.length,end)
+  doc.body.append(gallery)
+ }
+ frame.title=labels.scene
+ hidden('bar',false)
+ document.title='江西省大余中学 · '+labels.scene
+ performance.mark('standard-enabled')
+}
+async function restoreStandard(){
+ const draft=await gate.resume(gate.frame.contentWindow)
+ gate.frame.remove()
+ delete frames.scene
+ const desk=$('firstDesk')
+ if(desk)desk.takeReceipt=async()=>draft
+ hidden('bar',false)
+ await openPage(...landing())
+}
 async function boot(){
  $('annotate').href=pkg.site+'rooms.html'
  $('join').href=pkg.site+'join.html'
@@ -218,13 +259,21 @@ async function boot(){
  for(let btn of document.querySelectorAll('[data-page]'))btn.onclick=()=>openPage(btn.dataset.page)
  try{await pkg.init()}
  catch{
+  gate?.failed()
   uncover()
   wait('此文件未能通过版本核验。请从项目主页重新下载。')
   const a=$('repo').cloneNode(true);a.removeAttribute('id');a.textContent='前往项目主页';$('standby').appendChild(a)
   return
  }
  ready=true
- openPage(...landing())
+ gate?.complete(enableStandard,restoreStandard,i=>segment(decoder.decode(pkg.baked.files.scene),i))
+ if(gate?.chosen){
+  frames.scene=gate.frame
+  hidden('standby',true)
+ }else{
+  hidden('bar',false)
+  openPage(...landing())
+ }
  check()
  window.addEventListener('online',check)
  window.addEventListener('hashchange',()=>openPage(...landing()))

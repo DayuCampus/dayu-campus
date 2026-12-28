@@ -1,7 +1,7 @@
 'use strict'
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto')
 const {load,keyName}=require('./key.cjs')
-const {withRedirect,mobileRoute}=require('./move.cjs')
+const {withRedirect,redirect,destination}=require('./move.cjs')
 const read=name=>fs.readFileSync(path.join(__dirname,name),'utf8')
 const sha256=b=>crypto.createHash('sha256').update(b).digest('hex')
 const schema='dycampus.1'
@@ -32,13 +32,22 @@ function launcher(pack){
  const logic=require('esbuild').buildSync({absWorkingDir:__dirname,entryPoints:['launcher.js'],bundle:true,minify:true,legalComments:'none',charset:'utf8',write:false,target:'es2020'}).outputFiles[0].text
  const embedded={config,ticket}
  for(let k of ['scene','atlas','role'])embedded[k]=files[k].toString('base64')
- return require('../art/brand.cjs')(require('../people/preface.cjs')(read('launcher.html'),true)).replace('/*LAUNCH*/',()=>logic.replace(/<\/script/gi,'<\\/script')).replace('<!--EMBED-->',()=>serialize(embedded))
+ const css=require('esbuild').transformSync(read('arrival.css'),{loader:'css',minify:true}).code.trim()
+ const early=require('esbuild').buildSync({absWorkingDir:__dirname,entryPoints:['arrival.js'],bundle:true,minify:true,
+  define:{__GATE_STYLE__:JSON.stringify(css)},legalComments:'none',charset:'utf8',write:false,target:'es2020'}).outputFiles[0].text
+ // 优先发送可交互的签收桌和慢网选项。内嵌的校名图及离线图标不阻塞它们。
+ let html=require('../art/brand.cjs')(require('../people/preface.cjs')(read('launcher.html'),true))
+ const art=html.slice(html.indexOf('</title>')+8,html.indexOf('<style>\n:root'))
+ if(!art.includes('rel="icon"')||!art.includes('em.schoolInk'))throw Error('请核对校名样式')
+ const slides='<script id="album-slides" type="application/json">'+JSON.stringify(require('./previews.cjs').slides())+'</script>'
+ html=html.replace(art,'').replace('<div id="standby"',()=>slides+art+'<div id="standby"')
+ return html.replace('/*GATE*/',()=>early.replace(/<\/script/gi,'<\\/script')).replace('/*LAUNCH*/',()=>logic.replace(/<\/script/gi,'<\\/script')).replace('<!--EMBED-->',()=>serialize(embedded))
 }
 function stage(pack,dir,local){
  const {config,ticket,files,manifest}=pack
  fs.mkdirSync(dir,{recursive:true})
  for(const name of Object.keys(outputNames))fs.writeFileSync(path.join(dir,name+'.html'),files[name])
- const index=launcher(pack).replace('<meta charset="utf-8">',s=>s+mobileRoute(config,'index.html'))
+ const index=launcher(pack).replace('<meta charset="utf-8">',s=>s+(destination(config)?redirect(config,'index.html'):''))
  const sw=read('worker.js').replace('/*CACHE_ID*/',()=>JSON.stringify('dy-campus-'+keyName(config.key)+'-'+sha256(index)))
  for(const [name,data]of [['.nojekyll',''],['index.html',index],['sw.js',sw],['channel.json',JSON.stringify(ticket)+'\n']])fs.writeFileSync(path.join(dir,name),data)
  if(local){

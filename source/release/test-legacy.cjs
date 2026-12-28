@@ -82,7 +82,7 @@ async function run(){
   for(const name of ['scene','atlas','role','guide']){
     const pathName=name+'.html'
     const data=read(pub,pathName)
-    const clean=Buffer.from(data.toString().replace(/\n<meta name="referrer" content="no-referrer"><script data-dayu-move>[^<]*<\/script>/,'').replace(/<script data-dayu-light>.*?<\/script>/,''))
+    const clean=Buffer.from(data.toString().replace(/\n<meta name="referrer" content="no-referrer"><script data-dayu-move>[^<]*<\/script>/,'').replace(/<script data-dayu-(?:light|standard)>.*?<\/script>/,''))
     files[name]=withRedirect(config,pathName,clean)
     assert.throws(()=>withRedirect(config,pathName,files[name]),/重复/)
   }

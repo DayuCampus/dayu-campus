@@ -2,11 +2,13 @@
 
 ## 使用者
 
-手机可以直接打开[轻量版](https://dayucampus.github.io/dayu-campus/play.html)。签收、阅读录取通知书时可同时下载人物，随后下载校园。断线时在原页重试会保留已经校验的分段。下文的版本菜单和离线下载请用[完整网页](https://dayucampus.github.io/dayu-campus/?full=1)。
+手机和电脑都从 [dayucampus.github.io](https://dayucampus.github.io/) 进入标准版。等候签收单、人物或校园超过 8 秒时，可选择继续等待或使用轻量版。阅读录取通知书的时间不计入等候时间。轻量版按段加载，重试会保留本页已经校验的分段。
+
+选择轻量版后，原页面继续加载标准版。出现「标准版已就绪」时，点「启用标准版」即可在原来的位置继续漫游，使用下文的版本菜单和离线下载。选择「稍后」可以先收起通知。
 
 直接[打开校园](https://dayucampus.github.io/dayu-campus/)。容易晕 3D 的同学可以从[定点看景](https://dayucampus.github.io/dayu-campus/?still=1#old/view/archway)或[静态影像](https://dayucampus.github.io/dayu-campus/guide.html#look)开始。
 
-> 发布者在 `source` 下按下文完成 `npm run build` 和 `npm run release:stage` 后，要把 `docs/play.html` 和 `docs/mobile/` 连同完整网页一并发布。轻量页会按 SHA-256 校验各段，单独更换其中一项会让旧入口读到不匹配的文件。用 `npm run test:mobile` 检查触屏签收、重试、校牌及跳跃，用 `npm run test:legacy` 检查旧地址。发布后再运行 `node release/mobile-test.cjs --live` 验证正式站。
+> 发布者在 `source` 下更新加载相册对应的视点后，先运行 `node release/previews.cjs` 重新生成预览。按下文完成 `npm run build` 和 `npm run release:stage` 后，把 `docs/play.html` 和 `docs/mobile/` 连同标准版一并发布。轻量页会按 SHA-256 校验各段，单独更换其中一项会让旧入口读到不匹配的文件。用 `npm run test:mobile` 检查八秒提示、签收交接、失败重试、触屏跳跃和后台切换，用 `npm run test:legacy` 检查旧地址。发布后运行 `node release/mobile-test.cjs --live` 和 `node release/smoke.cjs --live` 分别验证轻量版与标准版。
 
 首次签收后进入校园，右上角显示版本号。选择“保存自动更新版”，即可把当前漫游、楼距图和校园角色卡带走。单文件可在断网时打开，首次查看完整的影像册需要联网，也可下载对照册。浏览器清除网站数据或处于无痕模式时，本地存档与离线缓存可能不会保留。
 

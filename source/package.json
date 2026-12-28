@@ -18,7 +18,7 @@
     "test:mailbox": "node verify-mailbox.cjs",
     "test:admission": "node verify-admission.cjs",
     "test:stream": "node release/stream-test.cjs",
-    "test:mobile": "node release/mobile-test.cjs",
+    "test:mobile": "node release/mobile-test.cjs && node release/switch-test.cjs",
     "test:legacy": "node release/test-legacy.cjs",
     "test:flat": "node verify-flat.cjs",
     "test:profile": "node verify-profile.cjs",

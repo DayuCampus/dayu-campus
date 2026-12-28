@@ -4,7 +4,7 @@ import {prepareAlbum} from './album.js'
 
 // 大文件尚未到齐时，签收单已经可以填写。临时信息只存在于这次打开的封闭影子树中。
 const host=document.getElementById('firstDesk')
-if(host&&host.attachShadow&&!/^#(guide|atlas|role)$/.test(location.hash)){
+if(host&&host.attachShadow&&!window.dayuLoading?.chosen&&!/^#(guide|atlas|role)$/.test(location.hash)){
  const tree=host.attachShadow({mode:'closed'})
  tree.append(host.querySelector('template').content.cloneNode(true))
  const $=id=>tree.getElementById(id)
@@ -15,6 +15,7 @@ if(host&&host.attachShadow&&!/^#(guide|atlas|role)$/.test(location.hash)){
  let action='',mode='',composing=false,finishComposition,flow,release,waiting
  function wait(key){
   action=key
+  window.dayuLoading?.slow()
   waiting=setTimeout(()=>album.wait(key==='studio'?'正在准备人物':'正在准备返校'),220)
   return new Promise(done=>{release=done})
  }
@@ -43,7 +44,8 @@ if(host&&host.attachShadow&&!/^#(guide|atlas|role)$/.test(location.hash)){
    $('modifyMail').onclick=register
    form.onsubmit=e=>e.preventDefault()
   }else register()
-  if(!host.isConnected)return
+  if(!host.isConnected||window.dayuLoading?.chosen)return
+  window.dayuLoading?.desk()
   host.hidden=false;performance.mark('receipt-interactive')
  }).catch(()=>{})
  form.addEventListener('compositionstart',()=>{composing=true})

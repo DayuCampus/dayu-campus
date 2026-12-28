@@ -5,7 +5,7 @@ export function pictureOf(id,frame){
  function attach(){
   if(!frame.isConnected)return
   let src
-  if(document.documentElement.hasAttribute('data-light-campus'))src='./mobile/views/'+id+'.webp'
+  if(!document.getElementById('campus-pictures')&&document.documentElement.hasAttribute('data-light-campus'))src='./mobile/views/'+id+'.webp'
   else{
    const data=document.getElementById('campus-pictures')
    if(!data)return

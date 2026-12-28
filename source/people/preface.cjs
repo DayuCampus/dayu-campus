@@ -17,7 +17,7 @@ function preface(){
  <script>${init.replace(/<\/script/gi,'<\\/script')}</script>`
 }
 module.exports=(html,shell=false)=>{
- if(shell)return html.replace('<body>',()=>'<body>\n'+preface())
+ if(shell)return html.replace('<!--FIRST_DESK-->',()=>preface())
  const code=require('esbuild').buildSync({absWorkingDir:__dirname,entryPoints:['entry.js'],bundle:true,minify:true,legalComments:'none',charset:'utf8',write:false,format:'iife',target:['es2020']}).outputFiles[0].text
  if(code.length>200000||!html.includes('<main id="scene"'))throw Error('请检查签收入口的依赖和位置')
  return html.replace('<main id="scene"',()=>'<script>'+code.replace(/<\/script/gi,'<\\/script')+'</script>\n<main id="scene"')

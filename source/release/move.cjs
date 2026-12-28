@@ -18,14 +18,13 @@ function redirect(c,file) {
     'const to=new URL("'+next+'");'+(file==='index.html'?'if(!location.pathname.endsWith("/index.html"))to.pathname="/dayu-campus/";':'')+
     'to.search=location.search;to.hash=location.hash;location.replace(to.href)}</script>'
 }
-function mobileRoute(c,file){
+// 新旧印刷二维码和早期分享的 ?play 都先进标准入口。只有显式选择轻量版才加载分段场景。
+function standardRoute(c,file){
  const site=destination(c)
- if(!site||!['index.html','scene.html'].includes(file))return ''
- // 手机常规漫游先走分段版。离线文件、辅助页面、内嵌帧和手动选择的完整包不跳转。
- return '<script data-dayu-light>(()=>{if(top!==window||!location.href.startsWith("'+site+'")||!navigator.onLine)return;'+
-  'const q=new URLSearchParams(location.search);if(q.get("full")==="1"||/^#(atlas|guide|role)$/.test(location.hash))return;'+
-  'if(q.has("play")||matchMedia("(pointer:coarse),(max-width:900px)").matches){'+
-  'const next=new URL("play.html",location.href);next.search=location.search;next.hash=location.hash;location.replace(next)}})()</script>'
+ if(!site||file!=='scene.html')return ''
+ return '<script data-dayu-standard>(()=>{if(top!==window||!location.href.startsWith("'+site+'")||!navigator.onLine)return;'+
+  'const q=new URLSearchParams(location.search);if(q.get("full")==="1"||!q.has("play"))return;'+
+  'const next=new URL("./",location.href);next.search=location.search;next.searchParams.set("full","1");next.hash=location.hash;location.replace(next)})()</script>'
 }
 function withRedirect(c,file,data){
   if(!destination(c))return data
@@ -34,7 +33,7 @@ function withRedirect(c,file,data){
   if(!charset)throw Error('不能定位网页头 '+file)
   if(start.includes('data-dayu-move'))throw Error('请从原始构建生成网页，不能重复加入跳转')
   const pos=Buffer.byteLength(start.slice(0,charset.index+charset[0].length))
-  const tag='\n<meta name="referrer" content="no-referrer">'+redirect(c,file)+mobileRoute(c,file)
+  const tag='\n<meta name="referrer" content="no-referrer">'+redirect(c,file)+standardRoute(c,file)
   return Buffer.concat([data.subarray(0,pos),Buffer.from(tag),data.subarray(pos)])
 }
-module.exports={legacy,destination,redirect,withRedirect,mobileRoute}
+module.exports={legacy,destination,redirect,withRedirect,standardRoute}

@@ -67,7 +67,7 @@ dialog .line{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:9px 0
 </style>
 </head>
 <body>
-<div id="bar">
+<div id="bar" hidden>
 <nav aria-label="校园工具">
 <button data-page="scene" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M2 8l10-5 10 5M5 10h14M7 11v6m5-6v6m5-6v6M4 19h16M2 22h20"/></svg>漫游</button>
 <button data-page="atlas"><span class="extra">老校</span>楼距</button>
@@ -84,6 +84,9 @@ dialog .line{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:9px 0
 </div>
 <button id="expand" aria-label="显示导航栏" title="显示导航栏" hidden><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></button>
 <main id="pages">
+<div id="streamGate"></div>
+<script>/*GATE*/</script>
+<!--FIRST_DESK-->
 <div id="standby" role="status"><img alt="" src="__SCHOOL_EMBLEM__"><b><em class="schoolInk">江西省大余中学</em></b><p id="message">准备打开两座校园</p><div><button id="retry" hidden>重试</button><button id="return" hidden>回到漫游</button></div><noscript>请在支持 JavaScript 与 WebGL 2 的浏览器打开。</noscript></div>
 </main>
 <dialog id="settings" aria-labelledby="versionTitle">

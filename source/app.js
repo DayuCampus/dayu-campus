@@ -321,6 +321,9 @@ async function loadSite(id,opening=null){
   await raf();await raf()
   busy=false
   performance.mark('campus');loader.classList.add('ready')
+  if(document.documentElement.hasAttribute('data-light-campus')&&window!==parent){
+   try{parent.dayuLoading?.entered(window)}catch{}
+  }
   window.campusAlbum?.finish()
   setTimeout(()=>{if(!busy)loader.hidden=true},420)
   if(viewer&&usePersonal&&!student&&!waiting)await identity(opening,admission)
