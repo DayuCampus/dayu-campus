@@ -27,19 +27,20 @@
 .mouseLocked #toast{pointer-events:none}
 .mouseLocked #stick{display:none!important}
 #stick{touch-action:none;user-select:none}
-#jumpBtn{right:calc(var(--right) + 61px);bottom:calc(var(--bottom) + 124px);width:72px;height:72px;border-radius:50%;color:white;background:transparent;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.onTouch #ui{--stick-size:112px;--stick-bottom:var(--bottom)}
+#jumpBtn{right:calc(var(--right) + 61px);bottom:calc(var(--stick-bottom) + var(--stick-size)/2);translate:0 50%;width:72px;height:72px;border-radius:50%;color:white;background:transparent;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #jumpBtn::before{content:"";position:absolute;inset:9px;border-radius:50%;background:#103f37b8;border:1.5px solid #fffc;box-shadow:0 3px 10px #10292238,inset 0 0 0 3px #fff2}
 #jumpBtn svg{position:relative}
 #jumpBtn[aria-pressed=true]::before{background:#116557;transform:scale(.94);box-shadow:inset 0 0 0 3px #fff4}
 .mouseLocked #jumpBtn,.detail #jumpBtn{display:none}
 @media(orientation:landscape),(min-width:716px){
- #jumpBtn{bottom:calc(var(--bottom) + 7px);right:calc(var(--right) + 14px)}
+ #jumpBtn{right:calc(var(--right) + 14px)}
 }
 @media(orientation:landscape) and (max-height:540px){
- #jumpBtn{width:62px;height:62px;right:calc(var(--right) + 48px);bottom:var(--bottom)}
+ #jumpBtn{width:62px;height:62px;right:calc(var(--right) + 48px)}
  #jumpBtn::before{inset:7px}
 }
-.onTouch #stick{width:112px;height:112px;background:#163b2f45;box-shadow:0 4px 16px #13272917,inset 0 0 0 8px #fff2}
+.onTouch #stick{bottom:var(--stick-bottom);width:var(--stick-size);height:var(--stick-size);background:#163b2f45;box-shadow:0 4px 16px #13272917,inset 0 0 0 8px #fff2}
 .onTouch #thumb{width:48px;height:48px}
 .onTouch #stick:before{content:"";position:absolute;top:5px;border-width:0 6px 8px;border-style:solid;border-color:transparent transparent #fff9}
 @media(max-width:1060px){
@@ -53,7 +54,8 @@
  #utilities{height:44px}
  #utilities #time{padding:0 6px;font-size:12px}
  .onTouch.walking #mini{display:none}
- .onTouch.walking #stick{bottom:calc(var(--bottom) + 105px);left:var(--left)}
+ .onTouch #ui{--stick-bottom:calc(var(--bottom) + 105px)}
+ .onTouch.walking #stick{left:var(--left)}
  .holding.onTouch.walking #stick{bottom:var(--bottom)}
  .holding.onTouch.walking:not(.rightHand) #stick{left:auto}
  #holding button,#holding button.primary{padding:0 9px;gap:4px}
@@ -74,13 +76,13 @@
  #device #inputName{font-size:12px}
  #device #inputScheme{font-size:12px;padding:6px 2px}
  #device #turnStyle{font-size:12px}
- .onTouch #stick{width:93px;height:93px}
+ .onTouch #ui{--stick-size:93px}
  .moveLine b{width:87px}
  #keyGrid{font-size:12px;gap:7px 2px}
  #keyGrid kbd{padding:2px 3px;min-width:21px}
 }
 @media(max-height:540px) and (orientation:landscape){
- .onTouch #stick{width:97px;height:97px}
+ .onTouch #ui{--stick-size:97px}
  .onTouch #thumb{width:42px;height:42px}
  #utilities #time span{display:none}
  #moments{right:auto;left:var(--left);top:calc(var(--top) + 49px)}
@@ -93,7 +95,7 @@
  #brand .badge,#full{display:none}
  #switcher button{min-width:62px}
  #utilities #help{padding:0 8px}
- .onTouch #stick{width:84px;height:84px}
+ .onTouch #ui{--stick-size:84px}
 }
 
 @media(max-height:540px) and (orientation:landscape) and (max-width:715px){
@@ -123,7 +125,8 @@ body.still #atlas::backdrop{background:#e7eee7}
 
 /* 面对校名和横匾时给画面中间留下整行宽度。 */
 @media(max-width:715px) and (orientation:portrait) and (min-height:550px){
- .onTouch #jumpBtn{right:calc(var(--right) + 12px);bottom:calc(var(--bottom) + 174px)}
+ .onTouch #jumpBtn{right:calc(var(--right) + 12px)}
+ body.onTouch.walking:not(.detail):not(.travelling) #rail{bottom:calc(var(--stick-bottom) + var(--stick-size) + 8px)}
  body.walking:not(.detail):not(.travelling) #rail{top:auto;bottom:calc(var(--bottom) + 111px);transform:none;flex-direction:row;gap:6px}
  .walking #rail .vgroup{flex-direction:row;padding:2px}
  .walking #rail .vgroup .divider{width:1px;height:20px}
