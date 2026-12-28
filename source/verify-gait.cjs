@@ -17,6 +17,9 @@ run(async({page,click,call})=>{
    const view=camera()
    viewer.frame(view,1)
    const {weight,run,flight,landing,phase}=view.follow
+   viewer.avatar.root.traverse(o=>{
+    if(!o.matrixWorld.elements.every(Number.isFinite))throw Error(name+' invalid transform')
+   })
    const image=viewer.r.domElement.toDataURL('image/jpeg',.92)
    frames[name]={weight,run,flight,landing,phase,image}
   }
@@ -36,7 +39,8 @@ run(async({page,click,call})=>{
  }
  const {idle,walk,run,rise,peak,fall,land,rest}=frames
  assert.equal(idle.weight,0)
+ assert(land.landing>.6&&land.landing<.85)
  assert(walk.weight>.8&&walk.run===0&&run.run>.9&&run.phase>walk.phase)
  assert(rise.flight>0&&rise.flight<peak.flight&&Math.abs(peak.flight-.5)<.02&&fall.flight>peak.flight)
- assert(land.landing>.9&&rest.landing===0&&rest.weight===0)
+ assert(rest.landing===0&&rest.weight===0)
 })

@@ -1,3 +1,4 @@
+import {sampleMotion} from './motion.js'
 import * as T from 'three'
 const pi=Math.PI,TAU=pi*2,V=T.Vector3
 import {appearance} from './profile.js'
@@ -311,35 +312,52 @@ export function figure(input={},animatedLegs=false){
  }
  pose(0,0,true)
  // 玩家和跑向栏杆的同学使用活动髋膝，常驻同学保留合批模型。
- function locomotion(t,{phase,weight,run,flight,landing,bend}){
-  pose(t)
-  const air=Math.sin(pi*flight),rise=Math.cos(pi*flight)
-  const stride=weight*(1-air),a=Math.sin(phase),b=Math.cos(phase)
-  const crouch=Math.min(1,landing+bend*3)
-  const swing=a*stride
-  chest.rotation.set((.042+.16*run)*stride+.17*air+.21*crouch,
-   (.095+.08*run)*swing,.032*swing)
-  head.rotation.x=-.62*chest.rotation.x
-  head.rotation.y=-.7*chest.rotation.y
+ const frame=animatedLegs?new Float32Array(31):null
+ function locomotion(t,state){
+  sampleMotion(frame,t,state)
+  const {flight,bend}=state
+  const air=Math.sin(pi*flight)
+  book.visible=basketball.visible=false
+  for(const e of eyes)e.scale.y=Math.max(.08,Math.min(1,Math.abs((t+.85)%3.4-.14)*16))
+  chest.rotation.set((frame[1]-.12)*.76,frame[2]*.72,frame[3]*.55,'YXZ')
+  head.rotation.set(-.67*chest.rotation.x,-.75*chest.rotation.y,-.7*chest.rotation.z)
+  const inverse=chest.quaternion.clone().invert()
+  const direction=i=>new V().fromArray(frame,i).normalize()
   let support=0
   for(const {s,hip,knee,ankle} of legs){
-   const lift=Math.max(0,s*b)*stride
-   hip.rotation.x=-(.38+.32*run)*s*swing-(.09+.16*run)*lift
-    -air*(.91+.24*s+.13*rise)-.46*crouch
-   knee.rotation.x=.09*stride+(.47+.68*run)*lift+air*(1.72+.17*s)+.88*crouch
-   const h=hip.rotation.x,k=h+knee.rotation.x
-   // 支撑脚保持水平，离地后脚尖自然下垂。
-   ankle.rotation.x=-k+.43*lift+.58*air
-   support=Math.max(support,.37*Math.cos(h)+.34*Math.cos(k)+.09+.018*(Math.sin(h)-Math.sin(k)))
+   const i=s<0?4:17
+   const thigh=direction(i),calf=direction(i+3)
+   const h=Math.atan2(-thigh.z,-thigh.y),k=Math.atan2(-calf.z,-calf.y)
+   hip.rotation.set(h,0,Math.asin(thigh.x)*.72,'XZY')
+   const shin=new T.Quaternion().setFromEuler(new T.Euler(k,0,Math.asin(calf.x)*.72,'XZY'))
+   knee.quaternion.copy(hip.quaternion).invert().multiply(shin)
+   const toe=Math.max(-.32,Math.min(1.35,frame[i+6]-.43))
+   ankle.rotation.x=toe-k
+   const reach=new V(0,-.37,.018).applyQuaternion(hip.quaternion)
+    .add(new V(0,-.34,-.018).applyQuaternion(shin))
+   support=Math.max(support,-reach.y+.09*Math.cos(toe)+Math.max(.18*Math.sin(toe),-.08*Math.sin(toe)))
   }
-  // 支撑腿着地，腾空时由跳跃物理控制骨盆高度。
-  base.position.y=(support-.8)*(1-air)+.053*run*stride*b*b+bend
-  for(const arm of arms){
-   const s=arm.s,drive=-s*swing
-   const x=s*((.253+.029*broad)*(1-air)+.45*air)
-   const y=-.067+stride*(.053+.18*run)+drive*(.05+.10*run)+air*(.56+.28*rise)
-   const z=.082+.105*run*stride+drive*(.22+.09*run)+.16*air+.17*crouch
-   solve(arm,new V(x,y,z),new V(s*.11,-.28,-.72),[pi-.087-.75*run*stride-.88*air,s*1.405,s*.105])
+  // 保留跑步双脚腾空的阶段，支撑时按校服角色腿长校正脚底。
+  const clearance=Math.max(0,frame[30]-.1-support)*state.weight*state.run
+  base.position.set(frame[0]*.8,(support-.8+clearance)*(1-air)+bend,0)
+  for(const {s,upper,fore,hand} of arms){
+   const i=s<0?11:24
+   // 原骨架跳跃时双臂近乎平展，缩小横向伸展以适应校服肩宽。
+   const arm=direction(i),lower=direction(i+3)
+   const spread=Math.max(0,Math.abs(arm.x)-.34)
+   arm.x*=.78
+   arm.y-=spread*.97
+   lower.x*=.75
+   lower.y-=spread*.62
+   arm.normalize().applyQuaternion(inverse)
+   lower.normalize().applyQuaternion(inverse)
+   const shoulder=new V(s*.211*tw,.465,0)
+   const elbow=shoulder.clone().addScaledVector(arm,.295)
+   const wrist=elbow.clone().addScaledVector(lower,.255)
+   bone(upper,shoulder,elbow);bone(fore,elbow,wrist)
+   hand.position.copy(wrist)
+   hand.quaternion.setFromUnitVectors(new V(0,-1,0),lower)
+    .multiply(new T.Quaternion().setFromEuler(new T.Euler(pi,s*1.405,0,'YXZ')))
   }
  }
  function run(t,strength,look,phase,cheer){

@@ -143,10 +143,10 @@ function advanceGait(dt,owner,x,z){
  if(moving){
   const angle=Math.atan2(dx,dz)-foot.yaw-Math.PI
   g.turn+=delta(g.turn,angle)*blend
-  if(!j?.flying)g.phase+=Math.min(d*mix(3.1,1.95,g.run),dt*16)
+  if(!j?.flying)g.phase+=Math.min(d*mix(2.45,1.35,g.run),dt*11)
  }else g.turn=delta(0,g.turn)*(1-blend)
  if(g.landing)dirty=true
- g.landing=g.airborne&&!j?.flying ? .18 : Math.max(0,g.landing-dt)
+ g.landing=g.airborne&&!j?.flying ? .34 : Math.max(0,g.landing-dt)
  g.airborne=!!j?.flying
  if(!moving&&(g.weight||g.landing||Math.abs(g.turn)>.001)){
   if(g.weight<.005)g.weight=0
@@ -199,7 +199,7 @@ function followCamera(v){
  v.follow={x:v.x+distance*dx,y:v.y+distance*dy,z:v.z+distance*dz,pitch:mix(v.pitch,pitch,blend),show,
   feet:v.y-eye,look:(student||userState?.student)?.look,phase:g?.phase||0,
   weight:g?.weight||0,run:g?.run||0,turn:g?.turn||0,flight,
-  landing:Math.sin(Math.PI*(g?.landing||0)/.18),bend:v.crouch||0}
+  landing:(g?.landing||0)/.34,bend:v.crouch||0}
  return v
 }
 function camera(){
