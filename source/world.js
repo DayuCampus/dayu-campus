@@ -196,7 +196,7 @@ class World {
    if(Math.abs(u)<=s.w/2&&Math.abs(v)<=s.d/2)h=Math.max(h,s.low+(s.high-s.low)*(.5-(s.axis?u/s.w:v/s.d)))
   }return h
  }
- solid(x,z,r=.4,margin=0) {
+ solid(x,z,r=.4,margin=0,landing=null) {
   if(this.celebration&&this.data.id==='new'&&ceremonyBlocked(x,z,r))return true
   if(this.celebration&&this.data.id==='old'&&x>=189){
     if(x>=191.78-r&&x<=192.47+r&&Math.abs(Math.abs(z+9)-4.58)<.83+r)return true
@@ -208,10 +208,14 @@ class World {
   for(let o of list) {
    let dx=x-o.x,dz=z-o.z,u=Math.abs(dx*o.c-dz*o.s)-o.w,v=Math.abs(dx*o.s+dz*o.c)-o.d
    if(u>=r||v>=r)continue
-   if((u<=0||v<=0||u*u+v*v<r*r)&&(!margin||o.h>margin))return true
+   if(u>0&&v>0&&u*u+v*v>=r*r)continue
+   if(landing){
+    if(o.h>landing.feet+.00001||o.h>landing.ground+1.2)return true
+    landing.top=Math.max(landing.top,o.h)
+   }else if(!margin||o.h>margin)return true
   }return false
  }
- walk(x,z,r=.4) {return !wrongSide(this,x,z)&&inside(this.edge,x,z)&&!this.solid(x,z,r)}
+ walk(x,z,r=.4,landing=null) {return !wrongSide(this,x,z)&&inside(this.edge,x,z)&&!this.solid(x,z,r,0,landing)}
  safe(x,z,limit=12,r=.43) {
   if(this.walk(x,z,r))return [x,z]
   for(let d=.4;d<=limit;d+=.35)for(let a=0;a<TAU;a+=.45/d){

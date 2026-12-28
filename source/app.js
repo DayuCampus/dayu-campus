@@ -48,7 +48,7 @@ let bPick=null,fPick=0,rPick=null
 let viewer=null,w,c,plan,points,loaded=false,busy=false,
  mode='air',shown=true,tags=true,time=0,info=null,chosen=null,current=null,guide=null,
  speed=1,air,foot,view,focusMotion,dirty=true,repaintMap=true,pinData=[],lastRotate=0,lastRender=0,lastUI=0,
- lastTick=0,toastTimer=0,phase=0,jumpTime=null,autoClosing=false,holdMap=false
+ lastTick=0,toastTimer=0,phase=0,autoClosing=false,holdMap=false
 let pointers=new Map(),keys=new Set(),joy={x:0,z:0},stickId=null,gesture=null
 const walk=()=>mode==='walk'
 const ramparts=setupRamparts(id=>positionShot(id))
@@ -90,15 +90,29 @@ function pose(p){
  const level=p.fy??floorY(w,p.vx,p.vz)
  return {x:p.vx,z:p.vz,level,y:level+eye,yaw:Math.atan2(p.vx-p.tx,p.vz-p.tz),pitch:p.pitch,fov:68,ground:true}
 }
-// 腾空只改变视点高度，楼层与水平碰撞始终沿用脚下的地面。
-const jumpDuration=.62
-function verticalOffset(){
- if(jumpTime===null)return steady()?0:Math.sin(phase)*foot.bob||0
- return 4.9*jumpTime*(jumpDuration-jumpTime)
+// level 始终是地形或楼层标高，jump 记录脚底和支撑面相对该标高的高度。
+function takeOff(){
+ const j=foot.jump
+ if(j?.flying)return
+ const base=j?.base??0
+ foot.jump={height:base,base,speed:6.3,flying:true}
+ markDirty()
+}
+function tickJump(dt){
+ const j=foot.jump
+ if(!j?.flying)return
+ j.height+=dt*(j.speed-7*dt)
+ j.speed-=14*dt
+ if(j.height<=j.base&&j.speed<0){
+  j.height=j.base;j.speed=0;j.flying=false
+  if(keys.has('Space'))takeOff()
+  else if(!j.base)foot.jump=null
+ }
+ markDirty()
 }
 function camera(){
  if(walk()&&foot.seat)return {...foot,...foot.seat,fov:steady()?foot.fov+(innerWidth/innerHeight<.84?12:0):foot.fov*(innerWidth/innerHeight<.84?1.08:.886)}
- if(walk())return {...foot,y:foot.y+verticalOffset(),fov:foot.fov+(innerWidth/innerHeight<.84?12:0)}
+ if(walk())return {...foot,y:foot.y+(foot.jump?.height??(steady()?0:Math.sin(phase)*foot.bob||0)),fov:foot.fov+(innerWidth/innerHeight<.84?12:0)}
  let {x,z,yaw,pitch,d}=air
  let radius=d*Math.cos(pitch)
  return {x:x+radius*Math.sin(yaw),z:z+radius*Math.cos(yaw),y:Math.max(27.6,(air.pivot??w.height(x,z))+Math.sin(pitch)*d),yaw,pitch:-pitch,fov:air.fov?Math.min(80,air.fov*(innerWidth/innerHeight<1?1.55:1)):46,ground:false}
@@ -725,6 +739,7 @@ function nextLeg(){
 }
 function enterPath(route,p,index=-1,list=c.tour){
  if(foot?.seat)foot.seat=null
+ if(foot)foot.jump=null
  let length=0,dist=[0]
  for(let i=1;i<route.length;i++){length+=len(route[i-1],route[i]);dist.push(length)}
  guide={tour:index>=0,list,i:index,p,route,cursor:1,paused:false,dist,len:length,traveled:0,age:0}
@@ -749,7 +764,7 @@ function routeTo(target,p=null){
  if(!walk())jump(c.points[0])
  if(still()){
   const [x,z,h]=route.at(-1),level=h??floorY(w,x,z)
-  foot={...foot,x,z,level,y:level+eye,seat:null,bob:0};current=null;guide=null;info=null;resetInput();refresh()
+  foot={...foot,x,z,level,y:level+eye,jump:null,seat:null,bob:0};current=null;guide=null;info=null;resetInput();refresh()
   return
  }
  enterPath(route,p)
@@ -876,10 +891,18 @@ function moveBy(u,v){
  if(foot.seat){foot.seat=null;foot.pitch=-.041}
  let count=Math.max(1,Math.ceil(Math.hypot(u,v)/.09)),dx=u/count,dz=v/count
  const attempt=(x,z)=>{
-  let h=stepY(w,x,z,foot.level,BODY)
+  const j=foot.jump
+  const landing=j?{feet:foot.level+j.height,top:-Infinity}:null
+  let h=stepY(w,x,z,foot.level,BODY,landing)
   if(h==null){
    if(wrongSide(w,x,z)&&foot.z>=w.washWing.front-.05&&foot.z<w.washWing.front+.4)wrongWashNotice()
    return false
+  }
+  if(j){
+   j.base=Math.max(0,landing.top-h)
+   j.height=Math.max(j.base,landing.feet-h)
+   if(j.height>j.base)j.flying=true
+   else if(!j.base&&!j.flying)foot.jump=null
   }
   foot.x=x;foot.z=z;foot.level=h;return true
  }
@@ -900,7 +923,7 @@ function takeStep(x,z,turn=0){
  markDirty()
 }
 function tickManual(dt,now){
- if(still())return
+ if(still()){if(walk())tickJump(dt);return}
  const has=code=>keys.has(code)?1:0
  let x=has('KeyD')-has('KeyA')+joy.x
  let z=has('KeyS')+has('ArrowDown')-has('KeyW')-has('ArrowUp')+joy.z
@@ -908,11 +931,7 @@ function tickManual(dt,now){
  let moving=Math.hypot(x,z)
  let fast=has('ShiftLeft')||has('ShiftRight')
  if(walk()){
-  if(jumpTime!==null){
-   jumpTime+=dt
-   if(jumpTime>=jumpDuration)jumpTime=null
-   markDirty()
-  }
+  tickJump(dt)
   if(rotate){
    foot.yaw+=rotate*dt*(steady()?.86:1.61)
    lastRotate=now;markDirty()
@@ -1047,6 +1066,7 @@ function benchSeat(){
  return best
 }
 function sit(){
+ if(foot?.jump)return
  if(!walk()||guide||!viewer||busy)return
  const a=currentLevel(),bench=!a&&benchSeat()
  if(!foot.seat&&!bench&&!a?.r?.unit){toast('靠近长椅或走进教室，按 E 坐下');return}
@@ -1335,7 +1355,6 @@ function mapTap(e){
 }
 
 function resetInput(){
- if(jumpTime!==null){jumpTime=null;markDirty()}
  keys.clear();pointers.clear();gesture=null;stepped=false;turnStamp=-1;turnX=turnY=0
  joy.x=joy.z=0;stickId=null
  el('thumb').style.transform=''
@@ -1505,7 +1524,7 @@ function keydown(e){
   }
   keys.add(code);e.preventDefault();return
  }
- if(e.repeat)return
+ if(e.repeat){if(code==='Space'&&keys.has(code))e.preventDefault();return}
  const funcs={
   KeyQ:()=>inputUI.freeWalk(),KeyE:()=>{const b=nearbyBox();if(b)openMail();else if(climbAvailable())climb();else sit()},KeyJ:()=>showHelp(2),KeyB:()=>openLevels(),KeyC:toggleFestival,KeyV:toggle,KeyG:()=>guide?endTrip():makeTour(),KeyR:overviewReset,
   KeyN:()=>companions?.show(),KeyK:()=>readyForStory()?playStory():viewer?.friends?.talk(),
@@ -1516,8 +1535,9 @@ function keydown(e){
  if(code==='Space'&&!e.target.matches('button:focus-visible,select,input')){
   e.preventDefault()
   if(guide&&!still())pause()
-  else if(walk()&&!still()&&!foot.seat&&jumpTime===null)jumpTime=0
-  return}
+  else if(walk()&&!still()&&!foot.seat){keys.add('Space');takeOff()}
+  return
+ }
  if(funcs[code]){e.preventDefault();funcs[code]()}
 }
 function bind(){
