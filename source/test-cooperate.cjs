@@ -20,7 +20,14 @@ async function test() {
     args:process.argv.includes('--direct')?['--no-proxy-server']:[]})
   try {
     for (const width of realData?[1440]:[1440,390,320]) {
-      const ctx=await browser.newContext({viewport:{width,height:925},serviceWorkers:'block',permissions:['clipboard-read','clipboard-write']})
+      const ctx=await browser.newContext({viewport:{width,height:925},serviceWorkers:'block'})
+      await ctx.addInitScript(()=>{
+        let text=''
+        Object.defineProperty(navigator,'clipboard',{value:{
+          writeText:async value=>{text=value.replace(/\r?\n/g,'\r\n')},
+          readText:async()=>text
+        }})
+      })
       const p=await ctx.newPage()
       const err=[]
       p.on('pageerror',e=>err.push(e.message))
@@ -28,7 +35,7 @@ async function test() {
       await ctx.route('**/*',async route=>{
         const r=route.request(), href=r.url()
         if (r.method()!=='GET') {err.push('Unexpected request');return route.abort()}
-        if(href===url) {
+        if(href.startsWith(url+'&refresh=') || online && href===url) {
           queries++
           assert(!r.headers().authorization && !r.headers().cookie)
           if (realData) return route.continue()
@@ -66,6 +73,14 @@ async function test() {
       assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
       await p.locator('ol button').first().click()
       assert.equal(await p.evaluate(()=>navigator.clipboard.readText()),'node source/mainline.cjs --login')
+      await p.locator('#prompt').click()
+      await p.locator('#prompt-status').filter({hasText:'已复制'}).waitFor()
+      const prompt=await p.evaluate(()=>navigator.clipboard.readText())
+      assert(prompt.includes('https://github.com/'+owner+'/dayu-campus#workflow'))
+      assert(prompt.includes('1513808898')&&prompt.includes('--sync'))
+      await p.evaluate(()=>Object.defineProperty(navigator.clipboard,'writeText',{value:async()=>{throw Error('blocked')}}))
+      await p.locator('#prompt').click()
+      assert.equal(await p.locator('#prompt-text:visible').inputValue(),prompt.replace(/\r\n/g,'\n'))
       sha='d'
       await p.evaluate(()=>window.dispatchEvent(new Event('pageshow')))
       await p.getByText('dddddddd',{exact:true}).waitFor({timeout:5000})
