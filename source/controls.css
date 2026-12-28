@@ -27,6 +27,15 @@
 .mouseLocked #toast{pointer-events:none}
 .mouseLocked #stick{display:none!important}
 #stick{touch-action:none;user-select:none}
+#jumpBtn{right:calc(var(--right) + 61px);bottom:calc(var(--bottom) + 124px);width:72px;height:72px;border-radius:50%;flex-direction:column;gap:3px;font-size:14px;color:white;background:#103f37b8;border:1.5px solid #fffc;box-shadow:0 3px 12px #10292238,inset 0 0 0 5px #fff2;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#jumpBtn[aria-pressed=true]{background:#116557;transform:scale(.94);box-shadow:inset 0 0 0 5px #fff4}
+.mouseLocked #jumpBtn,.detail #jumpBtn{display:none}
+@media(orientation:landscape),(min-width:716px){
+ #jumpBtn{bottom:calc(var(--bottom) + 7px);right:calc(var(--right) + 14px)}
+}
+@media(orientation:landscape) and (max-height:540px){
+ #jumpBtn{width:62px;height:62px;right:calc(var(--right) + 48px);bottom:var(--bottom);font-size:13px}
+}
 .onTouch #stick{width:112px;height:112px;background:#163b2f45;box-shadow:0 4px 16px #13272917,inset 0 0 0 8px #fff2}
 .onTouch #thumb{width:48px;height:48px}
 .onTouch #stick:before{content:"";position:absolute;top:5px;border-width:0 6px 8px;border-style:solid;border-color:transparent transparent #fff9}
@@ -111,6 +120,7 @@ body.still #atlas::backdrop{background:#e7eee7}
 
 /* 面对校名和横匾时给画面中间留下整行宽度。 */
 @media(max-width:715px) and (orientation:portrait) and (min-height:550px){
+ .onTouch #jumpBtn{right:calc(var(--right) + 12px);bottom:calc(var(--bottom) + 174px)}
  body.walking:not(.detail):not(.travelling) #rail{top:auto;bottom:calc(var(--bottom) + 111px);transform:none;flex-direction:row;gap:6px}
  .walking #rail .vgroup{flex-direction:row;padding:2px}
  .walking #rail .vgroup .divider{width:1px;height:20px}

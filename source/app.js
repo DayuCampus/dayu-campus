@@ -49,7 +49,7 @@ let viewer=null,w,c,plan,points,loaded=false,busy=false,
  mode='air',shown=true,tags=true,time=0,info=null,chosen=null,current=null,guide=null,
  speed=1,air,foot,view,focusMotion,dirty=true,repaintMap=true,pinData=[],lastRotate=0,lastRender=0,lastUI=0,
  lastTick=0,toastTimer=0,phase=0,autoClosing=false,holdMap=false
-let pointers=new Map(),keys=new Set(),joy={x:0,z:0},stickId=null,gesture=null
+let pointers=new Map(),keys=new Set(),joy={x:0,z:0},stickId=null,jumpId=null,gesture=null
 const walk=()=>mode==='walk'
 const ramparts=setupRamparts(id=>positionShot(id))
 function wallOverview(){
@@ -105,7 +105,7 @@ function tickJump(dt){
  j.speed-=14*dt
  if(j.height<=j.base&&j.speed<0){
   j.height=j.base;j.speed=0;j.flying=false
-  if(keys.has('Space'))takeOff()
+  if(keys.has('Space')||jumpId!==null)takeOff()
   else if(!j.base)foot.jump=null
  }
  markDirty()
@@ -383,6 +383,8 @@ function refresh(){
  el('pins').hidden=!shown||!tags||touring||wallOverview()
  wallHUD()
  el('stick').hidden=!walking||!isTouch()||touring||!shown
+ el('jumpBtn').hidden=el('stick').hidden||still()||!!foot?.seat||!!info
+ if(el('jumpBtn').hidden)stopJump()
  el('tag').innerHTML=icon(tags?'tag':'tagOff');pressed('tag',tags)
  el('mode').innerHTML=icon(walking?'air':'walk')+'<span>'+(walking?'返回鸟瞰':'步行漫游')+'</span>'
  el('dock').hidden=touring;el('travel').hidden=!touring
@@ -393,7 +395,7 @@ function refresh(){
  el('tour').title=still()?'用上一站和下一站切换地点  G':'从校门出发，按路线自动步行  G'
  if(still()&&viewer)set('hint',isTouch()?'点地点直接到达　·　滑动松手换方向':'定点看景　·　方向键转身　·　M 看地图')
  else set('hint',!viewer?'三维漫游需要支持 WebGL 2 的浏览器，当前为平面地图':walking?
-   (isTouch()?'左手摇杆移动　·　右手滑动转向':locked()?'WASD 移动　·　Esc 放开鼠标　·　空格跳跃　·　M 地图':mouseFollows()?'WASD 移动　·　点击画面跟随鼠标　·　空格跳跃　·　M 地图':'WASD 移动　·　按住拖动转向　·　空格跳跃　·　M 地图'):
+   (isTouch()?'左手摇杆移动　·　右手滑动转向　·　长按跳跃连跳':locked()?'WASD 移动　·　Esc 放开鼠标　·　空格跳跃　·　M 地图':mouseFollows()?'WASD 移动　·　点击画面跟随鼠标　·　空格跳跃　·　M 地图':'WASD 移动　·　按住拖动转向　·　空格跳跃　·　M 地图'):
    (isTouch()?'拖动旋转　·　双指缩放　·　点地标查看':'拖动旋转　·　滚轮缩放　·　双击地面步行'))
  inputUI?.walkButton()
  if(touring)transport()
@@ -432,7 +434,7 @@ function drawPins(){
  }
  let obstacles=[]
  const cut=small&&sh>540?124:sh<541?59:89
- for(let id of ['brand','switcher','moments','campusBoard','boxTap','utilities','mini','rail','dock','card','stick']){
+ for(let id of ['brand','switcher','moments','campusBoard','boxTap','utilities','mini','rail','dock','card','stick','jumpBtn']){
   let u=el(id),r=u.getBoundingClientRect()
   if(!r.width||!r.height||getComputedStyle(u).visibility==='hidden')continue
   obstacles.push([r.left-5,r.top-6,r.right+5,r.bottom+7])
@@ -888,7 +890,7 @@ function wrongWashNotice(){
  toast('请从旁边的'+washNames[w.washStyle]+'入口进入',1680)
 }
 function moveBy(u,v){
- if(foot.seat){foot.seat=null;foot.pitch=-.041}
+ if(foot.seat){foot.seat=null;foot.pitch=-.041;refresh()}
  let count=Math.max(1,Math.ceil(Math.hypot(u,v)/.09)),dx=u/count,dz=v/count
  const attempt=(x,z)=>{
   const j=foot.jump
@@ -1356,6 +1358,7 @@ function mapTap(e){
 
 function resetInput(){
  keys.clear();pointers.clear();gesture=null;stepped=false;turnStamp=-1;turnX=turnY=0
+ stopJump()
  joy.x=joy.z=0;stickId=null
  el('thumb').style.transform=''
 }
@@ -1445,6 +1448,10 @@ function pointerUp(e){
  }
  lastTap={p:[p.x,p.y],t:now}
  if(building)showCard(building)
+}
+function stopJump(e){
+ if(jumpId===null||e&&e.pointerId!==jumpId)return
+ jumpId=null;pressed('jumpBtn',false)
 }
 function stickMove(e){
  if(e.pointerId!==stickId)return
@@ -1571,7 +1578,7 @@ function bind(){
  document.addEventListener('touchstart',e=>{
   tapButton=null
   let b=e.target.closest?.('button')
-  if(e.touches.length!==1||!b||b.disabled)return
+  if(e.touches.length!==1||!b||b.disabled||b.id==='jumpBtn')return
   let f=e.touches[0]
   tapButton={b,x:f.clientX,y:f.clientY,t:performance.now()}
  },{passive:true,capture:true})
@@ -1596,6 +1603,16 @@ function bind(){
  canvas.addEventListener('contextmenu',e=>e.preventDefault())
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();leaveStory();toast('画面正在恢复，请稍候',5500)})
  canvas.addEventListener('webglcontextrestored',()=>{if(viewer){viewer.setTime(time);markDirty()}})
+ const jumpBtn=el('jumpBtn')
+ jumpBtn.addEventListener('pointerdown',e=>{
+  if(e.button!==0||jumpId!==null||jumpBtn.hidden||busy)return
+  e.preventDefault()
+  jumpBtn.setPointerCapture(e.pointerId)
+  jumpId=e.pointerId;pressed('jumpBtn',true);takeOff()
+ })
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])jumpBtn.addEventListener(event,stopJump)
+ jumpBtn.addEventListener('contextmenu',e=>e.preventDefault())
+ jumpBtn.addEventListener('click',e=>{if(!e.detail&&!jumpBtn.hidden&&!busy)takeOff()})
  el('stick').addEventListener('pointerdown',e=>{if(stickId!==null)return;stickId=e.pointerId;el('stick').setPointerCapture(e.pointerId);stickMove(e)})
  el('stick').addEventListener('pointermove',stickMove)
  for(let event of ['pointerup','pointercancel','lostpointercapture'])el('stick').addEventListener(event,stopStick)
