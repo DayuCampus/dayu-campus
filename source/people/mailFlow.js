@@ -53,10 +53,9 @@ function printNotice(year,name){
 // 鼠标、手指和笔使用同一套局部坐标。纸面中心固定，只有朝向和反光随拖动变化。
 function tiltPaper(paper){
  const frame=$('paperTilt'),rest=$('letterRest')
- let grip,dragged=false
+ let grip,task=0
  paper.onpointerdown=e=>{
   if(grip||!e.isPrimary||e.button!==0)return
-  dragged=false
   grip={id:e.pointerId,x:e.clientX,y:e.clientY,w:rest.clientWidth,h:rest.clientHeight}
   paper.setPointerCapture(e.pointerId)
  }
@@ -64,24 +63,32 @@ function tiltPaper(paper){
   const v=grip
   if(!v||e.pointerId!==v.id)return
   const dx=e.clientX-v.x,dy=e.clientY-v.y
-  if(!dragged&&Math.hypot(dx,dy)<5)return
-  dragged=true
+  if(!v.moved&&Math.hypot(dx,dy)<2)return
+  v.moved=true
+  v.dx=dx;v.dy=dy
+  if(!task)task=requestAnimationFrame(paint)
+ }
+ function paint(){
+  task=0
+  const v=grip
+  if(!v)return
+  const {dx,dy}=v
   const x=25*Math.tanh(dx*3.15/v.w),y=-19*Math.tanh(dy*4.5/v.h)
   frame.classList.add('tilting')
   frame.style.transform='rotateX('+y+'deg) rotateY('+x+'deg)'
-  frame.style.setProperty('--glint',(50-x*1.8)+'%')
+  frame.style.setProperty('--glint',(-28+x)+'%')
   frame.style.setProperty('--sheen',Math.min(.135,Math.hypot(x,y)*.006).toFixed(3))
  }
  function settle(e){
   if(e&&grip?.id!==e.pointerId)return
-  grip=null
+  cancelAnimationFrame(task);task=0;grip=null
   frame.classList.remove('tilting')
   frame.style.removeProperty('transform')
   frame.style.removeProperty('--sheen')
  }
  paper.onpointerup=paper.onlostpointercapture=paper.onpointercancel=settle
  paper.ondragstart=e=>e.preventDefault()
- return {settle,ignore:e=>dragged&&e.detail>0}
+ return {settle}
 }
 export function mailFlow({dlg,field,clean,editing,proceed,cancel,mode}){
  let opening=false,turned=false,timer
@@ -120,10 +127,9 @@ export function mailFlow({dlg,field,clean,editing,proceed,cancel,mode}){
   tilt.settle();turned=back;paper.classList.toggle('turned',back)
   $('makePortrait').hidden=!back;$('noticeHint').hidden=back
   const label=back?'翻回录取通知书封面':'翻到录取通知书背面'
-  for(const control of [turn,paper]){
-   control.setAttribute('aria-label',label)
-   control.setAttribute('aria-pressed',String(back))
-  }
+  turn.setAttribute('aria-label',label)
+  turn.setAttribute('aria-pressed',String(back))
+  paper.setAttribute('aria-label',back?'录取通知书内页':'录取通知书封面')
   turn.title=label
   paper.setAttribute('aria-describedby',back?'noticeText':'noticeHint')
  }
@@ -179,7 +185,7 @@ export function mailFlow({dlg,field,clean,editing,proceed,cancel,mode}){
   read()
  }
  turn.onclick=()=>{if(!opening)flip(!turned)}
- paper.onclick=e=>{if(!opening&&!tilt.ignore(e))flip(!turned)}
+ // 纸张只响应倾斜。松手时浏览器产生的合成点击也不会改变正反面。
  $('resign').onclick=present
  $('makePortrait').onclick=()=>{
   if(opening||!turned)return

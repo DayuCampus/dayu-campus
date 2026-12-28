@@ -248,18 +248,18 @@ export function mailArt(){
  <div id="noticeBox" hidden>
   <div id="letterRest">
    <div id="paperTilt">
-    <button type="button" id="noticePaper" aria-describedby="noticeHint">
+    <div id="noticePaper" role="group" aria-label="录取通知书封面" aria-describedby="noticeHint">
      <span class="noticeLeaf face">${cover()}</span>
      <span class="noticeLeaf reverse">${inside()}</span>
-    </button>
+    </div>
    </div>
    <button type="button" id="turnMail" title="翻到背面" aria-label="翻到背面"><i>${arrow}</i></button>
   </div>
   <p id="noticeText" class="mailSR"></p>
   <div id="noticeButtons">
    <button type="button" id="resign">重新签收</button>
-   <span id="noticeHint">拖动倾斜 · 点光圈翻面</span>
-   <button type="button" id="makePortrait" hidden>选照片或捏脸 ${arrow}</button>
+   <span id="noticeHint">点右侧光圈翻面</span>
+   <button type="button" id="makePortrait" hidden>下一步<span>选照片或捏脸</span> ${arrow}</button>
   </div>
  </div>
  <button type="button" id="closeMail" hidden aria-label="退出签收" title="退出签收">×</button>

@@ -9,7 +9,7 @@ module.exports=async function sign(scope,name,year,touch=false){
  await find('#arrival:not(.opening) #turnMail').waitFor()
  assert.equal(await find('#coverYear').textContent(),String(year))
  assert.equal(await find('#coverAge').textContent(),+year===1923?'建校元年':'建校'+(year-1923)+'周年')
- assert.equal(await find('#noticePaper').getAttribute('aria-pressed'),'false')
+ assert.equal(await find('#turnMail').getAttribute('aria-pressed'),'false')
  await tap('#turnMail')
  assert((await find('#noticeText').textContent()).includes(name+'同学'))
  await tap('#makePortrait')

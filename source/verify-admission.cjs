@@ -76,7 +76,9 @@ async function run(browser,mobile){
   await p.waitForTimeout(670)
   assert.equal(await find('#paperTilt').evaluate(el=>el.style.transform),'')
   assert(!await find('#noticePaper.turned').count())
-  await tap('#noticePaper');if(!mobile)await p.waitForTimeout(960)
+  await tap('#noticePaper')
+  assert.equal(await find('#noticePaper.turned').count(),0)
+  await tap('#turnMail');if(!mobile)await p.waitForTimeout(960)
   assert(await find('#noticePaper.turned').isVisible());await fit();await snap('back')
   const text=()=>find('#mailLines').textContent()
   assert.match(await text(),/小余同学.*二零二三级新生.*百年.*二零二三年八月/)
@@ -85,7 +87,8 @@ async function run(browser,mobile){
     await p.setViewportSize({width,height});await p.waitForTimeout(175);await fit()
    }
   }
-  await tap('#noticePaper');await show('#noticePaper:not(.turned)');await tap('#turnMail');await show('#noticePaper.turned')
+  await tap('#noticePaper');await show('#noticePaper.turned')
+  await tap('#turnMail');await show('#noticePaper:not(.turned)');await tap('#turnMail');await show('#noticePaper.turned')
   await tap('#resign');assert.equal(await p.inputValue('#mailName'),'小余')
   if(mobile){
    for(const [width,height] of [[320,568],[360,640],[412,915],[820,945],[852,393],[390,844]]){
