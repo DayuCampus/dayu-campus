@@ -153,6 +153,7 @@ async function run(){
    }
    return route.fulfill({path:path.join(docs,name)})
   })
+  const mail=require('./test-delivery.cjs')(page);await mail.ready
   const go=async suffix=>{
    await page.goto(base+suffix)
    await page.waitForSelector('nav [aria-current]')
@@ -303,7 +304,6 @@ async function run(){
   assert.equal(await page.title(),(await page.innerText('nav [aria-current]'))+' · 余中共建簿')
   assert.equal(await page.inputValue('#body'),'先写半句')
   await page.fill('#bodyInk','')
-  const mail=require('./test-delivery.cjs')(page);await mail.ready
   await page.fill('#alias','同桌')
   await page.fill('#contact','alumni@example.com')
   await page.fill('#bodyInk','sample@example.com')

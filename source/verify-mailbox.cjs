@@ -180,6 +180,18 @@ async function run(browser,mobile){
   await tap('#drawLetter');await show('#beginLetter')
   assert(!await get('#letterRead').isVisible());await shot('empty')
   await tap('#beginLetter');assert.equal(await p.inputValue('#noteBody'),body)
+  const clean={...example,body:'好久不见，余中！',alias:'一位校友',year:'',title:'晚霞'}
+  await p.fill('#noteBodyTitle',clean.title);await p.fill('#noteBodyInk',clean.body)
+  await p.fill('#noteAlias',clean.alias);await p.fill('#noteYear','');await p.fill('#noteContact','demo@example.org')
+  mail.publish=true;mail.entries=[publicEntry(clean,'a'.repeat(32),'2026-12-28')]
+  await tap('#noteAgree');await tap('#letterSeal');await show('#dispatchStatus[data-phase=ok]')
+  assert.match(await p.innerText('#dispatchStatus'),/已公开/)
+  assert.equal(mail.candidates.at(-1).body,clean.body)
+  assert(!Object.hasOwn(mail.candidates.at(-1),'contact'))
+  await tap('#allLetters');await show('#letterIndex button:first-child')
+  assert.match(await p.innerText('#letterIndex'),/好久不见/)
+  mail.entries=[]
+  await tap('#writeLetter');await tap('#letterAmend');await p.fill('#noteBodyInk',body)
   await p.keyboard.press('Escape');await wait(250)
   await open('south','old/post/south')
   const tag=await get('#boxTap').boundingBox()

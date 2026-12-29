@@ -71,6 +71,7 @@ async function run([action,ref,version]){
   const problems=[]
   try{
    for await(const item of reader().each()){
+    if(['auto','manual','withdrawn','blocked'].includes(item.decision)){skipped++;continue}
     try{
      const r=await openLetter(item.envelope,key)
      if(seen.has(r.id)){skipped++;continue}

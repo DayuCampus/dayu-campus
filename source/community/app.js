@@ -3,7 +3,9 @@ import {specialLetters} from './special.js'
 import gallery from './gallery.json'
 import records from './records.json'
 import {locations,locate,caption} from './catalog.js'
-import {readBoard,readFile,readContent,kinds,noteLimit,placeLimit} from './mail.cjs'
+import {readFile,readContent,kinds,noteLimit,placeLimit} from './mail.cjs'
+import {consent} from './guard.cjs'
+import {readLetters} from './board.js'
 import {readGrid,writingGrid} from './manuscript.js'
 import {locationOf,readJSON,idOf} from '../rooms/replies.js'
 import {stationery,outbox} from './deliver.js'
@@ -136,9 +138,10 @@ async function reload(force=false){
  if(loading||!force&&Date.now()-boardTime<115000)return
  loading=$('reload').disabled=true
  try{
-  const rows=readBoard(await loadJSON('./community.json'))
+  const {entries:rows,partial}=await readLetters('./community.json')
   for(const r of rows)if(r.type==='place')locate(r)
   board=rows;boardTime=Date.now();listBoard()
+  if(partial)status('state','部分来信暂时无法读取，请稍后刷新。',true)
  }catch{
   for(const id of ['state','addedState'])status(id,board?'暂时没有连上，保留上次打开的内容。':'暂时无法打开共建簿。请联网后刷新，仍可在这里写稿。',true)
  }finally{loading=$('reload').disabled=false}
@@ -273,7 +276,7 @@ function showWriter(){
  text('formTitle',board?'写一封寄语':'把细节写下来')
  $('body').maxLength=board?noteLimit:placeLimit
  $('body').placeholder=board?'亲爱的余中校友，':'请描述具体的方向、位置和用途。'
- text('allowText',board?'同意题目、正文、落款日期、昵称和其他信息经审核后在网页和公开仓库展示。联系方式不公开。':'同意署名、年份、地点和正文经审核后出现在公开网页及仓库历史中。')
+ text('allowText',board?consent:'同意署名、年份、地点和正文经审核后出现在公开网页及仓库历史中。')
  $('addLocation').hidden=$('proof').hidden=$('uncertain').hidden=board
  const data=drafts.get(page)||(board?{}:destination)
  if(!board)pickSite(data.site,data.spot)
@@ -326,8 +329,9 @@ $('insert').onclick=()=>{
 }
 const dispatch=outbox($('sendStatus'),{
  backId:'edit',
- onSent(relay){
+ onSent(relay,published){
   if(relay)return
+  if(published)reload(true)
   sealDraft[page]=stationery()
   if(note())editor.sent()
   drafts.delete(page)
@@ -345,7 +349,7 @@ function deliver(token,m){
  $('sentPaper').hidden=!m;$('preview').hidden=!m
  if(m?.type==='note')readGrid($('preview'),m.body,m.body.length>300,m.title,m)
  else text('preview',m?.body||'')
- dispatch.start(token,!m)
+ dispatch.start(token,!m,m)
  $('delivery').hidden=false;$('relay').hidden=true;$('compose').hidden=true
  focusForm()
 }
