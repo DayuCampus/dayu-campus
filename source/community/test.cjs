@@ -67,11 +67,37 @@ async function draft(page,source,kind,mail){
  }
  return token
 }
+// 用虚构的一段正文演练双信排版，不需要未发表的信件或真实投递。
+async function paired(browser){
+ const tab=await browser.newPage({viewport:{width:320,height:680}})
+ try{
+  const code=require('esbuild').buildSync({stdin:{
+   contents:`import {specialLetters} from './special.js'
+    import issue from './special.json'
+    specialLetters(document.querySelector('section'),{desk:true,letters:{...issue,
+     author:{title:"测试用稿",name:"测试署名",role:"样例",paragraphs:["一段文字"]}}})`,
+   resolveDir:__dirname},bundle:true,write:false,charset:'utf8'}).outputFiles[0].text
+  await tab.setContent('<section></section>')
+  await tab.addScriptTag({content:code})
+  assert.equal(await tab.locator('.specialCover').count(),2)
+  await tab.click('.specialCover[href$="#letter-author"]')
+  const ps=tab.locator('.postscript')
+  assert.match(await ps.innerText(),/私自加的/)
+  await ps.click()
+  assert.equal(await tab.innerText('.specialBy b'),'ChatGPT')
+  await ps.click()
+  assert.equal(await tab.innerText('.specialBy b'),'测试署名')
+  assert.equal(await tab.innerText('.campusNote p'),'一段文字')
+  await tab.click('.specialCover[href$="#letter-author"]')
+  assert(!await tab.isVisible('.campusNote'))
+ }finally{await tab.close()}
+}
 async function run(){
  fs.mkdirSync(screens,{recursive:true})
  const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome'})
  const failures=[]
  try{
+  await paired(browser)
   const page=await browser.newPage({viewport:{width:1366,height:844},serviceWorkers:'block'})
   page.setDefaultTimeout(15000)
   page.on('pageerror',e=>failures.push(e.message))
@@ -117,6 +143,20 @@ async function run(){
   assert.equal(await page.locator('#where').count(),0)
   assert.equal(await page.getAttribute('#body','maxlength'),'400')
   await scratch(page,'board')
+  const special=page.locator('#boardLetters .specialCover[href="#letter-chatgpt"]')
+  await page.fill('#body','先写半句')
+  await special.click()
+  await page.waitForSelector('#boardLetters .campusNote:not([hidden])')
+  assert.match(await page.innerText('.campusNote'),/我就是那个额度用不完的 AI/)
+  assert.equal(await page.locator('.campusNote p').count(),require('./special.json').chatgpt.paragraphs.length)
+  for(const width of [320,390,768,1280]){
+   await page.setViewportSize({width,height:785})
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
+  }
+  await page.locator('.campusNote .returnToBoard').last().click()
+  await page.waitForSelector('.campusNote[hidden]',{state:'attached'})
+  assert.equal(await page.inputValue('#body'),'先写半句')
+  await page.fill('#body','')
   const mail=require('./test-delivery.cjs')(page);await mail.ready
   await page.fill('#alias','同桌')
   await page.fill('#body','sample@example.com')

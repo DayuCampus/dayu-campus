@@ -1,4 +1,5 @@
 import {stamp} from './postmark.js'
+import {specialLetters} from './special.js'
 import gallery from './gallery.json'
 import records from './records.json'
 import {locations,locate,caption} from './catalog.js'
@@ -344,9 +345,11 @@ $('envelopeFile').onchange=async()=>{
   if(generation===own)deliver(token,null)
  }catch{status('relayStatus','请选择共建簿导出的密封文件，后缀是 .sealed.json。',true)}
 }
+const special=specialLetters($('boardLetters'))
 function navigate(){
- const value=location.hash.slice(1),next=['board','add','progress'].includes(value)?value:'home'
- if(page===next)return
+ const letter=special.match(location.hash)
+ const value=letter?'board':location.hash.slice(1),next=['board','add','progress'].includes(value)?value:'home'
+ if(page===next){special.show(letter,true);return}
  if(page==='board'||page==='add'){drafts.set(page,snapshot());resetDelivery()}
  page=next
  document.querySelectorAll('[data-page]').forEach(s=>s.hidden=s.dataset.page!==page)
@@ -360,6 +363,7 @@ function navigate(){
  if(page==='progress')credits()
  document.title=document.querySelector('nav [aria-current]').textContent+' · 余中共建簿'
  window.scrollTo(0,0)
+ special.show(letter,true)
  refresh()
 }
 window.addEventListener('hashchange',navigate)

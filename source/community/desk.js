@@ -1,4 +1,5 @@
 import {stamp} from './postmark.js'
+import {specialLetters} from './special.js'
 import {readBoard,readContent} from './mail.cjs'
 import {outbox,stationery} from './deliver.js'
 import {notify} from '../newYear.js'
@@ -25,6 +26,7 @@ function template(){
     <div><em class="schoolInk">江西省大余中学</em><b id="letterWhere"></b></div>
     ${stamp}
   </header>
+  <section id="deskLetters" aria-label="给校友的信"></section>
   <section id="letterWrite">
    <form id="letterForm" autocomplete="off" novalidate>
     <label class="letterSalute" for="noteBody">亲爱的余中校友，</label>
@@ -73,6 +75,7 @@ function box(tag,content){
 }
 export function letterDesk({onOpen,onClose}){
  const dlg=$('postOffice')
+ let special
  let rows=[],loaded=0,active='',amount=12,ticket=0,request=0,controller,dispatch,seal=stationery()
  function updateLength(){
   txt('noteLength',$('noteBody').value.length+' / 400')
@@ -88,6 +91,7 @@ export function letterDesk({onOpen,onClose}){
   updateLength()
  }
  function switchView(page,title){
+  special.show()
   hidden('letterRead',page!=='read')
   hidden('letterWrite',page!=='write')
   hidden('letterShelf',page!=='shelf')
@@ -183,6 +187,7 @@ export function letterDesk({onOpen,onClose}){
  }
  function init(){
   dlg.innerHTML=template()
+  special=specialLetters($('deskLetters'),{desk:true})
   button('writeLetter',write);button('beginLetter',write)
   button('drawLetter',()=>{ $('findLetter').value='';read(true) })
   button('nextLetter',()=>read(true));button('allLetters',()=>{$('findLetter').value='';read()})
