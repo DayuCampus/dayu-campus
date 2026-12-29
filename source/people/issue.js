@@ -1,4 +1,4 @@
-import {choices,appearance} from './profile.js'
+import {choices,appearance,kitOrder} from './profile.js'
 import {shells,cards,cropPhoto,readPhoto,printCard,renderCase,preloadPhoto} from './passart.js'
 import {personal} from './vault.js'
 import {mailArt} from './mailArt.js'
@@ -160,6 +160,10 @@ export async function issueCard(site,mode,original=null,replay=false,required=fa
    let b=document.createElement('button');b.type='button';b.setAttribute('aria-label',k);b.title=k
    if(swatch){
     b.style.setProperty('--paint',swatch[n]);b.innerHTML='<i></i><span>'+k+'</span>'
+   }else if(id==='kitSet'){
+    const [era,detail]=k.split(' · ')
+    const tag=document.createElement('small');tag.textContent=detail
+    b.append(era,tag)
    }else b.textContent=k
    b.onclick=()=>{fn(n);draw()}
    group.append(b)
@@ -172,7 +176,7 @@ export async function issueCard(site,mode,original=null,replay=false,required=fa
  }
  function draw(){
   warning('')
-  sync('styleSet',look.style);sync('kitSet',look.kit);sync('skinSet',look.skin)
+  sync('styleSet',look.style);sync('kitSet',kitOrder.indexOf(look.kit));sync('skinSet',look.skin)
   sync('boardSet',p.kind?1:0);sync('warmSet',warm-1);sync('shellSet',p.shell);sync('pictureSet',using?1:0)
   el('warmSet').hidden=!p.kind
   el('crop').hidden=!using;el('choosePic').textContent=pic?'证件照':'选证件照'
@@ -232,7 +236,7 @@ export async function issueCard(site,mode,original=null,replay=false,required=fa
   if(look.style!==n&&[0,4].includes(look.hair))look.hair=n?4:0
   look.style=n;el('idHair').value=look.hair
  })
- opt('kitSet',choices.kit,n=>look.kit=n)
+ opt('kitSet',kitOrder.map(i=>choices.kit[i]),n=>look.kit=kitOrder[n])
  opt('skinSet',choices.skin,n=>look.skin=n,['#f4cfb0','#edb38a','#cd8e63','#9f6847'])
  opt('shellSet',shells.map(o=>o[0]),n=>p.shell=n,shells.map(o=>o[1]))
  opt('boardSet',['走读生 · 蓝','住校生 · 暖色'],n=>p.kind=n?warm:0)

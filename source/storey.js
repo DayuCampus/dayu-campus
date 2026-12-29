@@ -83,6 +83,13 @@ function floorIndex(b,y){
  if(!b.firstExtra)return h/b.H
  return h<b.H+b.firstExtra?h/(b.H+b.firstExtra):(h-b.firstExtra)/b.H
 }
+// 丽泽二楼的回梯下方是平地。按上方梯段的斜底留出站立净高，避免走进低矮的转台底下。
+function underReturn(b,s,x,z,r=0){
+ if(!s.entry)return false
+ const offset=(s.x-x)*s.dir
+ const headroom=b.H*.5*(1+(z-r-b.T)/(b.B-b.T))-.31
+ return offset>r+.101&&offset<s.w/2-r-.118&&headroom>=1.91
+}
 export function inspectFloor(w,x,z,y,tolerance=.21){
  let b=wingAt(w,x,z,.12)
  if(!b)return null
@@ -105,6 +112,7 @@ export function inspectFloor(w,x,z,y,tolerance=.21){
   let side=(x-s.x)*s.dir>0?0:1,t=clamp((b.B-z)/(b.B-b.T),0,1)
   // 首层门洞、半层平台和上层梯段投影重叠，按脚底实际高度识别。
   if((s.rear&&(side||z<=b.T)||s.entry)&&Math.abs(q)<.105)return {b,f:0,high:homeY,under:true}
+  if(Math.abs(q-1)<.105&&underReturn(b,s,x,z))return {b,f:1,high:b.y(1),under:true}
   for(let j=Math.max(0,f-1);j<=Math.min(f,b.n-2);j++){
    if(s.entry&&j===0)continue
    const rise=firstRise(b,s,j)/(b.y(j+1)-b.y(j)),k=side?1-t*(1-rise):t*rise
@@ -120,7 +128,9 @@ export function inspectFloor(w,x,z,y,tolerance=.21){
 function levelWalk(w,b,f,x,z,r){
  let l=w.decks.find(d=>d.b===b).levels[f]
  if(!l||x<l.left||x>l.right||z>b.F&&!inRoundOffice(b,f,x,z)&&!onTerrace(b,f,x,z)&&!onYingBay(b,x,z)||z<b.N||wrongSide(w,x,z))return false
- if(b.dining?inFoodStair(b,x,z):z<b.B-.00001&&b.stairs.some(s=>Math.abs(x-s.x)<s.w/2))return false
+ // 从回梯下向横廊转弯时，寻路同样要绕开梯口的扶手端柱。
+ if(b.lobby&&f===1&&z>=b.B&&z<b.B+r&&b.stairs.some(s=>Math.abs(x-s.x)<r+.101))return false
+ if(b.dining?inFoodStair(b,x,z):z<b.B-.00001&&b.stairs.some(s=>Math.abs(x-s.x)<s.w/2&&!(f===1&&underReturn(b,s,x,z,r))))return false
  let obs=l.spatial[Math.floor(x/3)*4096+Math.floor(z/3)]
  return !obs?.some(o=>check(o,x,z,r))
 }
@@ -177,6 +187,7 @@ export function stepY(w,x,z,y,r=BODY,landing=null){
  let s=b.stairs.find(s=>Math.abs(s.x-x)<s.w/2&&z<b.B-.00001)
  if(s){
   if(s.entry&&Math.abs(y-homeY)<.31)return w.walk(x,z,r)?homeY:null
+  if(s.entry&&(x-s.x)*s.dir<0&&Math.abs(y-b.y(1))<.3)return levelWalk(w,b,1,x,z,r)?b.y(1):null
   if(s.rear&&((x-s.x)*s.dir<0||z<=b.T)&&Math.abs(y-homeY)<.31){
     if(Math.abs(x-s.x)>s.w/2-r-.118)return null
     return w.walk(x,z,r)?homeY:null
@@ -434,6 +445,7 @@ export function roomRay(w,o,dir,y){
    top=stair.high
   }
   else if(a&&Math.abs(a.high-rayY)<.33)top=a.high
+  else if(s&&f===1&&Math.abs(y-block.y(1))<.3&&underReturn(block,s,x,z))top=block.y(1)
   else if(s&&z<=block.B&&!((s.rear&&((x-s.x)*s.dir<0||z<=block.T)||s.entry)&&y<.52&&rayY<2.25)){
    let u=clamp((block.B-z)/(block.B-block.T),0,1),first=(x-s.x)*s.dir>0
    let j=clamp(Math.floor(floorIndex(block,rayY)-(first?.5*u:1-.5*u)+.12),0,block.n-2)

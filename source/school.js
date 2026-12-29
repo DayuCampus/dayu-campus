@@ -194,7 +194,7 @@ export function landing(b,s,f){
   const {top,start}=b.lobby,{split,edge:a,end}=s.entry
   const spans=(p,q,z1,z2)=>slab(Math.min(p,q),Math.max(p,q),z1,z2,y,.145)
   const inside=x+s.dir*s.w/2,outside=x-s.dir*s.w/2
-  spans(l,r,z,top)
+  spans(l,r,b.N,top)
   spans(inside,split,top,b.F)
   spans(a,outside,top,start)
   spans(end,outside,start,b.F)
@@ -215,7 +215,7 @@ export function landing(b,s,f){
   // 只让真实的梯脚挡住地面导航，转台后方留出横穿两座梯间的过厅。
   block(split,(back+start-.4)/2,extent*2,start-.4-back,b.H)
   slab(pass-.533,pass+.533,rear,b.N,y,.161)
-  box(x,y+b.H-.187,back-.076,s.w,.373,.248,tile,'cream')
+  box(x,y+b.H-.262,back-.076,s.w,.223,.248,tile,'cream')
   sign(s.index?'东 梯':'西 梯',outer+s.dir*.09,y+1.922,start-.41,.77,.296,white,'#327769',s.dir*PI/2,'sans')
  }else if(f===0){
   // 平面导航不穿过梯间。楼梯的坡面与平台在三维移动中单独计算。

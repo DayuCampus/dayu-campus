@@ -19,6 +19,7 @@ function liEntry(b){
   join:B+3.47,top:B+1.004,exit:B+.503,office:B-.92,steps,finish,rise:steps*unit,merge:2*steps*unit}
 }
 export function corridorZ(b,f,x){
+ if(b.id==='li'&&f===1&&Math.abs(x-frogSpot.x)<.9)return frogSpot.z-.89
  if(b.lobby&&Math.abs(x-b.x)<=b.stairs[1].x-b.x+.48){
   if(f===1)return b.lobby.exit
   if(f===0)return b.lobby.aisle
@@ -171,7 +172,10 @@ export const coralDesk=windowSeat()
 
 // 丽泽二楼 B202 门外，斜披与外廊交界的西侧。给楼下仰望的人留出视线。
 const lize=oldBlocks.find(b=>b.id==='li')
-export const frogSpot={b:lize,x:lize.x-lize.lobby.porch.half-1.44,z:lize.F-.605,y:lize.y(1),dir:-1.396,balcony:true}
+export const frogSpot={b:lize,x:lize.x-lize.lobby.porch.half-.40,z:lize.F-.75,y:lize.y(1),dir:-1.396,balcony:true}
+// 萤竹楼三楼西端，合影里瓷砖矮墙和金属栏杆相接的角落。面向外廊。
+const ying=oldBlocks.find(b=>b.id==='ying')
+export const bearSpot={b:ying,x:terrace.left+1.18,z:terrace.front-.98,y:ying.y(terrace.viewFloor),dir:2.06,balcony:true}
 export function seatNear(b,r,x,z){
  const {n,columns,first,last,taken}=deskRows(b,r)
  let best=null,min=Infinity

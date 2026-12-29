@@ -23,9 +23,9 @@ import {riverDeck,historicBank} from './riverWalls.js'
 import {arrive,groupNames} from './rooms/doors.js'
 import {byCode} from './rooms/catalog.js'
 import {recollections} from './rooms/memories.js'
-import {stepY,floorY,route3,stairFlight} from './storey.js'
+import {stepY,floorY,route3,stairFlight,inspectFloor,roomRay} from './storey.js'
 import {yardLevel,yardRoads,yardXY,roadAxes,lot,outsideParking} from './fitnessPlan.js'
-import {homeY,roomPose} from './decks.js'
+import {homeY,roomPose,bearSpot} from './decks.js'
 let failures=[]
 const check=(v,...message)=>{if(!v)failures.push(message)}
 function test(id){
@@ -221,6 +221,9 @@ function test(id){
  // v3.2.18 常设校史墙覆盖原终点。绕过北端，沿现有路面走到城上路。
  assert(!w.walk(192,-45,BODY),'校史墙北端不可穿行')
  traverse([...riverDeck.slice(1),[126,-60],[140,-56.7],[165,-51],[189,-49],[195,-49],[199,-48],[201,-42]],'river wall and ramp',.1)
+ // 东门纪念墙常设，从临河的一端绕到墙前，旧终点落在墙体里面。
+ assert(w.solid(192,-45,BODY),'纪念墙日常也有碰撞')
+ traverse([...riverDeck.slice(1),[126,-60],[140,-56.7],[165,-51],[189,-48.2],[194,-48.2],[194,-45]],'river wall and ramp',.1)
  assert.equal(w.height(...riverDeck[3])-w.height(trackSite.x,trackSite.z),3)
  check(w.obs.some(o=>Math.abs(o.h-1.51)<.001&&Math.abs(o.x-historicBank[0][0])<5),'historic riverside wall')
  traverse([[-16,-57.32],[-16,-80]],'dorm gate')
@@ -356,6 +359,14 @@ function test(id){
   traverse([[s.entry.pass,li.N-2],[s.entry.pass,li.lobby.back-.72],[li.x,li.lobby.back-.72],[li.x,aisle],[li.x,porch.front+2]],'through side door')
   check(route3(w,first.at(-1),insideOffice),'从梯口走进圆窗办公室')
   traverse([[li.x,exit,li.y(1)],[s.x,exit,li.y(1)],[s.x-s.dir*.98,exit,li.y(1)]],'second floor cross aisle')
+  const x=s.x-s.dir*.98,y=li.y(1),z=li.B-1.85
+  assert(w.batches['box:floor'].some(([[u,h,v],[a,t,c]])=>Math.abs(h+t/2-y)<.001&&Math.abs(u-s.x)<.01&&a>=s.w-.001&&v-c/2<=li.N+.001&&v+c/2>=li.B),'二楼两侧楼板要从后窗连续铺到梯口')
+  traverse([[x,exit,y],[x,z,y],[x,exit,y]],'二层回梯下的平地')
+  assert.equal(inspectFloor(w,x,z,y)?.under,true)
+  assert.equal(stepY(w,x,li.T+.12,y,BODY),null,'不能钻入低矮的转台')
+  const hit=roomRay(w,{x,y:y+1.6,z},{x:0,y:-1,z:0},y)
+  assert(hit&&Math.abs(hit[2]-y)<.001,'二楼梯下点地落在二楼')
+  traverse(route3(w,[x,z,y],[li.x,exit,y]),'从回梯下自动走回走廊')
  }
  for(const k of [-1,1]){
   const end=k<0?li.left:li.right
@@ -370,13 +381,18 @@ function test(id){
    assert.equal(Math.sign(pose.tx-pose.vx),dir)
   }
  }
+ const plaques=w.signs.filter(s=>s.part==='丽泽楼 · 南穿堂与圆窗平台'&&s.font==='plaque').sort((a,b)=>a.p[0]-b.p[0])
+ assert.equal(plaques.map(s=>s.t).join(''),'麗澤樓','丽泽楼正面三块繁体字牌')
  const yingBlock=w.buildings.find(b=>b.id==='ying')
  {
   const {terrace:t}=yingBlock,x=(t.left+t.right)/2
   for(let f=t.first;f<=t.last;f++){
    const h=yingBlock.y(f)
-   for(const u of [t.left+.65,t.left+1.55,x,t.right-1.23,t.right-.58])
-    traverse([[u,yingBlock.hall,h],[u,t.front-1,h],[x,t.front-1,h]],'萤竹楼西端外廊 '+(f+1)+' 层')
+   assert.equal(stepY(w,bearSpot.x,bearSpot.z,h,BODY),f===t.viewFloor?null:h,'小熊虫只占合影那一层')
+   for(const u of [t.left+.65,t.left+1.55,x,t.right-1.23,t.right-.58]){
+    const pass=f===t.viewFloor&&u<x?t.front-1.86:t.front-1
+    traverse([[u,yingBlock.hall,h],[u,pass,h],[x,pass,h],[x,t.front-1,h]],'萤竹楼西端外廊 '+(f+1)+' 层')
+   }
    for(const [u,v] of [[x,t.front-.12],[t.left+.1,t.front-1],[t.right-.1,t.front-1],[t.right,t.back]])
     assert.equal(stepY(w,u,v,h,BODY),null,'外廊栏杆和端柱')
    // 低于腰线的装饰横条不参加寻路，另查开口的实体几何。

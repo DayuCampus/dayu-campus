@@ -1,8 +1,9 @@
 import {orangeSpot} from '../dimensions.js'
 import {nameTag,tagRadius} from './nameTag.js'
 import {orange} from './orange.js'
-import {coralDesk,frogSpot} from '../decks.js'
+import {coralDesk,frogSpot,bearSpot} from '../decks.js'
 import {milkFrog} from './milkFrog.js'
+import {bearBug} from './bearBug.js'
 import {coral} from './coral.js'
 import {smooth} from '../data.js'
 
@@ -11,6 +12,9 @@ const casts={
   {name:'小珊瑚',make:coral,place:coralDesk,range:2.86,lines:['zzz','zzZ','zZZ','我不要吃酸甜的鸡…']},
   {name:'王怀信',make:milkFrog,place:frogSpot,range:3.25,lines:[
    '你说人类为什么要学材料学呢…','位错是晶体中的…','晶界是相邻晶粒…','过冷度是理论结…','固溶强化是指溶质…','再结晶是变形金属…'
+  ]},
+  {name:'蒋KY',make:bearBug,place:bearSpot,range:3.45,lines:[
+   '旺仔水饺！',['余中地方','自古以来','大小考试不断'],'80分对60分，优势在我'
   ]}
  ],
  new:[{name:'小橙子',make:orange,place:orangeSpot,range:3.78,lines:['泥嚎哇','想吃黄氏鸭脖']}]
@@ -18,7 +22,11 @@ const casts={
 
 // 遮挡物挡住视线时不隔墙触发。教室里的课桌不算隔墙。
 function reachable(w,p,v,d){
- if(p.balcony)return v.z>p.b.front&&v.z<p.b.F&&v.x<p.b.x-p.b.lobby.porch.shoulder
+ if(p.balcony){
+  const {b}=p,t=b.terrace
+  if(t)return v.z>b.front&&v.z<t.front&&v.x>t.left&&v.x<t.right
+  return v.z>b.front&&v.z<b.F&&v.x<b.x-b.lobby.porch.shoulder
+ }
  if(p.r)return v.x>p.r.l&&v.x<p.r.r&&v.z>p.b.N&&v.z<p.b.front
  for(let i=.53;i<d;i+=.14){
   if(w.solid(p.x+(v.x-p.x)*i/d,p.z+(v.z-p.z)*i/d,.035,p.y+1.055))return false
@@ -59,16 +67,22 @@ function neighbor(w,scene,{name,place:p,make,range,lines}){
  function say(t){
   since=t;close=true
   if(!line)return
-  line.textContent=name+'：'+lines[Math.floor(Math.random()*lines.length)]
-  line.hidden=false;clearTimeout(timer)
-  timer=setTimeout(silence,3680)
+  // 一次靠近只抽一次，连续对白共用一个可随时取消的计时器。
+  const choice=lines[Math.floor(Math.random()*lines.length)]
+  const parts=Array.isArray(choice)?choice:[choice]
+  function show(i){
+   line.textContent=name+'：'+parts[i]
+   line.hidden=false
+   timer=i+1<parts.length?setTimeout(()=>show(i+1),1450):setTimeout(silence,parts.length>1?2400:3680)
+  }
+  show(0)
  }
  function frame(view,t,allow,still){
   const d=distance(view)
   const near=d<tagRadius&&reachable(w,p,view,d)
-  if(!near||d>range+1.38){
+  if(!near||!allow||d>range+1.38){
    if(close){close=false;since=-Infinity;silence()}
-  }else if(allow&&!close&&d<=range)say(t)
+  }else if(!close&&d<=range)say(t)
   // 廊外只看得到角色，不触发楼上的名字和对白。
   const below=p.balcony&&view.ground&&view.level<p.y&&Math.hypot(view.x-p.x,view.z-p.z)<34
   if(d>28&&!below){if(person){person.root.visible=false;tag.sprite.visible=false}return false}

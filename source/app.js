@@ -242,7 +242,18 @@ function followCamera(v){
 function camera(){
  if(throwing())return {...foot,fov:innerWidth/innerHeight<.84?70:59}
  if(!walk()||foot.seat)boom=null
- if(walk()&&foot.seat)return {...foot,...foot.seat,fov:steady()?foot.fov+(innerWidth/innerHeight<.84?12:0):foot.fov*(innerWidth/innerHeight<.84?1.08:.886)}
+ if(walk()&&foot.seat){
+  const seat=foot.seat
+  // 回头时逐渐抬起视线，仍能环顾四周，不会穿过自己的肩膀。
+  const turn=clamp((Math.cos(foot.yaw-seat.direction)+.39)/.94,0,1)
+  const pitch=Math.max(foot.pitch,(-76+72*turn*turn*(3-2*turn))*D)
+  const nod=clamp((-pitch-.34)/.98,0,1)
+  // 低头时眼睛沿颈部的弧线稍稍向前、向下，身体留在原座位。
+  const lean=(seat.bench?.093:.035)*Math.sin(nod*1.35)
+  return {...foot,pitch,x:seat.x-lean*Math.sin(foot.yaw),z:seat.z-lean*Math.cos(foot.yaw),
+   y:seat.y-(seat.bench?.12:.066)*(1-Math.cos(nod*1.35)),look:(student||userState?.student)?.look,
+   fov:steady()?foot.fov+(innerWidth/innerHeight<.84?12:0):foot.fov*(innerWidth/innerHeight<.84?1.08:.886)}
+ }
  if(walk()){
   const v={...foot,y:foot.y+(foot.jump?foot.jump.height-(foot.jump.bend||0):(steady()?0:Math.sin(phase)*foot.bob||0))-(foot.crouch||0),fov:foot.fov+(innerWidth/innerHeight<.84?12:0)}
   return followCamera(viewer?.football?.frameKick(v,thirdPerson)??v)
@@ -1245,7 +1256,8 @@ function benchSeat(){
   // 不隔着灌木或围墙坐下。座前留一小段空地，原来的站位留给起身使用。
   if(!w.walk(sx+.61*b.s,sz+.61*b.c,.175))continue
   closest=distance
-  best={x:sx+.044*b.s,z:sz+.044*b.c,y:b.base+1.385,yaw:b.angle+Math.PI,bench:true}
+  best={x:sx+.044*b.s,z:sz+.044*b.c,y:b.base+1.385,yaw:b.angle+Math.PI,
+   bench:true,floor:b.base,direction:b.angle}
  }
  return best
 }
@@ -1263,7 +1275,7 @@ function sit(){
  }else{
   const {b,r,f}=a
   let desk=seatNear(b,r,foot.x,foot.z)
-  foot.seat={x:desk[0],z:desk[1],y:b.y(f)+1.211}
+  foot.seat={x:desk[0],z:desk[1],y:b.y(f)+1.211,floor:b.y(f),direction:-r.axis*Math.PI/2}
   foot.yaw=Math.atan2(desk[0]-r.boardX,desk[1]-r.cz)
   foot.pitch=Math.atan2(.538,Math.hypot(desk[0]-r.boardX,desk[1]-r.cz));foot.bob=0
  }

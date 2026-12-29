@@ -58,7 +58,8 @@ export function hints(input){
   style,build:/瘦|纤细|苗条/.test(desc)?24:/胖|壮|圆润/.test(desc)?80:50,
   hair:match(hair,[/碎发|短碎/,/偏分|中分|侧分|三七/,/寸|极短|平头/,/齐耳|波波头/,/马尾/,/丸子|盘发/,/长发|披肩/],style?4:0),
   glasses:match(q('眼镜')+' '+desc,[/不戴|无眼镜|没戴/,/黑框|方框|方形/,/圆框|圆形/,/半框/,/金丝|浅色|椭圆|透明框/],q('眼镜')?1:0),
-  kit:match(q('衣着'),[/新|青绿|薄荷|浅绿/,/老|旧|藏青|白衣|白色/],site==='new'?0:1),
+  kit:/中间[款宽]|中期|红白.*领|条纹领|插肩|(?:藏青|深蓝|蓝|海军蓝)色?短?袖/.test(q('衣着'))?2:
+   match(q('衣着'),[/新|青绿|薄荷|浅绿|^青色/,/老|旧|藏青|白衣|白色/],site==='new'?0:1),
   skin:match(desc,[/白皙|白净/,/自然/,/小麦|偏黑/,/深肤/],1),
   bag:match(q('随身物品'),[/没带|不背|无包/,/双肩|书包|背包/,/斜挎|单肩/])
  })
@@ -82,7 +83,7 @@ export function normalize(incoming,strict=false){
   look:appearance(a.look&&typeof a.look==='object'?a.look:{}),
   place:{site,point:f.id,room:room?.id||'',spot,face:numeric(q.face,0,4),detail:usable(q.detail,150)},
   idle:numeric(a.idle,0,5),greet:numeric(a.greet,0,6),words:Array.isArray(b)?b.slice(0,2).map(w=>usable(w,65)).filter(Boolean):[]}
- if(strict&&(!a.look||![0,1].includes(a.look.kit)))throw Error('请选择新校服或老校服。')
+ if(strict&&(!Number.isInteger(a.look?.kit)||!choices.kit[a.look.kit]))throw Error('请选择一种校服款式。')
  return out
 }
 export function key(){

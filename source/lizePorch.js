@@ -207,7 +207,7 @@ export function porch(b){
  for(let k=-1;k<=1;k++){
   const x=b.x+k*3.3
   box(x,top+.734,front-.14,1.394,1.394,.154,'#e9e5dc')
-  sign('丽泽楼'[k+1],x,top+.724,front-.033,1.204,1.245,'#302b33','',0,'plaque')
+  sign('麗澤樓'[k+1],x,top+.724,front-.033,1.204,1.245,'#302b33','',0,'plaque')
   for(const dx of [-.538,.538])beam([x+dx,top+1.157,front-.224],[x+dx,top+.035,front-1.142],.033,frame,'metal')
  }
  notice(b.x-6.155,front)
