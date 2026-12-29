@@ -52,6 +52,8 @@ dialog section{padding:14px 0 4px;border-top:1px solid var(--line);margin-top:13
 dialog .line{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:9px 0}
 #log{font-weight:600;color:var(--pine);min-height:1.75em}
 #changes{padding:10px 12px;border-radius:11px;background:#fff2d9;color:#733912}
+.releaseRow{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px}
+#historyLink{display:inline-block;padding:7px 0;color:var(--pine);font-size:14px;font-weight:600;text-underline-offset:4px}
 #release{color:var(--pine);font-variant-numeric:tabular-nums}
 #build{color:var(--fade);font-size:12px}
 #versions svg{width:14px}
@@ -92,7 +94,7 @@ dialog .line{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:9px 0
 <dialog id="settings" aria-labelledby="versionTitle">
 <header><h2 id="versionTitle">版本与下载</h2><button id="back" aria-label="关闭">×</button></header>
 <section>
-<h3 id="release"></h3><p id="build"></p>
+<div class="releaseRow"><h3 id="release"></h3><a id="historyLink" target="_blank" rel="noopener noreferrer">历次更新 ↗</a></div><p id="build"></p>
 <p id="log" role="status"></p>
 <p id="changes" hidden></p>
 <div class="line"><button id="switch" class="strong" hidden>切换新版</button><button id="check">检查更新</button><button id="previous" hidden>使用上一版</button><button id="follow" hidden>恢复自动切换</button></div>

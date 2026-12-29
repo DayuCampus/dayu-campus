@@ -92,5 +92,8 @@ function release(opts={}){
  }
  return stage(createPackage(signed),dir,local)
 }
-if(require.main===module){console.log(JSON.stringify(release(),null,2))}
+if(require.main===module){
+ require('./updates.cjs').write()
+ console.log(JSON.stringify(release(),null,2))
+}
 module.exports={sha256,createPackage,readManifest,release,launcher,stage,outputNames,autoName}

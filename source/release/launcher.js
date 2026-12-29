@@ -240,6 +240,7 @@ async function boot(){
  $('repo').href=pkg.repo
  $('packages').href=pkg.repo+'/releases'
  $('direct').href=pkg.site+'scene.html'
+ $('historyLink').href=pkg.site+'updates.html'
  on('shrink',()=>hideBar(true));on('expand',()=>hideBar(false))
  on('versions',()=>{if(ready){txt('saved','');$('settings').showModal()}})
  on('back',()=>{$('settings').close()})

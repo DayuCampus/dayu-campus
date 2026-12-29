@@ -10,7 +10,7 @@
 
 **[校园共创 · 打开最新主线或接着改自己的分支](https://dayucampus.github.io/dayu-campus/cooperate.html)**　电脑和手机均可查看。进入或切回页面时会重新查询 GitHub。
 
-**[标准版和离线下载](https://dayucampus.github.io/)**　·　[独立单页](https://dayucampus.github.io/dayu-campus/scene.html?full=1)　·　[静看 151 个视点](https://dayucampus.github.io/dayu-campus/guide.html#look)
+**[历次更新](https://dayucampus.github.io/dayu-campus/updates.html)**　·　[仓库文字版](UPDATES.md)　·　**[标准版和离线下载](https://dayucampus.github.io/)**　·　[独立单页](https://dayucampus.github.io/dayu-campus/scene.html?full=1)　·　[静看 151 个视点](https://dayucampus.github.io/dayu-campus/guide.html#look)
 
 手机和电脑都先打开标准版。准备签收单、人物或校园时，若等了 8 秒还没好，可以继续等待，也可以选「切换轻量版」。已经签收的姓名和年份会留在本机，轻量版分开加载人物、校园和影像。断线时点「重试」即可补齐缺失文件。
 
@@ -91,8 +91,6 @@
 容易晕 3D 时，可以从「定点看景」进入，在「影像视点」里选位置。按 J 直接选景，按 Q 回到自由步行。手机自由步行时，左手轻推摇杆在白圈内走，推出白圈疾跑，收回圈内继续走，松手停下。右手点按「跳跃」跳一次，长按连续跳跃。电脑自由步行时按空格跳跃，长按连续跳，配合方向移动可越过室外低矮障碍，按 M 打开或关闭平面图。按住 Shift 疾跑，按住 Alt 点击地面可自动走过去。新校区室外步速更快，进楼后两个校区步速相同。步速在「操作」里可从 0.5 倍调到 2.5 倍，鼠标灵敏度和导览速度另调。靠近长椅按 E 坐下，再按一次或移动即可站起。按 C 切换老校区百年校庆或新校区高三成人礼。成人礼主席台按校牌上的入学年份加三显示届别，2021 级看到的是 2024 届。
 
 点右上角的时钟，可以拖动时间轴、输入时分、跳到晴日或黄昏，也可以打开「跟随设备时间」。第一次进入默认同步设备当地时间。日照长短按大余的季节估算，两个校区共用这只钟。
-
-在校道上靠近圆形井盖，按 E 或点提示。每个校区有五处，其中三处各藏着一件不同的物品。等搜索完成后点 ×，左手会拿起找到的东西。换校区再回来，已经找过的物品不会重复出现。
 
 萤竹楼东西两端各层的“卫”都能走进去。男厕在萤竹楼一侧，女厕在梅国楼一侧。选择人物后，从楼层图或房号抵达对应入口，走近隔间时门会打开。[到五楼东端](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/code/C507)
 

@@ -26,7 +26,7 @@ const uri=site+'?still=1&v='+id.revision+'#old/view/archway'
     const file=u.pathname.split('/').pop()||'index.html'
     if(href.startsWith(site+'mobile/')&&/^(?:standard-\d+\.bin|school\.webp|school-name\.png|favicon\.png)$/.test(file))
      return r.fulfill({path:path.join(folder,'mobile',file)})
-    if(!/^(?:channel\.json|community(?:-folded)?\.json|(?:scene|guide|role|atlas|index)\.html|sw\.js)$/.test(file))return r.abort()
+    if(!/^(?:channel\.json|community(?:-folded)?\.json|(?:scene|guide|role|atlas|index|updates)\.html|sw\.js)$/.test(file))return r.abort()
     return r.fulfill({path:path.join(folder,file),headers:{'Access-Control-Allow-Origin':'*','Cache-Control':'no-store'}})
   })
   const p=await c.newPage(),errors=[]
@@ -132,6 +132,15 @@ const uri=site+'?still=1&v='+id.revision+'#old/view/archway'
   await p.click('#versions')
   await p.locator('#log').filter({hasText:/已是本机可用的最新版本/}).waitFor()
   await capture('version')
+  assert.equal(await p.locator('#historyLink').getAttribute('href'),site+'updates.html')
+  const [record]=await Promise.all([p.waitForEvent('popup'),p.locator('#historyLink').click()])
+  try{
+   await record.locator('article h3 a').first().waitFor()
+   assert.equal(await record.locator('article h3 a').first().textContent(),id.version)
+   assert(await record.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
+   await record.locator('nav a[href="#early"]').click()
+   assert.equal(new URL(record.url()).hash,'#early')
+  }finally{await record.close()}
   assert.equal(await p.locator('#version').textContent(),'v'+id.version)
   if(live){
    await p.evaluate(()=>navigator.serviceWorker.ready.then(()=>true))
