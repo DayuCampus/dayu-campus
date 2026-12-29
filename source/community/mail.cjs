@@ -1,6 +1,8 @@
 'use strict'
 // 表单和收件箱只共享这些字段。校牌、照片、同学录和浏览器存档均不参加提交。
 const kinds={note:'校友留言',place:'共建提议'}
+const {noteLimit,measure}=require('./grid.cjs')
+const placeLimit=400,titleLimit=32
 const accepts=(v,k)=>v!=null&&Object.prototype.hasOwnProperty.call(v,k)
 function cleanText(value,max,required=false){
  if(typeof value!=='string')throw Error('文字格式不正确')
@@ -19,18 +21,34 @@ function readContent(v){
  const shared=v?.type==='note'&&!accepts(v,'site')&&!accepts(v,'room')&&!accepts(v,'spot')
  if(v?.schema!=='dayu.mail.1'||typeof v.type!=='string'||!accepts(kinds,v.type)||(!shared&&!['old','new'].includes(v.site))||v.allow!==true)throw Error('请确认同意这段内容经审核后公开。')
  const note=v.type==='note'
- const m={schema:v.schema,type:v.type,...(shared?{}:{site:v.site,spot:cleanText(v.spot,64),room:cleanText(v.room,12)}),alias:cleanText(v.alias,16),year:cleanText(v.year,32),body:cleanText(v.body,400,true),evidence:note?'':cleanText(v.evidence,150),guess:v.guess===true,allow:true}
+ const m={schema:v.schema,type:v.type,...(shared?{}:{site:v.site,spot:cleanText(v.spot,64),room:cleanText(v.room,12)}),alias:cleanText(v.alias,16),year:cleanText(v.year,32),body:cleanText(v.body,note?noteLimit*8:placeLimit,true),evidence:note?'':cleanText(v.evidence,150),guess:v.guess===true,allow:true}
+ if(note&&v.title!==undefined){
+  const title=cleanText(v.title,titleLimit)
+  if(/[\n<>]/.test(title))throw Error('请用一行文字填写题目。')
+  if(title)m.title=title
+ }
+ if(note){
+  // 首段原有的缩进和稿面上的位置保持一致。兼容旧信件里的任意换行。
+  m.body=v.body.replace(/\r\n?/g,'\n').trimEnd()
+  if(!measure(m.body,m.title).fits&&!(v.site&&m.body.length<=400))throw Error('这封信超出答题卡了。请缩短题目、删减文字或合并段落。')
+ }
+ // 联系方式只在密封信里。公开清单由 publicEntry 逐字段选取。
+ if(note&&v.contact!==undefined){
+  const contact=cleanText(v.contact,64)
+  if(/[\n<>]/.test(contact))throw Error('联系方式请写在一行内。')
+  if(contact)m.contact=contact
+ }
  if((m.spot&&!/^[\w-]{1,64}$/.test(m.spot))||(m.room&&!/^[A-Z]{1,2}(?:\d{3}[a-z]?|\+)$/.test(m.room)))throw Error('请重新选择地点或检查房间编号。')
  if(!note&&!m.spot&&!m.room)throw Error('请先选一个地点或填写房间编号。')
  if(/[\n<>\/\\@]/.test(m.alias+m.year))throw Error('请用简短的昵称和年份。')
- checkPublic([m.alias,m.year,m.body,m.evidence].join('\n'))
- if(note&&/(?:https?:\/\/|www\.)/i.test(m.body.normalize('NFKC')))throw Error('留言里请勿放链接。影像出处可以写进共建提议。')
+ checkPublic([m.alias,m.year,m.title,m.body,m.evidence].join('\n'))
+ if(note&&/(?:https?:\/\/|www\.)/i.test([m.title,m.body].join('\n').normalize('NFKC')))throw Error('留言里请勿放链接。影像出处可以写进共建提议。')
  return m
 }
 function publicEntry(m,id,date){
- const {type,site,spot,room,alias,year,body,guess}=readContent(m)
+ const {type,site,spot,room,alias,year,title,body,guess}=readContent(m)
  if(typeof id!=='string'||typeof date!=='string'||!/^[0-9a-f]{32}$/.test(id)||!/^20\d\d-\d\d-\d\d$/.test(date))throw Error('收件编号或日期格式错误')
- return {id,date,type,...(site?{site,spot,room}:{}),alias,year,body,guess}
+ return {id,date,type,...(site?{site,spot,room}:{}),alias,year,...(title?{title}:{}),body,guess}
 }
 function readBoard(value){
  if(value?.schema!=='dayu.board.1'||Object.keys(value).some(k=>k!=='schema'&&k!=='entries')||!Array.isArray(value.entries)||value.entries.length>5000)throw Error('留言册格式不正确')
@@ -67,4 +85,4 @@ function parseIssue(text){
  if(!matches)throw Error('无有效密封投递')
  return checkSeal(matches[1])
 }
-module.exports={readContent,readBoard,publicEntry,issueText,issueURL,parseIssue,readFile,checkSeal,kinds}
+module.exports={readContent,readBoard,publicEntry,issueText,issueURL,parseIssue,readFile,checkSeal,kinds,noteLimit,placeLimit,titleLimit}

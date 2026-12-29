@@ -1,6 +1,7 @@
 import {client} from './cache.js'
 import {segment} from './hydrate.cjs'
 import {receivePersonal} from '../people/vault.js'
+import {receiveDraft} from '../community/draft.js'
 const $=id=>document.getElementById(id)
 const txt=(id,v)=>$(id).textContent=v
 const hidden=(id,v)=>$(id).hidden=v
@@ -138,6 +139,8 @@ function receive(e){
   storyMode(false);hidden('bar',true);hidden('expand',true)
   gate.startLight(draft)
   frames.scene=gate.frame
+ }else if(k==='scene'&&data?.type==='dy:letter-draft'){
+  receiveDraft(e,frames.scene.contentWindow)
  }else if(k==='scene'&&data?.type==='dy:personal'){
   const scene=frames.scene
   receivePersonal(e,scene.contentWindow,async()=>{

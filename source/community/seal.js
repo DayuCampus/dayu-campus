@@ -7,6 +7,7 @@ export async function seal(content){
  const id=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
  const data=new TextEncoder().encode(JSON.stringify({...readContent(content),id}))
  try{
+  if(data.length>4275)throw Error('密封信太大了，请减少一些表情或特殊符号后再投递。草稿仍在本机。')
   return await new CompactEncrypt(data)
    .setProtectedHeader({alg:'RSA-OAEP-256',enc:'A256GCM',typ:'dayu.mail.1',kid})
    .encrypt(pk)

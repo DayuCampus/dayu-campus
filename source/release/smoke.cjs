@@ -70,11 +70,17 @@ const uri=site+'?still=1&v='+id.revision+'#old/view/archway'
   await q('#closeHelp').click()
   // 验证自动更新版内嵌漫游能在本地密封、只读公开信箱。禁止自动投递测试信。
   const mail=require('../community/test-delivery.cjs')(p);await mail.ready
+  const draftKey='dayu.letter.draft.v1'
+  await p.evaluate(k=>localStorage.setItem(k,JSON.stringify({title:'窗台',alias:'',contact:'',year:'',body:'春天的教室。'})),draftKey)
   await q('#campusBoard').click()
-  await q('#noteBody').fill('校园的玉兰又开了。')
+  await q('.draftState').filter({hasText:'已恢复本机草稿'}).waitFor()
+  assert.equal(await q('#noteBody').inputValue(),'春天的教室。')
+  await q('#noteBodyInk').fill('校园的玉兰又开了。')
+  await p.waitForFunction(k=>JSON.parse(localStorage.getItem(k))?.body==='校园的玉兰又开了。',draftKey)
   await q('#noteAgree').click()
   await q('#letterSeal').click()
   await q('#dispatchStatus[data-phase=ok]').waitFor()
+  await p.waitForFunction(k=>localStorage.getItem(k)===null,draftKey)
   assert.equal(mail.sent.length,1)
   assert(!mail.sent[0].includes('玉兰'))
   await mail.check(mail.sent[0],q('.postReceipt'))

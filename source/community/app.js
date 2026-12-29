@@ -3,7 +3,8 @@ import {specialLetters} from './special.js'
 import gallery from './gallery.json'
 import records from './records.json'
 import {locations,locate,caption} from './catalog.js'
-import {readBoard,readFile,readContent,kinds} from './mail.cjs'
+import {readBoard,readFile,readContent,kinds,noteLimit,placeLimit} from './mail.cjs'
+import {readGrid,writingGrid} from './manuscript.js'
 import {locationOf,readJSON,idOf} from '../rooms/replies.js'
 import {stationery,outbox} from './deliver.js'
 
@@ -79,8 +80,14 @@ function credits(){
 function card(r){
  const entry=node('article','entry'),meta=node('div','meta')
  meta.append(node('b','',[r.alias||'一位校友',r.year].filter(Boolean).join('　·　')),node('time','',r.date))
- entry.append(meta,node('p','',r.body))
- if(r.type==='note')return entry
+ entry.append(meta)
+ if(r.type==='note'){
+  const body=node('div')
+  entry.append(body)
+  readGrid(body,r.body,r.body.length>300,r.title)
+  return entry
+ }
+ entry.append(node('p','',r.body))
  if(r.guess)entry.append(node('small','sub','部分细节为模糊记忆'))
  const chips=node('div','chips')
  chips.append(link(caption(r)+' ↗',route(r)))
@@ -98,7 +105,7 @@ function listBoard(){
  if(!board)return
  const search=normalized($('filter').value)
  const notes=board.filter(r=>r.type==='note')
- const filtered=notes.filter(r=>normalized([r.year,r.alias,r.body].join(' ')).includes(search))
+ const filtered=notes.filter(r=>normalized([r.year,r.alias,r.title,r.body].join(' ')).includes(search))
  $('randomNote').disabled=!notes.length
  const selected=reading&&notes.find(r=>r.id===reading)
  if(!selected)reading=null
@@ -190,6 +197,8 @@ let generation=0,imported=[]
 const sealDraft={board:stationery(),add:stationery()}
 const destination={site:args.get('site')==='new'?'new':'old',room:args.get('room')||'',spot:args.get('spot')||''}
 const note=()=>page==='board'
+const editor=writingGrid($('body'),$('sender'),$('limit'))
+const placeTip=$('postTip').textContent
 function pickSite(site,spot=''){
  $('site').value=site
  const groups=new Map()
@@ -209,7 +218,7 @@ function where(){
  return locate({site:$('site').value,room,spot:room?'':$('spot').value})
 }
 function updateSelected(){
- text('limit',$('body').value.length+' / '+$('body').maxLength)
+ if(!note())text('limit',$('body').value.length+' / '+$('body').maxLength)
  if(note()){$('check').removeAttribute('href');text('selected','');return}
  try{
   const loc=where()
@@ -226,6 +235,7 @@ function focusForm(){
 $('toWrite').onclick=focusForm
 function snapshot(){
  const d={guess:$('guess').checked}
+ if(note()){d.contact=$('contact').value;d.title=editor.title.value}
  for(const k of ['site','spot','room','body','evidence','year','alias'])d[k]=$(k).value
  return d
 }
@@ -236,6 +246,7 @@ function resetDelivery(){
  generation++
  dispatch.reset()
  text('preview','');text('signature','');text('relayStatus','')
+ $('preview').classList.remove('manuscript','examPaper')
  $('envelopeFile').value='';$('sentPaper').open=false
  $('seal').disabled=false;text('seal','投信')
  $('delivery').hidden=true;$('compose').hidden=false;$('relay').hidden=false;$('relay').open=false
@@ -249,18 +260,27 @@ function showWriter(){
  $('alternative').href=board?'#add':'#board'
  $('letterMark').hidden=!board
  $('composer').classList.toggle('stationery',board)
- $('compose').insertBefore($('writingBody'),$(board?'sender':'proof'))
+ $('writing').classList.toggle('isBoard',board)
+ text('aliasTitle',board?'昵称':'署名')
+ text('yearTitle',board?'其他信息':'年份或届别')
+ $('year').placeholder=board?'':'如 2022 届'
+ $('alias').placeholder=board?'':'选填，可用昵称'
+ $('contact').closest('label').hidden=!board
+ $('contact').disabled=!board
+ text('postTip',board?'昵称、联系方式和其他信息均可选填。联系方式只随密封信交给维护者。请勿在题目或正文中填入联系方式、学号或他人的个人信息。':placeTip)
  text('ask',board?'亲爱的余中校友，':'你记得这里是什么样子？')
  text('formTitle',board?'写一封寄语':'把细节写下来')
- $('body').maxLength=400
- $('body').placeholder=board?'记下一段回忆，或向当年一起走过校园的人问声好。':'请描述具体的方向、位置和用途。'
- text('allowText','同意署名、年份'+(board?'':'、地点')+'和正文经审核后出现在公开网页及仓库历史中。')
+ $('body').maxLength=board?noteLimit:placeLimit
+ $('body').placeholder=board?'亲爱的余中校友，':'请描述具体的方向、位置和用途。'
+ text('allowText',board?'同意题目、正文、昵称和其他信息经审核后在网页和公开仓库展示。联系方式不公开。':'同意署名、年份、地点和正文经审核后出现在公开网页及仓库历史中。')
  $('addLocation').hidden=$('proof').hidden=$('uncertain').hidden=board
  const data=drafts.get(page)||(board?{}:destination)
  if(!board)pickSite(data.site,data.spot)
- for(const k of ['room','body','evidence','year','alias'])$(k).value=data[k]||''
+ for(const k of ['room','body','evidence','year','alias','contact'])$(k).value=data[k]||''
  $('guess').checked=!!data.guess
  $('allow').checked=false
+ editor.title.value=data.title||''
+ editor(board)
  updateSelected()
 }
 $('site').onchange=()=>{pickSite($('site').value);$('room').value='';updateSelected()}
@@ -307,9 +327,12 @@ const dispatch=outbox($('sendStatus'),{
  onSent(relay){
   if(relay)return
   sealDraft[page]=stationery()
+  if(note())editor.sent()
   drafts.delete(page)
-  for(const id of ['body','alias','year','evidence'])$(id).value=''
+  for(const id of ['body','alias','year','evidence','contact'])$(id).value=''
   $('allow').checked=false;$('guess').checked=false
+  editor.title.value=''
+  editor(note())
   updateSelected()
  },
  onBack(){resetDelivery();$('allow').checked=false;focusForm()}
@@ -318,7 +341,8 @@ function deliver(token,m){
  text('envelopeInfo',m?.type==='note'?'校友寄语':m?caption(m)+(m.guess?' · 有些细节记不太准':''):'')
  text('signature',m?[m.alias||'一位校友',m.year].filter(Boolean).join('　·　'):'')
  $('sentPaper').hidden=!m;$('preview').hidden=!m
- text('preview',m?.body||'')
+ if(m?.type==='note')readGrid($('preview'),m.body,m.body.length>300,m.title)
+ else text('preview',m?.body||'')
  dispatch.start(token,!m)
  $('delivery').hidden=false;$('relay').hidden=true;$('compose').hidden=true
  focusForm()
@@ -350,6 +374,7 @@ function navigate(){
  const letter=special.match(location.hash)
  const value=letter?'board':location.hash.slice(1),next=['board','add','progress'].includes(value)?value:'home'
  function showLetter(){
+  $('writing').classList.toggle('letterOpen',!!letter)
   const title=special.show(letter,true)
   document.title=(title||document.querySelector('nav [aria-current]').textContent)+' · 余中共建簿'
  }

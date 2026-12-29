@@ -36,7 +36,9 @@
 
 [王怀信《给读者的一封信》](https://dayucampus.github.io/dayu-campus/join.html#letter-author) · [ChatGPT《那道只用加三的算术题》](https://dayucampus.github.io/dayu-campus/join.html#letter-chatgpt) · [补拍用的 A4 正北标尺](https://dayucampus.github.io/dayu-campus/print/north-a4.pdf)
 
-走近墨绿色信箱按 **E** 或点信箱，随时也可以点「校友寄语」。三个信箱共用一本留言册，可随机抽信或从全部来信中查找。寄语限 400 字，署名和年份选填。校牌、照片和班级都不会自动带到信里。
+走近墨绿色信箱按 **E** 或点信箱，随时也可以点「校友寄语」。三个信箱共用一本留言册，可随机抽信或从全部来信中查找。写寄语时可切换「整卷」和「跟写」。题目自动居中，回车另起一段空两格，退格能逐格收回，Shift + 回车顶格换行。可以写一封约 800 字的信，也欢迎短笺。正文第 1001 字起用淡红色，仍可投递。全卷 1125 格，题目、缩进和换行也占位置，写满后仍能改字、删字。50 分钟倒计时从填写题目或正文开始，到时只作提醒。
+
+昵称、其他信息和联系方式都可留空。草稿含选填项，随输入保存在当前浏览器，投递成功后清除。共用电脑离开前可点「清空草稿」并确认。联系方式只随密封信交给维护者，校牌、照片和班级都不会自动带到信里。
 
 写好后，勾选同意公开，点「投信」即可，无需账号。看到回执号表明信箱已收信，审核通过后才会出现在[留言板](https://dayucampus.github.io/dayu-campus/join.html#board)。催审请将回执号发给 [jelson@qq.com](mailto:jelson@qq.com)。如未收到回执，可重试或选择邮件投递。详见[投稿说明](CONTRIBUTING.md)。
 
@@ -337,7 +339,7 @@ node verify-views.cjs
 | 签收、存档和人物 | `npm run build` → `npm run roles` → `npm run test:admission` → `npm run test:profile` → `npm run test:players` | 新用户、已有校牌、修改信息、照片留在本机 |
 | 房间图、楼距图 | `npm run rooms` → `npm run test:rooms` 或 `npm run atlas` → `npm run test:atlas` | 房号方向、跨页定位、导入和导出 |
 | 影像册与影片 | `npm run thumbs` → `npm run build` → `npm run guide` → `npm run test:guide`。改分镜另跑 `node film.cjs check` | 看取景和字幕，合成方法见[短片说明](PUBLISH.md#合影和漫游短片) |
-| 漫游信箱与共建页 | `npm run build` → `npm run community` → `npm run test:mailbox` → `npm run test:community` | 三个入口共用留言册，限 400 字。测试走模拟收件，勿向真实信箱发样例。 |
+| 漫游信箱与共建页 | `npm run build` → `npm run community` → `npm run test:mailbox` → `npm run test:community` | 三个入口共用留言册。检查整卷、跟写、满格、草稿恢复和计时结束。测试走模拟收件，勿向真实信箱发样例。 |
 
 **常见问题**
 
@@ -682,7 +684,7 @@ git diff --stat c3036ac f8ed15d
 | “我只要一份可用的模型” | 查发行版本和素材许可，核对模型包 | 老校区和新校区分别导入，检查纹理、朝向、比例和署名 |
 | “按这张照片改楼梯” | 先定位校区、楼、年代、相机朝向和层高，读场景与碰撞代码 | 同机位对比，首层能走通，上下楼双向可走，地图和自动路线正确 |
 | “补老班级资料” | 先区分实际房号与哪一届的班号，记录依据 | 保留老记录、推排与考场号，切换年份复查，无私人名单 |
-| “改寄语功能” | 区分界面、投递服务、审核和公开清单。先用模拟信件 | 三个门口同册、400 字上限、投递错误可恢复、审核前不可见 |
+| “改寄语功能” | 区分界面、投递服务、审核和公开清单。先用模拟信件 | 三个门口同册、作文格用满后可删改、投递错误可恢复、审核前不可见 |
 | “批准这封信” | 获得该信的审核授权后按 [AGENTS.md](AGENTS.md) 和[信箱说明](PUBLISH.md#共建簿与校友留言)操作 | 只处理指定范围，检查公开清单差异与发布结果，不提交原始密封包或私钥 |
 | “已经上传了吗” | 分别查询远端分支、PR、Pages 与 Release | 用实际提交、网址、页面结果和版本号回答，不从本机文件反推线上状态 |
 

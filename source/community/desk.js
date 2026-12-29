@@ -1,6 +1,8 @@
 import {stamp} from './postmark.js'
+import {pictureOf} from '../people/gallery.js'
 import {specialLetters} from './special.js'
-import {readBoard,readContent} from './mail.cjs'
+import {readBoard,readContent,noteLimit} from './mail.cjs'
+import {readGrid,writingGrid} from './manuscript.js'
 import {outbox,stationery} from './deliver.js'
 import {notify} from '../newYear.js'
 
@@ -29,21 +31,21 @@ function template(){
   <section id="deskLetters" aria-label="给校友的信"></section>
   <section id="letterWrite">
    <form id="letterForm" autocomplete="off" novalidate>
-    <label class="letterSalute" for="noteBody">亲爱的余中校友，</label>
-    <textarea id="noteBody" maxlength="400" rows="6" aria-describedby="noteLength" required placeholder="写一段在余中的回忆，或给下一位拆信的同学留句话。"></textarea>
-    <div class="postmarkRow"><span>请勿写他人真实姓名、联系方式或学号</span><output id="noteLength">0 / 400</output></div>
-    <div class="sender">
-     <label>署名<input id="noteAlias" maxlength="16" placeholder="选填 · 可用昵称"></label>
-     <label>年份<input id="noteYear" maxlength="32" placeholder="选填 · 如 2023 级"></label>
+    <div id="noteSender">
+     <label>昵称<input id="noteAlias" maxlength="16" title="选填"></label>
+     <label>其他信息<input id="noteYear" maxlength="32" title="选填，如届别、班级"></label>
+     <label class="privateLine">联系方式<input id="noteContact" maxlength="64" autocomplete="off" spellcheck="false" title="选填，仅维护者可见"></label>
     </div>
-    <label class="allowPost"><input id="noteAgree" type="checkbox" required>同意寄语、署名和年份经审核后在网页和公开仓库中展示。</label>
+    <textarea id="noteBody" maxlength="${noteLimit}" rows="6" aria-describedby="noteLength" aria-label="校友寄语" required placeholder="亲爱的余中校友，"></textarea>
+    <output id="noteLength" for="noteBody">0 / ${noteLimit}</output>
+    <label class="allowPost"><input id="noteAgree" type="checkbox" required>同意题目、正文、昵称和其他信息经审核后在网页和公开仓库展示。个人信息均可选填，联系方式仅维护者可见，请勿写进正文。</label>
     <p id="noteError" role="alert" hidden></p>
     <div class="writeBottom"><span>免登录 · 不附校牌和证件照</span><button id="letterSeal" type="submit" class="primary">投信</button></div>
    </form>
    <section id="letterDispatch" hidden>
     <div id="dispatchStatus"></div>
     <details class="sentPaper"><summary>查看这封信</summary>
-     <p id="dispatchBody" class="ruledText"></p>
+     <div id="dispatchBody"></div>
      <p class="noteAuthor" id="dispatchFrom"></p>
     </details>
    </section>
@@ -59,7 +61,7 @@ function template(){
   </section>
   <article id="letterRead" hidden>
    <p class="letterSalute">亲爱的余中校友，</p>
-   <p id="approvedBody" class="ruledText"></p>
+   <div id="approvedBody"></div>
    <p id="approvedBy" class="noteAuthor"></p>
    <div class="readerTools"><button id="toMailbox">全部来信</button><button id="nextLetter" class="primary">${randomIcon}再抽一封</button></div>
   </article>
@@ -73,12 +75,14 @@ const normalized=s=>s.normalize('NFKC').trim().toLowerCase()
 function box(tag,content){
  const el=document.createElement(tag);el.textContent=content;return el
 }
-export function letterDesk({onOpen,onClose}){
+export function letterDesk({onOpen,onClose,campus}){
+ const classroom=document.createElement('div')
+ classroom.id='writingClassroom'
+ classroom.setAttribute('aria-hidden','true')
  const dlg=$('postOffice')
- let special
+ let special,editor
  let rows=[],loaded=0,active='',amount=12,ticket=0,request=0,controller,dispatch,seal=stationery()
  function updateLength(){
-  txt('noteLength',$('noteBody').value.length+' / 400')
   hidden('noteError',true)
  }
  function clearSeal(){
@@ -104,10 +108,11 @@ export function letterDesk({onOpen,onClose}){
  function write(){
   ++request
   switchView('write','校友信箱 · 写给余中')
+  editor.refresh()
  }
  function compose(){
   const story=readContent({schema:'dayu.mail.1',type:'note',
-    alias:$('noteAlias').value,year:$('noteYear').value,body:$('noteBody').value,
+    alias:$('noteAlias').value,year:$('noteYear').value,contact:$('noteContact').value,title:editor.title.value,body:$('noteBody').value,
     allow:$('noteAgree').checked,evidence:'',guess:false})
   return story
  }
@@ -119,7 +124,7 @@ export function letterDesk({onOpen,onClose}){
   try{
    const content=compose(),sealed=await seal(content)
    if(seq!==ticket||!$('noteAgree').checked)return
-   txt('dispatchBody',content.body);txt('dispatchFrom',signature(content))
+   readGrid($('dispatchBody'),content.body,content.body.length>300,content.title);txt('dispatchFrom',signature(content))
    dispatch.start(sealed)
    hidden('letterForm',true);hidden('letterDispatch',false);dlg.scrollTop=0
   }catch(err){
@@ -130,7 +135,7 @@ export function letterDesk({onOpen,onClose}){
  }
  function list(reset=true){
   const filter=normalized($('findLetter').value)
-  const items=filter?rows.filter(r=>normalized([r.body,r.alias,r.year].join(' ')).includes(filter)):rows
+  const items=filter?rows.filter(r=>normalized([r.title,r.body,r.alias,r.year].join(' ')).includes(filter)):rows
   const index=$('letterIndex')
   index.replaceChildren()
   txt('readerTitle',filter?'找到 '+items.length+' 封信':'全部来信 · '+rows.length+' 封')
@@ -138,7 +143,7 @@ export function letterDesk({onOpen,onClose}){
   for(const r of items.slice(0,amount)){
    const leaf=document.createElement('button'),top=document.createElement('div')
    top.append(box('strong',[r.alias||'一位校友',r.year].filter(Boolean).join(' · ')),box('time',r.date))
-   leaf.append(top,box('span',r.body))
+   leaf.append(top,box('span',r.title?'《'+r.title+'》　'+r.body:r.body))
    leaf.onclick=()=>openLetter(r)
    index.append(leaf)
   }
@@ -152,7 +157,7 @@ export function letterDesk({onOpen,onClose}){
  function openLetter(r){
   active=r.id
   switchView('read','校友信箱 · 见字如面')
-  txt('approvedBody',r.body);txt('approvedBy',signature(r))
+  readGrid($('approvedBody'),r.body,true,r.title);txt('approvedBy',signature(r))
   hidden('nextLetter',rows.length<2)
  }
  function pick(){
@@ -186,7 +191,10 @@ export function letterDesk({onOpen,onClose}){
   if(random)pick();else list()
  }
  function init(){
+  document.body.append(classroom)
   dlg.innerHTML=template()
+  editor=writingGrid($('noteBody'),$('noteSender'),$('noteLength'))
+  editor()
   special=specialLetters($('deskLetters'),{desk:true})
   button('writeLetter',write);button('beginLetter',write)
   button('drawLetter',()=>{ $('findLetter').value='';read(true) })
@@ -196,8 +204,8 @@ export function letterDesk({onOpen,onClose}){
   button('closeDesk',()=>dlg.close())
   $('findLetter').oninput=()=>list()
   dispatch=outbox($('dispatchStatus'),{desk:true,backId:'letterAmend',
-   onSent(){seal=stationery();$('letterForm').reset();updateLength()},
-   onBack(){clearSeal();write();$('noteBody').focus({preventScroll:true})}})
+   onSent(){editor.sent();seal=stationery();$('letterForm').reset();editor();updateLength()},
+   onBack(){clearSeal();write();editor.focus()}})
   $('letterForm').onsubmit=send
   $('letterForm').oninput=e=>{
    updateLength()
@@ -215,6 +223,12 @@ export function letterDesk({onOpen,onClose}){
  return ()=>{
   if(dlg.open)return
   if(!dlg.childElementCount)init()
+  const view=campus?.()==='new'?'newlesson':'lesson'
+  if(classroom.dataset.view!==view||!classroom.childElementCount){
+   classroom.dataset.view=view
+   classroom.replaceChildren()
+   pictureOf(view,classroom)
+  }
   onOpen();notify(true)
   updateLength();write()
   dlg.showModal();dlg.focus({preventScroll:true})

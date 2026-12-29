@@ -10,7 +10,7 @@ const origin='https://dayucampus.github.io/dayu-campus/'
 const target=process.env.CAMPUS_HTML||'../outputs/大余中学·双校区漫游3.0.html'
 const file=target.startsWith('https:')?target:pathToFileURL(path.resolve(target)).href
 const example={schema:'dayu.mail.1',type:'note',alias:'笔友',body:'花开的时候，记得去看玉兰。',year:'2023 级',allow:true,guess:false,evidence:''}
-assert.throws(()=>readContent({...example,body:'雨'.repeat(401)}),/400/)
+assert.throws(()=>readContent({...example,body:'雨'.repeat(1126)}),/答题卡/)
 const fake=(n,msg={})=>publicEntry({...example,body:n+' '+example.body,...msg},n.toString(16).padStart(32,'0'),'2026-12-28')
 const testSet=[fake(1,{site:'old',spot:'east',room:'',body:'东门的红柱子'}),fake(2,{site:'new',spot:'main',room:'',body:'广场的校训石'}),fake(3,{body:'<i>学海无涯</i>'}),...Array.from({length:12},(_,j)=>fake(j+4)),fake(23,{type:'place',site:'new',spot:'main',room:'',body:'不显示这条建模提议'})]
 fs.mkdirSync('test-images',{recursive:true})
@@ -65,13 +65,15 @@ async function run(browser,mobile){
   }
   await open('east','old/post')
   if(mobile)await tap('#boxTap');else await p.keyboard.press('e')
-  await show('#noteBody')
+  await show('#noteBodyInk')
   assert.match(await p.innerText('#postOffice'),/jelson@qq.com/)
   assert(!/老校区|新校区|房间编号/.test(await p.innerText('#postOffice')))
   assert.equal(await p.inputValue('#noteAlias'),'')
-  assert.equal(await get('#noteBody').getAttribute('maxlength'),'400')
+  assert.equal(await get('#noteBody').getAttribute('maxlength'),'1125')
   await shot('paper')
-  await p.fill('#noteBody','梅国楼的晚自习。');await p.fill('#noteAlias','纸飞机')
+  await p.fill('#noteBodyInk','梅国楼的晚自习。');await p.fill('#noteAlias','纸飞机')
+  await p.fill('#noteBodyTitle','窗外')
+  await p.fill('#noteContact','test@example.com')
   const issue=require('./community/special.json')
   const paper=get('#deskLetters .campusNote')
   const ps='#deskLetters .postscript'
@@ -86,7 +88,7 @@ async function run(browser,mobile){
   await tap(ps)
   assert.deepEqual(await paper.locator('p').allTextContents(),issue.chatgpt.paragraphs)
   assert.match(await p.innerText('#deskLetters .campusNote'),/我就是那个额度用不完的 AI/)
-  assert(!await get('#noteBody').isVisible())
+  assert(!await get('#noteBodyInk').isVisible())
   await shot('featured')
   assert.equal(await paper.locator('.groupNumber').textContent(),'1141948197')
   await tap('#deskLetters .photoList summary')
@@ -102,27 +104,35 @@ async function run(browser,mobile){
   assert.equal(await p.inputValue('#noteAlias'),'纸飞机')
   await tap('#closeDesk');await wait(170)
   await tap('#new');await p.waitForFunction(()=>document.querySelector('#new').getAttribute('aria-pressed')==='true'&&document.querySelector('#loading').hidden)
-  await tap('#campusBoard');await show('#noteBody')
+  await tap('#campusBoard');await show('#noteBodyInk')
   assert.equal(await p.inputValue('#noteBody'),'梅国楼的晚自习。')
   assert.equal(await p.inputValue('#noteAlias'),'纸飞机')
   await tap('#letterSeal');assert.match(await p.innerText('#noteError'),/同意/)
-  await p.fill('#noteBody','我的电话 13900009999');await tap('#noteAgree');await tap('#letterSeal')
+  await p.fill('#noteBodyInk','我的电话 13900009999');await tap('#noteAgree');await tap('#letterSeal')
   assert.match(await p.innerText('#noteError'),/联系方式/)
-  const body='花开时，院子里的玉兰和桂花都很美。'.repeat(26).slice(0,400)
-  await p.fill('#noteBody',body);assert.equal(await p.innerText('#noteLength'),'400 / 400')
+  const body='花开时，院子里的玉兰和桂花都很美。'.repeat(70).slice(0,1110)
+  await p.fill('#noteBodyInk',body);assert.equal(await p.innerText('#noteLength'),'1110 字 · 已满')
   assert(!await p.isChecked('#noteAgree'))
   mail.fail='offline'
   await tap('#noteAgree');await tap('#letterSeal');await show('#dispatchStatus[data-phase=fail]')
   await tap('.sentPaper summary')
-  assert.equal(await p.innerText('#dispatchBody'),body)
+  assert.equal(await p.textContent('#dispatchBody .gridText'),body)
+  assert.equal(await p.textContent('#dispatchBody .gridTitle'),'窗外')
+  assert(!(await p.innerText('#letterDispatch')).includes('test@example.com'))
   assert.equal(mail.sent.length,1)
+  assert.equal(await get('#dispatchBody .extraInk').count(),110)
   const sealed=mail.sent[0]
+  assert(sealed.split('.')[3].length<=5700)
+  const saved=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('dayu.letter.draft.v1')))
+  assert.equal((await saved()).body,body)
   await tap('.postBackup summary')
   const [out]=await Promise.all([p.waitForEvent('download'),tap('#saveLetter')])
   assert.equal(readFile(JSON.parse(fs.readFileSync(await out.path()))),sealed)
   if(owner){
    const {content}=await openLetter(sealed,key)
    assert.equal(content.body,body)
+   assert.equal(content.title,'窗外')
+   assert.equal(content.contact,'test@example.com')
    for(const k of ['site','spot','room','student','photo','look'])assert(!Object.hasOwn(content,k))
   }
   await tap('#letterAmend');assert(!await p.isChecked('#noteAgree'))
@@ -133,11 +143,12 @@ async function run(browser,mobile){
   mail.fail=''
   await tap('[data-field=retry]');await show('#dispatchStatus[data-phase=ok]')
   assert.equal(mail.sent.length,3)
+  assert.equal(await saved(),null)
   assert.equal(mail.sent.at(-1),sealed)
   await mail.check(sealed,get('.postReceipt'))
   await shot('receipt')
   await tap('#letterAmend');assert.equal(await p.inputValue('#noteBody'),'')
-  await p.fill('#noteBody',body)
+  await p.fill('#noteBodyInk',body)
   assert.equal(network.length,0)
   await tap('#allLetters');await show('#letterIndex button:first-child')
   assert.equal(await get('#letterIndex button').count(),12)
@@ -148,7 +159,7 @@ async function run(browser,mobile){
   await tap('#moreLetters');assert.equal(await get('#letterIndex button').count(),15)
   await p.fill('#findLetter','学海无涯');assert.equal(await get('#letterIndex button').count(),1)
   await tap('#letterIndex button')
-  assert.equal(await p.innerText('#approvedBody'),'<i>学海无涯</i>')
+  assert.equal(await p.textContent('#approvedBody .gridText'),'<i>学海无涯</i>')
   assert(!await get('#approvedBody i').count())
   for(let i=0;i<5;i++){
    const before=await p.innerText('#approvedBody')
@@ -168,7 +179,7 @@ async function run(browser,mobile){
   const tag=await get('#boxTap').boundingBox()
   const x=tag.x+tag.width/2,y=tag.y+tag.height+16+.16*p.viewportSize().height
   if(mobile)await p.touchscreen.tap(x,y);else await p.mouse.click(x,y)
-  await show('#noteBody');await tap('#closeDesk');await wait(200)
+  await show('#noteBodyInk');await tap('#closeDesk');await wait(200)
   await open('main','new/post')
   if(mobile){
    const original=p.viewportSize()
@@ -178,17 +189,17 @@ async function run(browser,mobile){
    }
    await p.setViewportSize(original);await wait(320)
   }
-  await tap('#boxTap');await show('#noteBody')
+  await tap('#boxTap');await show('#noteBodyInk')
   mode='offline';await tap('#allLetters')
   await p.waitForFunction(()=>document.querySelector('#readState').textContent.includes('联网'))
   await tap('#closeDesk');await wait(250)
-  await tap('#help');await tap('#postOfficeLink');await show('#noteBody')
+  await tap('#help');await tap('#postOfficeLink');await show('#noteBodyInk')
   for(const [width,height]of (mobile?[[320,568],[360,660],[375,666],[412,915],[768,1024],[844,390]]:[[1024,762],[1170,680],[1420,850]])){
    await p.setViewportSize({width,height});await wait(240);await shot(width)
   }
   for(const item of network)assert.deepEqual(item,['GET',origin+'community.json'])
   assert.deepEqual(errors,[]);assert.deepEqual(shots,[])
-  console.log('PASS desk',mobile?'touch':'mouse','east + south + main, unified draft & approved list, 400 letters, shuffle, empty, offline, owner check',owner)
+  console.log('PASS desk',mobile?'touch':'mouse','east + south + main, unified draft & approved list, 1110 letters, draft and overflow color, shuffle, empty, offline, owner check',owner)
  }finally{await context.close()}
 }
 ;(async()=>{
