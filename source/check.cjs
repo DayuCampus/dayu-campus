@@ -45,6 +45,8 @@ for(let id of ['old','new']){
    check(w.walk(...p)&&Math.abs(w.height(...p)-h*Math.min(1,Math.max(0,1-(v-d/2)/ramp)))<.001,'乒乓区草坡',p)
   }
   check(w.plan.filter(p=>p.w===7.8&&p.d===17).length===2,'网球场数量')
+  const apron=w.plan.find(p=>p.w===18.64)
+  check(apron&&Math.abs(apron.x[1]+apron.d/2+170.55)<1e-6&&w.solid(-223,-169.36)&&w.walk(-223,-166.1),'球场南沿齐平')
   for(const z of [-212.5,-182.5])check(w.solid(-222.92,z)&&w.walk(-222.92,z+2)&&w.walk(-222.92,z-2),'网球网',z)
   const level=(x,z)=>ground(x,z,id)
   for(const [x,z] of [[-187,-207],[-199,-62],[91,-189],[-117,-320],[-14,-303],[-115,-532],[30,-290],[-53,-269],[-29,-269],[-22,-262.22],[-16,-259.22],[42,-220]]){

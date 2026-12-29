@@ -168,20 +168,21 @@ export function newSite(){
  street([[-132,-153],[-147,-153]],4.68,.094)
  pingYard()
  W.part='篮球场'
- // 西列按卫星图向跑道错开，两个小场共用一片绿色面层。
+ // 网球场北端内收，南端与篮球场共用面层边线和围网。
  pad(-176.8,-202,73.6,76,.039,'#afbcaa','stone')
  W.part='网球场'
- pad(-222.92,-197.5,18.64,62,.108,'#47988b','sport')
- mark(-222.92,-197.5,18.64,62,'#47988b',3)
+ const north=-228.5,south=-203+16.49+31.92/2
+ const center=(north+south)/2,depth=south-north
+ pad(-222.92,center,18.64,depth,.108,'#47988b','sport')
+ mark(-222.92,center,18.64,depth,'#47988b',3)
  for(const z of [-212.5,-182.5])tennis(-222.92,z)
  W.part='篮球场'
  for(let i=1;i<5;i++)for(let j of [-1,1])basketball(-186+(i-2)*18.46,-203+j*16.49,0,true)
  for(let i of [-1,1]){
   let z=-203+i*33.64
-  ballFence([[-213.6,z],[-188.1,z]])
+  ballFence([[i>0?-232:-213.6,z],[-188.1,z]])
   ballFence([[-183.9,z],[-139.08,z]])
-  const end=-197.5+i*31.4
-  ballFence([[-232,end],[-213.6,end],[-213.6,z]])
+  if(i<0)ballFence([[-232,north-.4],[-213.6,north-.4],[-213.6,z]])
  }
  zone('court',-186,-204,92,64,.4)
  for(let i=0;i<6;i++)lamp(-232+18.442*i,-202.95,7.737)
