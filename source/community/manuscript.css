@@ -2,6 +2,7 @@
 .manuscript,.examPaper{
  --paperInk:#1d1b1b;--gridColor:rgb(158 81 78 / .37);--cinnabar:#ac4640;--pulp:#fffef8;
  --examSong:STSong,"Songti SC",SimSun,serif;
+ --examFang:DayuGrid,DayuFang,FangSong,"仿宋",STFangsong,"FangSong_GB2312",var(--extraFang,fangsong),"Noto Serif CJK SC",SimSun,serif;
  display:block;min-width:0;user-select:text;-webkit-user-select:text;text-align:left;color:var(--paperInk)
 }
 .examPaper{
@@ -26,7 +27,7 @@
 }
 .examFields b{font-weight:400}
 .examPaper #sender.examFields input,#postOffice .examPaper .examFields input{
- display:block;flex:1;margin:0;padding:0 3px;min-width:0;width:100%;height:21px;font:400 16px/1.3 KaiTi,STKaiti,serif;
+ display:block;flex:1;margin:0;padding:0 3px;min-width:0;width:100%;height:21px;font:400 16px/1.3 var(--examFang);
  border:0;border-bottom:1px solid #413e37;border-radius:0;background:transparent;color:var(--paperInk);outline:none;box-shadow:none
 }
 .examPaper #sender.examFields input:focus,#postOffice .examPaper .examFields input:focus{border-bottom-color:var(--cinnabar);box-shadow:0 1px var(--cinnabar)}
@@ -44,7 +45,7 @@
 .manuscript .gridFrame:before{top:calc(-10px - var(--gutter));background:linear-gradient(#201f1c,#201f1c) left/14px 100% no-repeat,linear-gradient(#201f1c,#201f1c) right/14px 100% no-repeat,repeating-linear-gradient(90deg,#211f1d 0 8px,transparent 8px 14px) left 19px center/ calc(var(--lineWidth) - 15px) 5px no-repeat}
 .manuscript .gridFrame:after{bottom:calc(-12px - var(--gutter))}
 .manuscript .gridView{display:block;min-width:0;width:100%;font-size:0;line-height:0;position:relative}
-.manuscript .gridArea{display:block;margin:auto;width:var(--areaWidth);position:relative}
+.manuscript .gridArea{-webkit-text-size-adjust:none;text-size-adjust:none;display:block;margin:auto;width:var(--areaWidth);position:relative}
 .manuscript .gridMarks{display:block;pointer-events:none;user-select:none;position:relative}
 .manuscript .parallel .gridMarks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--columnGap)}
 .manuscript .squarePanel{position:relative;display:block;height:var(--panelHeight)}
@@ -59,20 +60,10 @@
 .manuscript .blackRule:after{content:attr(data-number);white-space:nowrap;display:block;position:absolute;left:0;right:0;text-align:center;bottom:-29px;font:400 10px/1.2 var(--examSong);letter-spacing:.025em;color:#37312e}
 .manuscript .gridFrame:has(.parallel)>.panelTrim,.manuscript .gridView:not(.parallel) .squarePanel .panelTrim{display:none}
 .manuscript .gridFrame>.panelTrim{left:50%;right:auto;transform:translateX(-50%);width:calc(var(--lineWidth) + var(--pad)*2)}
-.manuscript .squarePanel:before,.manuscript .squarePanel:after{content:"";position:absolute;inset:0}
-.manuscript .squarePanel:before{
- background:linear-gradient(to right,var(--gridColor) 1px,transparent 1px) 0 0/var(--square) 100%;
- box-shadow:inset -1px 0 var(--gridColor);
- mask:linear-gradient(transparent var(--halfGap),black var(--halfGap) calc(var(--halfGap) + var(--square)),transparent calc(var(--halfGap) + var(--square))) 0 0/100% var(--gridLine)
-}
-.manuscript .squarePanel:after{
- --base:calc(var(--halfGap) + var(--square));
- background:linear-gradient(transparent var(--halfGap),var(--gridColor) var(--halfGap) calc(var(--halfGap) + 1px),
- transparent calc(var(--halfGap) + 1px) calc(var(--base) - 1px),var(--gridColor) calc(var(--base) - 1px) var(--base),transparent var(--base)) 0 0/100% var(--gridLine)
-}
+.manuscript .gridRules{display:block;position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--gridColor);stroke-width:.92}
 .manuscript .hundred{position:absolute;left:0;width:100%;height:calc(var(--gridLine) - var(--square))}
 .manuscript .targetMark:before{content:"";position:absolute;top:50%;left:0;width:100%;border-top:1px dashed #bd615b9c}
-.manuscript .hundred:after{content:attr(data-label);position:absolute;left:var(--mark-x);transform:translate(-100%,-50%);top:50%;color:#3e3733;font:600 clamp(7px,calc(var(--square)*.4),10px)/1 Arial,sans-serif;white-space:nowrap;letter-spacing:.03em;padding-inline:1px;background:var(--pulp)}
+.manuscript .hundred:after{content:attr(data-label);position:absolute;left:var(--mark-x);transform:translate(-100%,-50%);top:50%;color:#3e3733;font:500 clamp(6px,calc(var(--gridLine) - var(--square) + 1px),9px)/1 Arial,sans-serif;white-space:nowrap;letter-spacing:.03em;padding-inline:1px;background:var(--pulp)}
 .manuscript .targetMark:after{color:#9e3228}
 .manuscript .gridText,.manuscript .gridWriting{
  position:absolute;inset:0 0 auto 0;display:block;width:100%;margin:0;padding:0;user-select:text;-webkit-user-select:text;
@@ -80,7 +71,7 @@
 }
 .manuscript .parallel :is(.gridText,.gridWriting){column-count:3;column-gap:var(--columnGap);column-fill:auto}
 .manuscript .gridWriting{
- font:400 var(--inkSize)/var(--gridLine) DayuGrid,KaiTi,STKaiti,"Kaiti SC",SimSun,"Songti SC",serif;
+ font:400 var(--inkSize)/var(--gridLine) var(--examFang);
  font-kerning:none;font-variant-ligatures:none;letter-spacing:calc(var(--square) - var(--inkSize));text-indent:0;
  white-space:break-spaces;line-break:anywhere;word-break:break-all;text-align:left;cursor:text;
  color:var(--paperInk);caret-color:#ae291a;transform:translateX(calc((var(--square) - var(--inkSize))/2))
@@ -90,13 +81,12 @@
 .manuscript .gridWriting::selection,.manuscript .gridWriting *::selection{background:#d1e5ed}
 .manuscript .gridEditor:focus-within .squarePanel{outline-color:#080704}
 .manuscript .gridText>p,#letterSheet .manuscript .gridText>p,#notes .entry .manuscript .gridText>p,.campusLetters .campusNote .manuscript .gridText>p{
- display:block;margin:0;min-height:var(--gridLine);border:0;padding:0;white-space:pre-wrap;overflow-wrap:normal;word-break:normal;text-align:left;
- font:0/var(--gridLine) serif;letter-spacing:0;color:var(--paperInk);background:none;text-indent:0;orphans:1;widows:1
+ display:block;margin:0;min-height:var(--gridLine);border:0;padding:0;white-space:normal;overflow-wrap:normal;word-break:normal;text-align:left;
+ font:0/0 serif;letter-spacing:0;color:var(--paperInk);background:none;text-indent:0;orphans:1;widows:1
 }
-.campusLetters .campusNote .manuscript .gridText>p+p,#letterSheet .campusNote .manuscript .gridText>p+p{text-indent:calc(2 * var(--square))}
-.gridText .inkRun,.gridText .inkCell{display:inline-block;vertical-align:top;text-indent:0;letter-spacing:0;white-space:pre}
-.gridText .inkRun{height:var(--gridLine);white-space:nowrap}
-.gridText .inkCell{width:var(--square);height:var(--gridLine);font:400 var(--inkSize)/var(--gridLine) KaiTi,STKaiti,"Kaiti SC","Noto Serif CJK SC",SimSun,serif;text-align:center}
+.manuscript .inkRow,.manuscript .titleRow{display:flex;align-items:center;box-sizing:border-box;width:var(--lineWidth);height:var(--gridLine);break-inside:avoid}
+.manuscript .inkCell,.manuscript .titleCell{display:flex;align-items:center;justify-content:center;flex:0 0 var(--square);width:var(--square);height:var(--square);text-indent:0;letter-spacing:0;white-space:pre}
+.manuscript .inkCell{font:400 var(--inkSize)/1 var(--examFang)}
 .manuscript .gridWarning:not(:empty){display:block;color:#9b2417;font:600 13px/1.65 sans-serif;padding-top:8px}
 #writing.isBoard .split{display:flex;flex-direction:column;align-items:stretch;gap:18px}
 #writing.isBoard #feed{display:contents}
@@ -120,16 +110,18 @@
 .manuscript .gridWriting:before,.manuscript .gridText:before{content:"";display:block;height:calc(var(--gridLine) * var(--headRows,0));pointer-events:none;user-select:none}
 .manuscript .gridTitle,#letterSheet .manuscript .gridTitle,.campusLetters .campusNote .manuscript .gridTitle,#notes .entry .manuscript .gridTitle{
  position:absolute;left:0;top:0;width:var(--lineWidth);padding:0;margin:0;
- font:700 var(--inkSize)/var(--gridLine) KaiTi,STKaiti,"Kaiti SC",var(--examSong);color:var(--paperInk);letter-spacing:0;z-index:1;text-indent:0
+ font:600 var(--inkSize)/1 var(--examFang);color:var(--paperInk);letter-spacing:0;z-index:1;text-indent:0
 }
 .writingGrid .gridTitle{pointer-events:none;user-select:none}
-.manuscript .titleRow{display:block;white-space:nowrap;height:var(--gridLine)}
-.manuscript .titleCell{width:var(--square);text-align:center;display:inline-block;vertical-align:top;white-space:pre}
-
 .manuscript .gridView.wholeSheet:not(.parallel){overflow-y:auto;scrollbar-width:none;scroll-padding-block:10px;overscroll-behavior:auto;touch-action:pan-y pinch-zoom}
 .manuscript .gridView.wholeSheet:not(.parallel)::-webkit-scrollbar{display:none}
 .manuscript .gridEditor:not(.parallel){max-height:clamp(170px,46dvh,550px);max-height:round(down,clamp(170px,46dvh,550px),var(--gridLine))}
-.manuscript .gridReader.wholeSheet:not(.parallel){max-height:min(67dvh,calc(var(--gridLine)*25))}
+.manuscript .gridReader.wholeSheet:not(.parallel) :is(.inkRow,.gridTitle,.squarePanel){scroll-snap-align:start}
+.manuscript .gridReader.wholeSheet:not(.parallel){scroll-snap-type:y mandatory;scroll-padding:0;max-height:min(67dvh,calc(var(--gridLine)*25));max-height:round(down,min(67dvh,calc(var(--gridLine)*25)),var(--gridLine))}
+#postOffice .authorNote .gridReader.wholeSheet:not(.parallel){
+ max-height:clamp(165px,100dvh - 350px,calc(var(--gridLine)*25));
+ max-height:round(down,clamp(165px,100dvh - 350px,calc(var(--gridLine)*25)),var(--gridLine))
+}
 .manuscript .columnTabs{display:flex;justify-content:center;gap:7px;margin:9px -5px 12px}
 .manuscript .columnTabs:has(+.gridFrame .parallel){display:none}
 .manuscript .columnTabs button,#postOffice .manuscript .columnTabs button{
@@ -230,6 +222,20 @@
  #boardLetters a.specialCover,#postOffice .campusLetters a.specialCover{padding-block:5px}
  #boardLetters .specialCover i,#postOffice .specialCover i{display:block;font-size:19px}
 }
+/* 日期在答题框和定位标记下方，不占正文方格。 */
+.letterDate{display:flex;align-items:center;justify-content:flex-end;gap:.45em;margin:0 -5px -5px 0;min-height:24px;font:400 13px/1.4 var(--examSong,serif);letter-spacing:.04em;color:#66564a}
+.letterDate time{font:400 16px/1.4 Georgia,DayuFang,FangSong,"仿宋",STFangsong,serif;color:#302b26}
+.chatLetter .letterDate{margin:10px 0 0;font:400 12px/1.5 sans-serif;color:#68726e}
+.chatLetter .letterDate time{font:inherit;color:inherit}
+.manuscript .letterDate label,#postOffice .manuscript .letterDate label{
+ display:inline-flex;position:relative;align-items:center;min-height:30px;margin:0;padding:0 3px;cursor:pointer;border-bottom:1px solid #8c7e6a80
+}
+.manuscript .letterDate label:focus-within{outline:2px solid #1e6652;outline-offset:2px}
+.manuscript .letterDate label:after{content:"";margin:0 3px 3px 8px;width:5px;height:5px;border:solid #715f4d;border-width:0 1px 1px 0;transform:rotate(45deg)}
+.manuscript .letterDate input[type=date],#postOffice .manuscript .letterDate input[type=date]{
+ position:absolute;inset:0;min-width:0;width:100%;height:100%;padding:0;margin:0;opacity:0;cursor:pointer;font-size:16px
+}
+.manuscript .letterDate input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;cursor:pointer}
 /* 字数按正文计，剩余格数还要扣除标题、缩进和换行。 */
 .manuscript .extraInk,.manuscript .gridPrompt :is(#limit,#noteLength).extraCount{color:#bb5c59}
 .manuscript .gridWriting::highlight(dayu-extra),.manuscript .gridWriting *::highlight(dayu-extra){color:#bb5c59}
@@ -285,6 +291,28 @@
 .writingGrid .examHeader{position:relative;container-type:inline-size;justify-content:space-between}
 .manuscript .examClock{white-space:nowrap;display:flex;align-items:center;gap:7px;color:#51433a;line-height:1;font:400 13px/1.3 var(--examSong);font-variant-numeric:tabular-nums}
 .manuscript .clockDigits{padding:2px 6px 1px;border-radius:3px;background:#f4eee6;box-shadow:inset 0 0 0 1px #785d4829;font:600 17px/1.1 Consolas,Menlo,monospace;letter-spacing:.02em;color:#913d35}
+.manuscript .clockReminder{
+ position:fixed;z-index:20;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);
+ width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;pointer-events:none;user-select:none;
+ text-align:center;white-space:normal;font:600 15px/1.5 var(--examSong);color:#862f26
+}
+.manuscript .clockReminder:not(:empty){
+ padding:8px 16px;border:1px solid #be7765;border-radius:5px;background:#fffdf2;
+ box-shadow:0 3px 13px #482c202b,inset 0 0 0 3px #fffdf2,inset 0 0 0 4px #efd6c8
+}
+.manuscript .clockReminder>span{display:inline-block}
+@media(max-width:389px){
+ #writing .clockReminder:not(:empty){top:max(5px,env(safe-area-inset-top));padding:6px 9px;font-size:14px;line-height:1.3}
+}
+/* 桌面端利用信箱上沿的空白，手机端留出右侧的关闭键。 */
+@media(min-width:801px){
+ #writing .clockReminder{left:calc(50% + 42px);min-width:396px;top:max(7px,env(safe-area-inset-top))}
+}
+#postOffice .clockReminder{top:max(5px,env(safe-area-inset-top));left:calc(50% + 120px)}
+@media(max-width:949px){
+ #postOffice .clockReminder{left:calc(50% - 21px);max-width:min(596px,100vw - 68px);font-size:14px;line-height:1.3}
+ #postOffice .clockReminder:not(:empty){padding:7px 10px}
+}
 .manuscript .examClock[data-phase=flash] .clockDigits{animation:examBlink .8s steps(1,end) 3}
 @keyframes examBlink{0%{background:#b73732;color:white}50%{background:white;color:#b73732}}
 .manuscript .examClock[data-phase=finished]>span:first-child{display:none}

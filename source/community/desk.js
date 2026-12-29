@@ -1,7 +1,9 @@
 import {stamp} from './postmark.js'
 import {pictureOf} from '../people/gallery.js'
 import {specialLetters} from './special.js'
-import {readBoard,readContent,noteLimit} from './mail.cjs'
+import {readContent,noteLimit} from './mail.cjs'
+import {readLetters} from './board.js'
+import {consent} from './guard.cjs'
 import {readGrid,writingGrid} from './manuscript.js'
 import {outbox,stationery} from './deliver.js'
 import {notify} from '../newYear.js'
@@ -38,7 +40,7 @@ function template(){
     </div>
     <textarea id="noteBody" maxlength="${noteLimit}" rows="6" aria-describedby="noteLength" aria-label="校友寄语" required placeholder="亲爱的余中校友，"></textarea>
     <output id="noteLength" for="noteBody">0 / ${noteLimit}</output>
-    <label class="allowPost"><input id="noteAgree" type="checkbox" required>同意题目、正文、昵称和其他信息经审核后在网页和公开仓库展示。个人信息均可选填，联系方式仅维护者可见，请勿写进正文。</label>
+    <label class="allowPost"><input id="noteAgree" type="checkbox" required>${consent}</label>
     <p id="noteError" role="alert" hidden></p>
     <div class="writeBottom"><span>免登录 · 不附校牌和证件照</span><button id="letterSeal" type="submit" class="primary">投信</button></div>
    </form>
@@ -70,7 +72,7 @@ function template(){
  </div>`
 }
 
-const signature=r=>[r.alias||'一位校友',r.year,r.date].filter(Boolean).join('　·　')
+const signature=r=>[r.alias||'一位校友',r.year].filter(Boolean).join('　·　')
 const normalized=s=>s.normalize('NFKC').trim().toLowerCase()
 function box(tag,content){
  const el=document.createElement(tag);el.textContent=content;return el
@@ -112,7 +114,7 @@ export function letterDesk({onOpen,onClose,campus}){
  }
  function compose(){
   const story=readContent({schema:'dayu.mail.1',type:'note',
-    alias:$('noteAlias').value,year:$('noteYear').value,contact:$('noteContact').value,title:editor.title.value,body:$('noteBody').value,
+    alias:$('noteAlias').value,year:$('noteYear').value,contact:$('noteContact').value,title:editor.title.value,writtenOn:editor.writtenOn.value,body:$('noteBody').value,
     allow:$('noteAgree').checked,evidence:'',guess:false})
   return story
  }
@@ -124,8 +126,8 @@ export function letterDesk({onOpen,onClose,campus}){
   try{
    const content=compose(),sealed=await seal(content)
    if(seq!==ticket||!$('noteAgree').checked)return
-   readGrid($('dispatchBody'),content.body,content.body.length>300,content.title);txt('dispatchFrom',signature(content))
-   dispatch.start(sealed)
+   readGrid($('dispatchBody'),content.body,content.body.length>300,content.title,content);txt('dispatchFrom',signature(content))
+   dispatch.start(sealed,false,content)
    hidden('letterForm',true);hidden('letterDispatch',false);dlg.scrollTop=0
   }catch(err){
    if(seq!==ticket)return
@@ -157,7 +159,7 @@ export function letterDesk({onOpen,onClose,campus}){
  function openLetter(r){
   active=r.id
   switchView('read','校友信箱 · 见字如面')
-  readGrid($('approvedBody'),r.body,true,r.title);txt('approvedBy',signature(r))
+  readGrid($('approvedBody'),r.body,true,r.title,r);txt('approvedBy',signature(r))
   hidden('nextLetter',rows.length<2)
  }
  function pick(){
@@ -175,13 +177,11 @@ export function letterDesk({onOpen,onClose,campus}){
    txt('readState','正在取信…')
    if(!loaded){$('letterIndex').replaceChildren();txt('readerTitle','校友来信');hidden('beginLetter',true)}
    try{
-    const response=await fetch(approvedURL,{signal:fetcher.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'})
-    if(!response.ok)throw Error()
-    const accepted=readBoard(await response.json())
+    const {entries:accepted,partial}=await readLetters(approvedURL,fetcher.signal)
     if(seq!==request||!dlg.open)return
     rows=accepted.filter(r=>r.type==='note')
     loaded=Date.now()
-    txt('readState','只展示已审核的寄语')
+    txt('readState',partial?'有一部分来信未能取到，请稍后刷新。':'只展示已审核的寄语')
    }catch{
     if(seq!==request||!dlg.open)return
     txt('readState',loaded?'暂时没有连上，保留刚才读到的寄语。':'暂时没能取到来信。请联网刷新，离线也能写信和密封。')
@@ -204,7 +204,7 @@ export function letterDesk({onOpen,onClose,campus}){
   button('closeDesk',()=>dlg.close())
   $('findLetter').oninput=()=>list()
   dispatch=outbox($('dispatchStatus'),{desk:true,backId:'letterAmend',
-   onSent(){editor.sent();seal=stationery();$('letterForm').reset();editor();updateLength()},
+   onSent(){loaded=0;editor.sent();seal=stationery();$('letterForm').reset();editor();updateLength()},
    onBack(){clearSeal();write();editor.focus()}})
   $('letterForm').onsubmit=send
   $('letterForm').oninput=e=>{

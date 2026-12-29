@@ -1,3 +1,4 @@
+import {localDay,validDay} from './day.cjs'
 // 仅在设备上保留一封未投出的信。校牌、同意框和密封信不在草稿中。
 const key='dayu.letter.draft.v1'
 const sizes={title:32,alias:16,contact:64,year:32,body:16384}
@@ -7,7 +8,9 @@ function checked(data){
   if(typeof data?.[name]!=='string'||data[name].length>max)throw Error()
   value[name]=data[name]
  }
- value.started=Number.isSafeInteger(data.started)&&data.started>0?data.started:0
+ const started=Number.isSafeInteger(data.started)&&data.started>0&&data.started<=8640000000000000?data.started:0
+ value.writtenOn=validDay(data.writtenOn)?data.writtenOn:started?localDay(started):''
+ value.started=started
  return value
 }
 function access({action,draft}){
@@ -21,7 +24,8 @@ function access({action,draft}){
   if(action==='save')store.setItem(key,text)
   else if(action==='sent'){
    // 只清除收到回执的那一稿，保留另一标签页后写的新信。
-   if(store.getItem(key)===text)store.removeItem(key)
+   const prior=store.getItem(key)
+   if(prior&&JSON.stringify(checked(JSON.parse(prior)))===text)store.removeItem(key)
   }else if(action==='discard')store.removeItem(key)
   else return {ok:false}
   return {ok:true}
@@ -129,6 +133,11 @@ export function draftSession(guide,fields,clock,apply){
    if(!active)return
    cancelReset()
    if(!clock.started&&(fields.body.value||fields.title.value))clock.set(Date.now())
+   if(clock.started){
+    const first=localDay(clock.started)
+    if(!fields.writtenOn.value)fields.writtenOn.value=first
+    if(fields.writtenOn.value===first&&!Object.keys(sizes).some(k=>fields[k].value))fields.writtenOn.value=''
+   }
    const value=snapshot()
    reset.hidden=empty(value)
    if(reset.hidden)clock.set(0)
@@ -136,6 +145,7 @@ export function draftSession(guide,fields,clock,apply){
   },
   sent(){
    request('sent',snapshot(),'已投递')
+   fields.writtenOn.value=''
    clock.set(0)
   }
  }

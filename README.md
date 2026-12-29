@@ -36,11 +36,11 @@
 
 [王怀信《给读者的一封信》](https://dayucampus.github.io/dayu-campus/join.html#letter-author) · [ChatGPT《那道只用加三的算术题》](https://dayucampus.github.io/dayu-campus/join.html#letter-chatgpt) · [补拍用的 A4 正北标尺](https://dayucampus.github.io/dayu-campus/print/north-a4.pdf)
 
-走近墨绿色信箱按 **E** 或点信箱，随时也可以点「校友寄语」。三个信箱共用一本留言册，可随机抽信或从全部来信中查找。写寄语时可切换「整卷」和「跟写」。题目自动居中，回车另起一段空两格，退格能逐格收回，Shift + 回车顶格换行。可以写一封约 800 字的信，也欢迎短笺。正文第 1001 字起用淡红色，仍可投递。全卷 1125 格，题目、缩进和换行也占位置，写满后仍能改字、删字。50 分钟倒计时从填写题目或正文开始，到时只作提醒。
+走近墨绿色信箱按 **E** 或点信箱，随时也可以点「校友寄语」。三个信箱共用一本留言册，可随机抽信或从全部来信中查找。写寄语时可切换「整卷」和「跟写」。题目和正文用仿宋排进方格。题目自动居中，回车另起一段空两格，退格能逐格收回，Shift + 回车顶格换行。可以写一封约 800 字的信，也欢迎短笺。正文第 1001 字起用淡红色，仍可投递。全卷 1125 格，题目、缩进和换行也占位置，写满后仍能改字、删字。填写题目或正文后开始 50 分钟倒计时。剩 15 分钟时提示 5 秒，时间到了也能继续写。
 
-昵称、其他信息和联系方式都可留空。草稿含选填项，随输入保存在当前浏览器，投递成功后清除。共用电脑离开前可点「清空草稿」并确认。联系方式只随密封信交给维护者，校牌、照片和班级都不会自动带到信里。
+第一次写题目或正文时，在方框外右下角记下设备当天的年月日。点日期可以改落款，跨天续写也会保留。日期随信公开，旧信只有收录日期的会注明「收录于」。昵称、其他信息和联系方式都可留空。草稿含选填项，随输入保存在当前浏览器，投递成功后清除。共用电脑离开前可点「清空草稿」并确认。联系方式只随密封信交给维护者，校牌、照片和班级都不会自动带到信里。
 
-写好后，勾选同意公开，点「投信」即可，无需账号。看到回执号表明信箱已收信，审核通过后才会出现在[留言板](https://dayucampus.github.io/dayu-campus/join.html#board)。催审请将回执号发给 [jelson@qq.com](mailto:jelson@qq.com)。如未收到回执，可重试或选择邮件投递。详见[投稿说明](CONTRIBUTING.md)。
+写好后，勾选同意公开，点「投信」即可，无需账号。看到「已公开」就能在[留言板](https://dayucampus.github.io/dayu-campus/join.html#board)读到自己的信。符合规则的寄语会自动公开，遇到拿不准的内容则显示「等待审核」。催审、更正或撤下时，请将回执号发给 [jelson@qq.com](mailto:jelson@qq.com)。如未收到回执，可重试或选择邮件投递。详见[投稿说明](CONTRIBUTING.md)。
 
 校园地图右上角的「校友寄语」在三维画面无法启动时也能用。只想写信或读信，也可以[直接打开留言板](https://dayucampus.github.io/dayu-campus/join.html#board)，跳过签收和领校牌。投递和读信时需要联网。
 
@@ -339,7 +339,7 @@ node verify-views.cjs
 | 签收、存档和人物 | `npm run build` → `npm run roles` → `npm run test:admission` → `npm run test:profile` → `npm run test:players` | 新用户、已有校牌、修改信息、照片留在本机 |
 | 房间图、楼距图 | `npm run rooms` → `npm run test:rooms` 或 `npm run atlas` → `npm run test:atlas` | 房号方向、跨页定位、导入和导出 |
 | 影像册与影片 | `npm run thumbs` → `npm run build` → `npm run guide` → `npm run test:guide`。改分镜另跑 `node film.cjs check` | 看取景和字幕，合成方法见[短片说明](PUBLISH.md#合影和漫游短片) |
-| 漫游信箱与共建页 | `npm run build` → `npm run community` → `npm run test:mailbox` → `npm run test:community` | 三个入口共用留言册。检查整卷、跟写、满格、草稿恢复和计时结束。测试走模拟收件，勿向真实信箱发样例。 |
+| 漫游信箱与共建页 | `npm run build` → `npm run community` → `npm run test:mailbox` → `npm run test:community` | 三个入口共用留言册。检查整卷、跟写、满格、草稿恢复、剩余 15 分钟提示和计时结束。测试走模拟收件，勿向真实信箱发样例。 |
 
 **常见问题**
 

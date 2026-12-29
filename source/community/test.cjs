@@ -11,16 +11,22 @@ const {kid}=require('./mailbox.json')
 const host='https://dayucampus.github.io/dayu-campus/'
 const base=host+'join.html'
 const example={schema:'dayu.mail.1',site:'old',type:'note',alias:'小纸条',year:'2019 级',room:'B202',spot:'',body:'临时测试用文字',allow:true,evidence:'',guess:false}
-const stamp='2026-12-28'
+const stamp='2026-12-28',writtenOn='2024-02-29'
 const key=owner?require('./key.cjs').openKey():null
 const sample=i=>publicEntry({...example,body:i===1?'<strong>样例文本</strong>':'第 '+i+' 行'},i.toString(16).padStart(32,'0'),stamp)
 const board={schema:'dayu.board.1',entries:Array.from({length:11},(_,i)=>sample(i+1))}
 board.entries.push({...sample(12),type:'place',room:'',spot:'view-kuixing'})
 checkBoard(board)
-const sampleNote=readContent({...example,title:'记一场雨',body:'雨'.repeat(1000),contact:'alumni@example.com'})
+const sampleNote=readContent({...example,writtenOn,title:'记一场雨',body:'雨'.repeat(1000),contact:'alumni@example.com'})
 assert.equal(sampleNote.contact,'alumni@example.com')
 const safe=publicEntry(sampleNote,sample(1).id,stamp)
 assert.equal(safe.title,'记一场雨')
+assert.equal(safe.writtenOn,writtenOn)
+assert.equal(safe.date,stamp)
+assert(!Object.hasOwn(sample(1),'writtenOn'))
+for(const invalid of ['2023-02-29','2024-06-31','2024-01-00','02-29',123,null]){
+ assert.throws(()=>readContent({...example,writtenOn:invalid}),/年月日/)
+}
 assert(!Object.hasOwn(safe,'contact'))
 checkBoard({schema:'dayu.board.1',entries:[safe]})
 assert.throws(()=>checkBoard({schema:'dayu.board.1',entries:[{...safe,contact:sampleNote.contact}]}))
@@ -69,6 +75,8 @@ async function draft(page,source,kind,mail){
   assert.throws(()=>accepted([],letter,'旧内容',stamp))
   const rows=accepted([],letter,fingerprint(token),stamp)
   assert.equal(rows.length,1)
+  if(kind==='note')assert.equal(rows[0].writtenOn,writtenOn)
+  else assert(!Object.hasOwn(rows[0],'writtenOn'))
   assert(!Object.hasOwn(rows[0],'evidence')&&!Object.hasOwn(rows[0],'contact'))
   assert.throws(()=>accepted(rows,letter,letter.version,stamp))
   checkBoard({schema:'dayu.board.1',entries:rows})
@@ -100,6 +108,25 @@ async function paired(browser){
   assert(!await tab.isVisible('.campusNote'))
  }finally{await tab.close()}
 }
+async function checkLetterGrid(paper){
+ // 核对每个字所在的行和列。用长信末行也能检出逐行累积的误差。
+ const result=await paper.locator('.gridArea').evaluate(area=>{
+  const style=getComputedStyle(area),num=name=>parseFloat(style.getPropertyValue('--'+name))
+  const pitch=num('gridLine'),size=num('square'),gap=num('columnGap')
+  const box=area.getBoundingClientRect(),w=size*15
+  const delta=t=>Math.abs(t-Math.round(t))
+  const aligned=[...area.querySelectorAll('.inkCell,.titleCell')].every(cell=>{
+   const r=cell.getBoundingClientRect(),x=r.left+r.width/2-box.left,y=r.top+r.height/2-box.top
+   const c=Math.floor(x/(w+gap))
+   return x<=box.width&&y<=box.height&&delta((x-c*(w+gap))/size-.5)<.01&&delta(y/pitch-.5)<.01
+  })
+  const frame=area.closest('.gridFrame'),date=frame.nextElementSibling
+  const clear=date.getBoundingClientRect().top-frame.getBoundingClientRect().bottom>=30
+  const rules=area.querySelector('.gridRules').getBoundingClientRect()
+  return aligned&&clear&&rules.width===w&&rules.height===pitch*25
+ })
+ assert(result,'仿宋文字须对齐格心，日期须避开底部栏号')
+}
 async function run(){
  fs.mkdirSync(screens,{recursive:true})
  const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome'})
@@ -121,11 +148,12 @@ async function run(){
    const name=new URL(url).pathname.slice('/dayu-campus/'.length)
    if(simulated&&name==='community.json')return route.fulfill({json:broken?{schema:'bad'}:board})
    if(live)return route.continue()
-   if(!/^(?:join\.html|community\.json|film\/[a-zA-Z0-9]+\.webp)$/.test(name)){
+   if(!/^(?:join\.html|community\.json|fonts\/dayu-fang-2d55eb51\.woff2|film\/[a-zA-Z0-9]+\.webp)$/.test(name)){
     failures.push('非预期资源 '+name);return route.abort()
    }
    return route.fulfill({path:path.join(docs,name)})
   })
+  const mail=require('./test-delivery.cjs')(page);await mail.ready
   const go=async suffix=>{
    await page.goto(base+suffix)
    await page.waitForSelector('nav [aria-current]')
@@ -145,6 +173,7 @@ async function run(){
    assert.equal(await page.innerText('#counter'),'1 / 8')
   }
   await scratch(page,'home')
+  await page.clock.install({time:new Date(2026,11,28,23,45)})
   await go('?site=old&spot=view-lunchwish#board')
   await page.waitForFunction(()=>document.querySelector('#state').textContent.includes('条留言'))
   assert(await page.isHidden('#addLocation'))
@@ -153,9 +182,26 @@ async function run(){
   const ink=page.locator('#bodyInk')
   assert.equal(await page.innerText('.clockDigits'),'50:00')
   await page.fill('#bodyTitle','以梦为马')
+  const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('dayu.letter.draft.v1')))
+  assert.equal((await saved()).writtenOn,'2026-12-28')
+  assert.equal(await page.inputValue('#bodyDate'),'2026-12-28')
   await page.press('#bodyTitle','Enter')
   assert(await ink.evaluate(el=>el===document.activeElement))
-  await page.keyboard.insertText('你好。')
+  const reminder=page.locator('.clockReminder')
+  await page.keyboard.insertText('你')
+  const elapsed=()=>page.evaluate(()=>Date.now()-JSON.parse(localStorage.getItem('dayu.letter.draft.v1')).started)
+  await page.clock.fastForward(35*60000-1200-await elapsed())
+  assert.equal(await reminder.textContent(),'')
+  await page.clock.fastForward(35*60000+80-await elapsed())
+  assert.equal(await page.innerText('.clockDigits'),'15:00')
+  assert.equal(await reminder.innerText(),'距离考试结束还有十五分钟，请考生注意掌握时间')
+  assert(await ink.evaluate(el=>el===document.activeElement))
+  await page.keyboard.insertText('好')
+  assert.equal((await saved()).writtenOn,'2026-12-28')
+  await page.clock.fastForward(5100)
+  assert.equal(await reminder.textContent(),'')
+  assert(await ink.evaluate(el=>el===document.activeElement))
+  await page.keyboard.insertText('。')
   await page.keyboard.press('Enter')
   assert.equal(await page.inputValue('#body'),'你好。\n　　')
   await page.keyboard.press('Backspace')
@@ -166,6 +212,11 @@ async function run(){
   await page.keyboard.insertText('余中。')
   assert.equal(await page.inputValue('#body'),'你好。\n再见。\n余中。')
   assert.equal(await page.textContent('.writingGrid .gridTitle'),'以梦为马')
+  const started=(await saved()).started
+  await page.fill('#bodyDate',writtenOn)
+  assert.equal((await saved()).started,started)
+  assert.equal((await saved()).writtenOn,writtenOn)
+  assert.equal(await page.textContent('.writingGrid .letterDate time'),'2024年2月29日')
   await ink.fill('春'.repeat(1000))
   await page.keyboard.press('End')
   await page.keyboard.insertText('雨')
@@ -192,8 +243,10 @@ async function run(){
   await page.reload()
   await ink.waitFor()
   assert.equal(await page.innerText('.clockDigits'),'考试结束，考生请停止作答')
+  assert.equal(await reminder.textContent(),'')
   assert.equal(await page.inputValue('#body'),'春'.repeat(1000)+'雨'+'风'.repeat(109))
   assert.equal(await page.inputValue('#bodyTitle'),'以梦为马')
+  assert.equal(await page.inputValue('#bodyDate'),writtenOn)
   assert.equal(await red(),'雨'+'风'.repeat(109))
   assert(!await page.isChecked('#allow'))
   assert.equal(await page.locator('.writingGrid .squarePanel').count(),3)
@@ -212,11 +265,17 @@ async function run(){
    assert.equal(await page.title(),title+' · 余中共建簿')
    assert.equal(await paper.locator('.specialBy b').innerText(),name)
    assert.deepEqual(await paper.locator('p').allTextContents(),paragraphs)
+   assert.equal(await paper.locator('.letterDate time').getAttribute('datetime'),issue[id].publishedOn)
    assert.equal(await page.inputValue('#body'),'先写半句')
   }
   await covers.first().click()
   await checkLetter('author')
   assert.equal(await paper.locator('.photoList').count(),0)
+  for(const width of [393,320,1366]){
+   await page.setViewportSize({width,height:800})
+   await page.evaluate(async()=>{await document.fonts.ready;await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))})
+   await checkLetterGrid(paper)
+  }
   const ps=paper.locator('.postscript')
   assert.equal(await ps.innerText(),'你好人类，点我看看呗')
   await ps.click()
@@ -245,7 +304,6 @@ async function run(){
   assert.equal(await page.title(),(await page.innerText('nav [aria-current]'))+' · 余中共建簿')
   assert.equal(await page.inputValue('#body'),'先写半句')
   await page.fill('#bodyInk','')
-  const mail=require('./test-delivery.cjs')(page);await mail.ready
   await page.fill('#alias','同桌')
   await page.fill('#contact','alumni@example.com')
   await page.fill('#bodyInk','sample@example.com')
@@ -255,6 +313,7 @@ async function run(){
   assert(!await page.isChecked('#allow'))
   const first=await draft(page,'窗台上的一排书【模拟留言】','note',mail)
   assert.equal(await page.textContent('#preview .gridTitle'),'以梦为马')
+  assert.equal(await page.getAttribute('#preview .letterDate time','datetime'),writtenOn)
   assert(!(await page.innerText('#delivery')).includes('alumni@example.com'))
   const [download]=await Promise.all([page.waitForEvent('download'),page.click('#download')])
   const raw=fs.readFileSync(await download.path())
@@ -306,6 +365,7 @@ async function run(){
   await page.waitForSelector('#notes .entry')
   assert.equal(await page.locator('#notes .entry').count(),8)
   assert.equal(await page.locator('#notes strong').count(),0)
+  assert.equal(await page.locator('#notes .letterDate').first().textContent(),'收录于 2026年12月28日')
   await page.click('#more')
   assert.equal(await page.locator('#notes .entry').count(),11)
   await page.fill('#filter','样例文本')

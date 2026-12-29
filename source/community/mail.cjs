@@ -2,6 +2,7 @@
 // 表单和收件箱只共享这些字段。校牌、照片、同学录和浏览器存档均不参加提交。
 const kinds={note:'校友留言',place:'共建提议'}
 const {noteLimit,measure}=require('./grid.cjs')
+const {validDay}=require('./day.cjs')
 const placeLimit=400,titleLimit=32
 const accepts=(v,k)=>v!=null&&Object.prototype.hasOwnProperty.call(v,k)
 function cleanText(value,max,required=false){
@@ -28,6 +29,10 @@ function readContent(v){
   if(title)m.title=title
  }
  if(note){
+  if(v.writtenOn!==undefined&&v.writtenOn!==''){
+   if(!validDay(v.writtenOn))throw Error('请检查信末的年月日。')
+   m.writtenOn=v.writtenOn
+  }
   // 首段原有的缩进和稿面上的位置保持一致。兼容旧信件里的任意换行。
   m.body=v.body.replace(/\r\n?/g,'\n').trimEnd()
   if(!measure(m.body,m.title).fits&&!(v.site&&m.body.length<=400))throw Error('这封信超出答题卡了。请缩短题目、删减文字或合并段落。')
@@ -46,9 +51,9 @@ function readContent(v){
  return m
 }
 function publicEntry(m,id,date){
- const {type,site,spot,room,alias,year,title,body,guess}=readContent(m)
+ const {type,site,spot,room,alias,year,title,body,guess,writtenOn}=readContent(m)
  if(typeof id!=='string'||typeof date!=='string'||!/^[0-9a-f]{32}$/.test(id)||!/^20\d\d-\d\d-\d\d$/.test(date))throw Error('收件编号或日期格式错误')
- return {id,date,type,...(site?{site,spot,room}:{}),alias,year,...(title?{title}:{}),body,guess}
+ return {id,date,type,...(site?{site,spot,room}:{}),alias,year,...(title?{title}:{}),...(writtenOn?{writtenOn}:{}),body,guess}
 }
 function readBoard(value){
  if(value?.schema!=='dayu.board.1'||Object.keys(value).some(k=>k!=='schema'&&k!=='entries')||!Array.isArray(value.entries)||value.entries.length>5000)throw Error('留言册格式不正确')

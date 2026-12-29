@@ -1,5 +1,6 @@
 import {titleLimit} from './mail.cjs'
 import {columns,perLine,baseRows,warning,measure,letters} from './grid.cjs'
+import {localDay,validDay,chineseDay} from './day.cjs'
 import {draftSession} from './draft.js'
 import {examClock} from './exam-clock.js'
 
@@ -9,25 +10,33 @@ function span(cls){
  el.className=cls
  return el
 }
-function line(text,group){
+function line(text,group,indent){
  const p=document.createElement('p')
  const units=letters(text)
- let words=0
- // 让行尾的引号和停顿标点跟着前一个字，英文短词尽量一起换行。
+ let words=0,row,used
+ function begin(skip=0){
+  row=span('inkRow')
+  used=skip
+  if(skip)row.style.paddingLeft='calc('+skip+' * var(--square))'
+  p.append(row)
+ }
+ begin(indent)
+ // 作者信的引号、停顿标点和英文短词尽量同排。一般来信与写入时的占格一致。
  const close=/^[，。、；：！？）】》」’”….?!,;:]$/u,open=/^[“‘《（【「]$/u
  for(let i=0;i<units.length;){
-  if(units[i]==='\n'){p.append('\n');i++;continue}
-  const run=span('inkRun')
-  const start=i
-  do{
+  if(units[i]==='\n'){row.append('\n');i++;begin();continue}
+  let end=i+1
+  while(group&&end<units.length&&end-i<9&&(
+   open.test(units[end-1])||close.test(units[end])||/^[A-Za-z0-9]{2}$/.test(units[end-1]+units[end])
+  ))end++
+  if(used+end-i>perLine)begin()
+  for(;i<end;i++){
    const ink=span('inkCell')
-   ink.textContent=units[i++]
-   if(!group&&/\S/u.test(ink.textContent)&&++words>warning)ink.classList.add('extraInk')
-   run.append(ink)
-  }while(group&&i<units.length&&units[i]!=='\n'&&i-start<9&&(
-   open.test(units[i-1])||close.test(units[i])||/^[A-Za-z0-9]{2}$/.test(units[i-1]+units[i])
-  ))
-  p.append(run.childElementCount>1?run:run.firstChild)
+   ink.textContent=units[i]
+   if(!group&&/\S/u.test(units[i])&&++words>warning)ink.classList.add('extraInk')
+   row.append(ink)
+   used++
+  }
  }
  return p
 }
@@ -68,6 +77,23 @@ function trim(index,total){
  line.append(rule)
  return line
 }
+// 整栏画在同一个坐标系里，避免手机的非整数像素比把每一小块重复背景分别取整。
+function rules(rows,cell,pitch){
+ const ns='http://www.w3.org/2000/svg'
+ const svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path')
+ const width=perLine*cell
+ svg.setAttribute('viewBox','0 0 '+width+' '+rows*pitch)
+ svg.setAttribute('class','gridRules')
+ let d=''
+ for(let i=0;i<rows;i++){
+  const y=i*pitch+(pitch-cell+1)/2
+  d+='M.5 '+y+'h'+(width-1)+'v'+(cell-1)+'H.5Z'
+  for(let j=1;j<perLine;j++)d+='M'+j*cell+' '+y+'v'+(cell-1)
+ }
+ path.setAttribute('d',d)
+ svg.append(path)
+ return svg
+}
 function markPage(layer,rows,cell,pitch,panels,head){
  const key=[rows,panels,cell,pitch,head].join('/')
  if(layer.dataset.size===key)return
@@ -76,12 +102,12 @@ function markPage(layer,rows,cell,pitch,panels,head){
  for(let i=0;i<panels;i++){
   const panel=span('squarePanel')
   const first=(i*rows-head)*perLine
-  panel.append(trim(i,panels))
+  panel.append(rules(rows,cell,pitch),trim(i,panels))
   for(let n=Math.max(100,Math.floor(first/100)*100+100);n<=Math.min(first+rows*perLine,warning);n+=100){
    const row=Math.ceil((n-first)/perLine),col=(n-1)%perLine+1
    const mark=span('hundred'+(n===800?' targetMark':''))
    mark.dataset.label='▲'+n
-   mark.style.top=row*pitch-Math.ceil((pitch-cell)/2)+'px'
+   mark.style.top=row*pitch-(pitch-cell)/2+'px'
    mark.style.setProperty('--mark-x',Math.max(col*cell,32)+'px')
    panel.append(mark)
   }
@@ -99,13 +125,13 @@ function layout(view){
  // 参考 420 × 285 mm 横式三栏作文页。整格取整，缩放时不累积小数像素误差。
  const desk=!!view.closest('#postOffice')
  const writing=view.classList.contains('gridEditor')
- const reserved=writing?(desk?293:274):(desk?266:222)
+ const reserved=writing?(desk?318:294):(desk?286:235)
  const maxPitch=Math.max(19,Math.floor((innerHeight-reserved)/baseRows))
  const desired=Math.max(15,Math.min(28,Math.floor(maxPitch*.78)))
  const cell=overview?17:wide?Math.min(desired,Math.floor(available/(columns*perLine+4.4))):Math.min(28,Math.floor(available/perLine))
  const gap=wide?Math.floor(cell*2.2):0
  const font=cell<19?Math.max(12,cell-2):Math.round(cell*.82)
- const pitch=overview?22:wide?Math.min(cell+Math.max(5,Math.round(cell*.28)),maxPitch):cell+Math.max(5,Math.round(cell*.28))
+ const pitch=overview?22:wide?Math.min(cell+Math.max(5,Math.round(cell*.28)),maxPitch):cell+Math.max(7,Math.round(cell*.32))
  const width=cell*perLine
  const cols=full?columns:1
  const paper=view.closest('.examPaper')
@@ -128,24 +154,10 @@ function layout(view){
  }
  const head=Number(page.dataset.head||0)
  const textLength=Number(ink.dataset.lines||0)
- let rows=full?baseRows:Math.max(1,textLength+head)
- function adjust(){
-  page.style.setProperty('--panelHeight',rows*pitch+'px')
-  ink.style.height=wide?rows*pitch+'px':'auto'
- }
- adjust()
- // 三栏卷固定 75 行。仅旧来信和特刊按实际高度续排，避免裁掉历史正文。
- if(!writing&&wide){
-  for(let i=0;i<7&&ink.scrollWidth>page.clientWidth+gap/2;i++){
-   rows+=i===0?1:Math.max(1,Math.ceil(rows/10))
-   adjust()
-  }
- }else if(!writing){
-  ink.style.minHeight='0'
-  rows=Math.max(rows,Math.ceil(ink.offsetHeight/(cols*pitch)))
-  adjust()
- }
- ink.style.minHeight=''
+ // 读信按实际占用的整行分栏，旧信或特刊需要时整行扩展。
+ const rows=Math.max(full?baseRows:1,Math.ceil((textLength+head)/cols))
+ page.style.setProperty('--panelHeight',rows*pitch+'px')
+ ink.style.height=wide?rows*pitch+'px':'auto'
  markPage(marks,rows,cell,pitch,cols,head)
  if(overview){
   page.style.transform='scale('+available/(width*count+gap*(count-1))+')'
@@ -156,6 +168,8 @@ window.addEventListener('resize',()=>document.querySelectorAll('.gridView.wholeS
 const observer=new ResizeObserver(entries=>{for(const e of entries)layout(e.target)})
 function mount(host,ink,full,writing,title=''){
  const frame=span('gridFrame')
+ // 单文件和离线入口只用内嵌字体与设备字体。正式站按需补充常用汉字。
+ if(document.baseURI.startsWith('https://dayucampus.github.io/'))frame.style.setProperty('--extraFang','DayuFangExtra')
  const view=span('gridView'+(full?' wholeSheet':'')+(writing?' gridEditor':' gridReader'))
  const page=span('gridArea'),layer=span('gridMarks')
  layer.setAttribute('aria-hidden','true')
@@ -192,19 +206,60 @@ function mount(host,ink,full,writing,title=''){
  layout(view)
  return view
 }
-function countLines(value){
- return value.split('\n').reduce((total,v)=>total+Math.max(1,Math.ceil(v.length/perLine)),0)
+// 新信保存作者选择的落款。旧信只有审核收录日或首发日，保留日期来源。
+export function dateline(host,letter){
+ const day=letter.writtenOn||letter.publishedOn||letter.date
+ if(!validDay(day))return
+ const line=span('letterDate'),time=document.createElement('time')
+ time.dateTime=day
+ time.textContent=chineseDay(day)
+ if(!letter.writtenOn)line.append(letter.publishedOn?'首发于 ':'收录于 ')
+ line.append(time)
+ host.append(line)
 }
-export function readGrid(host,text,full=false,title=''){
+function editableDate(paper,id,onEdit){
+ const line=span('letterDate'),label=document.createElement('label')
+ const time=document.createElement('time'),picker=document.createElement('input')
+ picker.type='date'
+ picker.id=id+'Date'
+ picker.min='1000-01-01'
+ picker.max='9999-12-31'
+ picker.setAttribute('aria-label','落款日期')
+ label.title='第一次写题目或正文时自动落款，点此修改日期'
+ label.append(time,picker)
+ line.append(label)
+ paper.append(line)
+ let day=''
+ const field={
+  picker,
+  get value(){return day},
+  set value(next){
+   day=validDay(next)?next:''
+   time.dateTime=picker.value=day||localDay()
+   time.textContent=chineseDay(time.dateTime)
+  }
+ }
+ field.value=''
+ function change(){
+  if(picker.value===day&&day)return
+  field.value=picker.value
+  onEdit()
+ }
+ picker.addEventListener('input',()=>{if(validDay(picker.value))change()})
+ picker.addEventListener('change',change)
+ return field
+}
+export function readGrid(host,text,full=false,title='',letter={}){
  const ink=document.createElement('div')
  ink.className='gridText'
- const parts=Array.isArray(text)?text:[text]
- for(const t of parts)ink.append(line(t,Array.isArray(text)))
- ink.dataset.lines=parts.reduce((n,t,i)=>n+countLines((i?'　　':'')+t),0)
+ const group=Array.isArray(text),parts=group?text:[text]
+ for(const [i,t] of parts.entries())ink.append(line(t,group,i?2:0))
+ ink.dataset.lines=ink.querySelectorAll('.inkRow').length
  host.replaceChildren()
  host.classList.add('manuscript')
  if(!host.closest('.examPaper'))host.classList.add('examPaper')
  mount(host,ink,full,false,title)
+ dateline(host,letter)
 }
 // 纯文本编辑器的换行可能是文本、br，也可能是浏览器生成的 div。
 function content(ink){
@@ -311,15 +366,16 @@ export function writingGrid(input,sender,limit){
  wrapper.append(prompt,paper)
  paper.append(header)
  const view=mount(paper,ink,true,true)
+ const writtenOn=editableDate(paper,input.id,()=>draft.save())
  const guide=span('inputGuide')
  const help=span('gridHelp')
- help.textContent='回车另起一段，自动空两格。退格可收回，Shift + 回车顶格换行。'
+ help.textContent='回车另起一段，自动空两格。退格可收回，Shift + 回车顶格换行。点右下角日期可改落款。'
  guide.append(help)
  wrapper.append(notice,guide)
  const [alias,year,contact]=sender.querySelectorAll('input')
- const fields={title:entry,alias,contact,year,body:input}
+ const fields={title:entry,alias,contact,year,body:input,writtenOn}
  let active=false,lastTitle='',flushLeft=false,composing=false,caret=0
- const draft=draftSession(guide,fields,examClock(header),data=>{
+ const draft=draftSession(guide,fields,examClock(header,wrapper),data=>{
   if(!measure(data.body,data.title).fits)return
   for(const [k,f]of Object.entries(fields))f.value=data[k]
   input.form.querySelector('input[type=checkbox][required]').checked=false
@@ -389,7 +445,8 @@ export function writingGrid(input,sender,limit){
    limitHome.after(limit)
   }
   wrapper.hidden=!active
-  entry.disabled=!active
+  entry.disabled=writtenOn.picker.disabled=!active
+  if(active&&!writtenOn.value)writtenOn.value=''
   input.hidden=active
   input.required=!active
   lastTitle=entry.value
@@ -486,6 +543,7 @@ export function writingGrid(input,sender,limit){
  // 保留浏览器对输入法、光标、撤销和选区替换的原生处理。
  input.addEventListener('input',()=>{if(active){writeText(input.value);sync()}})
  update.title=entry
+ update.writtenOn=writtenOn
  update.focus=()=>active?ink.focus({preventScroll:true}):input.focus({preventScroll:true})
  update.refresh=()=>draft.refresh()
  update.sent=()=>draft.sent()

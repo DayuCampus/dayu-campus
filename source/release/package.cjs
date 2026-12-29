@@ -47,7 +47,7 @@ function zip(name,parts,prefix){
  console.log(name,file.length,Object.keys(check).length,sha256(file))
 }
 function offline(){
- const files={...common,...collect('licenses/dejavu.txt','licenses/jose.txt'),'从这里开始.html':entry,'使用说明.txt':use,'画面/校徽.webp':read(src,'art/school.webp')}
+ const files={...common,...collect('licenses/dejavu.txt','licenses/zhuque.txt','licenses/jose.txt'),'从这里开始.html':entry,'使用说明.txt':use,'画面/校徽.webp':read(src,'art/school.webp')}
  const web={
   'dayu-campus.html':'大余中学·自动更新版.html',
   'scene.html':'大余中学·双校区漫游3.0.html',

@@ -14,6 +14,7 @@
 
 - `docs/index.html` 先显示签收单和校区相册。网页按优先级读取 `docs/mobile/standard-*.bin`，进度只统计已校验的分段。选择轻量版后，人物和校园优先下载，标准版保留已收好的部分，进校后恢复并行下载。
 - `docs/dayu-campus.html` 是可下载的自包含文件，也是离线缓存的完整内容。用这个文件核对发行包的 `dayu-campus.html` 和 `docs/SHA256SUMS.txt`。`docs/sw.js` 会再核对完整文件的 SHA-256，浏览器已存好时无需再次下载。
+- `docs/fonts/dayu-fang-2d55eb51.woff2` 是作文纸按需加载的补充字库。字库更名时同步核对 `source/community/grid-fang.css`、`source/release/legacy.cjs`、漫游和共建簿的字体加载策略及测试样例。离线页使用内嵌字库和设备字体。
 - `docs/play.html` 与 `docs/mobile/` 的人物、校园、校徽和视点资源同时更新。分段文件名与校验值来自同一次构建。分支冲突时先合并源码，再重新生成整套文件，避免拼接不同版本的分段。
 - 运行 `npm run test:mobile` 验证八秒选择、断线补传、签收单交接、跳跃与原地切换。用 `npm run test:legacy` 检查旧网址。发布后用 `node release/mobile-test.cjs --live` 和 `node release/smoke.cjs --live` 验证轻量版、标准版及离线重开。
 
@@ -64,9 +65,21 @@ npm run test:pages
 
 特别来信保存在 `source/community/special.json`。共建簿与校门信箱按王怀信、ChatGPT 的顺序展示两封信，文末互相链接。保留 `author` 和 `chatgpt` 两个键，确保 `join.html#letter-author` 和 `join.html#letter-chatgpt` 的分享地址长期有效。改稿时依次运行 `npm run build`、`npm run community`、`npm run test:mailbox` 和 `npm run test:community`，再按漫游发布流程更新网页。寄语的三栏作文纸共 1125 格，超过 1000 字以淡红色提示。题目、段落和空白按实际占格计算。地点提议仍限 400 字。草稿和倒计时保存在本机。共建页和漫游共用排版及校验逻辑，自动更新入口通过场景专用的消息通道读写本机草稿，测试时同时验证常规页和隔离页。
 
-`npm run community` 将共建页和缩略图写到 `docs`。留言板读取同站的 `docs/community.json`，更新页面不会清空已收录的记录。共建页与漫游均由浏览器直接把密封信交给[校友信箱](https://dayu-campus-mail.jelsonwang.chatgpt.site)。提交和查看公开页面都不需要账号。只有在确认写入并读回对应记录后才显示回执。收件服务与数据表见 [server](source/community/server/README.md)。
+`npm run community` 将共建页和缩略图写到 `docs`。留言板保留同站 `docs/community.json` 中的历史记录，更新页面不会清空已收录的记录。共建页与漫游均由浏览器直接把密封信交给[校友信箱](https://dayu-campus-mail.jelsonwang.chatgpt.site)。提交和查看公开页面都不需要账号。只有在确认写入并读回对应记录后才显示回执。收件服务与数据表见 [server](source/community/server/README.md)。
 
-三个门口的信箱与 `join.html#board` 共用一份已审核寄语。新寄语不记录校区、房间和地点，原有按地点提交的旧寄语仍可读取。补充校园细节时保留定位字段。正文在本机密封，翻阅公开寄语时读取站点的 `community.json`。校牌和照片不会参与。密封附件可投到 [jelson@qq.com](mailto:jelson@qq.com)，审核时用文件路径代替议题号。
+三个门口的信箱与 `join.html#board` 合并读取 `community.json` 和信箱的 `/api/board`。前者保留以往收录的内容和地点，后者只展示已公开的云端寄语。新寄语不记录校区、房间和地点。校牌和照片不会参与。密封附件可投到 [jelson@qq.com](mailto:jelson@qq.com)，审核时用文件路径代替议题号。
+
+### 云端寄语和本机审稿桌
+
+从 v3.2.8 开始，浏览器先以 [guard.cjs](source/community/guard.cjs) 检查新寄语。只有勾选公开且整段符合规则时，才随密封原件提交一份拟公开字段，服务器重新校验后原子写入。其余稿件只传原密封包。疑似广告、陌生署名、个人信息、重复投递或短期集中投稿不会直接公开。云端不持有解密、站点签名或 GitHub 凭据。无需定时任务、邮件转发或运行中的个人电脑。
+
+在维护者设备的 `source` 下运行 `npm run mail:review`。本机页面仅监听回环地址。默认查看「待复核」，在网页里对照回执和原文确认公开、暂不公开或撤下。已发布和已撤下的稿件不再列入命令行待审列表。新稿在服务里直接生效，不需要再把同一封信写进静态清单。旧静态条目仍按下文的 `hide` 方式修改。地点补充需另行核实，保留原收录流程。
+
+「请 Dot 辅审」只生成可编辑节选。先删除正文里的姓名、私人线索及任何联系信息，确认后才复制，由维护者自行交给 Dot。程序不代发，Dot 没有发布权限。
+
+独立的管理凭据用 `node community/reader.cjs check --editor` 检查。备份或恢复时在下方只读凭据的命令末尾加 `--editor`，另用独立的文件和口令。更换维护者时须妥善移交三份信箱凭据。新部署可使用 `create --editor` 初始化，不可覆盖原有凭据。
+
+运行 `npm run test:moderation` 检查规则、投递与公开。维护者加测 `node community/test-moderation.cjs --owner` 可在回环服务和内存数据库验证签名、撤下与界面操作。测试采用模拟稿件，不查询真实收件箱，不向线上投稿。
 
 只有持收件密钥的维护者能解读密封包。收件密钥与版本签名密钥分开，公开仓库仅保存公钥。Windows 本地保管使用 DPAPI，换机前用 `node community/key.cjs backup 仓库外的完整文件路径` 导出加密备份并分开保管口令，换机后用 `node community/key.cjs restore 仓库外的完整文件路径`。口令由 `DAYU_MAIL_PASSPHRASE` 提供，至少 16 个字符，勿写入仓库、脚本或命令历史。
 

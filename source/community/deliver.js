@@ -1,23 +1,25 @@
 import {origin} from './service.json'
 import {checkSeal,issueText} from './mail.cjs'
 import {seal} from './seal.js'
+import {classify,extract} from './guard.cjs'
 
 const contact='jelson@qq.com'
 const mail=(subject,body='')=>'mailto:'+contact+'?subject='+encodeURIComponent(subject)+(body?'&body='+encodeURIComponent(body):'')
-async function receive(envelope){
+async function receive(envelope,note){
  const id=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(checkSeal(envelope))))
  const expected='DY-'+Array.from(id.slice(0,8),n=>n.toString(16).padStart(2,'0')).join('').toUpperCase()
  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),12500)
  try{
-  const response=await fetch(origin+'/api/deliver',{
-   method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:envelope,mode:'cors',
+  const body=note?JSON.stringify({schema:'dayu.auto.1',allow:true,note,envelope}):envelope
+  const response=await fetch(origin+(note?'/api/submit':'/api/deliver'),{
+   method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body,mode:'cors',
    signal:ctrl.signal,credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',cache:'no-store'
   })
   if(response.status===429)return {problem:'来信较多，请稍后再试。'}
   if(!response.ok)throw Error()
   const ack=await response.json()
   if(ack?.schema!=='dayu.received.1'||ack.receipt!==expected||!Number.isSafeInteger(ack.received)||ack.received<=0)throw Error()
-  return {receipt:expected}
+  return {receipt:expected,published:!!note&&ack.published===true}
  }catch{
   return {problem:navigator.onLine===false?'目前处于离线状态。联网后再试。':'暂时没有收到回执。请检查网络后重试。'}
  }finally{clearTimeout(timer)}
@@ -60,7 +62,7 @@ export function outbox(el,{backId,onBack,onSent,desk=false}){
    <p role="status" data-field="status"></p>
   </details>`
  const $=field=>el.querySelector('[data-field="'+field+'"]')
- let token='',sending=false,done=false,relay=false,number=0
+ let token='',candidate=null,sending=false,done=false,relay=false,number=0
  $('email').href=mail('余中校友来信')
  function paint(heading,description,stage){
   sending=stage==='busy'
@@ -77,7 +79,7 @@ export function outbox(el,{backId,onBack,onSent,desk=false}){
   $('backup').open=false
  }
  function reset(){
-  number++;token='';done=false;sending=false
+  number++;token='';candidate=null;done=false;sending=false
   $('receipt').textContent='';$('chase').removeAttribute('href')
   $('manual').hidden=true;$('manual').value='';$('status').textContent=''
   el.removeAttribute('data-phase')
@@ -85,16 +87,19 @@ export function outbox(el,{backId,onBack,onSent,desk=false}){
  async function send(){
   if(!token||sending||done)return
   const n=number
-  paint('正在投递…','信已在本机密封，正在等候回执。','busy')
-  const {receipt,problem}=await receive(token)
+  paint('正在投递…',candidate?'正在核对拟公开的寄语，联系方式已密封。':'信已在本机密封，正在等候回执。','busy')
+  const {receipt,problem,published}=await receive(token,candidate)
   if(n!==number)return
   if(receipt){
    $('receipt').textContent=receipt
    $('chase').href=mail('校友寄语催审 '+receipt,'请帮忙查收来信，回执号为 '+receipt+'。')
-   paint('已收信 · 等待审核','审核通过后，这封信会出现在共建簿里。','ok')
-   token=''
+   if(published)paint('已收信 · 已公开','这封信已通过审核，在「全部来信」和校友留言板都能读到。','ok')
+   else paint('已收信 · 等待审核','信已交给维护者。审核通过后会出现在共建簿里。','ok')
+   $('chase').textContent=published?'联系维护者更正或撤下':'联系 '+contact+' 催审'
+   if(published)$('chase').href=mail('校友寄语更正或撤下 '+receipt,'回执号 '+receipt+'，请帮我处理这封寄语。')
+   token='';candidate=null
    $('manual').value=''
-   onSent(relay)
+   onSent(relay,published)
   }else{
    paint('还没确认收信',problem+' 原信已保留，重复投递同一封信只收一次。','fail')
   }
@@ -121,9 +126,10 @@ export function outbox(el,{backId,onBack,onSent,desk=false}){
    $('status').textContent='请手动复制选中的密文。'
   }
  }
- return {reset,start(value,forward=false){
+ return {reset,start(value,forward=false,content=null){
   reset()
   token=checkSeal(value);relay=forward
+  if(!relay&&classify(content)==='auto')candidate=extract(content)
   if(forward)paint('确认投递密封信','只能由收件人打开正文。请确认你已得到写信人同意。','ready')
   else send()
  }}
