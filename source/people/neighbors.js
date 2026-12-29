@@ -7,7 +7,7 @@ import {smooth} from '../data.js'
 
 const casts={
  old:{name:'小珊瑚',make:coral,place:coralDesk,range:2.86,lines:['zzz','zzZ','zZZ','我不要吃酸甜的鸡…']},
- new:{name:'小橙子',make:orange,place:orangeSpot,range:3.78,lines:['泥嚎哇','想吃绝味鸭脖']}
+ new:{name:'小橙子',make:orange,place:orangeSpot,range:3.78,lines:['泥嚎哇','想吃黄氏鸭脖']}
 }
 
 // 遮挡物挡住视线时不隔墙触发。教室里的课桌不算隔墙。

@@ -58,11 +58,12 @@ let viewer=null,w,c,plan,points,loaded=false,busy=false,
  mode='air',shown=true,tags=true,time=0,info=null,chosen=null,current=null,guide=null,
  speed=1,air,foot,view,focusMotion,dirty=true,repaintMap=true,pinData=[],lastRotate=0,lastRender=0,lastUI=0,
  lastTick=0,toastTimer=0,phase=0,autoClosing=false,holdMap=false
-let pointers=new Map(),keys=new Set(),joy={x:0,z:0},stickId=null,jumpId=null,gesture=null
+let pointers=new Map(),keys=new Set(),joy={x:0,z:0,run:false},stickId=null,jumpId=null,gesture=null
 const keySteps={
  KeyW:[0,-1],KeyS:[0,1],KeyA:[-1,0],KeyD:[1,0],
  KeyZ:[0,0,1],KeyX:[0,0,-1]
 }
+const sprinting=()=>joy.run||keys.has('ShiftLeft')||keys.has('ShiftRight')
 const arrows={ArrowUp:'KeyW',ArrowDown:'KeyS',ArrowLeft:'KeyA',ArrowRight:'KeyD'}
 const walk=()=>mode==='walk'
 const ramparts=setupRamparts(id=>positionShot(id))
@@ -155,7 +156,7 @@ function advanceGait(dt,owner,x,z){
  if(gait?.owner!==foot)gait={owner:foot,phase:0,weight:0,run:0,landing:0,turn:0}
  const g=gait,j=foot.jump,speed=d/dt
  const moving=speed>.05
- const running=guide?speed>4.6:keys.has('ShiftLeft')||keys.has('ShiftRight')
+ const running=guide?speed>4.6:sprinting()
  const blend=1-Math.exp(-dt*18)
  g.weight=mix(g.weight,moving?Math.min(1,.45+speed*.32):0,blend)
  g.run=mix(g.run,running&&moving?1:0,blend)
@@ -516,6 +517,7 @@ function refresh(){
  wallHUD()
  el('stick').hidden=!walking||!isTouch()||touring||!shown
  el('jumpBtn').hidden=el('stick').hidden||still()||!!foot?.seat||!!info
+ if(el('stick').hidden)stopStick()
  if(el('jumpBtn').hidden)stopJump()
  el('tag').innerHTML=icon(tags?'tag':'tagOff');pressed('tag',tags)
  el('mode').innerHTML=icon(walking?'air':'walk')+'<span>'+(walking?'返回鸟瞰':'步行漫游')+'</span>'
@@ -527,7 +529,7 @@ function refresh(){
  el('tour').title=still()?'用上一站和下一站切换地点  G':'从校门出发，按路线自动步行  G'
  if(still()&&viewer)set('hint',isTouch()?'点地点直接到达　·　滑动松手换方向':'方向键走一步　·　Z / X 转身　·　M 看地图')
  else set('hint',!viewer?'三维漫游需要支持 WebGL 2 的浏览器，当前为平面地图':walking?
-   (isTouch()?'左手摇杆移动　·　右手滑动转向　·　长按跳跃连跳':'WASD 或 ↑↓←→ 移动　·　'+(locked()?'Esc 放开鼠标':mouseFollows()?'点击画面跟随鼠标':'按住拖动转向')+'　·　空格跳跃　·　M 地图'):
+   (isTouch()?'摇杆圈内走，圈外跑　·　右手滑动转向　·　长按连跳':'WASD 或 ↑↓←→ 移动　·　'+(locked()?'Esc 放开鼠标':mouseFollows()?'点击画面跟随鼠标':'按住拖动转向')+'　·　空格跳跃　·　M 地图'):
    (isTouch()?'拖动旋转　·　双指缩放　·　点地标查看':'拖动旋转　·　滚轮缩放　·　双击地面步行'))
  inputUI?.walkButton()
  if(touring)transport()
@@ -1075,7 +1077,7 @@ function tickManual(dt,now){
  let z=has('ArrowDown')-has('ArrowUp')+joy.z
  let rotate=has('KeyZ')-has('KeyX')
  let moving=Math.hypot(x,z)
- let fast=has('ShiftLeft')||has('ShiftRight')
+ const fast=sprinting()
  if(walk()){
   tickJump(dt)
   if(rotate){
@@ -1086,8 +1088,8 @@ function tickManual(dt,now){
    if(guide)endTrip()
    if(info)closeCard()
    const inside=wingAt(w,foot.x,foot.z)||fortSurface(w,foot.x,foot.z)!=null
-   // 走速与转向、镜头晃动分开。手柄和键盘满幅向前时同速。
-   const pace=inside?(fast?5.15:2.55):(fast?7.6:3.85)
+   // 室内和城墙上保留小步幅。两种操作共用同一档疾跑，转向和导览单独计速。
+   const pace=(inside?2.8:c.id==='new'?5.25:4.4)*(fast?2:1)
    let k=pace*dt*manualSpeed()/Math.max(1,moving)
    let ca=Math.cos(foot.yaw),sa=Math.sin(foot.yaw),prev=[foot.x,foot.z]
    moveBy((x*ca+z*sa)*k,(z*ca-x*sa)*k)
@@ -1515,9 +1517,7 @@ function mapTap(e){
 function resetInput(){
  footballUI?.clear()
  keys.clear();pointers.clear();gesture=null;stepped=false;turnStamp=-1;turnX=turnY=0
- stopJump()
- joy.x=joy.z=0;stickId=null
- el('thumb').style.transform=''
+ stopJump();stopStick()
 }
 function adoptGesture(){
  let v=[...pointers.values()]
@@ -1612,13 +1612,24 @@ function stopJump(e){
 }
 function stickMove(e){
  if(e.pointerId!==stickId)return
- let b=el('stick').getBoundingClientRect(),x=e.clientX-b.left-b.width/2,z=e.clientY-b.top-b.height/2,r=b.width*.34,h=Math.max(r,Math.hypot(x,z))
+ const stick=el('stick'),b=stick.getBoundingClientRect()
+ const x=e.clientX-b.left-b.width/2,z=e.clientY-b.top-b.height/2,d=Math.hypot(x,z)
+ // 直接量内圈半径，横竖屏共用触发边界。按手指距离切换步行和疾跑，再限制摇杆帽行程。
+ const r=el('paceRing').getBoundingClientRect().width/2
+ if(!r)return stopStick()
+ const h=Math.max(r,d)
  joy.x=x/h;joy.z=z/h
- if(still()&&!stepped&&Math.hypot(joy.x,joy.z)>.42){stepped=true;takeStep(joy.x,joy.z)}
- el('thumb').style.transform='translate('+joy.x*r+'px,'+joy.z*r+'px)'
+ joy.run=!still()&&d>r
+ stick.classList.toggle('sprinting',joy.run)
+ const k=Math.min(1,b.width*.4/Math.max(1,d))
+ el('thumb').style.transform='translate('+x*k+'px,'+z*k+'px)'
+ if(still()&&!stepped&&d>r*.42){stepped=true;takeStep(joy.x,joy.z)}
 }
 function stopStick(e){
- if(stickId===e.pointerId){stepped=false;stickId=null;joy.x=joy.z=0;el('thumb').style.transform=''}
+ if(stickId===null||e&&stickId!==e.pointerId)return
+ stepped=false;stickId=null;joy.x=joy.z=0;joy.run=false
+ el('stick').classList.remove('sprinting')
+ el('thumb').style.transform=''
 }
 function hideUI(){
  if(!viewer)return

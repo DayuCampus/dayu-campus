@@ -2,7 +2,7 @@ const {run}=require('./dev.cjs')
 const assert=require('node:assert/strict')
 const cast=[
  {id:'coral',name:'小珊瑚',lines:['zzz','zzZ','zZZ','我不要吃酸甜的鸡…'],view:[-91.176,-18.784,.609,-.409,4.073,52]},
- {id:'orange',name:'小橙子',lines:['泥嚎哇','想吃绝味鸭脖'],view:[-45.6,-213.22,-2.107,-.305,9.662,54]}
+ {id:'orange',name:'小橙子',lines:['泥嚎哇','想吃黄氏鸭脖'],view:[-45.6,-213.22,-2.107,-.305,9.662,54]}
 ]
 run(async({page,call,ready,wait,shot})=>{
  const errors=[]
