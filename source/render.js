@@ -1,5 +1,4 @@
 import {stallDoors,entranceDoors} from './stallDoors.js'
-import {lizePlaque} from './art/lizeInk.js'
 import {petals} from './art/petals.js'
 import {classCard,clockFace,examBoard,gradeBoard,offScreen} from './art/newClass.js'
 import {nationalFlag,display} from './art/teaching.js'
@@ -632,7 +631,8 @@ export class Viewer{
   }
   cam.position.set(position.x,position.y,position.z)
   cam.rotation.set(position.pitch,position.yaw,0,'YXZ')
-  let near=view.ground||view.airborne?.076:clamp(view.y*.011,.32,2.9)
+  // 步行时给远处薄层和砖缝留出深度精度。坐姿、跟拍和自由飞行仍要允许靠近物件。
+  const near=view.ground||view.airborne ? (view.airborne||show ? .10 : .15) : clamp(view.y*.011,.32,2.9)
   if(cam.fov!==view.fov||cam.near!==near){cam.fov=view.fov;cam.near=near;cam.updateProjectionMatrix()}
   this.sky.position.copy(cam.position)
   for(let {f,w,h,b} of this.context.flags) {

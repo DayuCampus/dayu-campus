@@ -24,7 +24,7 @@ const AMap='https://uri.amap.com/search?keyword=江西省大余中学&city=赣�
 // 本地对照页的直达机位。与公开相册分开，保留原有的视点顺序和编号。
 export const reviewShots=[
  {id:'courtwide',name:'篮球场 · 沿台阶看升旗台',source:'校友指认 · 沿球场向南移五米',walk:[-100,-77,-2.62,.09,74]},
- {id:'rounddoors',name:'丽泽楼 · 圆窗办公室前后门',source:'校友指认',walk:[schoolAxis,-14.31,Math.PI,.015,113],level:oldBlocks[1].y(1)},
+ {id:'rounddoors',name:'丽泽楼 · 圆窗办公室前后门',source:'校友指认',walk:[schoolAxis+6.12,-11.28,1.67,-.074,82],level:oldBlocks[1].y(1)},
  {id:'meirock',name:'梅国楼东 · 食堂路口景石',source:'校园校训全景 · 红字依可见轮廓描绘',link:dayuPanorama,walk:[143.5,-19.94,1.291,.119,49]},
  {id:'yingfins',name:'萤竹楼 · 顶层挑檐',source:'萤竹楼与阅览室入口全景',link:dayuPanorama,walk:[61.2,-2.23,1.139,.708,76]},
  {id:'compfront',name:'综合教学楼 · 正门',source:'综合教学楼和停车场全景',link:dayuPanorama,walk:[26.45,61.8,0,.331,61]},

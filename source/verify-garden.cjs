@@ -347,6 +347,12 @@ function test(id){
  }
  traverse([[li.x-4.65,porch.front-.9],[li.x+4.65,porch.front-.9]],'平口内侧横穿')
  for(const side of [-1,1])for(const offset of [1.71,4.36])assert.equal(stepY(w,li.x+side*offset,porch.front-porch.recess,homeY,BODY),null,'穿堂拱柱阻挡')
+ assert.equal(li.lobby.office,li.front,'丽泽二楼两间办公室之间与外廊等宽')
+ assert(Math.abs(li.lobby.width-1.937)<.001,'丽泽两侧梯段加宽到约 1.94 米')
+ for(const offset of [-.64,0,.64]){
+  const z=li.hall+offset,y=li.y(1)
+  traverse([[li.x-8.4,z,y],[li.x+8.4,z,y]],'丽泽二层穿过办公室之间的等宽走廊')
+ }
  const round=li.roundOffice,insideOffice=[li.x,round.cz,li.y(1)]
  let offices=0
  for(const b of w.buildings)for(const l of b.levels)for(const r of l.rooms){

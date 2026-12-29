@@ -15,11 +15,11 @@ export const firstRise=(b,s,f)=>s.rear&&f===0?2.39:b.H*.5
 export const flightWidth=stair=>stair/2-.213
 // 楼梯类比.SLDPRT 只取两跑折返和转向关系。靠走廊起步、外端折回、四步向北接横廊。
 function liEntry(b){
- const {B,H,F}=b,steps=8,finish=4,unit=H/(steps*2+finish)
+ const {H,F}=b,steps=8,finish=4,unit=H/(steps*2+finish)
  // 首跑北缘、二楼短梯顶沿都与走廊南沿 F 重合。梯间完全在门廊两翼。
  const width=flightWidth(dimensions.li.stair),join=F+width+.064
  return {porch:{...liPorch,front:F+liPorch.depth},width,join,top:F,back:F,officeHalf:5.5,
-  aisle:F+width/2,frontRun:join+width/2,exit:b.hall,office:B-.92,
+  aisle:F+width/2,frontRun:join+width/2,exit:b.hall,office:b.front,
   steps,finish,rise:steps*unit,merge:2*steps*unit}
 }
 export function corridorZ(b,f,x){
@@ -81,7 +81,7 @@ export function wing(id,name,x,z,width,keys,modern=false){
    o.rear=!modern&&id!=='li'
    o.dir=(id==='mei'||id==='ying'||id==='li'&&o.index===0)?1:-1
    if(b.lobby){
-    const {width,officeHalf}=b.lobby,wall=x-o.dir*officeHalf,knee=wall-o.dir*(width+2.14)
+    const {width,officeHalf}=b.lobby,wall=x-o.dir*officeHalf,knee=wall-o.dir*(width+1.82)
     o.entry={wall,approach:wall+o.dir*.62,start:wall-o.dir*.48,knee,cut:knee-o.dir*.24,turn:knee-o.dir*width/2,
      far:knee-o.dir*width,end:wall-o.dir*width,mid:wall-o.dir*width/2,pass:o.x+o.dir*1.35}
    }

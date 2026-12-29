@@ -230,7 +230,8 @@ export function landing(b,s,f){
   const end=s.entry&&f===1&&a===s.dir?b.lobby.office:b.front
   box(x+a*(s.w/2-.013),y+H*.5,(b.N+end)*.5,.193,H,end-b.N,'#eae9e1','cream')
   barrier(b,f,x+a*(s.w/2-.013),(b.N+end)/2,.2,end-b.N)
-  box(x+a*(s.w/2-.018),y+.653,(b.N+end)*.5,.211,1.306,end-b.N,'#afb9b3')
+  // 墙裙在走廊端包过墙角，避免端面与梯间墙重叠。
+  box(x+a*(s.w/2-.018),y+.653,(b.N+end)*.5+.004,.211,1.306,end-b.N+.008,'#afb9b3')
  }
  if(s.entry&&f<2)return
  box(x,y+H-.406,b.front,s.w,.408,.266,old)
@@ -334,8 +335,8 @@ function academicRoom(b,r,f){
    box(xx,y+1.208,(N+F)*.5,.262,.033,F-N,'#e0d6c4')
    continue
   }
-  box(xx,y+.69,(N+F)*.5,.239,1.358,F-N,modern?'#efefea':'#c5cbc7')
-  box(xx,y+.11,(N+F)*.5,.251,.216,F-N,'#868983')
+  box(xx,y+.69,(N+F)*.5-.005,.239,1.358,F-N-.01,modern?'#efefea':'#c5cbc7')
+  box(xx,y+.11,(N+F)*.5-.003,.251,.216,F-N-.006,'#868983')
   box(xx,y+1.34,(N+F)*.5,.248,.044,F-N,modern?'#dbd9d1':'#858d86')
  }
  windowBand(b,f,r.l,r.r,N+.046)

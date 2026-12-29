@@ -7,10 +7,10 @@ export const schoolAxis=-42
 // 书院东厢房南端，木柱与长椅之间。以地砖表面为脚底。
 export const orangeSpot={x:-42.94,z:-211.56,y:9.662,dir:-2.107}
 // 两个街角都能看到穿堂的侧窗。南墙伸出量按窗宽和一层层高估计，教学楼主体尺寸不变。
-export const liPorch={depth:3.94,half:11.64,shoulder:7.72,opening:5.16,wall:.34,recess:1.86}
+export const liPorch={depth:4.31,half:11.64,shoulder:7.72,opening:5.16,wall:.34,recess:1.86}
 export const dimensions={
  guang:{x:-116.8,z:-15.5,width:61.2,depth:10.38,H:3.9,corridor:2.38,stair:3.9,outer:12.9,run:3.64,steps:13},
- li:{x:schoolAxis,z:-15.15,width:54,depth:10.05,H:3.62,corridor:2.39,stair:3.94,outer:9.72,centre:7.46,run:3.6,steps:12},
+ li:{x:schoolAxis,z:-15.15,width:54,depth:10.05,H:3.62,corridor:2.39,stair:4.30,outer:9.72,centre:7.10,run:3.6,steps:12},
  ying:{washWidth:8.58,x:40.09,z:-14.84,width:77,depth:12.5,H:3.78,corridor:3.6,stair:4.38,run:3.6,steps:12},
  mei:{westRoom:8.86,x:103.995,z:-14.01,width:46.81,depth:10.14,H:3.78,corridor:2.18,stair:4.08,run:3.6,steps:12}
 }

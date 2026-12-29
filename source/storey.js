@@ -147,7 +147,7 @@ function levelWalk(w,b,f,x,z,r){
 // 天桥平台、台阶和栏杆共用同一组边线。首层为平接通道，六层为萤竹楼独有。
 function onBridge(w,x,z,f,r){
  const {left,right,near,far}=eastBridge
- return w.data.id==='old'&&f>=0&&f<w.buildings[3].n&&x>=left&&x<=right&&
+ return w.data?.id==='old'&&f>=0&&f<w.buildings[3].n&&x>=left&&x<=right&&
   (f?z>far+r+.055&&z<near-r-.103:z>far+r+.12&&z<near-r-.103)
 }
 function bridgeHeight(w,x,f){
@@ -157,7 +157,7 @@ function bridgeHeight(w,x,f){
  return w.buildings[3].y(f)+(f?rise:0)
 }
 function bridgeAt(w,x,z,y,r,tolerance=.26){
- if(w.data.id!=='old'||x<eastBridge.left||x>eastBridge.right)return null
+ if(w.data?.id!=='old'||x<eastBridge.left||x>eastBridge.right)return null
  const f=Math.round((y-homeY)/w.buildings[3].H)
  if(!onBridge(w,x,z,f,r))return null
  const high=bridgeHeight(w,x,f)

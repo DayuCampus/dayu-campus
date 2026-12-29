@@ -450,7 +450,7 @@ export function makeMat(key,meshFaces=false,outdoor=null) {
  }
  if(key==='clearPane'){mat.transparent=true;mat.opacity=.185;mat.depthWrite=false;mat.side=T.DoubleSide;mat.forceSinglePass=true}
  if(key==='backboard'){mat.transparent=true;mat.opacity=.326;mat.depthWrite=false}
- if(key==='leaves'){mat.alphaTest=.52;mat.shadowSide=T.DoubleSide}
+ if(key==='leaves'){mat.alphaTest=.52;mat.alphaToCoverage=true;mat.shadowSide=T.DoubleSide}
  if(key==='line'||key==='paint'){mat.polygonOffset=true;mat.polygonOffsetFactor=-.25;mat.polygonOffsetUnits=-1}
  if(metre) {
    opt.map.repeat.set(1/metre,1/metre)
@@ -458,7 +458,17 @@ export function makeMat(key,meshFaces=false,outdoor=null) {
     s.vertexShader=s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\n#ifdef USE_MAP\nvec3 sc=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));vMapUv*=(abs(normal.y)>0.7?sc.xz:(abs(normal.x)>0.7?sc.zy:sc.xy));\n#endif')
    }
  }
- mat.customProgramCacheKey=()=>key==='veil'||key==='blade'||key==='stainless'?key:metre&&!meshFaces?'scaled':'plain'
+ // 对规则砖缝与粗糙路面略提前使用下一层纹理，降低斜向行走时的细线闪烁。
+ const filter=['cream','brick','floor','paving','asphalt','stone','terrazzo','labStone','ringTile','yingTile','galleryTile','worn'].includes(key)
+ if(filter){
+  const compile=mat.onBeforeCompile
+  mat.onBeforeCompile=function(shader,renderer){
+   compile.call(this,shader,renderer)
+   shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',
+    T.ShaderChunk.map_fragment.replace('texture2D( map, vMapUv )','texture2D( map, vMapUv, 0.55 )'))
+  }
+ }
+ mat.customProgramCacheKey=()=>filter?(meshFaces?'filtered-face':'filtered-instance'):key==='veil'||key==='blade'||key==='stainless'?key:metre&&!meshFaces?'scaled':'plain'
  mat.userData.key=key;mat.userData.period=metre
  return mat
 }
