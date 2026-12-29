@@ -2,7 +2,7 @@ import {W,random as R,choose,loc,pos,at,mark,polyMark,lineMark,block,curb,item,b
 import {TAU,PI,D,clamp,mix,rng} from './data.js'
 import {tree,smallTree,planter,hedge,bench,flowerbed,lamp} from './landscape.js'
 import {glass,windowRow,paneDoor,pitched,centreArch,centreArchRadius,archWindow,ivory,white,red,brick,blue,tile,gold,roof,iron,footing} from './architecture.js'
-import {oldHalls,scienceII,schoolAxis} from './dimensions.js'
+import {oldHalls,scienceII,schoolAxis,diningFront,gateHouse} from './dimensions.js'
 import {cooling} from './details.js'
 import {inscription} from './art/inscription.js'
 import {labScript} from './art/oldPlaques.js'
@@ -438,9 +438,8 @@ function riversideRoof(w,d,h){
 }
 // 南门、图书馆穿堂和丽泽楼北院通往末排宿舍。具体洞宽与墙距按校友描述估算。
 export const dormAxis=schoolAxis
-export const dormFront=oldHalls.dormL.z+oldHalls.dormL.depth/2+5.28
-// 宿舍入口东面的小屋临路两窗，西面北窗南门，开间与檐高按标注估算。
-const gateHouse={west:-12.62,east:-1.96,depth:3.56}
+export const dormFront=diningFront-.245/2
+// 小屋西侧和临街面按校友圈注，院内一侧按宿舍楼 2 全景。
 function dormGateHouse(front){
  const {west,east,depth:d}=gateHouse,w=east-west
  at((west+east)/2,front-d/2,0,()=>{
@@ -482,7 +481,13 @@ function dormGateHouse(front){
   at(0,d/2-.1,0,()=>panel(w,[[-2.37,2.08],[2.64,1.98]]))
   at(-w/2+.1,0,-PI/2,()=>panel(d-.4,[[-.79,1.12],[.76,1.11,true]]))
   at(w/2-.1,0,PI/2,()=>panel(d-.4))
-  at(0,-d/2+.1,PI,()=>panel(w))
+  at(0,-d/2+.1,PI,()=>{
+   panel(w,[[-4.28,2.66],[.36,1.17,true],[4.42,2.49]])
+   for(const x of [-4.28,4.42]){
+    for(let j=-6;j<=6;j++)box(x+j*.18,1.71,.122,.023,1.32,.028,metal,'metal')
+    for(let j=-1;j<=1;j++)box(x,1.71+j*.38,.123,2.39,.025,.028,metal,'metal')
+   }
+  })
   // 折边、压型板肋和屋脊沿同一对坡面收口。
   const a=w/2+.205,b=d/2+.28,rise=.38
   box(0,h-.052,0,w,.096,d,plaster,'cream')
@@ -532,8 +537,8 @@ function noticeWall(a,b,z){
 function dormCourt(){
  W.part='宿舍 · 院墙与门柱'
  const K=oldHalls.dormK,L=oldHalls.dormL
- const east=L.x+L.width/2,north=K.z+K.depth/2,south=L.z-L.depth/2
- pad(L.x,(north+south)/2,49,south-north+.28,.066,'#c4c0b6','paving')
+ const north=K.z+K.depth/2,south=L.z-L.depth/2
+ pad(L.x,(north+south)/2,49,south-north+.28,.099,'#797c7a','asphalt')
  const back=K.z-K.depth/2,bank=oldHalls.dormM.z+oldHalls.dormM.depth/2
  pad(K.x,(back+bank)/2,51,back-bank+.24,.068,'#c4c0b6','paving')
  const stone='#696964',pale='#d5d4cb'
@@ -576,12 +581,9 @@ function dormCourt(){
    }
   })
  }
- const u=east-.35
- partition([u-4.14,north],[u-4.14,north+2.84])
- partition([u-4.14,north+2.84],[u,north+2.84])
- portal(u,(north+2.84+south)/2,PI/2,south-north-2.84)
- const front=dormFront
- pad(L.x,(front+L.z+L.depth/2)/2,49,5.28,.082,'#c4c0b6','paving')
+ // 钢梯旁与食堂西门之间是一整片敞院，院内没有第二道隔墙。
+ const front=dormFront,building=L.z+L.depth/2
+ pad(L.x,(front+building)/2,49,front-building,.082,'#797c7a','asphalt')
  const west=[[-74.54,-136.61],[-75.52,-119.41],[-76.22,-85.15],[-75.89,front]]
  for(let i=1;i<west.length;i++)partition(west[i-1],west[i],true)
  // 实心院墙中轴设圆拱，食堂侧止于路口。小屋西门前敞开，直接接校道。
@@ -590,13 +592,27 @@ function dormCourt(){
   partition([a,front],[b,front])
   noticeWall(a,b,front)
  }
- dormGateHouse(front)
- const dining=oldHalls.dining
- // 从小屋东南墙角斜接食堂首层的西南墙垛，保留院内通往食堂西门的过道。
- partition([gateHouse.east-.1,front-.1],[dining.x-dining.width/2+.18,dining.z+dining.depth/2-.23])
- pier(-75.89,front);pier(gateHouse.east,front)
+ dormGateHouse(diningFront)
+ // 宿舍楼 2 回望路口：两片铁门收在门柱两侧，白线从门内起步。
+ for(const [x,s] of [[-20.29,1],[gateHouse.west,-1]]){
+  wall(x,front,.395,.46,2.44,'#514b4c','stone')
+  box(x,2.439,front,.497,.132,.54,'#726c6c','stone')
+  ell(x,2.669,front,.17,.17,.17,'#988e84','metal','globe')
+  const u=x-s*.815
+  for(let j=-4;j<=4;j++)box(u+j*.158,1.105,front-.301,.033,1.89,.034,'#828a8d','metal')
+  for(const y of [.212,.943,1.92])box(u,y,front-.301,1.37,.059,.048,'#888e91','metal')
+ }
+ // 垃圾桶集中在红瓦墙背面，避开门口和钢梯。
+ for(const x of [-21.25,-22.19,-23.13,-25.62]){
+  box(x,.605,front-.631,.726,.927,.723,'#376447')
+  box(x,1.089,front-.631,.82,.091,.809,'#356e4c')
+  for(let s of [-1,1])box(x+s*.302,.191,front-.921,.097,.17,.146,'#3a3935')
+  block(x,front-.631,.77,.75,1.13)
+ }
+ pier(-75.89,front)
  portal(dormAxis,front,0,right-left)
- for(const [a,b] of [[-39.92,-54.8],[-59.68,bank]]){
+ // 门内两排宿舍之间保留横向沥青，浅色地面只铺至各楼穿堂。
+ for(const [a,b] of [[front,building],[back,bank]]){
   pad(dormAxis,(a+b)/2,4.18,a-b,.129,'#c9c3b8','paving')
   lineMark([[dormAxis,a],[dormAxis,b]],4.18,'#fcfbef',4.25)
  }

@@ -6,7 +6,7 @@ import {tallMagnolia,magnolia,avenueFlowers} from './flowerBeds.js'
 import {W,random as R,choose,pos,loc,at,mark,lineMark,block,curb,item,box,ell,cyl,beam,face,sign,seg,strip,arc,pad,shadow,wall,zone,medallion} from './world.js'
 import {TAU,PI,D,rng,oldCourt} from './data.js'
 import {tree,smallTree,planter,hedge,bench,flowerbed,lamp,rowTrees} from './landscape.js'
-import {pavilion,brickHouse,schoolAxis} from './dimensions.js'
+import {pavilion,brickHouse,schoolAxis,dimensions,diningFront,dormStreet} from './dimensions.js'
 import {fortressWall} from './historicWall.js'
 import {repeat} from './interior.js'
 import {inscription} from './art/inscription.js'
@@ -91,8 +91,16 @@ export function shadeCourt(){
    pad(x,-30.513,w+.441,14.698,.141,'#bbb5a3','stone',1.49)
    box(x,.087,-30.513,w,.149,14.235,'#ece8db','pebble')
  }
- pad(schoolAxis,-30.79,7.198,18.243,.148,'#b0a99a','stone')
- lineMark([[schoolAxis,-21.96],[schoolAxis,-43.445]],5.221,'#f7f5e9',2.4)
+ // 从院门一直铺到北穿堂。只有白边线在横向车道处断开。
+ const end=dimensions.li.z-dimensions.li.depth/2,width=7.2
+ pad(schoolAxis,(end+diningFront)/2,width,end-diningFront,.169,'#797c7a','asphalt')
+ lineMark([[schoolAxis,diningFront],[schoolAxis,end]],width,'#fcfbef',2.4)
+ const start=dormStreet.z+dormStreet.width/2
+ for(const side of [-1,1]){
+  pad(schoolAxis+side*(width/2-.19),(start+end)/2,.109,end-start,.177,'#f5f2e6','line')
+  // 树荫下的卵石步道止于白线外侧。
+  pad(schoolAxis+side*8.08,(start-39)/2,8.95,-39-start,.114,'#e1dac7','pebble')
+ }
  ancient(-34.956,-28.69,.914,16.5,.768)
  ancient(-54.36,-29.14,-1.154,17.638,.822)
  zone('tree',-34.94,-27.9,25.66,11.224,14.17)
@@ -102,6 +110,25 @@ export function shadeCourt(){
    tree(x,z,R(5.7,10.6))
    if(x===-49.193)planeTreePlaque(x,z)
  }
+ // 宿舍门口转向丽泽楼，两边树下留有绿篱，西侧是架空的金属花架。
+ for(const s of [-1,1]){
+  const x=schoolAxis+s*7.91
+  pad(x,-44.73,7.94,9.12,.154,'#89a354','grass',.48)
+  for(let j=-3;j<=3;j++)ell(x+j*.53,.564,-47.58,.598,.578,.856,'#698337','hedge','bush')
+ }
+ at(schoolAxis-6.97,-52.38,0,()=>{
+  const metal='#939689'
+  for(const s of [-1,1]){
+   for(const t of [-1,1]){
+    const x=s*2.36,z=t*1.22
+    box(x,1.656,z,.059,3.103,.059,metal,'metal')
+    block(x,z,.076,.076,3.207)
+    beam([x,2.61,z],[x-s*.59,3.162,z],.024,metal,'metal')
+   }
+   box(0,3.17,s*1.22,4.78,.078,.061,metal,'metal')
+  }
+  for(let j=-7;j<=7;j++)box(j*.347,3.237,0,.046,.059,2.84,metal,'metal')
+ })
  hedge(-30.95,-37.31,13.319,1.442,.58)
  hedge(-55.943,-37.62,12.632,1.031,.611)
 }
@@ -599,7 +626,7 @@ export function canopyGroups(){
   [-73,29,13],[-73,42,14],[-73,53,12],[-67,46,12],[-65,54,11],
   [-31,47,12],[-16,42,12],[3,44,11],[13,43,10],[36,43,10],[45,46,12],
   [51,57,13],[60,51,12],[69,40,14],[79,35,14],[87,41,13],[97,46,12],
-  [108,19,14],[120,20,13],[134.3,18.4,11.5],[133,27,14],[136,36.7,13],[145,43,12],
+  [108,19,14],[120,20,13],[136.83,22.35,10.4],[133,27,14],[136,36.7,13],[145,43,12],
   [150,6.2,10],[160,6.8,11],[174,6.8,12]
  ]
  // 宿舍门前几株大树在院墙外，保留水泥树池和中间出入口。
@@ -652,10 +679,17 @@ export function canopyGroups(){
   const [x,z]=yardTree
   cyl(x,.208,z,1.63,.291,'#b0aba0','stone',1.63,32)
   cyl(x,.368,z,1.68,.097,'#dbd6c7','stone',1.68,32)
-  cyl(x,.418,z,1.52,.021,'#897655','stone',1.52,32)
-  cyl(x,.735,z,.417,1.103,'#d1cfc0','bark',.37,11)
-  box(x,1.718,z+.398,.241,.363,.051,'#578572')
-  for(let i=0;i<4;i++)box(x,1.808-i*.057,z+.428,.166,.018,.016,'#f0ead4')
+  cyl(x,.418,z,1.52,.021,'#849461','grass',1.52,32)
+  const ring=arc(x,z,2.29,0,TAU,48)
+  strip(ring,.103,.119,'#f5f2e6','line',false)
+  at(x+1.12,z+.5,-.74,()=>{
+   box(0,.779,0,.059,.841,.059,'#8a5733')
+   box(0,1.19,0,.491,.287,.051,'#834e31')
+   box(0,1.19,.031,.424,.231,.018,'#c2a26e')
+  })
+  cyl(x,.832,z,.579,.843,'#d1cfc0','bark',.477,16)
+  box(x,1.718,z+.441,.241,.363,.051,'#578572')
+  for(let i=0;i<4;i++)box(x,1.808-i*.057,z+.471,.166,.018,.016,'#f0ead4')
   curb(x,z,1.62,.406)
   mark(x,z,3.32,3.32,'#939563',3,1.66)
  }

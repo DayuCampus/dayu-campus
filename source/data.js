@@ -122,23 +122,24 @@ function place(id,name,x,z,h,vx,vz,tx,tz,pitch,desc,rank=3) {
 const p=place
 // 由场内两座相邻篮球架、宿舍端墙和台阶反推。随球场东缘定位，独立于金球旁的三杆旗台。
 export const sportsFlag={x:courtEast(-70.3)+2.23,z:-70.3,angle:-Math.atan((oldCourt.east-oldCourt.corner)/(oldCourt.south-oldCourt.north)),side:3.3}
-// 由东大门向西看，三杆旗台沿主路与南侧支路交角斜放。正面朝路口。
-export const flagCourt={x:134.56,z:7.51,angle:-.884,spacing:2.29,width:6.27,depth:3.46}
+// “校园校训”和“签到处”对看，旗台退到两支路之间的铺地上，正面朝金球路口。
+// 两侧树池从旗杆中心放样，方花坛在面对旗台的右手。距离与高差为全景估算。
+export const flagCourt={x:132.42,z:9.26,angle:-.884,spacing:2.29,width:6.27,depth:3.46}
 export function flagPoint(right,front){
  const {x,z,angle}=flagCourt,c=Math.cos(angle),s=Math.sin(angle)
  return [x-c*right-s*front,z+s*right-c*front]
 }
-export const flagTrees=[flagPoint(-5.5,-.3),flagPoint(6.56,-3.63)]
+export const flagTrees=[flagPoint(-7.76,.12),flagPoint(9.2,-4.38)]
 export const campuses={
  old:{
   id:'old',name:'老校区',short:'建桂街',loc:'南安镇 · 建桂街城上路',stamp:'搬迁前',angle:16.69*D,bounds:[-183,-342,213,101],edge:oldEdge,
   home:[14,-45,.43,.77,414],start:[211,-9,139,-10,6],
   points:[
-   p('east','东大门',190,-9,12,211,-9,170,-10,8,'进门左手是红砖门柱，抬头能看见银色尖顶。沿路向西，金球雕塑就在前面。',0),
+   p('east','东大门',190,-9,12,211,-9,170,-10,8,'进门左手是红砖门柱，抬头能看见银色尖顶。右侧的传达室旁有一段青瓦碑墙，墙中留着通往车棚的开口。',0),
    p('sculpt','金球雕塑',140,-10,9,163,-5,140,-10,7,'银色曲面托起金球，脚下是圆形水池。绕过水池，抬头能看见梅国楼的外廊。',1),
    p('mei','梅国楼',104,-14,19,131,2,102,-13,16,'从东门进来，主干道北侧第一栋教学楼。沿东西两侧的楼梯都能上楼。西端的外廊通向萤竹楼。',1),
    p('ying','萤竹楼',43,-15,23,49,5,40,-15,20,'抬头可见顶层的竖向格栅。一层中央的两处门廊通往阅览区，二至五层每层有五间考场教室，东侧另设办公室。',1),
-   p('flags','升旗台',flagCourt.x,flagCourt.z,15,...flagPoint(.48,15.7),flagCourt.x,flagCourt.z,19,'第一实验楼旁，旗台斜对着主路的分岔口。中间是国旗，左右各一面校旗，过马路就能看到金球雕塑。',2),
+   p('flags','升旗台',flagCourt.x,flagCourt.z,15,...flagPoint(.48,15.7),flagCourt.x,flagCourt.z,19,'第一实验楼旁，旗台斜对着主路的分岔口。面向国旗，右手的方形花坛里长着一棵大榕树，背后是第一实验楼前的铺地。',2),
    p('tree','古香樟',-34.94,-27.9,14,-36.7,-35.83,-43.01,-24.55,9.74,'从丽泽楼的拱门往北走，老樟树向一侧斜伸，树荫落在卵石铺成的地面上。回头能看见蓝色凸窗和三道拱门。',1),
    p('pav','图书馆小亭',-24.15,49.6,5,-29.48,58.72,-23.95,49.47,7.2,'从南大门往里走，图书馆正面左手是水池，右手是红亭。穿过图书馆的拱门，隔着主干道就是丽泽楼。',3),
    p('bikes','自行车棚',-109,64,3,-87.4,65.8,-108,64,3,'第二实验楼南侧能看到并排的长棚，靠南墙还有一排稍短的棚。车位沿棚架的长边布置。',3),

@@ -1,6 +1,6 @@
 // 取景数据。空拍采用拟合的相机位置，行走视点固定在可通行表面。
 // 俯仰和水平角以弧度记录，末项为垂直视场角。取景参考链接只在手动访问时联网。
-import {schoolAxis,diningWestZ,terrace,dimensions} from './dimensions.js'
+import {schoolAxis,diningWestZ,diningFront,terrace,dimensions} from './dimensions.js'
 import {homeY,oldBlocks} from './decks.js'
 import {flagCourt,flagPoint} from './data.js'
 import {approach} from './community/mailLocations.js'
@@ -21,6 +21,15 @@ const teen='https://www.bilibili.com/video/BV1B14y167ai/?t='
 const high='https://www.bilibili.com/video/BV1zs4117781/?t='
 const newAlbum='https://www.toutiao.com/article/7588712180075102766/'
 const AMap='https://uri.amap.com/search?keyword=江西省大余中学&city=赣州市'
+// 本地对照页的直达机位。与公开相册分开，保留原有的视点顺序和编号。
+export const reviewShots=[
+ {id:'flagback',name:'签到处 · 旗台背面',source:'720 云全景 · 签到处',link:dayuPanorama,desc:'从第一实验楼一侧看向三根旗杆。左手边，大榕树从方形花坛里伸出来。',walk:flagPose(2,-13.6,.041,76)},
+ {id:'gatewall',name:'东门内 · 车棚前碑墙',source:'720 云全景 · 校园校训',link:dayuPanorama,desc:'进东门右转，沿青瓦下的深色碑面找到通往车棚的缺口。',walk:[165,-10,-.507,.014,80]},
+ {id:'southlane',name:'南门外 · 街巷',source:'720 云全景 · 校门（南门）',link:dayuPanorama,desc:'街巷两旁是向外折的实墙，红柱下是深色石座。',walk:[schoolAxis,96.6,0,.267,78]},
+ {id:'mealyard',name:'食堂西门 · 宿舍小院',source:'720 云全景 · 宿舍楼2',link:dayuPanorama,desc:'圆池外有一道白线，蓝顶小屋旁的横道通向院外。',walk:[-18.45,-85.03,-2.52,-.06,79]},
+ {id:'dormroad',name:'宿舍门前 · 望丽泽楼',source:'720 云全景 · 宿舍楼1',link:dayuPanorama,desc:'横路的虚线在路口收住，沿白线中间的柏油路直达丽泽楼穿堂。',walk:[schoolAxis,-58,Math.PI,-.066,73]},
+].map(q=>({site:'old',...q}))
+
 export const shots=[
  {id:'north',name:'光华楼 · 球场上空',source:'校园航拍 00′56″',link:campus+56,desc:'两端各四组窗，两道梯间夹着中间九组窗。',pivot:14.13,air:[-107.9765,-99.228,3.0075,-.37,47.2623,38.8586]},
  {id:'avenue',name:'光华楼 · 主路上空',source:'校园航拍 00′39″',link:campus+39,desc:'教学楼、主路、实验楼和球场的前后关系。',pivot:12.35,air:[-36.9267,43.1231,1.076,-.3839,49.8449,37.0647]},
@@ -67,7 +76,7 @@ export const shots=[
  {id:'canteenwindow',name:'老食堂 · 窗外车棚',source:'校友实拍 · 2025 年 8 月',desc:'朝教学楼看，南门右侧的大樟树伸过路边，树干旁是蓝色的 13 号牌。树池和棚号位置按实拍与回忆估算。',walk:[18.65,-64.09,-2.78,.122,42],portrait:[18.65,-64.09,-2.93,.147,51]},
  {id:'dormstairs',name:'南排宿舍 · 遮阳板和外梯',source:'校友实拍 · 影像推演',desc:'照片里，一排浅色斜挑板伸出外廊，右侧有钢梯和分层平台。暂按南排宿舍东端还原，楼栋和朝向待核实。',walk:[-17.6,-58,1.1,.3,43],portrait:[-17.6,-58,.965,.343,55]},
  {id:'gold',name:'金球与水池',source:'校园航拍 00′20″',link:campus+20,desc:'金球外的银色曲面、台阶与圆形花带。',poi:'sculpt'},
- {id:'flagcourt',name:'金球对面 · 升旗台',source:'校友回忆',link:'./rooms.html#H',desc:'国旗居中，左边的校旗是白底青纹，右边是青底白纹。第一实验楼在旗台旁边。',walk:flagPose(.78,15.8,.341,62),portrait:flagPose(.19,17.83,.321,66)},
+ {id:'flagcourt',name:'金球对面 · 升旗台',source:'校友回忆',link:'./rooms.html#H',desc:'国旗居中，左边的校旗是白底青纹，右边是青底白纹。面向旗台，右边是方花坛里的大榕树。',walk:flagPose(.78,15.8,.341,62),portrait:flagPose(.19,17.83,.321,66)},
  {id:'shelters',name:'校内回望东大门',source:'校友实拍 · 门内',desc:'站在进校的直路上，两座浅色遮棚分列两侧，红砖门柱在右边。',walk:[162.53,-9,-1.571,.127,60]},
  letterView('eastpost','old','east','传达室窗前，伸缩门旁，多了一个墨绿信箱。点它给校友写封信。'),
  {id:'gateway',name:'东大门 · 校名石墙',source:'老校区影集',link:original,desc:'深色斜石墙上是毛体金字“江西省大余中学”，花带沿墙脚展开。',walk:[198.32,1.055,1.64,.038,48],portrait:[208.96,1.54,1.603,.027,68]},
@@ -121,8 +130,8 @@ export const shots=[
  {id:'eastguard',name:'东门 · 传达室前',source:'校友实拍 · 城上路',desc:'从黄色网格线走进校门。右手是传达室，走近时黄黑相间的闸杆会抬起来。',walk:[200.7,-6.33,1.445,.081,54],portrait:[201,-8.96,1.38,.082,66]},
  {id:'eastfront',name:'城上路 · 东门全景',source:'老校区影集与校庆相册',link:original,desc:'沿城上路看红砖门塔、校名石墙、花带与门卫室。',walk:[213,-9,1.559,.248,53]},
  {id:'dormgate',name:'宿舍围墙 · 中轴圆拱门',source:'校友指认与卫星影像',desc:'沿南门中轴穿过图书馆和丽泽楼，从实心院墙中间的圆拱门进院。经南排和中排穿堂，可以走到最后一栋宿舍。',walk:[schoolAxis,-51.38,0,.065,66]},
- {id:'bluehouse',name:'宿舍路口 · 蓝顶小屋',source:'校友圈注与卫星影像',desc:'蓝色铁皮顶的小屋临路开着两扇窗。西边是通往宿舍院的路口，东边的院墙斜接食堂西南角。',walk:[-13.25,-50.82,-.355,.065,62]},
- {id:'housedoor',name:'蓝顶小屋 · 门和西窗',source:'校友现场指认',desc:'从路口走向宿舍院，右手就是小屋的侧门。靠近路边是门，再往里是一扇窗。',walk:[-16.68,-61.71,-1.56,.025,60]},
+ {id:'bluehouse',name:'宿舍路口 · 蓝顶小屋',source:'校友圈注与卫星影像',desc:'蓝色铁皮顶的小屋临路开着两扇窗。西边是通往宿舍院的路口，屋前和宿舍院墙、食堂南面齐平。',walk:[-13.25,-50.82,-.355,.065,62]},
+ {id:'housedoor',name:'蓝顶小屋 · 门和西窗',source:'校友现场指认',desc:'从路口走向宿舍院，右手就是小屋的侧门。靠近路边是门，再往里是一扇窗。',walk:[-16.68,diningFront-1.61,-1.56,.025,60]},
  letterView('southpost','old','south','沿着红柱走近信箱，打开信纸。无论从哪扇校门进来，都能读到同一批寄语。'),
  {id:'axisentry',name:'南大门 · 正望图书馆',source:'校友指认 · HankQuan669 中轴复原',desc:'从南门洞里抬头看，图书馆前左边是水池，右边是小亭。沿树荫一直走，几道拱门正对着。',walk:[schoolAxis,82.2,0,.04,46],portrait:[schoolAxis,82.2,0,.075,67]},
  {id:'liinside',name:'丽泽楼 · 穿堂两侧的楼梯',source:'校友指认 · HankQuan669 补绘',desc:'两边从外侧上楼，折回内侧，在圆窗后会合。沿 B103 穿堂直走，就到了老樟树下。',walk:[schoolAxis,-8.33,0,.039,87],portrait:[schoolAxis,-3.9,0,.09,91]},

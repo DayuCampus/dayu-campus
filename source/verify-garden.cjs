@@ -7,13 +7,13 @@ import {yardRoofs,shelterTrees} from './cycleShelters.js'
 import {newSite} from './new.js'
 import {groundBase} from './landscape.js'
 import {BODY,GUARD,Navigator} from './nav.js'
-import {shots} from './viewpoints.js'
+import {shots,reviewShots} from './viewpoints.js'
 import {tallMagnolia} from './flowerBeds.js'
 import {homeRooms} from './rooms/homerooms.js'
 import {ceremonySeats,fieldZ} from './ceremonyPlan.js'
 import {use,envelopes} from './world.js'
 import {campuses,flagCourt,flagTrees,flagPoint,trackRoad,courtEast,oldCourt,sportsFlag,ground,trackSite,diningRoad,oldEdge,inside} from './data.js'
-import {brickHouse,oldHalls,diningWestZ} from './dimensions.js'
+import {brickHouse,oldHalls,diningWestZ,diningFront,gateHouse,dimensions} from './dimensions.js'
 import {fortLine,bankLine,parapet} from './historicWall.js'
 import {fortPoint,fortSurface,atSummit,flight,stairBase,summit} from './fortPlan.js'
 import {frames} from './exerciseYard.js'
@@ -47,7 +47,7 @@ function test(id){
  }
  console.log(id,'plant bounds tested',tested,'adjusted',w.trimCount,'overlaps',overlaps)
  check(!overlaps,'trees',id,overlaps)
- const views=shots.filter(s=>s.site===id)
+ const views=[...shots,...reviewShots].filter(s=>s.site===id)
  for(const q of views){
   w.celebration=!!(q.ceremony||q.party)
   for(const [x,z] of [q.walk,q.portrait].filter(Boolean)){
@@ -226,17 +226,23 @@ function test(id){
  assert(Math.abs(L.z-K.z-21.3)<.1&&Math.abs(K.z-M.z-15.7)<.1)
  const lastDoor=M.z+1.9
  for(const x of [dormAxis,dormAxis-.74,dormAxis+.74])traverse([[x,96],[x,lastDoor]],'south gate to last dorm')
- traverse([[-34,-79.9],[-24,-79.9]],'east partition arch')
+ for(const z of [-85.6,-83.84,-81,-79.9,-77.8])traverse([[-36,z],[-24,z]],'open dorm courtyard')
+ const end=dimensions.li.z-dimensions.li.depth/2
+ const lane=w.batches['box:asphalt'].find(([[x,,z],[width,,depth],,angle])=>
+  !angle&&x===dormAxis&&width>=7&&z-depth/2<=diningFront+.001&&z+depth/2>=end-.001)
+ assert(lane,'宿舍院门至丽泽楼须连续铺设沥青')
+ assert(Math.abs(dormFront+.245/2-diningFront)<.001)
  traverse([[-68,-99.8],[-35,-99.8]],'riverside dorm gap')
  traverse([[-73,-57.32],[8,-57.32]],'outside dorm wall')
- traverse([[-16.64,-57.32],[-16.64,-61.12],[-10,-61.12],[-4,-62.31]],'gate house side door')
+ const side=diningFront-gateHouse.depth/2
+ traverse([[-16.64,-57.32],[-16.64,side+.76],[-10,side+.76],[-4,side]],'gate house side door')
  traverse([[-16.64,-63.6],[-13,-79],[-6,diningWestZ],[6,diningWestZ],[6,-86.62],[41.98,-86.62]],'courtyard to dining west door and north aisle')
  check(!w.walk(2.18,-86.95,BODY),'former west entrance closed by window')
  for(const dz of [-1.45,0,1.45])traverse([[-4,diningWestZ+dz],[7,diningWestZ+dz]],'west entrance clearance')
  for(let x=-19.8;x<=-13.04;x+=.2)check(w.clear([x,-58],[x,-64.6],BODY),'open beside gate house',x)
  for(let x=-12.5;x<=2.2;x+=.1)check(!w.clear([x,-58],[x,-64.6],BODY),'gap beside gate house',x)
- check(!w.walk(-12.52,-62.67,BODY),'west window of gate house')
- traverse([[-71,-61.43],[-30,-61.43]],'inside dorm wall')
+ check(!w.walk(-12.52,side-.79,BODY),'west window of gate house')
+ traverse([[-71,dormFront-1.22],[-30,dormFront-1.22]],'inside dorm wall')
  check(!w.walk(-33,dormFront,BODY)&&!w.walk(-52,dormFront,BODY),'solid dorm walls')
  check(!w.walk(-76,-90,BODY)&&!w.walk(-24,dormFront,BODY),'dorm perimeter')
  assert(w.trees.some(([x,z])=>Math.hypot(x+15,z+82.9)<.1),'宿舍圆池中心保留树干')
@@ -246,6 +252,9 @@ function test(id){
  const carving=w.signs.filter(s=>s.part==='图书馆西北 · 武漢大學题石').sort((a,b)=>b.p[1]-a.p[1])
  assert.equal(carving.map(s=>s.t).join(''),'武漢大學')
  assert(carving.every(s=>Math.sin(s.a)<0&&Math.cos(s.a)<0),'刻面朝向光华楼东侧的路口')
+ for(const [x,z] of [[166,-19.58],[176,-19.48],[185,-19.48],[190,6.2],[191,-27]])check(!w.walk(x,z,BODY),'east walls',x,z)
+ traverse([[169.92,-15.1],[169.92,-21.2]],'north wall passage')
+ for(const s of [-1,1])check(!w.walk(dormAxis+s*11.45,89.41,BODY),'south wing',s)
  pass(-75.29,6,20,'景石与路边之间')
  traverse([[158,-5],[172,-6],[186,-9]],'东门青瓦墙前通道')
  for(const [x,z] of [[-53,11.8],[-34,10.5]])assert(w.trees.some(([a,b])=>Math.hypot(a-x,b-z)<.01),'树池内保留原有香樟')
@@ -443,7 +452,7 @@ function test(id){
  assert.equal(w.flags.filter(f=>f[4]==='school').length,2)
  assert.equal(w.flags.filter(f=>f[4]==='national').length,2)
  // 踩点核对两张圈注，保留中间斜穿的沥青路。裁过边的砖仍按米铺贴，转角不断纹。
- for(const [key,spots]of [['labStone',[[64,46],[84,37],[103,42],[108,18],[111,38]]],['ringTile',[[116,11],[123,6],[125,30.1],[121,39],[138,30]]]]){
+ for(const [key,spots]of [['labStone',[[64,46],[84,37],[103,42],[108,18],[111,38],[116,11],[123,6],[131,16]]],['ringTile',[[125,30.1],[121,39],[138,30]]]]){
   const {p,i,u}=w.faces[key],tris=[]
   for(let j=0;j<i.length;j+=3)tris.push(i.slice(j,j+3).map(k=>[p[k*3],p[k*3+2]]))
   for(let j=0;j<p.length/3;j++){
@@ -466,6 +475,9 @@ function test(id){
   assert(poles.some(([p,,,,kind])=>Math.hypot(p[0]-x,p[2]-z)<.01&&kind===(j?'school':'national')))
  }
  for(const [x,z]of flagTrees)assert(w.trees.some(([u,v])=>Math.hypot(u-x,v-z)<.03))
+ const [bx,bz]=flagTrees[1]
+ assert(w.trees.some(([x,z,r])=>Math.hypot(x-bx,z-bz)<.01&&r>7),'旗台右侧大榕树')
+ assert(w.obs.some(o=>Math.hypot(o.x-bx,o.z-bz)<.01&&o.w===o.d&&o.w>1.8),'方花坛与树干共心')
  for(const d of [-2.45,2.4])traverse([flagPoint(-4.35,d),flagPoint(4.35,d)],'旗台两侧')
  traverse([[117,0],[126,-1.1],[141,.8],[155,-1.5]],'旗台主路')
  traverse([[138.75,.4],[142,12],[142,22]],'旗台南侧支路')

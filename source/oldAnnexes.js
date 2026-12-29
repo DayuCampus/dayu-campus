@@ -75,8 +75,14 @@ export function annexes(){
 
  riverCourt()
  W.part='东门 · 临河院墙'
- // 河岸旧墙沿车棚延伸至东门前，余下一段南北院墙接门房。
- boundary(oldWalls.bank.slice(-2))
+ // 两侧临街段在东门全景中都是红褐色实墙。沿用校界拐点，不再叠一层铁栏。
+ for(const [a,b] of [oldWalls.bank.slice(-2),oldWalls.south.slice(0,2)])seg(a,b,w=>{
+  wall(0,0,w+.04,.34,2.84,'#b57052','brick')
+  box(0,.214,0,w+.07,.32,.391,'#855142','stone')
+  box(0,2.736,0,w+.085,.073,.416,'#874a3c')
+  box(0,2.887,0,w+.102,.146,.513,'#9a5843','brick')
+  mark(0,0,w,.42,'#ae6f54',4)
+ })
  // 食堂东门到南侧横路是连续开敞的院子。
  pad(56.66,-74.6,17.63,16.2,.072,'#dbd0b8','paving')
  W.part='南门西侧 · 附房与院墙'

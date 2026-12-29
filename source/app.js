@@ -14,7 +14,7 @@ import {roleAccess,wrongSide,washSide,washNames,washApproach} from './washroomPl
 import {galleryDestinations,galleryName,officePassage,skyFloor} from './skyway.js'
 import {route3,inPassage,stepY,floorY,wingAt,inspectFloor,roomRay} from './storey.js'
 import {seatNear,roomPose,hallPose,floorLabel,roomByExam} from './decks.js'
-import {shots} from './viewpoints.js'
+import {shots,reviewShots} from './viewpoints.js'
 import {pictureOf} from './people/gallery.js'
 import {Plan} from './map.js'
 import {controls,steady,still,locked,releaseMouse,mouseFollows,recentlyUnlocked,manualSpeed,speedFactor,isTouch} from './controls.js'
@@ -1517,7 +1517,8 @@ function drawGallery(site){
  el('views').scrollTop=0
 }
 function positionShot(key,flash=true){
- let q=shots.find(s=>s.site===c.id&&s.id===key)
+ const matches=s=>s.site===c.id&&s.id===key
+ const q=shots.find(matches)||(!usePersonal&&reviewShots.find(matches))
  if(!q||!viewer)return false
  el('toast').classList.remove('active')
  if(flash)transition()

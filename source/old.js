@@ -8,7 +8,7 @@ import {labAprons,labTreeWells} from './labAprons.js'
 import {canteen} from './canteen.js'
 import {annexes} from './oldAnnexes.js'
 import {riverWalls} from './riverWalls.js'
-import {oldHalls,schoolAxis,diningWestZ} from './dimensions.js'
+import {oldHalls,schoolAxis,diningFront,dormStreet,gateHouse,dimensions} from './dimensions.js'
 import {schoolBlocks} from './school.js'
 import {libraryLandings} from './school.js'
 import {library,iron} from './architecture.js'
@@ -117,7 +117,7 @@ export function oldSite(){
  trafficIsland([[135.3,.3],[143.3,.5],[141,5.65]],1.73,.96)
  street([[118,-1],[124,-15],[134,-20.7],[148,-20.3],[164,-9]],6.34,.09)
  for(let z of [-9,38,68])pad(schoolAxis,z,7.6,16,.119,pave,'paving')
- lineMark([[schoolAxis,-57],[schoolAxis,87]],6,'#fefff2',2.25)
+ lineMark([[schoolAxis,dimensions.li.z-dimensions.li.depth/2],[schoolAxis,87]],6,'#fefff2',2.25)
  for(let k of [-117,-67,-40,29,83])cyl(k,.107,-2.956,.374,.019,'#656361','metal',.374,16)
  lineMark([[145,-10],[193,-9]],12,'#fff9ee',2.11)
  // 田径场与河湾。
@@ -133,11 +133,17 @@ export function oldSite(){
  riverWalls()
  fence(oldWalls.bend,1.9,iron,'#ab9f93',0,false)
  pad(55,-74,16,29,.064,'#d4cdb9','paving')
- street([[-78.5,-57.32],[-16,-57.32],[-4,-57.2]],4.42,.091,true)
- // 蓝顶小屋西侧横道。宿舍全景与卫星图均可见它在院墙内侧。
- for(let j=-2;j<=2;j++)pad(-16.64,-63.46+j*.854,4.75,.415,.128,'#f5f2e6','line')
- street([[-10,-29],[-10,-57.32]],5.2,.079)
- strip([[-16.64,-57.32],[-16.64,-63.6],[-13,-79],[-6,diningWestZ],[1,diningWestZ]],2.78,.103,'#c9c3b8','paving')
+ const {z:cross,width:roadWidth}=dormStreet
+ street([[-78.5,cross],[-16,cross],[-4,-57.2]],roadWidth,.121,true)
+ // 院墙前横路贴墙延伸，院口白条位于门内。东西向黄线止于纵向柏油路。
+ const edge=cross-roadWidth/2
+ pad(-40,(edge+diningFront)/2,72,edge-diningFront,.115,'#797c7a','asphalt')
+ const east=oldHalls.dining.x-oldHalls.dining.width/2
+ const north=oldHalls.dormN.z+oldHalls.dormN.depth/2
+ pad((east-30)/2,(north+diningFront)/2,east+30,diningFront-north,.104,'#797c7a','asphalt')
+ const entry=(gateHouse.west-20.29)/2
+ for(let j=-2;j<=2;j++)pad(entry,diningFront-2.46+j*.854,4.75,.415,.128,'#f5f2e6','line')
+ street([[-10,-29],[-10,cross]],5.2,.079)
  // 门与两排教学建筑。
  eastGate();southGate();letterboxes('old');sculpture()
  schoolBlocks();cycleYard()
@@ -172,29 +178,33 @@ export function oldSite(){
  labAprons()
  // 单独保留沿道树列的随机种子，地面铺装不影响树形。
  W.rand=rng(-650620845)
- // 从金球往第一实验楼看，升旗台在主路另一侧的香樟之间。
+ // 从金球往第一实验楼看，升旗台在主路对面的方砖地上。
  W.part='升旗台'
  const {x:fx,z:fz,angle,spacing,width,depth}=flagCourt
  at(fx,fz,angle,()=>{
   zone('flags',0,0,width,depth,15.55)
-  pad(0,.62,width+2.45,depth+2,.075,'#cfc7b9','paving')
+  pad(0,.62,width+2.45,depth+2,.14,'#cfc7b9','paving')
   for(let j=0;j<3;j++)box(0,.18+j*.148,0,width-j*.34,.149,depth-j*.44,j===2?'#dbcebc':'#974841','stone')
   block(0,0,width-.05,depth-.05,.56)
   for(const i of [-1,0,1])flag(i*spacing,0,i===0?15.54:13.93,i===0?'national':'school',.544,.87,i<0)
-  const saved=W.rand
-  W.rand=rng(19232023)
-  for(let j of [-1,1]){
-   const x=(width/2+.54)*j
-   flowerbed(x,.48,1.06,2.46)
-   block(x,.48,1.06,2.46,.48)
+  // 从签到处看，灰色石座在后缘突出，左右是较矮的条石花坛。
+  box(0,.418,1.666,width-.56,.611,.524,'#756965','stone')
+  block(0,1.666,width-.56,.524,.725)
+  for(const s of [-1,1]){
+   const u=s*(width/2+1.54)
+   box(u,.375,.548,3.08,.504,1.846,'#a59c80','block')
+   box(u,.643,.548,3.13,.061,1.906,'#c3bba9','stone')
+   pad(u,.548,2.91,1.65,.686,'#697c37','grass')
+   for(let k=-2;k<=2;k++)ell(u+k*.54,.797,.61,.437,.303,.552,'#57713a','hedge','bush')
+   block(u,.548,3.08,1.846,.82)
+   mark(u,.548,3.08,1.846,'#91a463',4)
   }
-  W.rand=saved
   mark(0,0,width,depth,'#be644c',5)
  })
  W.part='道路与绿化'
  for(let k=0;k<4;k++)bench(-62+k*14,-33,PI)
  fence(oldWalls.west,1.93,iron,'#b6a38b',0,false)
- fence(oldWalls.south,1.86,iron,'#bf9a78')
+ fence(oldWalls.south.slice(1),1.86,iron,'#bf9a78')
  labGarden()
  avenueDetails()
  canopyGroups()
@@ -202,8 +212,26 @@ export function oldSite(){
  // 城上路东门的香樟。枝叶越过墙头，给沿街树灯提供着落。
  W.part='东门行道树'
  const saved=W.rand;W.rand=rng(1923)
- for(let [x,z,h] of [[192.53,-21.71,11.8],[187.35,-24.92,10.8],[187.9,-29.91,11.41],[...flagTrees[0],8.68],[...flagTrees[1],9.26]]){
+ for(let [x,z,h] of [[192.53,-21.71,11.8],[187.35,-24.92,10.8],[187.9,-29.91,11.41]]){
    tree(x,z,h,'camphor')
+ }
+ W.part='升旗台 · 榕树与方花坛'
+ W.rand=rng(2712)
+ for(const [i,[x,z]] of flagTrees.entries()){
+  tree(x,z,i?14.4:10.2,i?'banyan':'camphor')
+  const side=i?3.78:2.52
+  pad(x,z,side,side,.404,'#aaa69d','stone')
+  pad(x,z,side-.31,side-.31,.421,'#738745','grass')
+  for(const s of [-1,1]){
+   box(x+s*(side-.081)/2,.415,z,.164,.093,side,'#d1cabd','stone')
+   box(x,.415,z+s*(side-.081)/2,side-.164,.093,.164,'#d1cabd','stone')
+  }
+  block(x,z,side,side,.462)
+  mark(x,z,side,side,'#849456',4)
+  if(i)for(const s of [-1,1]){
+   beam([x+s*.751,.411,z+.24],[x+s*.25,3.62,z],.176,'#6d5040','bark',8,.094)
+   for(const v of [-1,1])beam([x+s*1.173,.418,z+v*.856],[x+s*.461,1.52,z+v*.142],.123,'#6d5040','bark',7,.081)
+  }
  }
  W.rand=saved
  W.seal()
