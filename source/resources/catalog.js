@@ -6,6 +6,9 @@ import {newSite} from '../new.js'
 import {shots} from '../viewpoints.js'
 import {campusLight,lightKeys} from '../sunlight.js'
 import {covers} from '../coverSites.js'
+import {skies,cssColor,seasonTint} from '../atmosphere.js'
+import {lightZones} from '../nightZones.js'
+export {skyGlow} from '../nightZones.js'
 import {books} from '../bookList.js'
 
 // 只取静态地图和公共模型字段。同学录、寄语、学生资料和个人存档都不参与导出。
@@ -34,7 +37,13 @@ export function skyData(){
  const keys=['hour','sky','fog','hemi','base','light','halo','amb','key','cloud','day','far']
  const format=record=>Object.fromEntries(Object.entries(record).map(([k,v])=>
   [k,keys.slice(1,7).includes(k)?'#'+v.toString(16).padStart(6,'0'):v]))
- return {schema:'dayu.light.1',keys:lightKeys.map(row=>format(Object.fromEntries(row.map((v,k)=>[keys[k],v])))),
+ const palettes=skies.map(({id,name,top,rim,lit,beam,stretch,cover})=>({
+  id,name,top:cssColor(top),rim:cssColor(rim),lit:cssColor(lit),beam:cssColor(beam),stretch,cover
+ }))
+ const zones=Object.fromEntries(Object.entries(lightZones).map(([site,values])=>[site,
+  values.map(([name,x,z,radiusX,radiusZ,brightness])=>({name,x,z,radiusX,radiusZ,brightness}))]))
+ const seasons=[80,172,266,355].map(day=>({day,leafTint:seasonTint(day)}))
+ return {schema:'dayu.light.1',palettes,zones,seasons,keys:lightKeys.map(row=>format(Object.fromEntries(row.map((v,k)=>[keys[k],v])))),
   samples:['old','new'].flatMap(id=>[80,172,266,355].map(day=>({site:id,day,
    hours:Array.from({length:24},(_,i)=>format(campusLight(i*60,day,campuses[id].angle)))
   })))}

@@ -22,6 +22,9 @@ function createPackage({config,privateKey,version,revision,notes,files,date}){
   if(!data?.length)throw Error('缺少网页 '+name)
   manifest.files[name]={bytes:data.length,sha256:sha256(data)}
  }
+ // 不含视点相册的校园也必须独立通过本版签名和内容校验。
+ const preview=require('./online.cjs').previewOf(files.scene)
+ if(preview)manifest.preview={bytes:preview.length,sha256:sha256(preview)}
  const payload=Buffer.from(JSON.stringify(manifest))
  const signature=crypto.sign('sha256',payload,{key:privateKey,dsaEncoding:'ieee-p1363'})
  const ticket={payload:payload.toString('base64'),signature:signature.toString('base64')}
@@ -53,9 +56,10 @@ function stage(pack,dir,local){
  const decorate=html=>html.replace('<meta charset="utf-8">',s=>s+(destination(config)?redirect(config,'index.html'):''))
  const portable=decorate(launcher(pack)),id='dy-campus-'+keyName(config.key)+'-'+sha256(portable)
  // 测试用发行包和下载版保留自包含 HTML。网站先送签收单，随后分段收取同一个完整文件。
- const web=local&&require('./online.cjs').split(portable,dir,id)
+ const web=local&&require('./online.cjs').split(portable,dir,id,pack)
  const index=web?decorate(launcher(pack,web)):portable
  const sw=read('worker.js').replace('/*CACHE_ID*/',()=>JSON.stringify(id)).replace('/*REVISION*/',String(manifest.revision))
+  .replace('/*PARTS*/',()=>JSON.stringify(web?web.parts.map(p=>[p.name,p.hash]):[]))
  for(const [name,data]of [['.nojekyll',''],['index.html',index],['sw.js',sw],['channel.json',JSON.stringify(ticket)+'\n']])fs.writeFileSync(path.join(dir,name),data)
  if(local){
   fs.writeFileSync(path.join(local,autoName),portable)
@@ -96,7 +100,7 @@ if(require.main===module){
  require('./updates.cjs').write()
  require('./credits.cjs').write(require('../../docs/contributions.json'))
  const manifest=release()
- fs.copyFileSync(path.resolve(__dirname,'../../outputs/建桂街·楼距表.csv'),path.resolve(__dirname,'../../docs/building-distances.csv'))
+ fs.writeFileSync(path.resolve(__dirname,'../../docs/building-distances.csv'),read('../../outputs/建桂街·楼距表.csv').replace(/\r\n/g,'\n'))
  console.log(JSON.stringify(manifest,null,2))
 }
 module.exports={sha256,createPackage,readManifest,release,launcher,stage,outputNames,autoName}

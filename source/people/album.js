@@ -93,7 +93,7 @@ export function prepareAlbum(site,root=document){
    picture()
   },motion.matches?6500:4000)
   const guarded=root!==document&&window.dayuLoading
-  if(guarded||lite)return
+  if(guarded||lite||document.documentElement.hasAttribute('data-near-campus'))return
   const hosted=parent!==window&&location.protocol==='about:'&&document.querySelector('meta[name="dayu-host"]')
   if(!hosted&&!/^https?:$/.test(location.protocol))return
   alarm=setTimeout(()=>{
@@ -136,7 +136,15 @@ export function prepareAlbum(site,root=document){
  }else get('a').hidden=true
  const album=window.campusAlbum={
   select(k){if(views[k]&&k!==page){page=k;if(!el.hidden){shuffle();picture()}}},
-  step(text){if(!issue)show(text)},
+  step(text,step){
+   if(issue)return
+   show(text)
+   if(step){
+    line.classList.add('counted')
+    line.style.setProperty('--part',step*20+'%')
+    note.textContent='校园准备　'+step+' / 5'
+   }
+  },
   progress,
   wait(text){issue=true;show(text,root.getElementById('issue'))},
   close(){issue=false;hide()},

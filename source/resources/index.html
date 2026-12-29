@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>校园开放素材 · 大余中学双校区漫游</title>
-<meta name="description" content="下载大余中学新老校区的六张地图、教室书本、井盖与三件藏品模型，或取用两校区的楼层、房间、取景点和光照数据。">
+<meta name="description" content="下载大余中学新老校区的八张地图、教室书本、井盖与三件藏品模型，或取用两校区的楼层、房间、取景点和光照数据。">
 <style>
 *{box-sizing:border-box}
 :root{--ink:#153f3b;--jade:#0f665c;--accent:#a04421;--paper:#f9f7ef;--line:#cbd3c8}
@@ -30,6 +30,8 @@ section{margin:42px auto 58px}
 h2{display:flex;align-items:center;gap:14px;font-size:clamp(21px,2.35vw,27px);letter-spacing:.025em;margin-bottom:19px}
 h2 b{font:600 15px ui-monospace,monospace;color:var(--accent);border-top:3px solid;padding:6px 3px 0}
 .prints,.lists{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.prints{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(min-width:681px) and (max-width:1120px){.prints{grid-template-columns:1fr 1fr}}
 figure{min-width:0}
 .poster{display:block;box-shadow:0 5px 12px #1d382719,0 0 0 1px #26372d21;background:#f1ede0;transition:transform .2s}
 @media (hover:hover) and (prefers-reduced-motion:no-preference){.poster:hover{transform:translateY(-4px)}}
@@ -69,6 +71,10 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;flex-wrap:wrap;font-
     <figcaption><strong>踏勘记录</strong><span><a href="old-survey.png" download>PNG</a><a href="old-survey.svg" download>SVG</a></span></figcaption>
    </figure>
    <figure>
+    <a class="poster" href="old-stars.png"><img src="old-stars.png" alt="查看老校区夜间灯光与观星地图" width="1680" height="2376" loading="lazy"></a>
+    <figcaption><strong>观星地图</strong><span><a href="old-stars.png" download>PNG</a><a href="old-stars.svg" download>SVG</a></span></figcaption>
+   </figure>
+   <figure>
     <a class="poster" href="old-dusk.png"><img src="old-dusk.png" alt="查看老校区暮色校园插画大图" width="1680" height="2376"></a>
     <figcaption><strong>暮色校园</strong><span><a href="old-dusk.png" download>PNG</a><a href="old-dusk.svg" download>SVG</a></span></figcaption>
    </figure>
@@ -86,6 +92,10 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;flex-wrap:wrap;font-
     <figcaption><strong>踏勘记录</strong><span><a href="new-survey.png" download>PNG</a><a href="new-survey.svg" download>SVG</a></span></figcaption>
    </figure>
    <figure>
+    <a class="poster" href="new-stars.png"><img src="new-stars.png" alt="查看新校区夜间灯光与观星地图" width="1680" height="2376" loading="lazy"></a>
+    <figcaption><strong>观星地图</strong><span><a href="new-stars.png" download>PNG</a><a href="new-stars.svg" download>SVG</a></span></figcaption>
+   </figure>
+   <figure>
     <a class="poster" href="new-dusk.png"><img src="new-dusk.png" alt="查看新校区暮色校园插画大图" width="1680" height="2376" loading="lazy"></a>
     <figcaption><strong>暮色校园</strong><span><a href="new-dusk.png" download>PNG</a><a href="new-dusk.svg" download>SVG</a></span></figcaption>
    </figure>
@@ -100,7 +110,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;flex-wrap:wrap;font-
     <a href="new.json" download>新校区场景与机位<small>JSON</small></a>
     <a href="places.csv" download>43 个地点与朝向<small>CSV</small></a>
     <a href="rooms.csv" download>292 条房间记录<small>CSV</small></a>
-    <a href="daylight.json" download>四季整点光照与配色<small>JSON</small></a>
+    <a href="daylight.json" download>四季光照、晚霞与观星分区<small>JSON</small></a>
    </article>
    <article>
     <h3>教室里的书</h3>

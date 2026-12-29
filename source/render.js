@@ -1,4 +1,6 @@
-import {nightSky,nightUniforms,nightShader} from './nightSky.js'
+import {nightSky} from './nightSky.js'
+import {skyF,skyUniforms,setClouds} from './clouds.js'
+import {skyGlow} from './nightZones.js'
 import {surfaceWeather,winter} from './weather.js'
 import {stallDoors,entranceDoors} from './stallDoors.js'
 import {petals} from './art/petals.js'
@@ -421,34 +423,6 @@ function* layers(w,group) {
  return {materials,flags,glowMat,field,weather,zones,geos,assetsReady,namePlates,doors,boom,fortDoor}
 }
 const skyV='varying vec3 vSky;void main(){vSky=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.99999;}'
-const skyF=`
-${nightUniforms}
-varying vec3 vSky;
-uniform vec3 topC;uniform vec3 horiz;uniform vec3 sunny;uniform vec3 sunDir;uniform float cloud;uniform float stars;
-float hs(vec2 p){p=fract(p*vec2(345.11,543.33));p+=dot(p,p+34.5);return fract(p.x*p.y);}
-float ns(vec2 p){vec2 a=floor(p);vec2 f=fract(p); f=f*f*(3.-2.*f);
-return mix(mix(hs(a),hs(a+vec2(1.,0.)),f.x),mix(hs(a+vec2(0.,1.)),hs(a+vec2(1.)),f.x),f.y);}
-void main(){
- vec3 d=normalize(vSky);
- float v=max(d.y,0.0);
- vec3 col=mix(horiz,topC,pow(min(1.,v*1.24),.55));
- vec2 p=d.xz/max(.04,v+.08)*2.4;
- float n=.5*ns(p)+.26*ns(p*2.23)+.14*ns(p*4.61)+.07*ns(p*9.79)+.03*ns(p*19.4);
- float veil=smoothstep(.49,.75,n)*smoothstep(.01,.15,v);
- float sun=clamp(dot(sunDir,d),-1.,1.);
- float f=max(0.,sun);
- float dusk=1.-smoothstep(.02,.46,abs(sunDir.y));
- float light=smoothstep(-.21,.025,sunDir.y);
- col+=sunny*light*(.29*pow(f,8.)+.55*pow(f,75.)+.91*pow(f,1800.));
- col+=vec3(1.4,1.25,1.)*light*smoothstep(.99976,.99983,f);
- ${nightShader}
- veil=mix(veil*(1.-.65*stars),.78,overcast*.61);
- vec3 fluff=mix(horiz,vec3(1.),.84)*cloud;
- fluff=mix(fluff,sunny*1.14,dusk*light*(.16+f*.7)*(1.-v));
- col=mix(col,fluff,veil*.74);
- gl_FragColor=vec4(col,1.);
- #include <colorspace_fragment>
-}`
 export class Viewer{
  constructor(canvas){
   this.reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -466,7 +440,7 @@ export class Viewer{
   this.cam.rotation.order='YXZ'
   this.sky=new T.Mesh(new T.SphereGeometry(1600,36,25),new T.ShaderMaterial({
    vertexShader:skyV,fragmentShader:skyF,depthWrite:false,side:T.BackSide,uniforms:{
-    topC:{value:new C()},horiz:{value:new C()},sunny:{value:new C()},sunDir:{value:new V()},cloud:{value:1},stars:{value:0}
+    ...skyUniforms(),topC:{value:new C()},horiz:{value:new C()},sunny:{value:new C()},sunDir:{value:new V()},cloud:{value:1},stars:{value:0}
    }}))
   this.sky.frustumCulled=false;this.sky.renderOrder=150
   this.night=nightSky(this.sky)
@@ -558,15 +532,48 @@ export class Viewer{
   this.context.field.party.value=amount
   this.festival?.userData.lighting?.(amount)
  }
- setTime(t,preview=false){
+ // 只混合现有颜色和均匀量。墙面阴影、遮雨图和天体方位只在目标改变时计算。
+ lightFade(){
+  const U=this.sky.material.uniforms,{fill,sun,context,scene}=this
+  const wet=context.weather.uniforms
+  const vectors=[scene.fog.color,U.topC.value,U.horiz.value,U.sunny.value,U.cloudLit.value,
+   U.cloudShape.value,fill.color,fill.groundColor,sun.color,wet.leafTint.value]
+  const numbers=[[fill,'intensity'],[sun,'intensity'],[context.glowMat,'opacity'],
+   ...[U.cloud,U.stars,U.overcast,U.rainfall,wet.wet,context.field.dark].map(o=>[o,'value'])]
+  const start=vectors.map(v=>v.clone()),before=numbers.map(([obj,k])=>obj[k])
+  const from=this.lightFar??this.illumination.far
+  return ()=>{
+   const end=vectors.map(v=>v.clone()),after=numbers.map(([obj,k])=>obj[k])
+   // 采样位置以一圈为周期，跨过岁末时也走较短的方向。
+   const seed=vectors.indexOf(U.cloudShape.value)
+   start[seed].z+=Math.round(end[seed].z-start[seed].z)
+   const since=performance.now(),to=this.illumination.far
+   this.lightTransition=(immediate=false)=>{
+    const t=immediate?1:Math.min(1,(performance.now()-since)/460),f=t*t*(3-2*t)
+    for(let i=0;i<vectors.length;i++)vectors[i].copy(start[i]).lerp(end[i],f)
+    for(let i=0;i<numbers.length;i++){
+     const [obj,k]=numbers[i];obj[k]=before[i]+(after[i]-before[i])*f
+    }
+    this.lightFar=from+(to-from)*f
+    context.glowMat.visible=context.glowMat.opacity>.002
+    if(t===1)this.lightTransition=null
+   }
+   this.lightTransition()
+  }
+ }
+ setTime(t,preview=false,smooth=false){
   const {sun,sky,fill,w}=this
+  const fade=smooth&&!preview&&!this.reducedMotion&&this.illumination?this.lightFade():null
+  this.lightTransition=null
   // 旧的 0/1/2 快捷镜头固定用春分附近的光线，便于重拍相册和短片。
   const a=typeof t==='number'?campusLight(presetMinute(t,80),80,w.data.angle):t
   this.time=a.phase
   this.illumination=a
+  this.lightFar=a.far
   this.scene.fog.color.set(a.fog);this.scene.fog.near=42;this.scene.fog.far=a.far
   let U=sky.material.uniforms;U.topC.value.set(a.sky);U.horiz.value.set(a.fog);U.sunny.value.set(a.halo);U.sunDir.value.fromArray(a.sun).normalize();U.cloud.value=a.cloud
   U.stars.value=a.stars
+  setClouds(U,a)
   this.night.set(a,w.data.angle)
   this.winter.set(a)
   fill.color.set(a.hemi);fill.groundColor.set(a.base);fill.intensity=a.amb
@@ -596,13 +603,15 @@ export class Viewer{
   this.context.glowMat.visible=a.day<.998
   this.historyWall?.userData.lighting(1-a.day)
   this.partyLight()
+  fade?.()
  }
  frame(view,t,steady=false){
+  this.lightTransition?.(steady)
   let {cam}=this
   let spin=this.context.materials.blade?.userData.spin
   if(spin)spin.value=this.stillFans?0:(t*1.587)%TAU
   this.scene.fog.near=42+Math.max(view.y-20,0)*1.28
-  this.scene.fog.far=this.illumination.far+Math.max(view.y-20,0)*.48
+  this.scene.fog.far=this.lightFar+Math.max(view.y-20,0)*.48
   const follow=view.follow,position=follow||view,seat=view.seat
   const contact=this.context.field.walker.value
   contact.w=0
@@ -641,6 +650,13 @@ export class Viewer{
   const near=view.ground||view.airborne ? (view.airborne||show ? .10 : .15) : clamp(view.y*.011,.32,2.9)
   if(cam.fov!==view.fov||cam.near!==near){cam.fov=view.fov;cam.near=near;cam.updateProjectionMatrix()}
   this.sky.position.copy(cam.position)
+  const skyU=this.sky.material.uniforms
+  skyU.breeze.value=steady||this.reducedMotion?0:(t*.012)%4096
+  if(this.zoneSite!==this.w||Math.abs(position.x-this.zoneX)+Math.abs(position.z-this.zoneZ)>.45){
+   this.zoneSite=this.w;this.zoneX=position.x;this.zoneZ=position.z
+   this.localLight=skyGlow(this.w.data.id,position.x,position.z)
+   skyU.localLight.value=this.localLight
+  }
   this.night.frame(cam,this.r)
   this.winter.frame(position,t,steady||this.reducedMotion)
   for(let {f,w,h,b} of this.context.flags) {

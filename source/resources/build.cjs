@@ -10,7 +10,7 @@ const bundle=(name,browser=false)=>esbuild.buildSync({
 }).outputFiles[0].text
 const catalog={}
 Function('module',bundle('catalog'))(catalog)
-const {publicSite,skyData,books}=catalog.exports
+const {publicSite,skyData,books,skyGlow}=catalog.exports
 fs.mkdirSync(out,{recursive:true})
 const files={}
 function write(name,data){
@@ -47,7 +47,7 @@ async function generate(){
    for(const b of data.buildings)for(const f of b.levels)for(const r of f.rooms)rooms.push([data.name,b.id,b.name,f.floor,f.y,r.unit,r.kind,r.open,r.cx,r.cz,r.width])
    console.log(id,data.places.length,data.buildings.length,data.viewpoints.length)
    for(const k of Object.keys(variant)){
-    const svg=mapSheet(data,k)
+    const svg=mapSheet(data,k,skyGlow)
     if(/NaN|undefined|Infinity/.test(svg))throw Error('地图中存在缺失坐标 '+id+' '+k)
     const file=id+'-'+k
     write(file+'.svg',svg+'\n')

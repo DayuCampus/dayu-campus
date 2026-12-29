@@ -107,7 +107,7 @@ button:active{filter:brightness(.92)}
 #toast{position:absolute;top:calc(var(--top) + 69px);left:50%;transform:translate(-50%,6px);font-weight:500;opacity:0;padding:10px 18px;border-radius:26px;background:#163831ec;color:#fff;max-width:90%;text-align:center;transition:opacity .22s,transform .22s;box-shadow:var(--lift);pointer-events:none;font-size:13px;white-space:nowrap}
 #toast.active{opacity:1;transform:translate(-50%,0)}
 .pin{position:fixed;left:0;top:0;height:29px;transform-origin:center bottom;will-change:transform;padding:0 12px;border:1px solid #ffffff88;border-radius:21px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;background:#fffffcf2;letter-spacing:.025em;color:#21463d;box-shadow:0 2px 7px #10241c38;pointer-events:auto;white-space:nowrap;cursor:pointer;transition:background .2s,color .2s}
-.pin:before,.pin:after{content:"";position:absolute;left:50%;top:100%;transform:translateX(-50%);background:white;height:13px;width:1.5px;box-shadow:0 1px 3px #1d2c2a73}
+.pin:before,.pin:after{content:"";position:absolute;left:calc(50% + var(--tail,0px));top:100%;transform:translateX(-50%);background:white;height:13px;width:1.5px;box-shadow:0 1px 3px #1d2c2a73}
 .pin:after{width:6px;height:6px;border-radius:50%;border:1.5px solid white;background:var(--green);margin-top:11px}
 .pin.key{color:white;background:#135849ef;border-color:#ffffff66;box-shadow:0 2px 8px #0a271c4a}
 .pin.selected{color:white;background:#b85936}
@@ -210,7 +210,8 @@ kbd{background:#f2f5ef;color:#25463b;border:1px solid #d2ded4;box-shadow:0 1px 0
 @media(max-width:370px){.logotype .schoolInk{width:clamp(95px,48vw - 50px,124px)}}
 #loadText{color:#567368;letter-spacing:.1em;font-size:13px}
 .progress{background:#dbe6da;margin-top:20px;width:140px;height:3px;border-radius:2px;overflow:hidden}
-.progress b{display:block;width:57px;height:3px;background:#337d69;border-radius:2px;animation:slide 1.06s ease-in-out alternate infinite}
+.progress b{display:block;width:var(--load,0%);height:3px;background:#337d69;border-radius:2px;transition:width .29s ease-out}
+#loading.steady,#loading.steady .progress b{transition:none}
 @keyframes slide{from{transform:translateX(-50px)}to{transform:translateX(130px)}}
 #loading.ready{opacity:0;pointer-events:none}
 #loading.quick{background:#f6f6edf2}
@@ -394,3 +395,44 @@ noscript{position:fixed;bottom:7vh;left:5%;width:90%;z-index:99;text-align:cente
 #clockPanel #watchSky{width:100%;background:#213954;color:#fff;margin-top:9px;letter-spacing:.05em;height:36px}
 .skyHint{display:block;margin:7px 1px 8px;font-size:11px;line-height:1.5;color:#596b68}
 @media(max-height:730px){#clockPanel{padding-top:6px}#clockVista{height:69px}#clockPanel header{margin-bottom:4px}#clockLive{margin-top:5px;padding:6px 2px}}
+
+/* 时间面板与漫游工具共用纸白、墨绿和选中状态。小屏只滚动面板内部。 */
+#clockPanel{width:min(355px,calc(100vw - var(--left) - var(--right)));padding:0 14px 6px;scroll-padding-block:48px 12px;scrollbar-width:thin;scrollbar-color:#cbd9cf transparent}
+#clockPanel header{position:sticky;top:0;background:#fffefa;z-index:3;padding:6px 0 5px;margin:0;gap:5px}
+#clockPanel header strong{margin-right:auto;letter-spacing:.065em}
+#clockPanel button{transition:background-color .16s,color .16s,box-shadow .16s}
+#clockPanel button:focus-visible{outline:2px solid #298c7f;outline-offset:1px}
+#clockPanel #skyReset,.skyRow button{font-size:12px;line-height:1.3;height:30px;background:transparent;color:#156654;padding:0 6px;border-radius:8px}
+#clockPanel #skyReset:hover,.skyRow button:hover,.skyRow button[aria-pressed=true]{background:#e3efe6}
+#clockVista{height:83px;box-shadow:inset 0 0 0 1px #132f331a}
+#clockVista:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1}
+#clockVista[data-weather=rain]:before{background:repeating-linear-gradient(110deg,transparent 0 11px,#f2faff3d 11.5px,transparent 12px);mask-image:linear-gradient(80deg,transparent 20%,black)}
+#clockVista[data-weather=snow]:before{background:radial-gradient(1.6px 1.6px at 9px 17px,white 55%,transparent) 0 0 / 32px 27px,radial-gradient(1.8px 1.8px at 28px 6px,white 55%,transparent) 0 2px / 31px 23px;mask-image:linear-gradient(90deg,transparent,black 62%)}
+#clockPresets,#weatherChoices{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+#clockPresets button,#weatherChoices button{padding:0 1px;border-radius:9px;font-size:13px;gap:2px;height:39px;line-height:1.3;flex-flow:column;background:#edf3ee;font-weight:600}
+#clockPresets small{font-size:10px;font-weight:500;font-variant-numeric:tabular-nums;opacity:.9}
+#weatherChoices button{height:34px;flex-direction:row;gap:4px}
+#weatherChoices svg{width:16px;height:16px}
+#clockPanel #clockPresets button[aria-pressed=true],#weatherChoices button[aria-pressed=true]{color:white;background:var(--green)}
+#clockLive{margin-top:5px;padding:7px 2px 6px}
+.seasonDate{padding-top:6px}
+#clockPanel .seasonDate button[aria-pressed=true]{color:var(--green);background:#dceee2}
+.skyRow{display:flex;align-items:center;gap:3px;padding:5px 0 4px;margin-top:8px;border-top:1px solid #dfe7de;min-height:34px}
+.skyRow strong{font-size:13px;font-weight:650;margin-right:auto}
+.skyRow small{font-size:11px;line-height:1.35;color:#516962}
+#skyPalette{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#skyPalette button{font-weight:600;font-size:11px;background:#f6f6ef;border-radius:8px;padding:2px 2px 3px;display:flex;flex-direction:column;gap:1px;color:#314945;line-height:16px}
+#skyPalette button[aria-pressed=true]{background:var(--green);color:white}
+#skyPalette span{display:block;position:relative;overflow:hidden;width:100%;height:25px;background:radial-gradient(circle at 68% 66%,#fffde7 0 2px,#fff8c766 3px,transparent 12px),linear-gradient(169deg,var(--top) 6%,var(--rim) 74%);border-radius:6px 6px 2px 2px}
+#skyPalette span:before,#skyPalette span:after{content:"";position:absolute;inset:0}
+#skyPalette span:before{background:var(--lit);opacity:.83;clip-path:polygon(0 21%,19% 35%,34% 34%,73% 49%,40% 41%,15% 45%,0 38%,0 49%,20% 56%,35% 52%,61% 62%,0 55%)}
+#skyPalette span:after{background:linear-gradient(165deg,var(--top),#203840);clip-path:polygon(0 65%,15% 78%,24% 74%,29% 80%,42% 79%,55% 90%,74% 82%,84% 68%,90% 69%,100% 50%,100% 100%,0 100%)}
+#clockPanel .weatherOptions{margin:0}
+#clockPanel .skyHint{font-size:11px;line-height:1.55;margin:5px 0;color:#59706b}
+#clockPanel #watchSky{margin-top:6px}
+@media(max-width:365px){#clockPanel{padding-inline:10px}#weatherChoices button{gap:2px}#campusDate{width:135px}#clockPanel .seasonDate{gap:3px}}
+@media(max-height:760px){#clockVista{height:67px}.skyRow{padding:3px 0;margin-top:5px}#clockPanel header{padding-block:3px}}
+@media(prefers-reduced-motion:no-preference){
+ #clockPanel:not([hidden]){animation:revealClock .19s ease-out;transform-origin:90% top}
+ @keyframes revealClock{from{opacity:.4;transform:translateY(-6px) scale(.99)}to{opacity:1;transform:none}}
+}

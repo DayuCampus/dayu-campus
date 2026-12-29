@@ -42,7 +42,7 @@ const names={11767:'北极星',54061:'天枢',67301:'摇光',91262:'织女星',9
  24608:'五车二',21421:'毕宿五',37826:'北河三',113368:'北落师门',30438:'老人星',3179:'王良四'}
 const starVertex=`
 uniform mat3 toWorld;
-uniform float density, darkness, wash;
+uniform float density, darkness, wash, localLight;
 uniform vec3 moon;
 attribute float magnitude;
 attribute vec3 tint;
@@ -51,8 +51,8 @@ void main(){
  vec3 d=toWorld*position;
  float air=smoothstep(.025,.42,d.y);
  float dim=wash*(.28+.72*pow(max(dot(d,moon),0.),8.));
- float mag=magnitude+dim*1.35+(1.-air)*1.75;
- float light=(1.-smoothstep(5.0,6.08,mag))*darkness*smoothstep(0.,.14,d.y);
+ float mag=magnitude+2.93*localLight+dim*1.35+(1.-air)*1.75;
+ float light=(1.-localLight*.34)*(1.-smoothstep(5.0,6.08,mag))*darkness*smoothstep(0.,.14,d.y);
  float bright=clamp((5.95-mag)/6.6,0.,1.);
  glow=tint*(.155+1.32*pow(bright,1.55))*light;
  gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*d,1.);
@@ -72,7 +72,7 @@ export const nightUniforms=`
 uniform sampler2D milkyWay;
 uniform mat3 toEquator;
 uniform vec3 moon,solar;
-uniform float wash,overcast;`
+uniform float wash,overcast,localLight,starLayer;`
 export const nightShader=`
  if(stars>.001 && v>0.){
   vec3 e=toEquator*d;
@@ -80,7 +80,7 @@ export const nightShader=`
   float band=texture2D(milkyWay,uv).r;
   float dust=.72+.37*ns(e.xy*28.+e.z*11.)+.21*ns(e.yz*84.);
   float m=clamp(dot(moon,d),-1.,1.);
-  float visibility=smoothstep(.035,.49,v)*(1.-.82*wash)*(1.-.85*overcast);
+  float visibility=starLayer*(1.-.985*localLight)*smoothstep(.035,.49,v)*(1.-.82*wash)*(1.-.85*overcast);
   col+=stars*visibility*(.016+.049*band)*band*dust*vec3(.88,.91,1.);
   col+=stars*vec3(.027,.032,.043)*wash*pow(max(0.,m),80.);
   // 月面位置与明暗方向用地心赤道系转出的站心方向，圆盘稍放大便于小屏辨认。
@@ -98,7 +98,7 @@ export function nightSky(sky){
  const map=new T.DataTexture(unzlibSync(Uint8Array.from(atob(band),x=>x.charCodeAt(0))),1024,512,T.RedFormat)
  map.wrapS=T.RepeatWrapping;map.minFilter=T.LinearMipmapLinearFilter;map.magFilter=T.LinearFilter
  map.generateMipmaps=true;map.needsUpdate=true
- Object.assign(u,{milkyWay:{value:map},toEquator:{value:new T.Matrix3()},moon:{value:new T.Vector3()},solar:{value:new T.Vector3()},wash:{value:0},overcast:{value:0}})
+ Object.assign(u,{milkyWay:{value:map},toEquator:{value:new T.Matrix3()},moon:{value:new T.Vector3()},solar:{value:new T.Vector3()},wash:{value:0},overcast:{value:0},localLight:{value:0},starLayer:{value:1}})
  const stars=new Map(),positions=[],colors=[],mag=[]
  for(const [id,ra,dec,m,bv] of catalog){
   const p=direction(ra,dec)
@@ -109,7 +109,7 @@ export function nightSky(sky){
  }
  const g=new T.BufferGeometry()
  for(const [name,list,size] of [['position',positions,3],['tint',colors,3],['magnitude',mag,1]])g.setAttribute(name,new T.Float32BufferAttribute(list,size))
- const uniforms={toWorld:{value:new T.Matrix3()},moon:u.moon,darkness:{value:0},density:{value:1},wash:u.wash}
+ const uniforms={toWorld:{value:new T.Matrix3()},moon:u.moon,darkness:{value:0},density:{value:1},wash:u.wash,localLight:u.localLight}
  const points=new T.Points(g,new T.ShaderMaterial({uniforms,vertexShader:starVertex,fragmentShader:starFragment,transparent:true,blending:T.AdditiveBlending,depthWrite:false}))
  points.frustumCulled=false;points.renderOrder=-80
  sky.add(points)
@@ -145,14 +145,16 @@ export function nightSky(sky){
   },
   set(a,angle){
    const dark=a.stars
-   points.visible=dark>.001;chart.visible=!!a.chart&&dark>.05
-   u.overcast.value=a.snow?.68:0
-   if(!points.visible)return
+   u.starLayer.value=a.showStars===false?0:1
+   points.visible=dark>.001&&!!u.starLayer.value
+   chart.visible=points.visible&&!!a.chart&&dark>.05
+   u.overcast.value=a.overcast??(a.snow?.68:0)
+   if(dark<=.001)return
    const {matrix,moon,sun,lit}=localSky(a.year||2026,a.dayOfYear,a.minute,angle)
    uniforms.toWorld.value.copy(matrix);u.toEquator.value.copy(matrix).transpose()
    u.moon.value.copy(moon);u.solar.value.copy(sun)
    u.wash.value=lit*T.MathUtils.smoothstep(moon.y,-.01,.5)
-   uniforms.darkness.value=dark*(a.snow?.51:1)
+   uniforms.darkness.value=dark*(1-.44*(a.snowDepth??0))
    if(chart.visible){
     if(!labels.length)makeLabels()
     chart.setRotationFromMatrix(new T.Matrix4().setFromMatrix3(matrix))

@@ -2,14 +2,19 @@ import {readPart} from './part.js'
 import {gunzipSync} from 'fflate'
 
 // 在线签收单与大文件使用不同请求。所有分段都属于一个固定版本，内容还原后再交给原有的签名核验流程。
-const {parts,id,size}=__STANDARD__
+const {parts,id,size,preview}=__STANDARD__
 const gate=window.dayuLoading
 const sleep=ms=>new Promise(done=>setTimeout(done,ms))
 const checked=new Set(),waiting=new Set()
 let paper=new Uint8Array(size),received=0
-const total=parts.reduce((sum,item)=>sum+item.bytes,0)
+const bytesOf=group=>group.reduce((sum,item)=>sum+item.bytes,0)
+const priority=preview&&!gate?.chosen&&new URLSearchParams(location.search).get('full')!=='1'&&!/^#(guide|atlas|role)$/.test(location.hash)
+const core=priority?parts.filter(p=>p.at<preview.end||p.at>=preview.tail):parts
+const upfront=bytesOf(core),total=bytesOf(parts)
+let notify
 function report(){
- if(!gate?.chosen)window.campusAlbum?.progress({label:'标准版',loaded:received,total})
+ if(notify)notify(received-upfront,total-upfront)
+ else if(!gate?.chosen)window.campusAlbum?.progress({label:priority?'校园场景':'标准版',loaded:received,total:upfront})
 }
 const digest=id.slice(-64)
 const checksum=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('')
@@ -19,13 +24,13 @@ function preferLight(){
  // 让出仍在等首字节的连接，已经收到数据的分段继续下载。
  for(const ctl of waiting)ctl.abort()
 }
-async function piece(part){
+async function piece(part,background){
  let last
  for(let count=0;count<3;count++){
   const controller=new AbortController()
   waiting.add(controller)
   try{
-   const data=await readPart(part.name,part.bytes,part.hash,controller,count,()=>waiting.delete(controller),gate?.chosen?'low':'auto')
+   const data=await readPart(part.name,part.bytes,part.hash,controller,count,()=>waiting.delete(controller),gate?.chosen||background?'low':'auto')
    const raw=gunzipSync(data,{out:paper.subarray(part.at,part.at+part.length)})
    if(raw.length!==part.length)throw Error('分段不能还原')
    checked.add(part);received+=part.bytes;report()
@@ -39,23 +44,27 @@ async function piece(part){
  }
  throw last
 }
-async function download(){
- const queue=parts.filter(p=>!checked.has(p))
+async function download(group,mode){
+ const queue=group.filter(p=>!checked.has(p))
  // 始终优先发送轻量版首屏，之后保留一条低优先级的标准版连接。人物和场景就绪再恢复并行。
  let error
  async function worker(index){
   while(queue.length&&!error){
+   if(mode&&(mode()==='near'||index>0&&mode()==='auto'))return
    if(gate?.chosen&&!gate.playing){
     const elapsed=performance.now()-lightAt
     if(elapsed<2200||index>0&&elapsed<65000){await sleep(250);continue}
    }
    const item=queue.shift()
-   try{if(await piece(item)===false)queue.unshift(item)}catch(e){error=e}
+   try{
+    if(await piece(item,mode?.()==='auto')===false)queue.unshift(item)
+    if(mode?.()==='auto')await sleep(140)
+   }catch(e){error=e}
   }
  }
  await Promise.all([0,1,2,3].map(worker))
  if(error)throw error
- if(checked.size!==parts.length||await checksum(paper)!==digest)throw Error('标准版校验未通过')
+ if(group===parts&&checked.size===parts.length&&await checksum(paper)!==digest)throw Error('标准版校验未通过')
 }
 async function remember(bytes){
  if(!window.isSecureContext||!('serviceWorker' in navigator)||!('caches' in window))return
@@ -65,6 +74,46 @@ async function remember(bytes){
    headers:{'Content-Type':'text/html; charset=utf-8','Referrer-Policy':'no-referrer'}
   }))
  }catch{} // 无痕模式或空间不足时不阻塞本次访问。
+}
+const decode=bytes=>new TextDecoder('utf-8',{fatal:true}).decode(bytes)
+const marker='<script id="embedded" type="application/json">'
+function content(early){
+ const head=decode(early?paper.subarray(0,preview.from):paper)
+ const tail=early?decode(paper.subarray(preview.tail)):head
+ const at=head.indexOf(marker),from=at+marker.length,to=tail.indexOf('</script>',early?0:from)
+ if(at<0||to<0)throw Error('没有找到发行内容')
+ let data
+ if(early){
+  const start=atob(decode(paper.subarray(preview.from,preview.end))).slice(0,preview.prefix)
+  data=head.slice(from)+btoa(start+preview.closing)+tail.slice(0,to)
+ }else data=head.slice(from,to)
+ document.getElementById('embedded').textContent=data
+ return head.slice(0,from)+'<!--SIGNED_CONTENT-->'+tail.slice(to)
+}
+// 恢复原版只填空缺位置。已经运行的场景始终保留，不会重新签收或丢掉当前视角。
+const delivery={
+ get loaded(){return received-upfront},total:total-upfront,
+ async finish(mode,progress){
+  notify=progress
+  try{
+   await download(parts,mode)
+   if(checked.size!==parts.length)return null
+   const scene=decode(paper.subarray(preview.from,preview.tail))
+   await remember(paper)
+   paper=null
+   return scene
+  }finally{notify=null}
+ },
+ async restore(assemble){
+  paper=null
+  // 完整版已在 IndexedDB 中，离线入口被浏览器单独回收时从已核验的本机版本重建。
+  try{
+   if(!window.isSecureContext||!navigator.serviceWorker||!window.caches)return
+   if(await caches.match(new URL('./index.html',location.href),{cacheName:id}))return
+   const data=new TextEncoder().encode(assemble())
+   if(await checksum(data)===digest)await remember(data)
+  }catch{}
+ }
 }
 export function start(launch){
  function manual(){
@@ -82,22 +131,24 @@ export function start(launch){
  async function load(){
   if(busy||done)return
   busy=true
-  let template
+  let template,early
   try{
-   report();await download()
-   const html=new TextDecoder('utf-8',{fatal:true}).decode(paper)
-   const marker='<script id="embedded" type="application/json">'
-   const at=html.indexOf(marker),from=at+marker.length,to=html.indexOf('</script>',from)
-   if(at<0||to<0)throw Error('没有找到发行内容')
-   const tag=document.getElementById('embedded')
-   tag.textContent=html.slice(from,to)
-   template=html.slice(0,from)+'<!--SIGNED_CONTENT-->'+html.slice(to)
+   report();await download(core)
+   if(core!==parts&&gate?.chosen)await download(parts)
+   early=checked.size!==parts.length
+   template=content(early)
   }catch{
    busy=false;manual();return
   }
   done=true
   window.removeEventListener('online',load)
   window.removeEventListener('dy:light',preferLight)
+  if(early){
+   performance.mark('campus-core-downloaded')
+   gate?.desk?.()
+   launch(template,delivery)
+   return
+  }
   performance.mark('standard-downloaded')
   // 先存一份与正式下载逐字节一致的单文件，避免离线缓存重复占用网络。
   await Promise.race([remember(paper),sleep(700)])

@@ -1,7 +1,37 @@
 {
   "repository": "DayuCampus/dayu-campus",
-  "revision": "7a3b86047eea3274aae9f3a5e4b0701aa8fc8f19",
+  "revision": "99791166709eb02a1d621e4c18600f3ae28e3ac5",
   "commits": [
+    {
+      "sha": "99791166709eb02a1d621e4c18600f3ae28e3ac5",
+      "author": "JelsonWang",
+      "date": "2026-12-29",
+      "merge": true
+    },
+    {
+      "sha": "d2cd29dd4b43311eff9f8227e2d7719bf6541a31",
+      "author": "HankQuan669",
+      "date": "2026-12-29",
+      "merge": false
+    },
+    {
+      "sha": "908c3d3d9998a79684753142487152feb8d35616",
+      "author": "HankQuan669",
+      "date": "2026-12-29",
+      "merge": true
+    },
+    {
+      "sha": "ca8de3f27b000507e0c22caebe24e0f3f1486649",
+      "author": "JelsonWang",
+      "date": "2026-12-29",
+      "merge": false
+    },
+    {
+      "sha": "f21ccb1397d1cbe3a22258aba7216063aa5c5529",
+      "author": "HankQuan669",
+      "date": "2026-12-29",
+      "merge": false
+    },
     {
       "sha": "7a3b86047eea3274aae9f3a5e4b0701aa8fc8f19",
       "author": "JelsonWang",
@@ -809,6 +839,19 @@
         {
           "by": "JelsonWang",
           "url": "https://github.com/DayuCampus/dayu-campus/pull/6#pullrequestreview-6546384801"
+        }
+      ]
+    },
+    {
+      "number": 7,
+      "author": "HankQuan669",
+      "by": "JelsonWang",
+      "mergedAt": "2026-12-29T15:12:43Z",
+      "sha": "99791166709eb02a1d621e4c18600f3ae28e3ac5",
+      "reviews": [
+        {
+          "by": "JelsonWang",
+          "url": "https://github.com/DayuCampus/dayu-campus/pull/7#pullrequestreview-6546917048"
         }
       ]
     }

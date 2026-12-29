@@ -19,7 +19,7 @@ const entry=(out,mode,config,source)=>makeFiles({config,mode,out:path.join(dir,o
 async function oldCache(browser){
   const base='/dayu-campus/'
   const initial='<p>cached site</p>'
-  const before=read(__dirname,'worker.js').toString().replace('/*CACHE_ID*/',JSON.stringify('dy-campus-for-test-'+sha256(initial)))
+  const before=read(__dirname,'worker.js').toString().replace('/*PARTS*/','[]').replace('/*CACHE_ID*/',JSON.stringify('dy-campus-for-test-'+sha256(initial)))
   let moved=false
   const server=http.createServer((req,res)=>{
     const script=req.url===base+'sw.js'

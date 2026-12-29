@@ -223,8 +223,7 @@ body.holding #wallLayer,body.photoOnly #wallLayer{display:none}
 }
 @media(max-width:365px),(min-width:716px) and (max-width:960px){
  .walking #utilities #perspective{font-size:0;width:34px;padding:0}
- .walking #perspective::after{content:"3P";font-size:13px;font-weight:700}
- .walking #perspective[aria-pressed=true]::after{content:"1P"}
+ .walking #perspective::after{content:"视角";font-size:12px;font-weight:700}
 }
 @media(max-width:425px){
  .walking #brand .badge{display:none}
@@ -374,3 +373,106 @@ body.searching #scene #aim{display:none!important}
 @keyframes holdFind{0%,100%{opacity:0;transform:translateY(19%)}5%,94%{opacity:1;transform:none}}
 @media(max-width:700px){#coverHeld{width:min(63vw,53vh);bottom:calc(var(--bottom) + 100px)}}
 @media(prefers-reduced-motion:reduce){#coverHeld,#coverDialog[data-stage=found] #coverSlot::after{animation:none}}
+
+/* 同一类操作只用一个面板。图标和分隔线沿用地图和校区切换的间距。 */
+#ui #moments,#ui #rail{border-radius:24px;gap:1px;padding:3px}
+#ui #moments > button.glass,#ui #rail > .glass{
+ background:transparent;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none
+}
+#ui #rail > .vgroup{padding:0}
+#ui #rail > .vgroup+.vgroup{border-top:1px solid #164d4021;border-radius:0}
+#ui #rail #north{width:41px;height:41px}
+#ui #rail #north svg{width:38px;height:38px}
+#ui #rail button{border-radius:50%}
+#ui #moments button.glass{padding:0;width:40px;height:37px;min-width:0;border-radius:21px;justify-content:center}
+#ui #moments button:not(#campusBoard) span{display:none}
+#ui #moments #campusBoard.glass{position:static;min-width:0;padding:0 11px 0 8px;width:auto;gap:0;color:var(--green)}
+#ui #moments #campusBoard i{margin-right:5px}
+#ui #moments button.glass[aria-pressed=true]{color:#fff;background:var(--green)}
+#ui #moments #festival.glass[aria-pressed=true]{color:#fff1ca;background:#97301e}
+#ui #viewMore{display:none}
+#time[aria-expanded=true],#ui #viewMore[aria-expanded=true]{background:#d8eadd}
+body.skyOpen #ui>:not(#clockPanel,#utilities,#brand),body.skyOpen :is(#pins,#aim,#wallLayer){visibility:hidden}
+#clockPanel header{gap:2px;margin:0;position:sticky;top:0}
+#clockPanel #clockTitle{display:flex;align-items:center;margin-right:auto;gap:1px}
+#clockTitle button{min-height:34px;padding:0 12px;font-size:14px;border-radius:18px}
+#clockTitle button[aria-pressed=true]{color:#fff;background:var(--green)}
+#timePage,#weatherPage,#starPage{padding-bottom:5px}
+:is(#starPage,#weatherPage) .skyRow:first-child{border-top:none;margin-top:2px}
+#clockPanel #starNote{font-size:12px;color:#355367;margin:10px 0}
+#clockPanel #skyReset{font-weight:600;letter-spacing:0}
+#clockVista #clockCaption{font-size:12px;letter-spacing:0}
+#keyboardGuide summary{cursor:pointer;font-weight:650;color:#13594a;padding:11px 0;border-bottom:1px solid #dce8de}
+#ui #hint{letter-spacing:0}
+#about #manual{display:flex;flex-direction:column;font-size:14px}
+#about #manual>*{flex:none}
+#manual .campusLinks{order:2;border-top:1px solid #dbe4dd;padding:14px 0 0;margin:14px 0 0}
+#manual .campusLinks a::after{content:none}
+#manual .viewOptions{display:flex;gap:7px;padding-bottom:12px}
+#manual .viewOptions button{font-size:13px;padding:5px 10px;min-height:40px;border:1px solid #d3e4dc;border-radius:11px;color:#165f54;background:#fbfdf9;flex:1;gap:5px}
+#manual .viewOptions svg{width:17px;height:17px}
+#manual .viewOptions kbd{font-size:12px}
+.no3d #manual .viewOptions,.onTouch #manual .viewOptions kbd,.onTouch #keyboardGuide{display:none}
+#ui #rail,#moments,#utilities,#switcher{box-shadow:0 3px 14px #102e2529}
+#overlayHelp{top:var(--top);right:auto;left:50%;transform:translateX(-50%);border-radius:22px;pointer-events:auto;gap:6px;color:var(--ink);padding:0 16px}
+#showui{min-height:40px;border-radius:24px;opacity:.82;font-size:13px;padding:0 13px}
+#showui svg{width:17px}
+@media(hover:hover){
+ #ui #rail button:hover,#ui #moments button.glass:hover,#manual .viewOptions button:hover{background:#d9efe4;color:var(--green)}
+}
+@media(max-width:815px){
+ #ui #moments button.glass{width:36px;height:35px}
+ #ui #moments #campusBoard.glass{min-width:43px;padding:0 7px}
+}
+@media(max-width:715px){
+ #ui #moments #campusBoard.glass i,#ui #moments #campusBoard.glass span{display:none}
+ #ui #moments button.glass{width:clamp(30px,9vw,37px)}
+ #ui #moments #campusBoard.glass{padding-inline:5px;font-size:12px;min-width:40px}
+ #ui #moments{gap:0}
+ #ui #rail #north{width:36px;height:36px}
+ #ui #rail #north svg{width:34px;height:34px}
+ #manual .viewOptions button{padding:6px 3px;gap:3px;font-size:12px}
+ #manual .viewOptions kbd{display:none}
+ #ui #clockPanel{top:auto;bottom:var(--bottom);width:min(355px,calc(100% - var(--right) - var(--left)));max-height:min(67dvh,calc(100% - var(--top) - var(--bottom) - 52px));transform-origin:80% bottom}
+}
+@media(max-width:375px){
+ #clockTitle button{padding-inline:8px;font-size:13px}
+ #clockPanel #skyReset{padding-inline:3px;font-size:11px}
+ #ui #moments button.glass{width:clamp(28px,calc((100vw - 212px)/4),33px)}
+ #ui #moments #campusBoard.glass{min-width:40px}
+ #ui #switcher button{min-width:clamp(53px,16vw,60px)}
+ #ui #moments button.glass svg{width:17px}
+ #manual .viewOptions{gap:4px}
+ #manual .viewOptions button svg{width:15px}
+}
+@media(max-width:715px),(max-height:500px){
+ body.onTouch #ui #rail #viewMore{display:inline-flex;width:36px;height:36px}
+ body.onTouch #ui #viewMore[aria-expanded=false]~.vgroup{display:none}
+ body.onTouch #ui #viewMore[aria-expanded=true]~.vgroup+.vgroup{border:0}
+}
+@media(max-height:540px) and (orientation:landscape){
+ body.skyOpen #ui #utilities{visibility:hidden}
+ #ui #clockPanel{top:var(--top);bottom:auto;max-height:calc(100% - var(--top) - var(--bottom));width:min(335px,60vw)}
+ #ui #moments button.glass{height:31px;width:33px}
+ #ui #rail{padding:2px;gap:0}
+ #ui #rail #north{width:32px;height:32px}
+ #ui #rail #north svg{width:31px;height:31px}
+}
+@media(max-height:380px) and (orientation:landscape){
+ #clockPanel:has(#weatherPage:not([hidden])) #clockVista{height:42px}
+ #clockVista>div{display:flex;align-items:center;gap:8px}
+ #clockVista #clockValue{font-size:20px;padding:0;width:95px;line-height:1}
+ #weatherPage .skyRow:first-child{display:none}
+ #weatherChoices{margin-top:6px}
+ #weatherPage .skyRow{margin-top:3px;padding-block:1px}
+ #skyPalette span{height:20px}
+}
+@media(prefers-reduced-motion:no-preference){
+ dialog[open]:is(#about,#levels,#atlas,#club),#clockPanel :is(#timePage,#weatherPage,#starPage):not([hidden]){
+  animation:paperIn .17s ease-out
+ }
+ @keyframes paperIn{from{opacity:.55;translate:0 4px}to{opacity:1;translate:0 0}}
+ #overlayHelp:not([hidden]){animation:hKey 2.44s both}
+ @keyframes hKey{0%{opacity:.1}10%,80%{opacity:.94}100%{opacity:0}}
+}
+@media(prefers-reduced-motion:reduce){#clockPanel button,#ui button,#ui #fade,dialog button{transition:none}}

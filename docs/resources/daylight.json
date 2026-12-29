@@ -1,5 +1,311 @@
 {
   "schema": "dayu.light.1",
+  "palettes": [
+    {
+      "id": "amber",
+      "name": "桂花金",
+      "top": "#4c86ba",
+      "rim": "#ffca7a",
+      "lit": "#ffda85",
+      "beam": "#ffb55a",
+      "stretch": 1.45,
+      "cover": 0.36
+    },
+    {
+      "id": "persimmon",
+      "name": "橘子汽水",
+      "top": "#465990",
+      "rim": "#ff8647",
+      "lit": "#ffab59",
+      "beam": "#ff9140",
+      "stretch": 2.52,
+      "cover": 0.48
+    },
+    {
+      "id": "peach",
+      "name": "水蜜桃",
+      "top": "#82a4d5",
+      "rim": "#ffbeab",
+      "lit": "#ffb6be",
+      "beam": "#ffad87",
+      "stretch": 1.18,
+      "cover": 0.44
+    },
+    {
+      "id": "fire",
+      "name": "火烧云",
+      "top": "#423862",
+      "rim": "#ff6132",
+      "lit": "#ff4820",
+      "beam": "#ff7136",
+      "stretch": 1.88,
+      "cover": 0.66
+    },
+    {
+      "id": "rose",
+      "name": "蔷薇红",
+      "top": "#524887",
+      "rim": "#ff8892",
+      "lit": "#ff6087",
+      "beam": "#ff8880",
+      "stretch": 3.05,
+      "cover": 0.55
+    },
+    {
+      "id": "wisteria",
+      "name": "紫藤花",
+      "top": "#534388",
+      "rim": "#e7a0c8",
+      "lit": "#f98fde",
+      "beam": "#f796ae",
+      "stretch": 1.32,
+      "cover": 0.53
+    },
+    {
+      "id": "jade",
+      "name": "青橙",
+      "top": "#236a83",
+      "rim": "#ffb986",
+      "lit": "#ffb072",
+      "beam": "#ffb774",
+      "stretch": 2.12,
+      "cover": 0.29
+    },
+    {
+      "id": "blue",
+      "name": "蓝调时刻",
+      "top": "#243e83",
+      "rim": "#8cabef",
+      "lit": "#e4a1c8",
+      "beam": "#ffb7a9",
+      "stretch": 3.78,
+      "cover": 0.4
+    }
+  ],
+  "zones": {
+    "old": [
+      {
+        "name": "教学楼与主干道",
+        "x": -8,
+        "z": -8,
+        "radiusX": 198,
+        "radiusZ": 59,
+        "brightness": 0.91
+      },
+      {
+        "name": "实验楼与图书馆",
+        "x": -16,
+        "z": 33,
+        "radiusX": 165,
+        "radiusZ": 45,
+        "brightness": 0.76
+      },
+      {
+        "name": "东大门",
+        "x": 182,
+        "z": -9,
+        "radiusX": 62,
+        "radiusZ": 51,
+        "brightness": 1
+      },
+      {
+        "name": "南大门",
+        "x": -44,
+        "z": 87,
+        "radiusX": 64,
+        "radiusZ": 36,
+        "brightness": 0.93
+      },
+      {
+        "name": "食堂",
+        "x": 24,
+        "z": -78,
+        "radiusX": 74,
+        "radiusZ": 54,
+        "brightness": 0.89
+      },
+      {
+        "name": "宿舍",
+        "x": -50,
+        "z": -80,
+        "radiusX": 58,
+        "radiusZ": 49,
+        "brightness": 0.62
+      },
+      {
+        "name": "篮球场",
+        "x": -119,
+        "z": -85,
+        "radiusX": 57,
+        "radiusZ": 60,
+        "brightness": 0.42
+      },
+      {
+        "name": "古城墙",
+        "x": -84,
+        "z": -142,
+        "radiusX": 80,
+        "radiusZ": 36,
+        "brightness": 0.24
+      },
+      {
+        "name": "车棚",
+        "x": -116,
+        "z": 69,
+        "radiusX": 55,
+        "radiusZ": 34,
+        "brightness": 0.32
+      },
+      {
+        "name": "田径场",
+        "x": -78,
+        "z": -217,
+        "radiusX": 55,
+        "radiusZ": 75,
+        "brightness": 0.02
+      },
+      {
+        "name": "章水河畔",
+        "x": 0,
+        "z": -182,
+        "radiusX": 53,
+        "radiusZ": 48,
+        "brightness": 0.06
+      }
+    ],
+    "new": [
+      {
+        "name": "校门广场",
+        "x": 0,
+        "z": -22,
+        "radiusX": 96,
+        "radiusZ": 91,
+        "brightness": 1
+      },
+      {
+        "name": "办公楼",
+        "x": 0,
+        "z": -117,
+        "radiusX": 75,
+        "radiusZ": 101,
+        "brightness": 0.88
+      },
+      {
+        "name": "西侧教学楼",
+        "x": -97,
+        "z": -65,
+        "radiusX": 73,
+        "radiusZ": 125,
+        "brightness": 0.9
+      },
+      {
+        "name": "东侧教学楼",
+        "x": 94,
+        "z": -85,
+        "radiusX": 73,
+        "radiusZ": 136,
+        "brightness": 0.91
+      },
+      {
+        "name": "梅国楼",
+        "x": 91,
+        "z": -189,
+        "radiusX": 68,
+        "radiusZ": 64,
+        "brightness": 0.8
+      },
+      {
+        "name": "道源书院",
+        "x": -53,
+        "z": -226,
+        "radiusX": 76,
+        "radiusZ": 70,
+        "brightness": 0.72
+      },
+      {
+        "name": "篮球场",
+        "x": -190,
+        "z": -209,
+        "radiusX": 69,
+        "radiusZ": 73,
+        "brightness": 0.48
+      },
+      {
+        "name": "食堂",
+        "x": -132,
+        "z": -313,
+        "radiusX": 69,
+        "radiusZ": 54,
+        "brightness": 0.9
+      },
+      {
+        "name": "宿舍",
+        "x": -8,
+        "z": -321,
+        "radiusX": 114,
+        "radiusZ": 68,
+        "brightness": 0.6
+      },
+      {
+        "name": "看台",
+        "x": -250,
+        "z": -62,
+        "radiusX": 33,
+        "radiusZ": 95,
+        "brightness": 0.24
+      },
+      {
+        "name": "田径场",
+        "x": -199,
+        "z": -62,
+        "radiusX": 57,
+        "radiusZ": 97,
+        "brightness": 0.01
+      },
+      {
+        "name": "山坡",
+        "x": -38,
+        "z": -419,
+        "radiusX": 137,
+        "radiusZ": 72,
+        "brightness": 0.04
+      }
+    ]
+  },
+  "seasons": [
+    {
+      "day": 80,
+      "leafTint": [
+        1.334376,
+        1.179643,
+        0.856584
+      ]
+    },
+    {
+      "day": 172,
+      "leafTint": [
+        0.968029,
+        1.057836,
+        0.866242
+      ]
+    },
+    {
+      "day": 266,
+      "leafTint": [
+        1.567501,
+        0.951016,
+        0.64239
+      ]
+    },
+    {
+      "day": 355,
+      "leafTint": [
+        1.079957,
+        0.922222,
+        0.982247
+      ]
+    }
+  ],
   "keys": [
     {
       "hour": 0,

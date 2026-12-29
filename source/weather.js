@@ -1,11 +1,12 @@
 import * as T from 'three'
+import {rainStreaks,wetSurface} from './rain.js'
 import {snowRelief} from './snowRelief.js'
 import {rng} from './data.js'
 
-// 俯视深度只在第一次下雪或切换校区后生成。雪花和积雪共用同一张图。
+// 雨、雪与地表共用俯视深度，按需生成，切换校区后重绘。
 const top=128,range=154
 export function surfaceWeather(){
- const uniforms={season:{value:0},snow:{value:0},snowDepth:{value:null},snowMask:{value:null},extent:{value:new T.Vector3()}}
+ const uniforms={leafTint:{value:new T.Vector3(1,1,1)},wet:{value:0},wetTime:{value:0},wetSky:{value:new T.Color()},snow:{value:0},snowDepth:{value:null},snowMask:{value:null},extent:{value:new T.Vector3()}}
  function shade(mat){
   const key=mat.userData.key
   const foliage=['canopy','leaves','hedge'].includes(key)
@@ -32,7 +33,8 @@ export function surfaceWeather(){
    shader.fragmentShader=vary+`
     uniform sampler2D snowDepth,snowMask;
     uniform vec3 extent;
-    uniform float snow,season;
+    uniform float snow,wet,wetTime;
+    uniform vec3 leafTint,wetSky;
     // 先比较深度再插值，避免树影边缘出现方格，也避免屋檐下误积雪。
     float exposed(vec2 at,float y){
      float highest=${top}.0-texture2D(snowDepth,at).r*${range}.0;
@@ -56,11 +58,10 @@ export function surfaceWeather(){
      ${foliage?`
      // 常绿树只让少量叶簇变化，使用与观察位置无关的分组。
      float tip=smoothstep(.74,.97,leafGroup);
-     vec3 tint=season<.5?vec3(1.38,1.22,.84):season<1.5?vec3(.88,1.,.91):
-               season<2.5?vec3(1.62,.91,.66):vec3(.85,.91,1.10);
-     diffuseColor.rgb*=mix(vec3(1.),tint,tip);`:''}
+     diffuseColor.rgb*=mix(vec3(1.),leafTint,tip);`:''}
      // 路面与操场使用双面多边形，按当前可见面判断积雪朝向。
      float up=gl_FrontFacing?slope:-slope;
+     ${ground?wetSurface:''}
      if(snow>.001 && up>.08){
       vec2 p=snowWorld.xz;
       vec2 at=(p-extent.xy)*vec2(1.,-1.)/extent.z+.5;
@@ -138,7 +139,8 @@ function snowfall(lite){
 }
 
 export function winter(viewer){
- const {r,scene}=viewer,flakes=snowfall(viewer.lite)
+ const {r,scene}=viewer
+ let flakes,rain
  const support=new Set(['grass','ground','asphalt','paving','sport','stone','worn','tar','slate','pebble','ringTile','labStone','hedge'])
  const mask=color=>{
   const m=new T.MeshBasicMaterial({side:T.DoubleSide,color,fog:false})
@@ -155,7 +157,10 @@ export function winter(viewer){
  const size=Math.min(r.capabilities.maxTextureSize,viewer.lite?1536:2048)
  const camera=new T.OrthographicCamera(-1,1,1,-1,0,range)
  let map=null,site=null
- scene.add(flakes)
+ function bind(node){
+  const u=viewer.context.weather.uniforms
+  Object.assign(node.material.uniforms,{snowDepth:u.snowDepth,snowMask:u.snowMask,extent:u.extent})
+ }
  function bake(){
   const w=viewer.w
   if(site===w.data.id&&map&&viewer.context.weather.uniforms.snowDepth.value)return
@@ -197,27 +202,45 @@ export function winter(viewer){
   }
   u.snowDepth.value=map.depthTexture
   u.snowMask.value=map.texture
-  weather.relief??=snowRelief(viewer,top,range)
-  Object.assign(flakes.material.uniforms,{snowDepth:u.snowDepth,snowMask:u.snowMask,extent:u.extent})
+  if(flakes)bind(flakes)
+  if(rain)bind(rain)
  }
  r.domElement.addEventListener('webglcontextrestored',()=>{site=null})
  return {
-  flakes,
+  get flakes(){return flakes},
+  get rain(){return rain},
   set(a){
-   const u=viewer.context.weather.uniforms
-   u.season.value=a.season??0
-   u.snow.value=a.snow?1:0
-   if(a.snow)bake()
-   else if(site!==viewer.w.data.id)site=null
-   flakes.material.uniforms.light.value=.68+.32*a.day
-   flakes.visible=!!a.snow
+   const {weather}=viewer.context,u=weather.uniforms
+   u.leafTint.value.fromArray(a.leafTint||[1.38,1.22,.84])
+   u.snow.value=a.snowDepth??(a.snow?1:0)
+   u.wet.value=a.rain??0
+   u.wetSky.value.set(a.fog)
+   if(a.snow||u.wet.value>.001){
+    if(a.snow&&!flakes){flakes=snowfall(viewer.lite);scene.add(flakes);bind(flakes)}
+    if(u.wet.value>.001&&!rain){rain=rainStreaks(viewer.lite,top,range);scene.add(rain);bind(rain)}
+    bake()
+    if(a.snow)weather.relief??=snowRelief(viewer,top,range)
+   }else if(site!==viewer.w.data.id)site=null
+   if(flakes){
+    flakes.material.uniforms.light.value=(.68+.32*a.day)*u.snow.value
+    flakes.visible=!!a.snow
+   }
+   if(rain){
+    rain.material.uniforms.amount.value=u.wet.value
+    rain.material.uniforms.light.value=.57+.43*a.day
+    rain.visible=u.wet.value>.001
+   }
   },
   frame(view,t,steady){
-   if(viewer.illumination.snow&&!site)bake()
-   viewer.context.weather.relief?.update(view)
-   const u=flakes.material.uniforms
-   flakes.visible=!!viewer.illumination.snow&&view.y<105
-   if(flakes.visible){
+   const {snow,rain:amount}=viewer.illumination
+   const {weather}=viewer.context
+   if((snow||amount>.001)&&!site)bake()
+   weather.relief?.update(view)
+   if(flakes)flakes.visible=!!snow&&view.y<105
+   if(rain)rain.visible=amount>.001&&view.y<105
+   if(rain?.visible)weather.uniforms.wetTime.value=rain.material.uniforms.elapsed.value=steady?0:t%3600
+   if(flakes?.visible){
+    const u=flakes.material.uniforms
     u.pixel.value=r.getPixelRatio()
     u.elapsed.value=steady?0:t
    }

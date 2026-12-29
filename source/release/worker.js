@@ -3,23 +3,60 @@ const id=/*CACHE_ID*/
 const revision=Number('/*REVISION*/')
 const prefix=id.slice(0,id.lastIndexOf('-')+1)
 const index=new URL('index.html',self.registration.scope).href
-self.addEventListener('install',e=>e.waitUntil((async()=>{
- const cache=await caches.open(id)
- // 网络入口已把拼好的单文件放在这里，重开时可直接使用。首次安装也能独立取回备份。
- const portable=new URL('dayu-campus.html',self.registration.scope)
- portable.searchParams.set('v',id.slice(-16))
- const res=await cache.match(index)||await fetch(portable,{cache:'reload',credentials:'omit'})
+const parts=/*PARTS*/
+const isCampus=k=>k.startsWith(prefix)&&k!==id&&/^[a-f0-9]{64}$/.test(k.slice(prefix.length))
+async function previous(){
+ for(const key of (await caches.keys()).reverse().filter(isCampus)){
+  const res=await caches.match(index,{cacheName:key})
+  if(res)return res
+ }
+}
+async function verify(res){
  if(!res.ok||!res.headers.get('content-type')?.includes('text/html'))throw Error('找不到漫游网页')
- const check=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await res.clone().arrayBuffer())),b=>b.toString(16).padStart(2,'0')).join('')
- if(check!==id.slice(-64))throw Error('页面和缓存脚本版本不同')
- await cache.put(index,res)
+ const bytes=await crypto.subtle.digest('SHA-256',await res.arrayBuffer())
+ if(Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')!==id.slice(-64))throw Error('页面和缓存脚本版本不同')
+}
+let checked=false
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+ const cache=await caches.open(id),saved=await cache.match(index)
+ if(saved){
+  await verify(saved)
+  checked=true
+ }else if(!await previous()){
+  // 直接访问单文件时没有分段预存。已有旧版时等用户自行补齐，避免浏览器更新脚本就下载整包。
+  const portable=new URL('dayu-campus.html',self.registration.scope)
+  portable.searchParams.set('v',id.slice(-16))
+  const res=await fetch(portable,{cache:'reload',credentials:'omit'})
+  await verify(res.clone())
+  await cache.put(index,res)
+  checked=true
+ }
  await self.skipWaiting()
 })()))
+async function compact(){
+ const saved=await caches.match(index,{cacheName:id})
+ if(!saved)return
+ if(!checked)await verify(saved)
+ checked=true
+ const keys=await caches.keys()
+ await Promise.all(keys.filter(isCampus).map(k=>caches.delete(k)))
+ const bucket='dayu-verified-parts-v1'
+ if(!keys.includes(bucket))return
+ // 只释放已经由完整离线页取代的同一版标准分段。保留轻量版、未完成的新版与其他站点的缓存。
+ const cache=await caches.open(bucket)
+ await Promise.all(parts.map(async ([file,hash])=>{
+  const key=new URL('mobile/'+file,index).href
+  const res=await cache.match(key)
+  if(res?.headers.get('X-Dayu-Hash')===hash)await cache.delete(key)
+ }))
+}
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
- const ids=await caches.keys()
- await Promise.all(ids.filter(k=>k.startsWith(prefix)&&k!==id).map(k=>caches.delete(k)))
+ await compact().catch(()=>{})
  await self.clients.claim()
 })()))
+self.addEventListener('message',e=>{
+ if(e.data?.type==='dy:offline-ready'&&e.data.revision===revision)e.waitUntil(compact().catch(()=>{}))
+})
 // 只在重新进入时查版本。慢网、离线和发布不同步时仍可打开已核验的校园。
 // 只用修订号判断是否需要重新取入口，场景仍由启动页按公钥核验。
 async function enter(request,saved){
@@ -52,7 +89,13 @@ self.addEventListener('fetch',e=>{
  url.search='';url.hash=''
  if(r.mode!=='navigate'||r.method!=='GET'||![self.registration.scope,index].includes(url.href))return
  e.respondWith((async()=>{
-  const saved=await (await caches.open(id)).match(index)
-  return enter(r,saved)
+  const saved=await caches.match(index,{cacheName:id})
+  if(saved)return enter(r,saved)
+  const last=await previous()
+  if(last&&!self.navigator.onLine)return last
+  try{
+   const res=await fetch(r)
+   return res.ok||!last?res:last
+  }catch(error){if(last)return last;throw error}
  })())
 })

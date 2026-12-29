@@ -36,7 +36,7 @@ for(const id of ['old','new']){
  for(const b of data.buildings)for(const f of b.levels)rooms+=f.rooms.length
  count+=data.places.length
  views+=data.viewpoints.length
- for(const k of ['guide','survey','dusk']){
+ for(const k of ['guide','survey','dusk','stars']){
   const svg=read(id+'-'+k+'.svg').toString()
   assert(!/NaN|Infinity|undefined|<script|href=/.test(svg))
   assert(svg.includes('rotate('+data.northDegrees+')'))
@@ -50,6 +50,9 @@ for(const [file,n]of [['places',count],['rooms',rooms]]){
  assert.equal(text.trim().split('\n').length,n+1)
  assert(publicPage.includes(String(n)+' '),file+' 数量需同步到网页')
 }
+assert.equal(json('daylight').palettes.length,8)
+assert.equal(json('daylight').zones.old.length,11)
+assert.equal(json('daylight').zones.new.length,12)
 assert.equal(json('daylight').samples.length,8)
 assert(json('daylight').samples.every(s=>s.hours.length===24))
 assert.equal(json('books').length,16)
@@ -76,7 +79,7 @@ async function check(){
     sources:[...document.images].map(el=>el.naturalWidth)
    }))
    assert.deepEqual(result.overflow,[],width+'px')
-   assert.equal(result.count,6)
+   assert.equal(result.count,8)
    assert(result.sources.every(w=>w===1680))
    if(width===1280||width===360){
     const dir=path.resolve(__dirname,'../captures')

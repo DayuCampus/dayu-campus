@@ -35,18 +35,19 @@ async function check(){
   assert.equal(ids.length,expected)
   assert(!ids.some(id=>id==='coral'||id==='orange'),'彩蛋不应出现在影像视点')
   // 沿相册逐屏滑过，确保启用懒加载的缩略图实际进入可见区域后再检查解码。
-  await p.locator('#thumbnails img').evaluateAll(async imgs=>{
-   let bottom=-Infinity
-   for(const img of imgs){
-    const y=img.getBoundingClientRect().top
-    if(y<=bottom)continue
-    img.scrollIntoView({block:'center',behavior:'instant'})
-    bottom=img.getBoundingClientRect().top+Math.max(1,img.height*.5)
+  assert.equal(await p.locator('#thumbnails .picture').count(),expected)
+  await p.locator('#thumbnails .picture').evaluateAll(async cells=>{
+   for(const frame of cells){
+    if(frame.querySelector('img'))continue
+    frame.scrollIntoView({block:'center',behavior:'instant'})
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
    }
-   imgs[0]?.scrollIntoView({block:'center',behavior:'instant'})
+   cells[0].scrollIntoView({block:'center',behavior:'instant'})
   })
-  await p.waitForFunction(()=>Array.from(document.querySelectorAll('#thumbnails img')).every(i=>i.naturalWidth>=250))
+  await p.waitForFunction(n=>{
+   const loaded=document.querySelectorAll('#thumbnails img')
+   return loaded.length===n&&Array.from(loaded).every(i=>i.naturalWidth>=250)
+  },expected)
   assert.equal(await p.locator('#thumbnails img').count(),expected)
   assert.equal(await p.locator('#thumbnails a[href],#thumbnails .photoCredit:not([href])').count(),expected)
   for(let id of ids){

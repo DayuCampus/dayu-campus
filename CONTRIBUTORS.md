@@ -1,6 +1,6 @@
 # 大余中学双校区漫游 · GitHub 贡献记录
 
-统计至 2026-12-29 主线提交 [7a3b860](https://github.com/DayuCampus/dayu-campus/commit/7a3b86047eea3274aae9f3a5e4b0701aa8fc8f19)。按 GitHub 关联的作者账号归属，共 99 笔普通提交、26 笔合并提交。合并提交包含分支同步，和下方 PR 记录有重合。
+统计至 2026-12-29 主线提交 [9979116](https://github.com/DayuCampus/dayu-campus/commit/99791166709eb02a1d621e4c18600f3ae28e3ac5)。按 GitHub 关联的作者账号归属，共 102 笔普通提交、28 笔合并提交。合并提交包含分支同步，和下方 PR 记录有重合。
 点击短编号可查看原始改动。日期按北京时间显示，审阅栏只列 GitHub 有记录的正式批准。
 
 [网页版](https://dayucampus.github.io/dayu-campus/contributors.html)　[历次更新](UPDATES.md)　[提交数据](docs/contributions.json)
@@ -25,10 +25,11 @@
 | 3.2.15 至 3.3.0 | **整理校友来信和校园剪报**　整理回忆录摘选与剪报，补充检索、来源和原文入口。维护公开来信，加入点开灰框阅读原文的功能。老校区东门纪念墙改为常设。 | [03f519b](https://github.com/DayuCampus/dayu-campus/commit/03f519b586a58f7490ef989749971f9a4ccc8f92)　[7104f9d](https://github.com/DayuCampus/dayu-campus/commit/7104f9dbf32c0864aff7ded335f193b3c9101695)　[671c6fd](https://github.com/DayuCampus/dayu-campus/commit/671c6fdbfccd73ee8bc804cc0a9cc40aa2b16a2a)　[0977a67](https://github.com/DayuCampus/dayu-campus/commit/0977a67017edfbb1da71ce4c5f5c5b3f05158bf1)　[f70658b](https://github.com/DayuCampus/dayu-campus/commit/f70658beb7ff1822861979648806619a2daf3c99)　[44baecc](https://github.com/DayuCampus/dayu-campus/commit/44baeccbaf2e91daa3587574943a81bea4479905)　[3e08a29](https://github.com/DayuCampus/dayu-campus/commit/3e08a29146bb17883f18cb9decb457dd47c34d5d)　[7a3b860](https://github.com/DayuCampus/dayu-campus/commit/7a3b86047eea3274aae9f3a5e4b0701aa8fc8f19) |
 | 3.2.19 至 3.2.20 | **校服、坐姿与丽泽楼字牌**　补齐三款翻领校服和第一人称坐姿，调整二层楼板与开场相册。依照实拍重描「麗澤樓」三块字牌并补回横架。 | [550c300](https://github.com/DayuCampus/dayu-campus/commit/550c3003d7cbd6d474a9b2ab8b3658caae0d4faa)　[87b2368](https://github.com/DayuCampus/dayu-campus/commit/87b23688059e59d33d39eccc53ecf334704f6b0a) |
 | 3.3.0 | **全天光影与可复用的校园**　加入随设备时间变化的天空和手动时钟，更新教材与教辅。开放六张地图、独立模型和场景数据，在主站与离线包加入历次更新。 | [63a1554](https://github.com/DayuCampus/dayu-campus/commit/63a155462937613e401ecdc7e6fc4ce440c293e5)　[924b043](https://github.com/DayuCampus/dayu-campus/commit/924b04324da66d7b98ec7375321b6317c61e4e49)　[0820fce](https://github.com/DayuCampus/dayu-campus/commit/0820fce74140c34581aa8a4555229ead9d98e730) |
+| 3.3.1 | **收录楼梯与通道更新，整理贡献记录**　将老校区楼梯、办公室和通道更新接入主站、下载包与开放素材。按 GitHub 提交和合并记录整理各版本的作者、内容及原始链接。 | [ca8de3f](https://github.com/DayuCampus/dayu-campus/commit/ca8de3f27b000507e0c22caebe24e0f3f1486649) |
 
-普通提交 66 笔，合并与同步 5 笔。
+普通提交 67 笔，合并与同步 6 笔。
 
-[2a133a1](https://github.com/DayuCampus/dayu-campus/commit/2a133a12f23c65ec9642e0e5b5b5c19a62faecbf)　[06da47f](https://github.com/DayuCampus/dayu-campus/commit/06da47f4e0577d733795abd4626ac46dfde2e74c)　[f8ed15d](https://github.com/DayuCampus/dayu-campus/commit/f8ed15d4b7afec9ef24b82a4a212c0ba8f3e73ec)　[b3ad5f0](https://github.com/DayuCampus/dayu-campus/commit/b3ad5f089a523626de52025fb4213af9849296f0)　[fe93e1b](https://github.com/DayuCampus/dayu-campus/commit/fe93e1b033dbe3a0cad20d4e3a66aa4d9e56a9fd)
+[9979116](https://github.com/DayuCampus/dayu-campus/commit/99791166709eb02a1d621e4c18600f3ae28e3ac5)　[2a133a1](https://github.com/DayuCampus/dayu-campus/commit/2a133a12f23c65ec9642e0e5b5b5c19a62faecbf)　[06da47f](https://github.com/DayuCampus/dayu-campus/commit/06da47f4e0577d733795abd4626ac46dfde2e74c)　[f8ed15d](https://github.com/DayuCampus/dayu-campus/commit/f8ed15d4b7afec9ef24b82a4a212c0ba8f3e73ec)　[b3ad5f0](https://github.com/DayuCampus/dayu-campus/commit/b3ad5f089a523626de52025fb4213af9849296f0)　[fe93e1b](https://github.com/DayuCampus/dayu-campus/commit/fe93e1b033dbe3a0cad20d4e3a66aa4d9e56a9fd)
 
 ## [@Simuluv](https://github.com/Simuluv)
 
@@ -58,10 +59,11 @@
 | 3.3.1 | **城墙出入口、车棚与食堂西门**　补城墙两处入口、停车棚、东门折墙和停车院。将食堂西门收进门廊，楼梯改到室外，打通门前通道，补榕树下的健身器材。 | [PR #6](https://github.com/DayuCampus/dayu-campus/pull/6)　[53028da](https://github.com/DayuCampus/dayu-campus/commit/53028da97544245057c37e800239d12a1319a84e)　[5461efe](https://github.com/DayuCampus/dayu-campus/commit/5461efe2af170786aa33459cf04f33a733de685f)　[9980fb0](https://github.com/DayuCampus/dayu-campus/commit/9980fb0dce68570c043ebd2ff120eee28f9f45ec) |
 | 3.3.1 | **梅国楼与萤竹楼之间**　重做萤竹楼东梯，补顶层挑檐、梅国楼题字景石和墙面。加宽外廊，按两端落脚高度重接小天桥与两级台阶。将篮球场单杆旗台向南调整，保留实验楼前三杆旗台。 | [PR #6](https://github.com/DayuCampus/dayu-campus/pull/6)　[ef15b29](https://github.com/DayuCampus/dayu-campus/commit/ef15b295222d5500b3cc39bbcf874be5710dcc49)　[a739a15](https://github.com/DayuCampus/dayu-campus/commit/a739a15c3e952dfc7b171524464a52fef5b4f979) |
 | 3.3.1 | **丽泽楼圆窗和折返梯**　将首层两侧楼梯改为镜像折返，最后四级转入二层走廊。对齐圆窗办公室与 B203 外廊，贯通办公室前后门，调整墙面重叠和纹理闪动。整理复原依据和贡献说明。 | [PR #6](https://github.com/DayuCampus/dayu-campus/pull/6)　[3239394](https://github.com/DayuCampus/dayu-campus/commit/32393946f5f9c62c8533e1144dd2b2f684246d0b)　[c51748b](https://github.com/DayuCampus/dayu-campus/commit/c51748b8eafc424f68e1009046b2f5373312cfc7) |
+| 3.4.0 | **双校区的星空、四季和冬雪**　按大余的位置与时间排布星空，加入星座连线和标注。为常绿树设置四季变化，加密飘雪，在树梢、车顶和地面铺上立体积雪，处理雨棚下的遮挡与漫游时的纹理闪烁。 | [PR #7](https://github.com/DayuCampus/dayu-campus/pull/7)　[f21ccb1](https://github.com/DayuCampus/dayu-campus/commit/f21ccb1397d1cbe3a22258aba7216063aa5c5529)　[d2cd29d](https://github.com/DayuCampus/dayu-campus/commit/d2cd29dd4b43311eff9f8227e2d7719bf6541a31) |
 
-普通提交 13 笔，合并与同步 7 笔。
+普通提交 15 笔，合并与同步 8 笔。
 
-[2ed6c24](https://github.com/DayuCampus/dayu-campus/commit/2ed6c240dc47c06316bd008ebb16dba17128bb70)　[aca5dc7](https://github.com/DayuCampus/dayu-campus/commit/aca5dc7d568509936e768bce27d1f09c6e146d34)　[804b395](https://github.com/DayuCampus/dayu-campus/commit/804b3950c5b62774d00f01477fd8e9aed7bb2af0)　[b89f07e](https://github.com/DayuCampus/dayu-campus/commit/b89f07ee32bfab22ab07589f944c7828f669b657)　[a8261c6](https://github.com/DayuCampus/dayu-campus/commit/a8261c628bbadf4670854df51ec0311d791c359e)　[0769956](https://github.com/DayuCampus/dayu-campus/commit/07699562f336f012287b2e78cc1ac9fbe9d17a5e)　[c4eb821](https://github.com/DayuCampus/dayu-campus/commit/c4eb821d659be68ba38d1bcdf1c46ad78e600edc)
+[908c3d3](https://github.com/DayuCampus/dayu-campus/commit/908c3d3d9998a79684753142487152feb8d35616)　[2ed6c24](https://github.com/DayuCampus/dayu-campus/commit/2ed6c240dc47c06316bd008ebb16dba17128bb70)　[aca5dc7](https://github.com/DayuCampus/dayu-campus/commit/aca5dc7d568509936e768bce27d1f09c6e146d34)　[804b395](https://github.com/DayuCampus/dayu-campus/commit/804b3950c5b62774d00f01477fd8e9aed7bb2af0)　[b89f07e](https://github.com/DayuCampus/dayu-campus/commit/b89f07ee32bfab22ab07589f944c7828f669b657)　[a8261c6](https://github.com/DayuCampus/dayu-campus/commit/a8261c628bbadf4670854df51ec0311d791c359e)　[0769956](https://github.com/DayuCampus/dayu-campus/commit/07699562f336f012287b2e78cc1ac9fbe9d17a5e)　[c4eb821](https://github.com/DayuCampus/dayu-campus/commit/c4eb821d659be68ba38d1bcdf1c46ad78e600edc)
 
 ## PR 与合入记录
 
@@ -75,3 +77,4 @@
 | 2026-12-29 | [PR #4](https://github.com/DayuCampus/dayu-campus/pull/4) 道源书院与生活区道路 | [@Simuluv](https://github.com/Simuluv) | — | [@Simuluv](https://github.com/Simuluv) | [321c6ea](https://github.com/DayuCampus/dayu-campus/commit/321c6ead73d5d03f320c045e50c10de8416da2ac) |
 | 2026-12-29 | [PR #5](https://github.com/DayuCampus/dayu-campus/pull/5) 西侧运动场与食堂片区 | [@Simuluv](https://github.com/Simuluv) | — | [@Simuluv](https://github.com/Simuluv) | [55a1539](https://github.com/DayuCampus/dayu-campus/commit/55a153980f1e723d080a57902b9b8ac79abbe30a) |
 | 2026-12-29 | [PR #6](https://github.com/DayuCampus/dayu-campus/pull/6) 建桂街老校区多处复原 | [@HankQuan669](https://github.com/HankQuan669) | [@JelsonWang](https://github.com/DayuCampus/dayu-campus/pull/6#pullrequestreview-6546384801) | [@JelsonWang](https://github.com/JelsonWang) | [2a133a1](https://github.com/DayuCampus/dayu-campus/commit/2a133a12f23c65ec9642e0e5b5b5c19a62faecbf) |
+| 2026-12-29 | [PR #7](https://github.com/DayuCampus/dayu-campus/pull/7) 双校区的星空、四季和冬雪 | [@HankQuan669](https://github.com/HankQuan669) | [@JelsonWang](https://github.com/DayuCampus/dayu-campus/pull/7#pullrequestreview-6546917048) | [@JelsonWang](https://github.com/JelsonWang) | [9979116](https://github.com/DayuCampus/dayu-campus/commit/99791166709eb02a1d621e4c18600f3ae28e3ac5) |

@@ -1,4 +1,5 @@
 import {client} from './cache.js'
+import {materials} from './materials.js'
 import {segment} from './hydrate.cjs'
 import {receivePersonal} from '../people/vault.js'
 import {receiveDraft} from '../community/draft.js'
@@ -9,7 +10,9 @@ const on=(id,f)=>$(id).onclick=f
 const embedded=$('embedded')
 const gate=window.dayuLoading
 // 只导出空白的签收模板。外层控件和本机资料都不进入下载包。
-const pkg=client(JSON.parse(embedded.textContent))
+const stream=/*<web>*/delivery||/*</web>*/null
+const pkg=client(JSON.parse(embedded.textContent),!!stream)
+let downloads,detected=null
 embedded.textContent='<!--SIGNED_CONTENT-->'
 const shell=/*<web>*/portableTemplate||/*</web>*/'<!doctype html>\n'+document.documentElement.outerHTML
  .replace(gate?.frame?.outerHTML||'','')
@@ -69,6 +72,7 @@ function put(k,source,r){
  const meta=attributes(r)
  const bridge='<script>('+links.toString()+')()</script>'
  let html=decoder.decode(source).replace(/<head\b[^>]*>/i,h=>h+meta)
+ if(k==='scene'&&pkg.current.near)html=html.replace('<html ','<html data-near-campus ').replace('img-src data:', 'img-src https://dayucampus.github.io/dayu-campus/mobile/views/ data:')
  if(k!=='scene')html=html.replace(/<\/body>/i,()=>bridge+'</body>')
  if(k==='scene')f.addEventListener('load',()=>{
   if(!$('firstDesk')?.takeReceipt)uncover()
@@ -95,6 +99,7 @@ function storyMode(active){
 async function openPage(k,r=''){
  if(!ready||!at(k))return
  storyMode(false)
+ document.body.classList.remove('hudHidden')
  if(k!=='scene')uncover()
  view=k
  const seq=++pageToken
@@ -124,13 +129,21 @@ async function openPage(k,r=''){
 function receive(e){
  const k=Object.keys(frames).find(k=>frames[k]?.contentWindow===e.source)
  if(!k)return
+ if(k==='scene'&&view==='scene'&&e.data?.type==='dy:hud'&&(e.origin==='null'||gate?.frame===frames.scene&&e.origin===location.origin)){
+  document.body.classList.toggle('hudHidden',e.data.hidden===true)
+  return
+ }
  if(k==='scene'&&gate?.frame===frames.scene&&e.origin===location.origin){
   if(e.data?.type==='dy:story'&&view==='scene'&&gate.enabled)storyMode(e.data.active===true)
   return
  }
  if(e.origin!=='null')return
  const data=e.data
- if(k==='scene'&&view==='scene'&&data?.type==='dy:story'){
+ if(k==='scene'&&data?.type==='dy:entered'){
+  downloads?.enter()
+ }else if(k==='scene'&&data?.type==='dy:want-gallery'&&pkg.baked===pkg.current&&!pkg.baked.near){
+  sendGallery()
+ }else if(k==='scene'&&view==='scene'&&data?.type==='dy:story'){
   storyMode(data.active===true);uncover()
  }else if(k==='scene'&&view==='scene'&&data?.type==='dy:request-light'&&gate&&!gate.chosen){
   const draft=data.draft
@@ -163,31 +176,43 @@ function receive(e){
 }
 function report(s){
  if(!ready)return
- const now=pkg.current.m,next=pkg.latest.m
- const newer=next.revision>now.revision
+ const now=pkg.current.m,available=pkg.latest.m
+ const next=detected?.revision>available.revision?detected:available
+ const newer=next.revision>now.revision,saved=available.revision>=next.revision
  const day=new Date(now.date).toLocaleDateString('zh-CN')
- txt('banner',newer?pkg.pin?'已保留旧版':pkg.writable?'新版已下载，下次打开生效':'新版已就绪':pending?'正在检查更新':pkg.pin?'已保留旧版':'')
- $('versions').classList.toggle('ready',newer)
- txt('version',newer?(pkg.pin?'版本':'新版'):'v'+now.version)
+ txt('banner',newer?'v'+next.version+' 可用':pkg.pin?'已保留旧版':'')
+ for(const id of ['versions','expand'])$(id).classList.toggle('ready',newer)
+ $('versions').setAttribute('aria-label',newer?'发现新版 '+next.version+'，查看更新与下载':'版本、自动更新与下载')
+ $('expand').setAttribute('aria-label',newer?'显示导航栏和新版简介':'显示导航栏')
+ txt('version',newer?'新版':'v'+now.version)
  txt('release','江西省大余中学　'+now.version)
  txt('build',day+' 发布　·　'+now.notes)
  txt('log',s+(!pkg.writable&&pkg.supported?' 此处无法长期保存更新，可另存 HTML。':''))
  hidden('changes',!newer)
- if(newer)txt('changes',next.version+'　'+next.notes+(pkg.pin?' 当前保留的是旧版。':pkg.writable?' 下次打开自动使用新版。':' 请先切换，再保存自动更新版。'))
- hidden('switch',!newer||!!pkg.pin);hidden('follow',!pkg.pin)
+ if(newer){
+  txt('nextTitle','发现新版本　v'+next.version)
+  txt('nextNotes',next.notes)
+  txt('nextAction',pkg.pin?'当前已固定旧版，可恢复自动切换。':!saved?(pending?'正在收取新版，你可以继续漫游。':'可以刷新页面获取新版，或在这里重新检查。'):pkg.writable?'建议刷新页面使用新版，也可以现在切换。切换会重新进入校园。':'新版已核验，可以立即切换。')
+ }
+ hidden('switch',!newer||!!pkg.pin||!saved);hidden('follow',!pkg.pin)
  hidden('previous',!pkg.previous())
  $('check').disabled=pending||!pkg.supported
  $('previous').disabled=$('switch').disabled=$('follow').disabled=pending
 }
-async function check(){
+async function check(manual=false){
  if(!ready||pending)return
  lastCheck=Date.now()
  pending=true
  report('正在检查更新…')
  let status
  try{
-  const state=await pkg.find(m=>report('正在下载和核验 '+m.version+'…'))
-  status={saved:'新版已下载，当前漫游不会中断。',temporary:'已下载并核验新版。',current:'已是本机可用的最新版本。',unsupported:'当前浏览器未提供版本校验，已使用文件内置版。'}[state]
+  const detectOnly=manual!==true&&downloads.metered
+  const state=await pkg.find(m=>{
+   detected=m
+   report(detectOnly?'已发现新版。':'正在下载和核验 '+m.version+'…')
+  },detectOnly)
+  if(state==='current')detected=null
+  status={detected:'附近优先模式下，点检查更新可下载新版。',saved:'新版已下载，当前漫游不会中断。',temporary:'已下载并核验新版。',current:'已是本机可用的最新版本。',unsupported:'当前浏览器未提供版本校验，已使用文件内置版。'}[state]
  }catch(e){
   status=(e.message==='未通过版本核验'?'更新内容未通过核验':'暂时无法完成更新')+'，继续使用已保存的校园。'
  }finally{pending=false;report(status)}
@@ -195,6 +220,7 @@ async function check(){
 async function change(back){
  if(pending)return
  await pkg.select(back)
+ downloads.changed()
  for(let f of Object.values(frames))f.remove()
  frames={}
  report(back?'已切回上一版。恢复自动切换后可继续更新。':'已启用本机最新版本。')
@@ -208,6 +234,21 @@ function download(name,body){
  setTimeout(()=>URL.revokeObjectURL(url),45000)
 }
 function hideBar(fold){hidden('bar',fold);hidden('expand',!fold);if(view==='scene')frames.scene?.focus()}
+function finishCampus(){
+ registerOffline(true)
+ if(pkg.current!==pkg.baked||!frames.scene)return
+ frames.scene.contentWindow.postMessage({type:'dy:gallery-ready'},'*')
+}
+// 首次翻到视点时才解析完整相册，正常步行无需在两个页面间复制几兆的图片。
+function sendGallery(){
+ const source=decoder.decode(pkg.baked.files.scene)
+ const token='<script type="application/json" id="campus-pictures">'
+ const start=source.indexOf(token),end=source.indexOf('</script>',start)
+ if(start>=0&&end>start){
+  const images=JSON.parse(source.slice(start+token.length,end))
+  frames.scene.contentWindow.postMessage({type:'dy:gallery',images},'*')
+ }
+}
 function enableStandard(){
  // 只取已校验场景里的视点数据，当前相机、操控和校牌都原地保留。
  const frame=gate.frame,doc=frame.contentDocument
@@ -242,17 +283,31 @@ async function boot(){
  $('direct').href=pkg.site+'scene.html'
  $('historyLink').href=pkg.site+'updates.html'
  $('creditsLink').href=pkg.site+'contributors.html'
- on('shrink',()=>hideBar(true));on('expand',()=>hideBar(false))
- on('versions',()=>{if(ready){txt('saved','');$('settings').showModal()}})
+ function settings(){
+  if(!ready)return
+  txt('saved','')
+  downloads.display()
+  $('settings').showModal()
+  $('settings').scrollTop=0
+ }
+ on('shrink',()=>hideBar(true))
+ on('expand',()=>{hideBar(false);if($('versions').classList.contains('ready'))settings()})
+ on('versions',settings)
  on('back',()=>{$('settings').close()})
  $('settings').onclose=()=>frames[view]?.focus()
- on('check',check);on('switch',()=>change(false));on('follow',()=>change(false));on('previous',()=>change(true))
+ on('check',()=>check(true));on('switch',()=>change(false));on('follow',()=>change(false));on('previous',()=>change(true))
  on('return',()=>openPage('scene'));on('retry',()=>openPage(view))
- on('save',()=>{
+ on('save',async()=>{
   if(!ready)return
-  const content=shell.replace('<!--SIGNED_CONTENT-->',()=>pkg.exportData())
-  download('大余中学·自动更新版.html',content)
-  txt('saved','已准备单文件，保存后用浏览器打开即可。')
+  $('save').disabled=true
+  txt('saved','正在准备完整校园…')
+  try{
+   await downloads.beforeSave()
+   const content=shell.replace('<!--SIGNED_CONTENT-->',()=>pkg.exportData())
+   download('大余中学·自动更新版.html',content)
+   txt('saved','已准备单文件，保存后用浏览器打开即可。')
+  }catch{txt('saved','校园还没有收齐。请联网后重试。')}
+  finally{$('save').disabled=false}
  })
  on('images',async()=>{
   $('images').disabled=true;txt('saved','正在准备影像对照…')
@@ -271,6 +326,7 @@ async function boot(){
   return
  }
  ready=true
+ downloads=materials(pkg,stream,finishCampus,()=>view==='guide')
  gate?.complete(enableStandard,restoreStandard,i=>segment(decoder.decode(pkg.baked.files.scene),i))
  if(gate?.chosen){
   frames.scene=gate.frame
@@ -284,8 +340,16 @@ async function boot(){
  window.addEventListener('hashchange',()=>openPage(...landing()))
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastCheck>900000)check()})
  setInterval(()=>{if(!document.hidden&&Date.now()-lastCheck>900000)check()},960000)
+ if(!pkg.baked.near){
+  if(stream)stream.restore(()=>shell.replace('<!--SIGNED_CONTENT-->',()=>pkg.exportData(pkg.baked))).then(()=>registerOffline(true))
+  else registerOffline()
+ }
+}
+function registerOffline(filled=false){
  if(location.href.startsWith(pkg.site)&&'serviceWorker' in navigator){
-  navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{})
+  navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(async()=>{
+   if(filled)(await navigator.serviceWorker.ready).active?.postMessage({type:'dy:offline-ready',revision:pkg.baked.m.revision})
+  }).catch(()=>{})
  }
 }
 boot()

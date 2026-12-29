@@ -13,6 +13,7 @@
 在 `source` 下更新拍立得所用的视点后，先运行 `node release/previews.cjs`。再按下文执行 `npm run build` 和 `npm run release:stage`，一起部署以下文件。
 
 - `docs/index.html` 先显示签收单，等待时按需读取 `docs/mobile/album/` 的相册预览。网页按优先级读取 `docs/mobile/standard-*.bin`，进度只统计已校验的分段。主站传输缓慢时可从同一仓库的公开原始文件补齐。两种来源和本机缓存均核对文件长度与 SHA-256，完整内容再走原有签名校验。选择轻量版后，人物和校园优先下载，标准版保留已收好的部分，进校后恢复并行下载。
+- 默认进校使用清单中单独签名核验的 `preview` 场景。`mobile/standard-*.bin` 在相册首尾分段，先取校园所需的头尾，按偏好在进校后低优先级补全。补齐时再核对完整文件。改动构建顺序时保留相册标记与末尾闭合标签，检查 `npm run test:near`。用 `?full=1` 验证一次性加载，`?lite=1` 验证轻量入口。
 - `docs/dayu-campus.html` 是可下载的自包含文件，也是离线缓存的完整内容。用这个文件核对发行包的 `dayu-campus.html` 和 `docs/SHA256SUMS.txt`。`docs/sw.js` 会再核对完整文件的 SHA-256，浏览器已存好时无需再次下载。
 - `docs/fonts/dayu-fang-2d55eb51.woff2` 是作文纸按需加载的补充字库。字库更名时同步核对 `source/community/grid-fang.css`、`source/release/legacy.cjs`、漫游和共建簿的字体加载策略及测试样例。离线页使用内嵌字库和设备字体。
 - `docs/play.html` 与 `docs/mobile/` 的人物、校园、校徽和视点资源同时更新。分段文件名与校验值来自同一次构建。分支冲突时先合并源码，再重新生成整套文件，避免拼接不同版本的分段。
@@ -53,7 +54,11 @@ npm run test:washroom
 npm run test:community
 npm run test:tour
 npm run test:ui
+npm run test:sky
+npm run test:weather
 npm run test:release
+npm run test:near
+npm run test:worker
 npm run test:pages
 ```
 

@@ -16,7 +16,7 @@ import {galleryDestinations,galleryName,officePassage,skyFloor} from './skyway.j
 import {route3,inPassage,stepY,floorY,wingAt,inspectFloor,roomRay} from './storey.js'
 import {seatNear,roomPose,hallPose,floorLabel,roomByExam} from './decks.js'
 import {shots,reviewShots} from './viewpoints.js'
-import {pictureOf} from './people/gallery.js'
+import {pictureOf,resetGallery} from './people/gallery.js'
 import {Plan} from './map.js'
 import {controls,steady,still,locked,releaseMouse,mouseFollows,recentlyUnlocked,manualSpeed,speedFactor,isTouch} from './controls.js'
 import {portrait,photoStudio} from './people/studio.js'
@@ -141,7 +141,7 @@ function flyStep(dt,x,z,turn,fast){
  markDirty()
 }
 const clock=campusClock((sample,preview)=>{
- viewer?.setTime(sample,preview)
+ viewer?.setTime(sample,preview,loaded&&!busy&&!lowMotion&&!still())
  dirty=true
 },()=>{releaseMouse();resetInput()},()=>{
  if(!loaded||busy)return
@@ -234,6 +234,7 @@ function togglePerspective(){
  const button=el('perspective')
  button.setAttribute('aria-pressed',String(thirdPerson))
  button.textContent=thirdPerson?'第一人称':'第三人称'
+ button.setAttribute('aria-label','切换到'+button.textContent)
  button.title='切换到'+button.textContent+'  Y'
  markDirty()
 }
@@ -467,7 +468,13 @@ async function loadSite(id,opening=null){
  }
  c=campuses[id]
  set('loadText','正在打开'+c.name+' · '+c.short)
- if(loaded)window.campusAlbum?.step('正在打开'+c.name)
+ function stage(step,title){
+  if(lowMotion)loader.classList.add('steady')
+  set('loadText',title)
+  loader.style.setProperty('--load',step*20+'%')
+  if(loaded||step>1)window.campusAlbum?.step(title,step)
+ }
+ stage(1,'正在打开'+c.name)
  const started=beginAdmission()
  const tilesReady=window.WebGL2RenderingContext&&beginTextures()
  await raf();await raf()
@@ -482,12 +489,13 @@ async function loadSite(id,opening=null){
    await raf();await raf()
   }
   if(!viewer&&!body.classList.contains('no3d')){
-   window.campusAlbum?.step('正在布置校园')
+   stage(2,'正在准备校园画面')
    try{
     if(!window.WebGL2RenderingContext)throw Error('WebGL 2')
     viewer=new Viewer(canvas);viewer.stillFans=lowMotion
    }catch(e){console.warn('WebGL 2 unavailable',e);body.classList.add('no3d')}
   }
+  stage(2,'正在布置道路和楼栋')
   performance.mark('renderer');w=use(c)
   if(admission?.ticket)await raf()
   groundBase(c)
@@ -497,7 +505,7 @@ async function loadSite(id,opening=null){
   performance.mark('layout');plan=new Plan(w)
   points=new Map(c.points.map(p=>[p.id,p]))
   if(viewer){
-   set('loadText','正在铺开'+c.name+'的道路和楼栋')
+   stage(3,'正在铺开'+c.name+'的地图')
    if(tilesReady)await Promise.race([tilesReady,new Promise(res=>setTimeout(res,55))])
    await viewer.load(w,clock.read(c.angle))
   }
@@ -539,10 +547,12 @@ async function loadSite(id,opening=null){
   }
   if(viewer){
     view=camera()
+    stage(4,'正在调整光线和树影')
     await viewer.warm(view)
     performance.mark('pre-draw');viewer.frame(view,performance.now()/1000);performance.mark('draw')
     drawHUD()
   }else{render2d();openAtlas()}
+  stage(5,'欢迎来到'+c.name)
   loaded=true;dirty=true;lastTick=performance.now()
   await raf();await raf()
   busy=false
@@ -550,6 +560,7 @@ async function loadSite(id,opening=null){
   if(document.documentElement.hasAttribute('data-light-campus')&&window!==parent){
    try{parent.dayuLoading?.entered(window)}catch{}
   }
+  if(window!==parent&&document.querySelector('meta[name="dayu-host"]'))parent.postMessage({type:'dy:entered'},'*')
   window.campusAlbum?.finish()
   setTimeout(()=>{if(!busy)loader.hidden=true},420)
   if(viewer&&usePersonal&&!student&&!waiting)await identity(opening,admission)
@@ -614,14 +625,20 @@ function toggleFestival(){
  toast(celebration?'1923 — 2023　百年校庆':'已回到平日的校园',1750)
 }
 function markDirty(){dirty=true;repaintMap=true}
+let lastShown=true
 function refresh(){
+ if(lastShown!==shown){
+  lastShown=shown
+  if(parent!==window)parent.postMessage({type:'dy:hud',hidden:!shown},'*')
+ }
  if(airborne()&&isTouch())finishFlight()
  let walking=walk(),touring=!!guide
  body.classList.toggle('walking',walking);body.classList.toggle('photoOnly',!shown)
  body.classList.toggle('travelling',touring)
  body.classList.toggle('detail',!!info)
  if(!walking||touring||info)releaseMouse()
- el('overlayHelp').hidden=shown||viewer?.pass?.visible
+ el('overlayHelp').hidden=shown||isTouch()||viewer?.pass?.visible||performance.now()>=hintUntil
+ el('hideView').querySelector('span').textContent=shown?'隐藏界面':'恢复界面'
  el('ui').hidden=!shown;el('showui').hidden=shown
  el('showui').style.display=isTouch()?'inline-flex':'none'
  el('pins').hidden=!shown||!tags||touring||wallOverview()
@@ -642,6 +659,10 @@ function refresh(){
    (isTouch()?'摇杆圈内走，圈外跑　·　右手滑动转向　·　长按连跳':'WASD 或 ↑↓←→ 移动　·　'+(locked()?'Esc 放开鼠标':mouseFollows()?'点击画面跟随鼠标':'按住拖动转向')+'　·　空格跳跃　·　M 地图'):
    (isTouch()?'拖动旋转　·　双指缩放　·　点地标查看':'拖动旋转　·　滚轮缩放　·　双击地面步行'))
  if(flightReady&&!isTouch()&&!airborne())set('hint',walking?'双击画面或连按两次空格起飞　·　WASD 移动　·　M 地图':'拖动旋转　·　滚轮缩放　·　双击起飞')
+ if(shown&&viewer&&!isTouch()&&innerWidth>=775&&!airborne()){
+  const hint=el('hint')
+  hint.textContent+='　·　H 隐藏界面'
+ }
  inputUI?.walkButton()
  if(touring)transport()
  if(info)cardContent()
@@ -679,7 +700,7 @@ function drawPins(){
  }
  let obstacles=[]
  const cut=small&&sh>540?124:sh<541?59:89
- for(let id of ['brand','switcher','moments','campusBoard','boxTap','utilities','mini','rail','dock','card','stick','jumpBtn']){
+ for(let id of ['brand','switcher','moments','boxTap','utilities','mini','rail','dock','card','stick','jumpBtn']){
   let u=el(id),r=u.getBoundingClientRect()
   if(!r.width||!r.height||getComputedStyle(u).visibility==='hidden')continue
   obstacles.push([r.left-5,r.top-6,r.right+5,r.bottom+7])
@@ -696,14 +717,25 @@ function drawPins(){
    }
    let [x,y,behind]=viewer.project(anchor)
    let bw=p.name.length*(small?12:13.45)+(small?24:28)+(glyph&&!small?22:0),bh=small?26:29
-   let box=[x-bw*.5-5,y-18-bh-4,x+bw*.5+5,y+3]
-   if(behind||box[0]<7||box[1]<Math.min(cut,sh*.135)||box[2]>sw-7||box[3]>sh-8||[...boxes,...obstacles].some(b=>b[0]<box[2]&&b[2]>box[0]&&b[1]<box[3]&&b[3]>box[1])){
-    node.hidden=true;continue
+   const top=y-18-bh-4,bottom=y+3
+   if(behind||top<Math.min(cut,sh*.135)||bottom>sh-8||x<7||x>sw-7){node.hidden=true;continue}
+   // 窄屏双指放大时地名容易擦到工具条。只移动字牌，指引线仍落在建筑上。
+   const span=bw*.5+5,side=small&&!walkMode?Math.round(bw*.29):0
+   const occupied=b=>b[0]<right&&b[2]>left&&b[1]<bottom&&b[3]>top
+   let shift=0,left,right,clear=false
+   for(const offset of side?[0,-side,side]:[0]){
+    left=x+offset-span;right=x+offset+span
+    if(left>=7&&right<=sw-7&&!boxes.some(occupied)&&!obstacles.some(occupied)){
+     shift=offset;clear=true;break
+    }
    }
+   if(!clear){node.hidden=true;continue}
    if(walkMode&&(!visibleLine(p,anchor)||entry&&current?.rank===4)){node.hidden=true;continue}
-   boxes.push(box);count++;node.hidden=false
+   boxes.push([left,top,right,bottom]);count++;node.hidden=false
+   const tail=-shift+'px'
+   if(node.style.getPropertyValue('--tail')!==tail)node.style.setProperty('--tail',tail)
    node.classList.toggle('selected',active)
-   node.style.transform='translate3d('+Math.round(x)+'px,'+Math.round(y-18)+'px,0) translate(-50%,-100%)'
+   node.style.transform='translate3d('+Math.round(x+shift)+'px,'+Math.round(y-18)+'px,0) translate(-50%,-100%)'
  }
 }
 function visibleLine(p,target){
@@ -1250,7 +1282,7 @@ function step(now){
   return
  }
  if(!loaded||!viewer||busy||document.hidden||modal())return
- clock.tick(now)
+ clock.tick(now,viewer.localLight)
  if(focusMotion){
   let {a,b,duration}=focusMotion
   focusMotion.t+=dt
@@ -1276,13 +1308,18 @@ function step(now){
  if(viewer.football)footballUI.sync(shown)
  if(dirty&&now-lastRender<13.8)return
  const inRoom=walk()&&wingAt(w,foot.x,foot.z)&&!viewer.software
- const renderCard=(!lowMotion&&viewer.winter.flakes.visible)||viewer.pass?.animate(now/1000)||(!lowMotion&&(viewer.friends?.active(view)||viewer.neighbors?.active(view)))
- if(!dirty&&renderCard&&now-lastRender<(viewer.pass?.fast(now/1000)?16:viewer.software?250:47))return
- if(!dirty&&!renderCard&&now-lastRender<(lowMotion?8000:viewer.software?2500:inRoom?41:walk()?116:335))return
- if(!dirty&&!renderCard&&(!walk()||Math.abs(foot.x)>155))return
+ const precipitation=!lowMotion&&(viewer.winter.flakes?.visible||viewer.winter.rain?.visible)
+ const transition=!!viewer.lightTransition
+ const renderCard=viewer.pass?.animate(now/1000)||(!lowMotion&&(viewer.friends?.active(view)||viewer.neighbors?.active(view)))
+ if(!dirty&&!transition&&(renderCard||precipitation)&&now-lastRender<(viewer.pass?.fast(now/1000)?16:viewer.software?250:viewer.lite?63:45))return
+ if(!dirty&&!transition&&!renderCard&&!precipitation){
+  const drift=!lowMotion&&!viewer.software&&viewer.illumination.day>.07
+  if(now-lastRender<(lowMotion?8000:viewer.software?2500:inRoom?65:walk()?130:350))return
+  if(!drift&&(!walk()||Math.abs(foot.x)>155))return
+ }
  view=camera()
  viewer.frame(view,now/1000)
- if(now-lastUI>27||(!guide&&!focusMotion&&!pointers.size)){
+ if((dirty||renderCard||guide||focusMotion)&&(now-lastUI>27||(!guide&&!focusMotion&&!pointers.size))){
   drawHUD();lastUI=now;dirty=!!(thirdPerson&&walk()&&boom?.recovering)
  }
  lastRender=now
@@ -1607,6 +1644,7 @@ function helpPage(i){
 function drawGallery(site){
  el('trailLinks').hidden=site!=='old'||!viewer
  pressed('viewOld',site==='old');pressed('viewNew',site==='new')
+ resetGallery()
  let wall=el('thumbnails')
  wall.replaceChildren()
  for(let q of shots.filter(o=>o.site===site)){
@@ -1810,11 +1848,20 @@ function stopStick(e){
  el('stick').classList.remove('sprinting')
  el('thumb').style.transform=''
 }
+let hintUntil=0,hintTimer
 function hideUI(){
  if(!viewer)return
+ clock.close()
  shown=!shown
+ hintUntil=shown?0:performance.now()+2450
+ clearTimeout(hintTimer)
  refresh()
- if(shown)canvas.focus({preventScroll:true})
+ if(!shown)hintTimer=setTimeout(()=>{el('overlayHelp').hidden=true},2460)
+ canvas.focus({preventScroll:true})
+}
+function viewTools(open){
+ el('viewMore').setAttribute('aria-expanded',String(open))
+ el('viewMore').setAttribute('aria-label',open?'收起视图工具':'展开视图工具')
 }
 async function fullscreen(){
  try{
@@ -2037,6 +2084,13 @@ function bind(){
   if(c.id!=='old')loadSite('old','walk/'+route)
   else startWalk(route)
  }
+ on('viewMore',()=>viewTools(el('viewMore').getAttribute('aria-expanded')!=='true'))
+ document.addEventListener('pointerdown',e=>{
+  if(el('viewMore').getAttribute('aria-expanded')==='true'&&!el('rail').contains(e.target))viewTools(false)
+ },true)
+ on('hideView',()=>{el('about').close();hideUI()})
+ on('chooseWeather',()=>{el('about').close();clock.open('weatherPage')})
+ on('chooseStars',()=>{el('about').close();clock.open('starPage')})
  on('north',orient);on('tour',()=>makeTour());on('help',showHelp);on('showui',hideUI)
  on('tag',()=>{tags=!tags;refresh()})
  on('wallToggle',()=>{tags=!tags;refresh()})
