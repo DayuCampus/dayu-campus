@@ -1,6 +1,6 @@
 # 大余中学双校区漫游 · GitHub 贡献记录
 
-统计至 2026-12-30 主线提交 [92968bf](https://github.com/DayuCampus/dayu-campus/commit/92968bf4cd8c6787b90ebe0b8ffddef522d4dac9)。按 GitHub 关联的作者账号归属，共 105 笔普通提交、28 笔合并提交。合并提交包含分支同步，和下方 PR 记录有重合。
+统计至 2026-12-30 主线提交 [81e9a9e](https://github.com/DayuCampus/dayu-campus/commit/81e9a9e7406b9f474d5f3a5387d8023d7ab80366)。按 GitHub 关联的作者账号归属，共 106 笔普通提交、28 笔合并提交。合并提交包含分支同步，和下方 PR 记录有重合。
 点击短编号可查看原始改动。日期按北京时间显示，审阅栏只列 GitHub 有记录的正式批准。
 
 [网页版](https://dayucampus.github.io/dayu-campus/contributors.html)　[历次更新](UPDATES.md)　[提交数据](docs/contributions.json)
@@ -28,8 +28,9 @@
 | 3.3.1 | **收录楼梯与通道更新，整理贡献记录**　将老校区楼梯、办公室和通道更新接入主站、下载包与开放素材。按 GitHub 提交和合并记录整理各版本的作者、内容及原始链接。 | [ca8de3f](https://github.com/DayuCampus/dayu-campus/commit/ca8de3f27b000507e0c22caebe24e0f3f1486649) |
 | 3.4.0 | **时钟、天气和下载选择**　整合双校区四季星空和飘雪，增加日出日落、天气选择、八种霞光与分区观星。整理电脑与触屏界面、按需下载、更新提醒、开放地图和离线包。 | [0038f9e](https://github.com/DayuCampus/dayu-campus/commit/0038f9ef6258bc7c8b1b938437a5a27721c30ecc) |
 | 3.4.0 | **维护校友寄语**　核对来信版本和公开范围，收录校友寄语，按维护意见更新公开列表与折叠阅读版本。 | [e91d140](https://github.com/DayuCampus/dayu-campus/commit/e91d140130fe7e486ec4a9ea6e4bd897f01bb9ef)　[92968bf](https://github.com/DayuCampus/dayu-campus/commit/92968bf4cd8c6787b90ebe0b8ffddef522d4dac9) |
+| 4.0.0 | **校园人物与双校区实景**　重做校牌的人物预览与跟拍，按实拍补建两处气象站、看台、书院和教学区。让挂钟随校园时间同步，优化脚下路面、路灯绘制、视点相册复用与移动端菜单，更新可下载模型和整校离线包。 | [81e9a9e](https://github.com/DayuCampus/dayu-campus/commit/81e9a9e7406b9f474d5f3a5387d8023d7ab80366) |
 
-普通提交 70 笔，合并与同步 6 笔。
+普通提交 71 笔，合并与同步 6 笔。
 
 [9979116](https://github.com/DayuCampus/dayu-campus/commit/99791166709eb02a1d621e4c18600f3ae28e3ac5)　[2a133a1](https://github.com/DayuCampus/dayu-campus/commit/2a133a12f23c65ec9642e0e5b5b5c19a62faecbf)　[06da47f](https://github.com/DayuCampus/dayu-campus/commit/06da47f4e0577d733795abd4626ac46dfde2e74c)　[f8ed15d](https://github.com/DayuCampus/dayu-campus/commit/f8ed15d4b7afec9ef24b82a4a212c0ba8f3e73ec)　[b3ad5f0](https://github.com/DayuCampus/dayu-campus/commit/b3ad5f089a523626de52025fb4213af9849296f0)　[fe93e1b](https://github.com/DayuCampus/dayu-campus/commit/fe93e1b033dbe3a0cad20d4e3a66aa4d9e56a9fd)
 
