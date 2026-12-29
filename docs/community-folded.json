@@ -2,24 +2,6 @@
   "schema": "dayu.board.1",
   "entries": [
     {
-      "id": "f71667f443c671d01f83471d787a7350",
-      "date": "2026-12-30",
-      "type": "note",
-      "alias": "左拔蔡徐坤",
-      "year": "",
-      "writtenOn": "2026-12-30",
-      "body": "🐔生，过年别买朱雀志",
-      "guess": false,
-      "folds": {
-        "body": [
-          [
-            0,
-            3
-          ]
-        ]
-      }
-    },
-    {
       "id": "a940c5757441374013dd519ff89388c1",
       "date": "2026-12-29",
       "type": "note",
