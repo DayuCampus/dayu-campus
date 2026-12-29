@@ -1,3 +1,4 @@
+import {roadSection} from './academyRoad.js'
 import {schoolAxis,courtFront} from './dimensions.js'
 export const PI=Math.PI, TAU=2*PI, D=PI/180, clamp=(a,x,y)=>Math.max(x,Math.min(y,a)), mix=(a,b,t)=>a+(b-a)*t, smooth=t=>(t=clamp(t,0,1),t*t*(3-2*t))
 export function rng(n){return ()=>{ n=(n+0x6D2B79F5)|0; let t=Math.imul(n^n>>>15,1|n);t=(t+Math.imul(t^t>>>7,61|t))^t;return ((t^t>>>14)>>>0)/4294967296 }}
@@ -79,8 +80,8 @@ export function courtHeight(x,z){
 }
 // 局部地形断面与台阶共用折点，走过两处平台时不越过中间斜墙。
 const ridge=[[145,.324],[158,1.087],[174,3.743],[177,3.743],[192,6.942],[195.5,6.942],[203,9.571],[211,9.571]]
-export const terraceKnots=ridge.map(p=>-p[0]).reverse()
-export const terraceBanks=[-86,-81,-77,-70,-53,-36,-29,-25,-20]
+export const terraceKnots=ridge.map(p=>-p[0]).reverse().concat(Array.from({length:76},(_,i)=>-134-i*2))
+export const terraceBanks=[-86,-81,-77,-70,-53,-36,-29,-25,-20].concat(Array.from({length:76},(_,i)=>-144+i*2))
 import {yardHeight} from './fitnessPlan.js'
 export function ground(x,z,which) {
  if(which==='old')return courtHeight(x,z)
@@ -97,7 +98,21 @@ export function ground(x,z,which) {
   const factor=(1-smooth((r-24)/9))*smooth((211-d)/8)
   rise=mix(rise,mix(u,v,(d-a)/(b-a)),factor)
  }
- return entry+yardHeight(x,d,Math.max(rise,back+hill))
+ let base=Math.max(rise,back+hill)
+ if(x>=-165&&x<=6&&d>=116&&d<=302){
+  const low=roadSection(x,z,0),high=roadSection(x,z,1)
+  // 两路之间独立收坡。东侧终点缩窄到平台宽度，保留台阶断面。
+  const end=1-smooth((x+60)/10)*(1-smooth((x+36)/2))*(1-smooth((d-205)/10))
+  const bank=smooth((high.distance-5)/10)
+  base=mix(base,high.h,(1-bank)*end)
+  // 北路两端顺接食堂和宿舍支路，向北缓升，避免路口出现陡坎。
+  const north=smooth((d-256)/8)
+  const westExit=smooth((-x-137)/28),eastExit=smooth((x+42)/32)
+  const exit=Math.max(westExit,eastExit,smooth((d-274)/mix(14,28,smooth((x+98)/35))))
+  base*=mix(smooth((low.distance-5)/6),exit,north)
+ }
+ if(x<-132&&d>134&&d<254)base*=1-(1-smooth((x+142)/5))*smooth((d-134)/16)*(1-smooth((d-240)/14))
+ return entry+yardHeight(x,d,base)
 }
 function place(id,name,x,z,h,vx,vz,tx,tz,pitch,desc,rank=3) {
  return {id,name,x,z,h,vx,vz,tx,tz,pitch:pitch*D,desc,rank}

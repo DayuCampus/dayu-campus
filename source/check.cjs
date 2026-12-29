@@ -1,5 +1,6 @@
 const esbuild=require('esbuild'),fs=require('node:fs')
 const src=`import {campuses,len} from './data.js'
+import {courtRoad,academyRoad} from './academyRoad.js'
 import {use} from './world.js'
 import {Navigator,guidePath,BODY} from './nav.js'
 import {route3} from './storey.js'
@@ -34,6 +35,25 @@ for(let id of ['old','new']){
  check(props.every(t=>ok([...t[0],...t[1],t[3]])),id,'invalid models')
  check(Object.values(w.faces).every(f=>ok(f.p)&&ok(f.u)),id,'faces')
  check(w.plan.every(t=>!t.x||ok([...t.x,t.w,t.d,t.r])&&t.w>0&&t.d>0),id,'plan')
+ if(id==='new'){
+  for(const path of [courtRoad,academyRoad]){
+   for(let j=1;j<path.length;j++){
+    const a=path[j-1],b=path[j],n=Math.ceil((b.s-a.s)*2)
+    check(b.h>=a.h,'下坡',b)
+    for(let i=0;i<=n;i++){
+     const mix=(u,v)=>u+(v-u)*i/n
+     const x=mix(a.x,b.x),z=mix(a.z,b.z),h=mix(a.h,b.h)
+     const offset=path===academyRoad&&j===path.length-1?mix(3,1.5):3
+     for(const k of [-offset,0,offset]){
+      const u=x+k*mix(a.nx,b.nx),v=z+k*mix(a.nz,b.nz)
+      if(path===courtRoad)check(h===0&&!(u<=-142&&v>=-240&&v<=-164),'球场路',u,v)
+      check(Math.abs(w.height(u,v)-h)<.025,'路面标高',u,v,h,w.height(u,v))
+      if(!k)check(w.walk(u,v,BODY),'路中障碍',u,v)
+     }
+    }
+   }
+  }
+ }
  let nav=w.nav=new Navigator(w),start=c.start.slice(0,2),index=new Map(c.points.map(p=>[p.id,p]))
  console.time(id)
  for(let p of c.points){
