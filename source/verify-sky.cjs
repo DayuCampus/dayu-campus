@@ -51,6 +51,20 @@ run(async({page,call,click,ready})=>{
   assert.deepEqual(await state(),[i,i===3,false,false,0])
  }
  await click('clockClose')
+ const inspect=()=>page.evaluate(()=>{
+  const v=art.session().viewer,group=v.context.weather.relief.group
+  const caps=group.getObjectByName('车顶与前后盖积雪')
+  caps.geometry.computeBoundingBox()
+  return {
+   visible:group.visible,flakes:v.winter.flakes.geometry.attributes.flake.count,
+   trees:group.children.filter(m=>m.name==='枝梢积雪').reduce((n,m)=>n+m.count,0),
+   cars:caps.count,thickness:caps.geometry.boundingBox.max.y-caps.geometry.boundingBox.min.y,
+   ground:group.getObjectByName('露天起伏雪面').geometry.index.count
+  }
+ })
+ const relief=await inspect()
+ assert(relief.visible&&relief.flakes>=9700&&relief.trees>0&&relief.ground>6000)
+ assert(relief.cars>0&&relief.cars%3===0&&relief.thickness>1)
  // 相机垂直向下，比较同一材质在开启与关闭积雪时的亮度，排除天空、光照和雪花干扰。
  const changes=await page.evaluate(()=>{
   const {viewer:v}=art.session(),u=v.context.weather.uniforms,gl=v.r.getContext()
@@ -72,6 +86,7 @@ run(async({page,call,click,ready})=>{
  await click('time')
  await click('snowfall')
  assert.deepEqual(await state(),[3,false,false,false,0])
+ assert.equal((await inspect()).visible,false)
  await click('starGuide')
  await click('watchSky')
  assert.deepEqual(await state(),[3,false,true,true,0])
@@ -80,14 +95,18 @@ run(async({page,call,click,ready})=>{
  await click('time')
  await click('snowfall')
  await click('clockClose')
+ assert.deepEqual(await inspect(),relief)
  await call('site','new');await ready()
  assert.deepEqual(await state(),[3,true,true,true,0])
+ const modern=await inspect()
+ assert(modern.visible&&modern.trees>0&&modern.cars>0)
  await click('time')
  await click('watchSky')
  assert(Math.abs((await call('pose')).x+199)<.1)
  await click('time')
  await click('seasonAuto')
  assert.deepEqual(await state(),[1,false,true,true,0])
+ assert.equal((await inspect()).visible,false)
  await click('clockLive')
  assert.deepEqual(await state(),[1,false,false,false,0])
  assert.deepEqual(errors,[])
