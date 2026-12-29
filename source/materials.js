@@ -371,12 +371,13 @@ export function beginTextures(){
  return backgroundTask
 }
 export function makeMat(key,meshFaces=false,outdoor=null) {
- let metre={labStone:4.8,ringTile:1.28,crag:1.095,strips:1.48,pebble:3.34,board:3,brick:2,greyBrick:2.36,agedBrick:3.54,cream:2.4,block:3.4,paving:3.1,floor:2.5,terrazzo:2.4,slate:4.2,bark:2.9,wood:3.4,grass:5.2,canopy:5.2,hedge:2.5,asphalt:6.1,sport:6.8,stone:3.2,water:18,worn:9.82,tar:7.89}[key]
+ let metre={galleryTile:2.5,labStone:4.8,ringTile:1.28,crag:1.095,strips:1.48,pebble:3.34,board:3,brick:2,greyBrick:2.36,agedBrick:3.54,cream:2.4,block:3.4,paving:3.1,floor:2.5,terrazzo:2.4,slate:4.2,bark:2.9,wood:3.4,grass:5.2,canopy:5.2,hedge:2.5,asphalt:6.1,sport:6.8,stone:3.2,water:18,worn:9.82,tar:7.89}[key]
  let flat=['towerGold','towerWall','towerStone','blade','backboard','veil','clearPane','flat','trim','petal','metal','stainless','unlit','light','paint','ground','line','flag','silk','brass'].includes(key)
  let opt={side:meshFaces||key==='leaves'||key==='petal'?T.DoubleSide:T.FrontSide}
- if(!flat)opt.map=tile(key)
+ if(!flat)opt.map=tile(key==='galleryTile'?'floor':key)
  let mat
  if(key==='unlit')mat=new T.MeshBasicMaterial(opt)
+ else if(key==='galleryTile')mat=new T.MeshPhongMaterial({...opt,specular:0x787976,shininess:38})
  else if(key==='stainless'){
   // 银色圆管的上下两面分别映出天空和地面，亮带随视线转动。
   mat=new T.MeshPhongMaterial({...opt,specular:0xecf6ff,shininess:92})

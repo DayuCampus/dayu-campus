@@ -7,7 +7,7 @@ import {inscription as script} from './art/inscription.js'
 import {officeLetters} from './art/office.js'
 import {tree,smallTree,planter,hedge,bench,flowerbed,lamp,flag,fence,street,rowTrees,parking} from './landscape.js'
 import {terrace} from './terrace.js'
-import {links} from './skyway.js'
+import {links,officeCore,skyFloor} from './skyway.js'
 import {schoolBlocks} from './school.js'
 import {classroom,utilWing,steps,balustrade,glass,windowRow,paneDoor,pitched,arch,ivory,white,blue,tile,gold,roof,iron,footing} from './architecture.js'
 import {inscription,busStop} from './arrival.js'
@@ -357,7 +357,8 @@ function academic(x,z,w,d,n,id,name,opt={}){
    wall(0,-d/2,12.1,.16,.96,pearl)
    box(0,3.54,-d/2,12.1,1,.29,pearl)
    block(0,-d/2,12.5,.22,4)
-  }else wall(0,0,w,d,h,col,'brick')
+  }else if(e)officeCore(w,d,h,col)
+  else wall(0,0,w,d,h,col,'brick')
   for(let j=0;j<2;j++)at(0,0,PI*j,()=>{
    let F=d/2,ww=w-12.54,sections=e?15:Math.round(ww/4.277),gap=ww/sections
    if(room&&j===0){
@@ -418,7 +419,10 @@ function academic(x,z,w,d,n,id,name,opt={}){
    box(0,h-H,.154,d+.34,.314,.567,white)
    for(let k of [-1,1]){
      box(k*(d/2-.86),h*.498,.13,.45,h,.482,white)
-     if(!(side<0&&id==='west'))for(let i=0;i<n-1;i++)glass(k*d*.265,2.351+i*H,.036,2.36,2.08,0,false,true)
+     if(!(side<0&&id==='west'))for(let i=0;i<n-1;i++){
+      if(e&&i===skyFloor&&k===-side)continue
+      glass(k*d*.265,2.351+i*H,.036,2.36,2.08,0,false,true)
+     }
    }
    if(id==='west'&&side===-1){
     for(let i=0;i<n;i++)glass(-1.043,2.34+i*H,.215,2.156,2.18,0,false,true)

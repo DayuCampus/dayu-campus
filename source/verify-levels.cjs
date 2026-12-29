@@ -5,6 +5,7 @@ import {use} from './world.js'
 import {oldSite} from './old.js'
 import {newSite} from './new.js'
 import {groundBase} from './landscape.js'
+import {galleryDestinations} from './skyway.js'
 import {BODY,Navigator} from './nav.js'
 import {roomPose,hallPose,homeY,roomByExam} from './decks.js'
 import {stepY,route3,stairFlight,inspectFloor,wingAt,floorY,inPassage,roomRay} from './storey.js'
@@ -81,7 +82,7 @@ for(let id of ['old','new']){
  if(id==='new'){
    const wing=id=>w.buildings.find(b=>b.id===id)
    const second=wing('eclass').y(1),third=wing('eclass').y(2)
-   if(w.sky.length!==3)bad('应有三组独立环廊')
+   if(w.sky.length!==3)bad('应有三组南北楼')
    const lize=point(hallPose(wing('eclassN'),2)),mei=point(hallPose(wing('emei'),2))
    for(const [a,b] of [[lize,mei],[mei,lize]]){
     const path=route3(w,a,b)
@@ -100,6 +101,23 @@ for(let id of ['old','new']){
       if(stepY(w,k*52.7,t,y)!=null)bad('旧廊桥残留',k,t,y)
      for(const x of [56.5,58.3])check(w,[[k*x,z+7,0],[k*x,z-7,0]],'穿过挑空楼厅')
      if(stepY(w,k*56.5,z,second)!=null)bad('楼厅内不应有二层楼板')
+     const [office,passage]=galleryDestinations(w,north).map(point)
+     const {x,door}=s.office
+     check(w,[[x,z,third],[x,door-4.6,third]],'从楼厅穿过办公室门到窗前')
+     for(const [u,v] of [[x+2,door],[x-2.23,door-2.65],[x+2.23,door-3.6],[0,z+1.85]])
+      if(stepY(w,u,v,third)!=null)bad('穿过办公室隔断、家具或内廊墙面',u,v)
+     for(const u of [s.main,51*k,x])if(stepY(w,u,z,0)!==.15)bad('廊下瓷砖高度',u,z)
+     if(stepY(w,k*45,z,0)!==0||stepY(w,s.main-3*k,-95,.15)!==0)bad('瓷砖超出廊下范围',k)
+     if(stepY(w,x,door-2,second)!=null)bad('办公室下方二层应挑空')
+     for(let u=-62;u<=62;u+=.25)if(stepY(w,u,z,third)!==third)bad('芷宾楼三层内廊中断',u)
+     for(const dest of [passage,[-x,office[1],third],point(hallPose(north,2)),[s.main,-45,third]]){
+      for(const path of [route3(w,office,dest),route3(w,dest,office)]){
+       check(w,path,'办公室经芷宾楼与环廊往返')
+       if(!path?.every(q=>q[2]===third))bad('办公室路线绕行楼下',dest)
+      }
+     }
+     check(w,route3(w,gate,office),'校门至办公室')
+     check(w,route3(w,office,gate),'办公室至校门')
      const arm=[k*45,z,third],outer=[s.outer.main,-51,third]
      for(const p of [arm,outer,[s.main,-45,third]]){
       if(!inPassage(w,...p)||stepY(w,...p)!==third)bad('环廊三层落点',p)
@@ -119,7 +137,7 @@ for(let id of ['old','new']){
      if(stepY(w,q[0],q[1],second)!=null)bad('二层不能进入环廊',t.b.id)
      check(w,[t.entry,q],'三层走廊直接出楼')
      let below=stepY(w,q[0],q[1],0,.333)
-     if(below==null||below>.15)bad('ground below bridge',q)
+     if(below!==.15)bad('廊下应为抬高的瓷砖',q,below)
      let seat=point(roomPose(t.b,2,t.b.levels[2].rooms[2]))
      check(w,route3(w,q,seat),'连廊到教室')
      check(w,route3(w,seat,q),'教室到连廊')

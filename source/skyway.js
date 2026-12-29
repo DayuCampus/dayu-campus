@@ -1,12 +1,13 @@
 // 校友圈注确定三层侧挑、梅国楼独立和两处挑空楼厅。廊宽、柱距和屋面按实拍比例估算。
 // 平面以离中轴的距离 u 排布，绘制和碰撞共用楼板边界和开口。
-import {W,at,box,face,sign,mark,shadow,block} from './world.js'
+import {W,at,box,cyl,face,sign,mark,shadow,block,stair} from './world.js'
 import {arch,pitched} from './architecture.js'
+import {furnishOffice,officeShell} from './galleryOffice.js'
 import {homeY} from './decks.js'
 import {southBlock,courtFront} from './dimensions.js'
 import {PI} from './data.js'
 export const skyFloor=2,skyY=homeY+skyFloor*southBlock.H
-const width=3.72,officeEdge=courtFront.officeWidth/2,hallWidth=8.8,hallHalf=4.2
+const width=3.72,officeEdge=courtFront.officeWidth/2,hallWidth=8.8,hallHalf=4.2,officeDepth=5.6
 const pearl='#f9f8f1',red='#984939',iron='#445765',slate='#505c69'
 
 // 前排外侧的廊道对准南楼最外间教室前的中间一跨。
@@ -26,6 +27,8 @@ function plan(south,north){
  const s={name,side,main,edge,branches,parts:[],walls:[]}
  if(!mei){
   s.hall=north.hall
+  const door=s.hall-hallHalf
+  s.office={x:side*(edge-hallWidth/2),door,back:door-officeDepth}
   const {x,half}=outerBay(south)
   s.outer={name:name+'庭院',side,main:x,half,parts:[],walls:[],b:south,entry:[x,south.hall,skyY]}
  }
@@ -34,16 +37,34 @@ function plan(south,north){
 export function onLink(w,x,z,y,r=.31){
  if(!w.sky||Math.abs(y-skyY)>.241)return null
  for(const s of w.sky){
-  if(x*s.side<=0)continue
+  if(x*s.side<0)continue
   const u=x*s.side,t=u>s.edge?s.outer:s
   if(!t?.parts.some(([a,b,c,d])=>u>=a&&u<=b&&z>=c&&z<=d))continue
   if(!t.walls.some(([a,b,c,d])=>u>a-r-.16&&u<b+r+.16&&z>c-r-.16&&z<d+r+.16))return t
  }
  return null
 }
-export function bend(s,[,z]){
- // 横廊和楼厅内先平移到纵廊轴线，再转向教学楼。
- return [s.main,z,skyY]
+export function galleryName(s,x,z){
+ if(s.office&&z<s.office.door)return s.branches[0].b.name+' · 三层办公室'
+ if(Math.abs(x)<officeEdge)return '芷宾楼 · 三层内廊'
+ return s.name+' · 三层环廊'
+}
+export function officePassage(w,side=-1){
+ const z=w.sky.find(s=>s.office).hall
+ return {key:'passage',id:'office',label:'芷宾楼内廊',name:'芷宾楼 · 三层内廊',vx:0,vz:z,tx:-side*officeEdge,tz:z,fy:skyY,pitch:-.04}
+}
+export function galleryDestinations(w,b){
+ const s=w.sky?.find(t=>t.office&&t.branches[0].b===b)
+ if(!s)return []
+ const {x,door}=s.office
+ return [
+  {key:'office',id:'gallery-'+b.id,block:b.mapId,label:'环廊办公室',name:b.name+' · 三层办公室',vx:x,vz:door-1.18,tx:x,tz:door-4,fy:skyY,pitch:-.12},
+  officePassage(w,s.side)
+ ]
+}
+export function officeCore(w,d,h,col){
+ const z=W.sky.find(s=>s.office).hall-W.oz
+ officeShell(w,d,h,col,z,width,skyY)
 }
 function deck(s,a,b,c,d,hall=false){
  s.parts.push([a,b,c,d])
@@ -54,9 +75,9 @@ function deck(s,a,b,c,d,hall=false){
   at(x,z,0,()=>{
    box(0,skyY+3.49,0,w+.68,.26,l+.68,pearl)
    pitched(w,l,skyY+3.92,1.14,slate,.63)
-   box(0,skyY+5.12,0,w*.63,.21,.32,pearl)
+   box(0,skyY+5.12,0,.32,.21,l-w*.87,pearl)
    for(const j of [-1,1]){
-    box(j*w*.31,skyY+5.22,0,.32,.37,.4,pearl)
+    box(0,skyY+5.22,j*(l-w*.87)/2,.32,.37,.4,pearl)
     for(let i=-3;i<=3;i++)box(i*1.08,skyY+3.29,j*(l/2+.18),.15,.24,.42,pearl)
    }
   })
@@ -94,18 +115,33 @@ function panel(s,a,c,b,d,style='normal'){
   }
  })
 }
+// 廊下的浅灰方砖比广场高一级。与可见台面同高的落脚面，不在车道上铺台阶。
+function tileStrip(x,c,d,w){
+ const z=(c+d)/2,h=.15
+ box(x,h/2,z,w,h,d-c,'#acadae','galleryTile')
+ stair(x,z,w,d-c,h,h)
+ for(const j of [-1,1])box(x+j*(w/2-.085),h-.01,z,.17,.023,d-c,'#85898c','stone')
+}
 function pillar(x,z){
- box(x,(skyY-.37)/2,z,.47,skyY-.37,.47,pearl,'cream')
- box(x,.36,z,.65,.72,.65,'#b8afa1','block')
+ box(x,(skyY-.37)/2,z,.56,skyY-.37,.56,pearl)
+ box(x,.94,z,.61,1.58,.61,'#e4e1db','cream')
+ box(x,1.73,z,.63,.052,.63,'#d2d0c8')
+ for(let i=1;i<4;i++)box(x,.15+i*.395,z,.615,.01,.615,'#acaaa5')
  box(x,skyY-.62,z,.69,.5,.69,pearl)
  block(x,z,.65,.65,skyY)
 }
 function supports(s,a,b,c,d){
- const n=Math.ceil((d-c)/6.6)
+ const n=Math.ceil((d-c)/6.6),mid=s.side*(a+b)/2
+ for(const u of [a+.03,a+(b-a)*.72,b-.03])box(u*s.side,skyY-.63,(c+d)/2,.24,.52,d-c+.6,pearl)
  for(let i=0;i<=n;i++){
   const z=c+(d-c)*i/n
   for(let u of [a,b])pillar(u*s.side,z)
-  box(s.side*(a+b)/2,skyY-.5,z,b-a+.5,.25,.32,pearl)
+  box(mid,skyY-.63,z,b-a+.55,.53,.32,pearl)
+  if(i<n){
+   const t=z+(d-c)/n/2
+   cyl(mid,skyY-.425,t,.205,.1,'#a7a8a5')
+   cyl(mid,skyY-.48,t,.163,.025,'#fffde6','light')
+  }
  }
 }
 function opening(s,b){
@@ -115,8 +151,14 @@ function opening(s,b){
 }
 function lobby(s,north){
  const {side:k,edge:b,hall:z}=s,a=b-hallWidth,c=z-hallHalf,d=z+hallHalf
- deck(s,a,b,c,d,true)
- panel(s,a,c,b,c,'hall')
+ const {back}=s.office
+ deck(s,a,b,back,d,true)
+ panel(s,a,back,b,back,'hall')
+ panel(s,a,back,a,c,'hall')
+ panel(s,b,back,b,c,'wall')
+ furnishOffice(s,skyY,hallWidth)
+ for(const u of [a,b])pillar(k*u,back)
+ tileStrip(k*(a+b)/2,back,d,hallWidth+1.1)
  panel(s,a,d,b-width,d,'hall')
  panel(s,b,c,b,north.front,'wall')
  panel(s,b,north.F,b,d,'hall')
@@ -141,13 +183,16 @@ function lobby(s,north){
    })
   }
  }
- // 通往芷宾楼的横廊止于现有办公楼侧墙，下面留出车道。
+ // 地面铺到车道两沿。三层步道继续穿过芷宾楼，两边在中轴相接。
  deck(s,officeEdge,a,z-width/2,z+width/2)
  for(let v of [z-width/2,z+width/2]){
   panel(s,officeEdge,v,a,v)
   pillar(k*(a-2.25),v)
  }
- panel(s,officeEdge,z-width/2,officeEdge,z+width/2,'wall')
+ s.parts.push([0,officeEdge,z-width/2,z+width/2])
+ for(let v of [z-width/2,z+width/2])panel(s,0,v,officeEdge,v,'wall')
+ for(const [u1,u2] of [[officeEdge,39.52],[48.5,a-.55]])
+  at(k*(u1+u2)/2,z,PI/2,()=>tileStrip(0,(u1-u2)/2,(u2-u1)/2,width+1.1))
 }
 function draw(s){
  const [north,south]=s.branches.map(t=>t.b)
@@ -157,6 +202,7 @@ function draw(s){
  const d=outer?courtFront.towerZ-tower.d/2:south.hall+width/2
  W.part=s.name+' · 三层环廊'
  deck(s,a,b,c,d)
+ tileStrip(s.main,c,d,width+1.1)
  panel(s,a,c,a,d)
  panel(s,b,outer?c:north.F,b,south.N)
  panel(s,b,south.N,b,south.front,'wall')
@@ -174,6 +220,7 @@ function draw(s){
  lobby(s,north)
  const l=Math.abs(outer.main)-outer.half,r=l+2*outer.half,end=courtFront.z-courtFront.depth/2
  deck(outer,l,r,south.F,end)
+ tileStrip(outer.main,south.F,end,r-l+1.1)
  for(const u of [l,r])panel(outer,u,south.F,u,end)
  panel(outer,l,end,r,end,'wall')
  supports(outer,l,r,south.F+1,end-1)

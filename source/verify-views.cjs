@@ -110,6 +110,15 @@ async function check(){
  await p.waitForSelector('#travel[hidden]',{state:'attached',timeout:80000})
  assert.equal(await text('locationText'),'丽泽楼北楼 · 二层 · 201')
  console.log('PASS walk via the third floor, stop and choose a classroom again')
+ for(const [id,name] of [['westclassN','萤竹楼'],['eclassN','丽泽楼']]){
+   await c('floors');await menu('[data-block="'+id+'"]');await menu('[data-level="3"]')
+   await c('gallery-office');await c('visitNow')
+   await p.waitForFunction(t=>document.querySelector('#locationText').textContent===t,name+'北楼 · 三层办公室')
+   await c('floors');await menu('[data-block="'+id+'"]');await menu('[data-level="3"]')
+   await c('gallery-passage');await c('visitNow')
+   await p.waitForFunction(()=>document.querySelector('#locationText').textContent==='芷宾楼 · 三层内廊')
+ }
+ console.log('PASS both gallery offices and central passage')
  await p.close()
  let m=await browser.newPage({offline:true,viewport:{width:375,height:800},deviceScaleFactor:1,hasTouch:true,isMobile:true})
  log(m)
