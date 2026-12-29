@@ -23,26 +23,36 @@ export function terrace(){
    mark(0,-(a+b)/2,width,b-a,'#ded1bf',2)
   }
   flight(0,158,174,9.04,23,warm)
-  landing(174,177,34.2)
+  landing(174,177,60)
   landing(192,195.5,34.2)
   const front=-176.992,back=-192.017,low=g(177)+.094,high=g(192)+.194
-  face([[-10.13,low,front],[10.13,low,front],[9.23,high,back],[-9.23,high,back]],'#f2f0ee','stone')
+  face([[-7.13,low,front],[7.13,low,front],[6.23,high,back],[-6.23,high,back]],'#f2f0ee','stone')
   for(let i=0;i<5;i++){
    let d=i/5
-   block(0,front-(i+.5)*3,20.3-1.8*d,3.024,high+.236)
+   block(0,front-(i+.5)*3,14.3-1.8*d,3.024,high+.236)
   }
-  mark(0,-184.5,19.4,15,'#e5e4dc',2)
-  for(let [y,z,r] of [[low,front,10.13],[high,back,9.23]]){
+  mark(0,-184.5,13.4,15,'#e5e4dc',2)
+  for(let [y,z,r] of [[low,front,7.13],[high,back,6.23]]){
    box(0,y+.057,z,2*r+.245,.172,.192,edge,'stone')
   }
   for(let i of [-1,1]){
-   beam([10.13*i,low+.064,front],[9.23*i,high+.064,back],.135,edge,'stone',5)
-   flight(12.566*i,177,192,4.28,23,warm)
-   for(let j=0;j<2;j++)tree(22.3*i,-158-j*26,5.28+j*1.2,'regular',g(158+j*26)-.025)
-   for(let d of [159,165.2,171.8,178.7,186.5,193.51,197.6,201.3]){
+   beam([7.13*i,low+.064,front],[6.23*i,high+.064,back],.135,edge,'stone',5)
+   flight(11.15*i,177,192,7.1,23,'#c9bbae')
+   tree(22.3*i,-158,5.28,'regular',g(158)-.025)
+   // 两侧宽阶席，深色嵌条间隔错开，东端不跨入环山路。
+   const width=14,x=23*i
+   const run=i===1?13:15
+   steps(x,-177-run/2,width,run,g(192)-g(177),23,g(177)+.071,'#d6d0c4')
+   beam([30*i,g(177)+.12,-177],[30*i,g(192)+.12,-177-run],.18,'#93674c','block',6)
+   for(let k=2;k<23;k+=4){
+    const t=(k+1)/23
+    for(let u of [-4.4,0,4.4]){
+     box(x+u+i*(k%8===2?.48:-.48),g(177+15*t)+.085,-177-run*(k+.53)/23,3.06,.042,.21,'#84766d','stone')
+    }
+   }
+   for(let d of [159,165.2,171.8,193.51,197.6,201.3]){
     if(i===1&&d===193.51)continue // 环山路接入东平台
     let x=(d<174?6.976:d>195?8.59:18)*i
-    if(d>=177&&d<=192)x=i*16.65
     const y=g(d)
     for(let j=0;j<6;j++){
       ell(x+rand()*1.04-.52,y+.46+rand()*.34,-d+rand()*.82-.41,.65,.59,.72,['#749d3c','#739044','#637d34'][j%3],'hedge','bush')
