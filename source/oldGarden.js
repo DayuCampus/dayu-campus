@@ -2,6 +2,7 @@ import {pingPong} from './tableTennis.js'
 import {fortStairs,eastFacade} from './fortStair.js'
 import {exerciseYard} from './exerciseYard.js'
 import {frontWells} from './guangFront.js'
+import {meiStone} from './art/meiStone.js'
 import {gardenCarving,hewnStone} from './art/stoneCarving.js'
 import {tallMagnolia,magnolia,avenueFlowers} from './flowerBeds.js'
 import {W,random as R,choose,pos,loc,at,mark,lineMark,block,curb,item,box,ell,cyl,beam,face,sign,seg,strip,arc,pad,shadow,wall,zone,medallion} from './world.js'
@@ -68,7 +69,6 @@ function rock(x,z,w,h,d,txt='',a=0){
    block(0,0,w*.954,d*.971,h+.127)
    shadow(0,0,w*1.985,d*2.48,.868,.202)
  })
- exerciseYard(true)
 }
 export function eastGarden(){
  // 校友圈注在最后一排车棚以东，长轴指向梅国楼。石块数量与大小为估算。
@@ -84,6 +84,33 @@ export function eastGarden(){
   rock(.39,2.58,2.38,1.39,1.79)
   rock(-.42,3.61,1.24,.54,.89)
  })
+ W.part='梅国楼东 · 红字景石和树丛'
+ meiStone()
+ // 楼端花带衔接景石矮座，石右保留食堂路口的视线。窄高树冠的树种未确认。
+ pad(128.47,-16.16,1.92,9.28,.364,'#b4a998','stone')
+ pad(128.47,-16.16,1.74,9.1,.38,'#655943','stone')
+ block(128.47,-16.16,1.89,9.18,.52)
+ for(let i=0;i<15;i++){
+  const z=-11.96-i*.596
+  ell(128.53,.59,z,.805,.368,.531,i%3?'#739045':'#657c35','hedge','bush')
+  if(i%3===1)ell(128.69,.909,z,.577,.51,.588,i%2?'#663d39':'#619336','hedge','bush')
+ }
+ tree(126.74,-25.11,15.6,'pop')
+ tree(128.77,-27.82,14.9,'pop')
+ for(const [x,z,h,r] of [[128.59,-20.32,3.77,1.26],[127.13,-21.83,5.71,1.74],[127.56,-23.73,6.69,1.77],[128.91,-25.04,3.33,.816]]){
+  beam([x,.071,z],[x+.124,h*.787,z],.128,bark,'bark',7,.056)
+  block(x,z,.225,.225,h)
+  for(let j=0;j<17;j++){
+   const a=j*2.4,v=r*(.91-j*.019),y=h*(.33+j*.042)
+   ell(x+v*Math.cos(a),y,z+v*Math.sin(a),r*.45,r*.397,r*.43,
+    ['#4a702c','#6b8738','#568235'][j%3],'canopy','crown'+j%3,a)
+  }
+  for(let i=0;i<9;i++){
+   const a=i*2.4,v=r*(i>6?.24:.66)
+   ell(x+v*Math.cos(a),h*(.42+i*.062),z+v*Math.sin(a),r*.721,h*.226,r*.679,
+    ['#3f6b30','#64833a','#476f2d'][i%3],'canopy','crown'+i%3,a)
+  }
+ }
  W.rand=saved
 }
 export function shadeCourt(){
@@ -507,6 +534,7 @@ export function trackCorner(){
    }
   }
  })
+ exerciseYard(true)
  at(0,0,0,tableTennis,-oldCourt.drop)
 }
 function tableTennis(){

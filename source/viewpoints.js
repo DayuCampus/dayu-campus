@@ -23,6 +23,11 @@ const newAlbum='https://www.toutiao.com/article/7588712180075102766/'
 const AMap='https://uri.amap.com/search?keyword=江西省大余中学&city=赣州市'
 // 本地对照页的直达机位。与公开相册分开，保留原有的视点顺序和编号。
 export const reviewShots=[
+ {id:'meirock',name:'梅国楼东 · 食堂路口景石',source:'校园校训全景 · 红字依可见轮廓描绘',link:dayuPanorama,walk:[143.5,-19.94,1.291,.119,49]},
+ {id:'yingfins',name:'萤竹楼 · 顶层挑檐',source:'萤竹楼与阅览室入口全景',link:dayuPanorama,walk:[61.2,-2.23,1.139,.708,76]},
+ {id:'compfront',name:'综合教学楼 · 正门',source:'综合教学楼和停车场全景',link:dayuPanorama,walk:[26.45,61.8,0,.331,61]},
+ {id:'labentry',name:'第一实验楼 · 双门',source:'第一实验楼全景',link:dayuPanorama,walk:[82.21,36.08,0,.244,66]},
+ {id:'readfront',name:'阅览室 · 门前',source:'阅览室入口全景',link:dayuPanorama,walk:[41.68,1.95,.063,.163,62]},
  {id:'southbars',name:'南墙 · 榕树下的健身器材',source:'校友卫星图标注 · 排列推演',walk:[97.2,55.3,-2.03,.02,79]},
  {id:'baywall',name:'东门 · 青瓦墙西端',source:'校友指认与东门全景',walk:[146.38,-2.84,-2.03,.125,77]},
  {id:'wcdoors',name:'萤竹楼 · 东端卫生间',source:'校友指认 · 门型与隔间布局推演',walk:[74.3,-9.16,.01,-.082,86],portrait:[71.82,-9.04,0,-.05,78]},

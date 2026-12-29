@@ -171,7 +171,7 @@ export function oldSite(){
  annexes()
  shadeCourt();libraryGarden();sidelines();sideShelters();eastGarden()
  W.part='道路与绿化'
- for(let [x,z,scale] of [[8.6,9,1.9],[15,12,1.4],[129.8,-23.4,2.44]]){
+ for(let [x,z,scale] of [[8.6,9,1.9],[15,12,1.4]]){
   ell(x,scale*.53,z,scale*.69,scale*.76,scale*.438,'#a99a80','stone','rock2')
   block(x,z,scale*1.17,scale*.76,1.88)
  }

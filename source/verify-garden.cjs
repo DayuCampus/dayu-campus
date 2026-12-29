@@ -501,6 +501,9 @@ function test(id){
   check(gap>1.8&&gap<2.5,'rear clearance',x,gap)
  }
  check(!w.walk(122.06,-33.34,BODY),'stones at bend')
+ assert(!w.walk(129.47,-22.72,BODY)&&!w.walk(128.47,-16.16,BODY),'梅国楼端景石和花带')
+ assert(w.trees.some(([x,z])=>x>125&&x<130&&z< -24&&z> -29),'景石后高树')
+ traverse([[132.04,-24.5],[132.04,-20.62],[142,-20.34]],'景石前沿绕至食堂路口')
  assert.equal(yardRoofs.length,18)
  const roofs=w.plan.filter(p=>p.layer===3.25&&p.w)
  assert.equal(roofs.length,25)
