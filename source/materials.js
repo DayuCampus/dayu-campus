@@ -458,14 +458,14 @@ export function makeMat(key,meshFaces=false,outdoor=null) {
     s.vertexShader=s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\n#ifdef USE_MAP\nvec3 sc=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));vMapUv*=(abs(normal.y)>0.7?sc.xz:(abs(normal.x)>0.7?sc.zy:sc.xy));\n#endif')
    }
  }
- // 对规则砖缝与粗糙路面略提前使用下一层纹理，降低斜向行走时的细线闪烁。
- const filter=['cream','brick','floor','paving','asphalt','stone','terrazzo','labStone','ringTile','yingTile','galleryTile','worn'].includes(key)
+ // 斜视地面和薄砖缝按屏幕像素的两个梯度过滤，保留各向异性过滤，避免细线在相邻帧间明暗跳动。
+ const filter=['cream','brick','floor','paving','asphalt','stone','terrazzo','labStone','ringTile','yingTile','galleryTile','worn','slate','block','agedBrick','greyBrick','strips','sport','tar'].includes(key)
  if(filter){
   const compile=mat.onBeforeCompile
   mat.onBeforeCompile=function(shader,renderer){
    compile.call(this,shader,renderer)
    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',
-    T.ShaderChunk.map_fragment.replace('texture2D( map, vMapUv )','texture2D( map, vMapUv, 0.55 )'))
+    T.ShaderChunk.map_fragment.replace('texture2D( map, vMapUv )','textureGrad( map, vMapUv, 2.35*dFdx(vMapUv), 2.35*dFdy(vMapUv) )'))
   }
  }
  mat.customProgramCacheKey=()=>filter?(meshFaces?'filtered-face':'filtered-instance'):key==='veil'||key==='blade'||key==='stainless'?key:metre&&!meshFaces?'scaled':'plain'

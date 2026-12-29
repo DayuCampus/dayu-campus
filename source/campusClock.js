@@ -11,10 +11,14 @@ function zoneLabel(date){
  }catch{return offset}
 }
 // 现实、手动停留、临时取景三种状态只保留在本次页面内。取景结束后还原原来的时间来源。
-export function campusClock(change,release){
+export function campusClock(change,release,watch){
  const el=id=>document.getElementById(id),button=el('time'),panel=el('clockPanel')
  const entry=el('clockValue'),range=el('clockRange'),live=el('clockLive'),vista=el('clockVista')
  const presets=[...el('clockPresets').querySelectorAll('button')]
+ const dateField=el('campusDate'),choices=[...el('seasons').querySelectorAll('button')]
+ const pad=n=>String(n).padStart(2,'0')
+ let calendar=null,snow=null,chart=false
+ const dayOf=now=>calendar?new Date(calendar+'T12:00:00'):now
  let manual=null,override=null,current=null,angle=0,lastTick=-Infinity,zoneKey='',dragging=false
  function draw(now){
   const {minute,name,phase,dayOfYear:day,sky,fog,sun}=current
@@ -27,6 +31,12 @@ export function campusClock(change,release){
   }
   if(panel.hidden)return
   if(entry.value!==text)entry.value=text
+  const date=dayOf(now)
+  const stamp=date.getFullYear()+'-'+pad(date.getMonth()+1)+'-'+pad(date.getDate())
+  if(dateField.value!==stamp)dateField.value=stamp
+  choices.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===current.season)))
+  el('snowfall').setAttribute('aria-pressed',String(current.snow))
+  el('starGuide').setAttribute('aria-pressed',String(chart))
   range.value=String(minute)
   range.setAttribute('aria-valuetext',title)
   live.setAttribute('aria-checked',String(automatic))
@@ -41,10 +51,11 @@ export function campusClock(change,release){
   el('clockOrb').setAttribute('transform','translate('+(167+113*fraction)+' '+(60-36*Math.abs(sun[1]))+') scale('+(night?.64:1)+')')
  }
  function update(force=false,preview=false,notify=true){
-  const date=new Date(),day=dayIndex(date)
+  const date=new Date(),chosen=dayOf(date),day=dayIndex(chosen),year=chosen.getFullYear()
   const minute=override===null?(manual??localMinute(date)):presetMinute(override,day)
-  if(!force&&current?.minute===minute&&current?.dayOfYear===day)return current
-  current=campusLight(minute,day,angle)
+  if(!force&&current?.minute===minute&&current?.dayOfYear===day&&current?.year===year)return current
+  const season=Math.floor(((chosen.getMonth()+10)%12)/3)
+  current={...campusLight(minute,day,angle),year,season,snow:snow??(season===3),chart}
   draw(date)
   if(notify)change(current,preview)
   return current
@@ -54,7 +65,7 @@ export function campusClock(change,release){
   dragging=preview
   update(true,preview)
  }
- function setPreset(i){select(presetMinute(i,dayIndex(new Date())))}
+ function setPreset(i){select(presetMinute(i,dayIndex(dayOf(new Date()))))}
  function finish(){if(dragging)select(manual)}
  function close(){
   if(panel.hidden)return
@@ -80,6 +91,28 @@ export function campusClock(change,release){
  entry.addEventListener('blur',()=>{if(!entry.value)entry.value=timeText(current.minute)})
  live.addEventListener('click',()=>select(manual===null&&override===null?current.minute:null))
  presets.forEach((b,i)=>b.addEventListener('click',()=>setPreset(i)))
+ function chooseDate(value){
+  calendar=value;snow=null;update(true)
+ }
+ dateField.addEventListener('change',()=>{
+  if(dateField.value&&dateField.validity.valid)chooseDate(dateField.value)
+  else draw(new Date())
+ })
+ choices.forEach((b,i)=>b.addEventListener('click',()=>chooseDate(current.year+'-'+['04','07','10','12'][i]+'-15')))
+ el('seasonAuto').addEventListener('click',()=>chooseDate(null))
+ el('snowfall').addEventListener('click',()=>{
+  if(!current.snow&&current.season!==3)calendar=current.year+'-12-15'
+  snow=!current.snow;update(true)
+ })
+ el('starGuide').addEventListener('click',()=>{
+  chart=!chart
+  if(chart&&current.stars<.1)setPreset(2)
+  else update(true)
+ })
+ el('watchSky').addEventListener('click',()=>{
+  if(current.stars<.5)setPreset(2)
+  close();watch()
+ })
  el('clockClose').addEventListener('click',close)
  const outside=e=>{if(!panel.hidden&&!panel.contains(e.target)&&!button.contains(e.target))close()}
  document.addEventListener('pointerdown',outside,true)

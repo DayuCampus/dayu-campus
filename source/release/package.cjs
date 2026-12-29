@@ -12,7 +12,7 @@ fs.mkdirSync(out,{recursive:true})
 const read=(...args)=>fs.readFileSync(path.join(...args))
 const save=(file,body)=>fs.writeFileSync(path.join(out,file),body)
 const collect=(...files)=>Object.fromEntries(files.map(f=>[f,read(root,f)]))
-const common=collect('LICENSE','LICENSE-ASSETS.md','licenses/three.txt','licenses/fflate.txt')
+const common=collect('LICENSE','LICENSE-ASSETS.md','licenses/three.txt','licenses/fflate.txt','licenses/sky.txt')
 const site='https://'+owner.toLowerCase()+'.github.io/'+config.repo+'/'
 const link='https://github.com/'+owner+'/'+config.repo
 const entry=require('../art/brand.cjs')(read(__dirname,'offline.html').toString().replace('{{VERSION}}',version)

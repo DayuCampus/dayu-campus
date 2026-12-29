@@ -92,6 +92,10 @@
 
 点右上角的时钟，可以拖动时间轴、输入时分、跳到晴日或黄昏，也可以打开「跟随设备时间」。第一次进入默认同步设备当地时间。日照长短按大余的季节估算，两个校区共用这只钟。
 
+在时钟里选日期或点春、夏、秋、冬。冬季默认下雪，可用「飘雪与积雪」开关比较树梢、屋顶、路面和车棚内外。点「今天」恢复设备日期，时分由「跟随设备时间」单独控制。
+
+点「去操场看星空」会落在当前校区的田径场。白天使用会切到 21:00，夜间则沿用所选时间。建议选 7 月 15 日 22:30 看银河，或选 1 月 15 日 21:00 关雪看猎户座。点「星图标注」显示部分亮星的名称和连线。星位按大余所在地和表盘显示的东八区日期、时分计算，亮度和天气为模拟效果。
+
 萤竹楼东西两端各层的“卫”都能走进去。男厕在萤竹楼一侧，女厕在梅国楼一侧。选择人物后，从楼层图或房号抵达对应入口，走近隔间时门会打开。[到五楼东端](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/code/C507)
 
 [石桌和卵石路](https://dayucampus.github.io/dayu-campus/scene.html?still=1#old/view/stonebench) · [图书馆小亭](https://dayucampus.github.io/dayu-campus/scene.html?still=1#old/view/pavilion) · [楼后的单车场](https://dayucampus.github.io/dayu-campus/scene.html?still=1#old/view/rear) · [第一实验楼](https://dayucampus.github.io/dayu-campus/scene.html?still=1#old/view/physics) · [沿河食堂与宿舍](https://dayucampus.github.io/dayu-campus/scene.html?still=1#old/view/riversky)
@@ -281,7 +285,7 @@ npm run build
 
 ### 3 选择创作素材
 
-在 `source/` 运行 `npm run resources` 可以从场景生成[开放素材包](docs/resources/README.md)。修改地标、楼层、取景点、光照或书本模型后可重新导出。运行 `npm run test:resources` 核对文件、模型和目录显示，运行 `npm run test:explore` 验证时钟、飞行、教室书本和井盖寻物。
+在 `source/` 运行 `npm run resources` 可以从场景生成[开放素材包](docs/resources/README.md)。修改地标、楼层、取景点、光照或书本模型后可重新导出。运行 `npm run test:resources` 核对文件、模型和目录显示，运行 `npm run test:explore` 验证时钟、飞行、教室书本和井盖寻物。运行 `npm run test:sky` 核对星位、月相、四季和积雪遮挡。
 
 | 想做的作品 | 从哪里取材 | 使用方法 |
 | --- | --- | --- |
