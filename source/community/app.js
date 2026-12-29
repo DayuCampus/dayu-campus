@@ -370,7 +370,7 @@ const dispatch=outbox($('sendStatus'),{
   editor(note())
   updateSelected()
  },
- onBack(){resetDelivery();$('allow').checked=false;focusForm()}
+ onBack(){resetDelivery();if(note())editor.refresh();$('allow').checked=false;focusForm()}
 })
 function deliver(token,m){
  text('envelopeInfo',m?.type==='note'?'校友寄语':m?caption(m)+(m.guess?' · 有些细节记不太准':''):'')
@@ -440,7 +440,9 @@ function navigate(){
  window.scrollTo(0,0)
  showLetter()
  refresh()
- if(page==='board'&&!letter&&collection.kind==='memoir')$('noteKinds').scrollIntoView({block:'start'})
+ if(page==='board'&&!letter&&args.get('recover')==='1'){
+  editor.recover();requestAnimationFrame(()=>{if(page==='board'&&!special.active)focusForm()})
+ }else if(page==='board'&&!letter&&collection.kind==='memoir')$('noteKinds').scrollIntoView({block:'start'})
 }
 window.addEventListener('hashchange',navigate)
 navigate()
