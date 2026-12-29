@@ -1,6 +1,6 @@
 // On Pages, only cache this project's own standalone shell. Never cache third-party tiles or personal files.
-const id="dy-campus-4245a719ecab64483627e45c-63418ed2aeda58ecfdda6c48c1c69c711b10cabf3fbf52ab06fa9db0c50209e6"
-const revision=Number('1798548699615')
+const id="dy-campus-4245a719ecab64483627e45c-72f272ac87bc3f36e7ff430b86b5e709c363cf10d7691f2e1f71f0208cf17d11"
+const revision=Number('1798549953774')
 const prefix=id.slice(0,id.lastIndexOf('-')+1)
 const index=new URL('index.html',self.registration.scope).href
 self.addEventListener('install',e=>e.waitUntil((async()=>{

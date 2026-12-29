@@ -1,4 +1,5 @@
 import {stallDoors} from './stallDoors.js'
+import {lizePlaque} from './art/lizeInk.js'
 import {petals} from './art/petals.js'
 import {classCard,clockFace,examBoard,gradeBoard,offScreen} from './art/newClass.js'
 import {nationalFlag,display} from './art/teaching.js'
@@ -203,6 +204,7 @@ function* layers(w,group) {
   if(font==='gradeBoard')scale=268
   if(font==='avenue')scale=655
   if(font==='plaque')scale=152
+  if(font==='lizeInk')scale=264
   let pw=Math.max(28,Math.round(w*scale)),ph=Math.max(28,Math.round(h*scale))
   if(startX+pw+4>2048){startY+=line+6;startX=3;line=0}
   if(startY+ph+4>2048){pages.push(labels);labels=[];startX=3;startY=3;line=0}
@@ -233,7 +235,8 @@ function* layers(w,group) {
    for(let l of entries){
     let {t,p,w,h,col,bg,a,font,vertical,sx,sy,pw,ph}=l
     if(!l.skip){g.save();g.translate(sx,sy)
-    if(font==='flag')nationalFlag(g,pw,ph)
+    if(font==='lizeInk')lizePlaque(g,pw,ph,t)
+    else if(font==='flag')nationalFlag(g,pw,ph)
     else if(font==='lcd')display(g,pw,ph)
     else if(font==='darkLcd')offScreen(g,pw,ph)
     else if(font==='dial')clockFace(g,pw,ph)

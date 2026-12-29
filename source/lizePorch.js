@@ -194,12 +194,18 @@ export function porch(b){
  circleWindows(b,u)
  box(b.x,top-.087,mid+.028,shoulder*2,.177,depth+.24,'#cdcac1')
  box(b.x,top+.014,mid,shoulder*2+.025,.036,depth+.068,'#b0aea5')
+ // 一字对一窗。按楼下照片的仰角让牌脚及横架露在檐口上方。
+ const foot=top+.433,pz=front-.323
  for(let k=-1;k<=1;k++){
   const x=b.x+k*3.3
-  box(x,top+.734,front-.14,1.394,1.394,.154,'#e9e5dc')
-  sign('麗澤樓'[k+1],x,top+.724,front-.033,1.204,1.245,'#302b33','',0,'plaque')
-  for(const dx of [-.538,.538])beam([x+dx,top+1.157,front-.224],[x+dx,top+.035,front-1.142],.033,frame,'metal')
+  box(x,foot+.692,pz,1.394,1.384,.107,'#f2f0eb')
+  sign('麗澤樓'[k+1],x,foot+.692,pz+.076,1.379,1.37,'#402f3b','',0,'lizeInk')
+  for(const dx of [-.541,.541]){
+   box(x+dx,top+.233,pz-.043,.042,.41,.046,frame,'metal')
+   beam([x+dx,foot+1.14,pz-.055],[x+dx,top+.035,pz-.946],.033,frame,'metal')
+  }
  }
+ box(b.x,foot-.023,pz-.003,8.09,.046,.068,frame,'metal')
  notice(b.x-6.155,front)
  barrier(b,0,b.x-6.155,front+.05,.823,.1)
  barrier(b,0,b.x+6.137,front+.188,1.457,.376)
