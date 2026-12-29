@@ -408,7 +408,6 @@ export function writingGrid(input,sender,limit){
  const draft=draftSession(guide,fields,examClock(header,wrapper),data=>{
   if(!measure(data.body,data.title).fits)return
   for(const [k,f]of Object.entries(fields))f.value=data[k]
-  input.form.querySelector('input[type=checkbox][required]').checked=false
   lastTitle=entry.value
   writeText(input.value)
   repaint()

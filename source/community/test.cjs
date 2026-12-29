@@ -47,7 +47,7 @@ const scratch=async(page,id)=>{
 async function draft(page,source,kind,mail){
  mail.fail=kind==='note'?'wrong':''
  await page.fill(kind==='note'?'#bodyInk':'#body',source)
- await page.check('#allow')
+ assert.equal(await page.locator('#allow').count(),0)
  await page.click('#seal')
  await page.waitForSelector('#delivery:not([hidden]),#error:not([hidden])')
  assert.equal(await page.innerText('#error'),'')
@@ -152,7 +152,7 @@ async function run(){
    const name=new URL(url).pathname.slice('/dayu-campus/'.length)
    if(simulated&&name==='community.json')return route.fulfill({json:broken?{schema:'bad'}:board})
    if(live)return route.continue()
-   if(!/^(?:join\.html|community\.json|fonts\/dayu-fang-2d55eb51\.woff2|film\/[a-zA-Z0-9]+\.webp)$/.test(name)){
+   if(!/^(?:join\.html|community\.json|fonts\/dayu-fang-2d55eb51\.woff2|fonts\/dayu-ink-[0-9a-f]{8}\.woff2?|mobile\/(?:school\.webp|school-name\.png|favicon\.png)|film\/[a-zA-Z0-9]+\.webp)$/.test(name)){
     failures.push('非预期资源 '+name);return route.abort()
    }
    return route.fulfill({path:path.join(docs,name)})
@@ -252,7 +252,7 @@ async function run(){
   assert.equal(await page.inputValue('#bodyTitle'),'以梦为马')
   assert.equal(await page.inputValue('#bodyDate'),writtenOn)
   assert.equal(await red(),'雨'+'风'.repeat(109))
-  assert(!await page.isChecked('#allow'))
+  assert.equal(await page.locator('#allow').count(),0)
   assert.equal(await page.locator('.writingGrid .squarePanel').count(),3)
   assert.equal(await page.locator('.writingGrid .hundred').count(),10)
   await ink.fill('')
@@ -321,10 +321,10 @@ async function run(){
   await page.fill('#alias','同桌')
   await page.fill('#contact','alumni@example.com')
   await page.fill('#bodyInk','sample@example.com')
-  await page.check('#allow');await page.click('#seal')
+  await page.click('#seal')
   assert.match(await page.innerText('#error'),/联系方式/)
   await page.fill('#bodyInk','新内容')
-  assert(!await page.isChecked('#allow'))
+  assert.equal(await page.locator('#allow').count(),0)
   const first=await draft(page,'窗台上的一排书【模拟留言】','note',mail)
   assert.equal(await page.textContent('#preview .gridTitle'),'以梦为马')
   assert.equal(await page.getAttribute('#preview .letterDate time','datetime'),writtenOn)
@@ -333,7 +333,7 @@ async function run(){
   const raw=fs.readFileSync(await download.path())
   assert.equal(readFile(JSON.parse(raw)),first)
   await page.click('#edit')
-  assert(!await page.isChecked('#allow'))
+  assert.equal(await page.locator('#allow').count(),0)
   await page.click('nav [href="#add"]')
   await page.waitForSelector('nav [href="#add"][aria-current]')
   assert.equal(await page.inputValue('#body'),'')

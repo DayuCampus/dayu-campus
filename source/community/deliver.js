@@ -142,6 +142,7 @@ export function outbox(el,{backId,onBack,onSent,onRecord,desk=false}){
   el.removeAttribute('data-phase')
  }
  function fallback(){
+  $('relay').textContent='备用投递'
   $('relay').hidden=!canForward
   $('relay').disabled=false
   $('relayStatus').textContent=''
@@ -168,9 +169,15 @@ export function outbox(el,{backId,onBack,onSent,onRecord,desk=false}){
    if(n===number&&e.name!=='AbortError')$('relayStatus').textContent='无法调用分享，请下载密封信后作为附件寄出。'
   }
  }
- $('relay').onclick=async()=>{
+ $('relay').onclick=()=>sendSpare()
+ async function sendSpare(direct=false){
   if(!canForward||!token||sending||done)return
   const n=number,copy=local,record=refs,value=token
+  if(direct){
+   paint('正在备用投递…','密封信正由 Formspree 转寄，不用再点投信。','busy')
+   await keep(copy,'pending')
+   if(n!==number)return
+  }
   sending=true
   $('relay').disabled=$('retry').disabled=$('back').disabled=true
   $('relayStatus').textContent='正在转交密封信…'
@@ -184,6 +191,8 @@ export function outbox(el,{backId,onBack,onSent,onRecord,desk=false}){
   sending=false
   $('retry').disabled=$('back').disabled=false
   if(accepted){
+   $('options').hidden=$('backup').hidden=true
+   $('original').hidden=!copy
    $('relay').hidden=$('retry').hidden=true
    $('headline').textContent='备用站已接收密封信'
    $('summary').textContent='已交由 Formspree 转寄，等待维护者查收和审核。无需重复投递。'+(stored?' 可在「本机信夹」查看副本。':'')
@@ -194,6 +203,12 @@ export function outbox(el,{backId,onBack,onSent,onRecord,desk=false}){
    const desk=el.closest('#postOffice')
    if(desk)desk.scrollTop=0
    else el.closest('#composer')?.scrollIntoView({block:'start',behavior:'instant'})
+  }else if(direct){
+   paint('备用站没有确认收信','请重试备用投递，或改用主站。原文可在下方复制或保存。','fail')
+   $('original').hidden=!copy
+   fallback()
+   $('retry').textContent='改用主站投递'
+   $('relay').textContent='重试备用投递'
   }else{
    $('relay').disabled=false
    $('relayStatus').textContent='备用站也没有确认。请保存密封文件，通过邮件寄出。'
@@ -253,13 +268,14 @@ export function outbox(el,{backId,onBack,onSent,onRecord,desk=false}){
    $('status').textContent='请手动复制选中的密文。'
   }
  }
- return {reset,start(value,forward=false,content=null){
+ return {reset,start(value,forward=false,content=null,backup=false){
   reset()
   token=checkSeal(forward?value:value.envelope);relay=forward
   refs=forward?null:value.refs
   local=refs?localCopy(value,content):null
   if(!relay&&classify(content)==='auto')candidate=extract(content)
   if(forward)paint('确认投递密封信','只能由收件人打开正文。请确认你已得到写信人同意。','ready')
+  else if(backup)sendSpare(true)
   else send()
  }}
 }

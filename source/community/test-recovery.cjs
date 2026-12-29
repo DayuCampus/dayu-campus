@@ -14,7 +14,7 @@ async function test(browser){
  page.on('pageerror',e=>errors.push(e.message))
  await page.route('**/*',r=>{
   const url=new URL(r.request().url()),file=url.pathname.slice('/dayu-campus/'.length)
-  if(url.href.startsWith(base)&&r.request().method()==='GET'&&/^(?:join\.html|community\.json|fonts\/dayu-fang-2d55eb51\.woff2|film\/[a-zA-Z0-9]+\.webp)$/.test(file))return r.fulfill({path:path.join(docs,file)})
+  if(url.href.startsWith(base)&&r.request().method()==='GET'&&/^(?:join\.html|community\.json|fonts\/dayu-fang-2d55eb51\.woff2|fonts\/dayu-ink-[0-9a-f]{8}\.woff2?|mobile\/(?:school\.webp|school-name\.png|favicon\.png)|film\/[a-zA-Z0-9]+\.webp)$/.test(file))return r.fulfill({path:path.join(docs,file)})
   errors.push('unexpected request '+url.origin);return r.abort()
  })
  const mail=require('./test-delivery.cjs')(page)
@@ -26,7 +26,7 @@ async function test(browser){
   await page.waitForSelector('.pocketPanel:not([hidden])')
  }
  const post=async phase=>{
-  await page.check('#allow');await page.tap('#seal')
+  await page.tap('#seal')
   await page.waitForSelector('#sendStatus[data-phase="'+phase+'"]')
  }
  const picture=async name=>{
@@ -38,7 +38,7 @@ async function test(browser){
  await page.evaluate(([k,data])=>localStorage.setItem(k,JSON.stringify(data)),[scratch,original])
  await go()
  assert.equal(await page.inputValue('#body'),original.body)
- assert(!(await page.isChecked('#allow')))
+ assert.equal(await page.locator('#allow').count(),0)
  mail.fail='offline'
  await post('fail')
  assert.equal(mail.sent.length,1)
@@ -72,7 +72,7 @@ async function test(browser){
  assert.equal(readFile(JSON.parse(fs.readFileSync(await file.path()))),token)
  await page.getByRole('button',{name:'恢复到答题卡'}).tap()
  assert.equal(await page.inputValue('#body'),original.body)
- assert(!(await page.isChecked('#allow')))
+ assert.equal(await page.locator('#allow').count(),0)
  assert((await get(copies)).some(x=>x.value.body.startsWith('另一篇文字')))
  await page.fill('#contact',original.contact)
  mail.fail=''
@@ -128,6 +128,30 @@ async function test(browser){
   assert.deepEqual(sent,[mail.sent.at(-1),mail.sent.at(-1)])
   assert.equal((await get(scratch)).body,original.body)
   assert(!(await page.innerText('#delivery')).includes(original.contact))
+  await go()
+  const count=mail.sent.length
+  await page.fill('#bodyInk','备用投递可以直接发出。')
+  await page.fill('#contact',original.contact)
+  await page.tap('#spare')
+  await page.waitForSelector('#sendStatus[data-phase=forwarded]')
+  assert.equal(mail.sent.length,count)
+  assert.equal(sent.length,3)
+  assert.equal(sent.at(-1),(await get(copies))[0].packet.envelope)
+  assert(!(await page.innerText('#delivery')).includes(original.contact))
+  await go()
+  await page.fill('#bodyInk','未确认的信能从本机信夹寄出。')
+  accept=false
+  await post('fail')
+  const stored=mail.sent.at(-1)
+  await go()
+  await page.tap('.pocketPanel details:first-of-type summary')
+  accept=true
+  await page.tap('.pocketPanel .pocketControls button:has-text("备用投递")')
+  await page.waitForSelector('.pocketNotice:has-text("已接收")')
+  assert.equal(sent.at(-1),stored)
+  assert.equal(mail.sent.length,count+1)
+  assert.equal((await get(copies))[0].state,'forwarded')
+  console.log('PASS direct and pocket retry with same sealed file and no extra primary delivery')
   console.log('PASS encrypted backup only after click, negative and positive responses, no false primary receipt')
  }
  assert.deepEqual(errors,[])

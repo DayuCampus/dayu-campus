@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self' data:; style-src 'unsafe-inline'; font-src data: https://dayucampus.github.io/dayu-campus/fonts/dayu-fang-2d55eb51.woff2; script-src 'sha256-__HASH__'; connect-src https://formspree.io/f/ 'self' https://dayucampus.github.io/dayu-campus/print/ https://api.github.com https://dayu-campus-mail.jelsonwang.chatgpt.site/api/deliver https://dayu-campus-mail.jelsonwang.chatgpt.site/api/submit https://dayu-campus-mail.jelsonwang.chatgpt.site/api/board">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self' data:; style-src 'unsafe-inline'; font-src 'self' data: https://dayucampus.github.io/dayu-campus/fonts/dayu-fang-2d55eb51.woff2; script-src 'sha256-__HASH__'; connect-src https://formspree.io/f/ 'self' https://dayucampus.github.io/dayu-campus/print/ https://api.github.com https://dayu-campus-mail.jelsonwang.chatgpt.site/api/deliver https://dayu-campus-mail.jelsonwang.chatgpt.site/api/submit https://dayu-campus-mail.jelsonwang.chatgpt.site/api/board">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6f5ed">
@@ -87,9 +87,9 @@
     <label id="proof" hidden>回忆或照片出处 <span>选填，仅供审核</span><textarea id="evidence" rows="2" maxlength="150" placeholder="如 2019 年入学时的记忆，或公开相册的页码"></textarea></label>
     <label class="box" id="uncertain" hidden><input id="guess" type="checkbox">有些细节记不太准</label>
     <p class="tip" id="postTip">请用自己的话，别填他人的姓名、电话、学号或私密链接。无需账号，内容在本机加密，审核通过后才会展示。</p>
-    <label class="box"><input id="allow" type="checkbox" required><span id="allowText">同意署名、年份和正文经审核后出现在公开网页及仓库历史中。</span></label>
+    <p class="tip" id="allowText"></p>
     <p class="warning" role="alert" id="error" hidden></p>
-    <button type="submit" class="solid" id="seal">投信</button>
+    <div class="sendChoices"><button type="submit" class="solid" aria-describedby="allowText" id="seal">投信</button><button type="submit" class="outline" aria-describedby="allowText" id="spare">备用投递</button></div>
    </form>
    <div id="delivery" hidden>
     <div id="sendStatus"></div>

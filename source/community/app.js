@@ -275,13 +275,17 @@ function snapshot(){
 function formError(e){
  $('error').hidden=!e;text('error',e||'')
 }
+function readyToPost(){
+ $('seal').disabled=$('spare').disabled=false
+ text('seal','投信');text('spare','备用投递')
+}
 function resetDelivery(){
  generation++
  dispatch.reset()
  text('preview','');text('signature','');text('relayStatus','')
  $('preview').classList.remove('manuscript','examPaper')
  $('envelopeFile').value='';$('sentPaper').open=false
- $('seal').disabled=false;text('seal','投信')
+ readyToPost()
  $('delivery').hidden=true;$('compose').hidden=false;$('relay').hidden=false;$('relay').open=false
 }
 function showWriter(){
@@ -305,13 +309,12 @@ function showWriter(){
  text('formTitle',board?'写一封寄语':'把细节写下来')
  $('body').maxLength=board?noteLimit:placeLimit
  $('body').placeholder=board?'亲爱的余中校友，':'请描述具体的方向、位置和用途。'
- text('allowText',board?consent:'同意署名、年份、地点和正文经审核后出现在公开网页及仓库历史中。')
+ text('allowText',board?consent:'投递即同意审核后公开署名、年份、地点和正文，含公开仓库。备用投递由 Formspree 转寄密文。')
  $('addLocation').hidden=$('proof').hidden=$('uncertain').hidden=board
  const data=drafts.get(page)||(board?{}:destination)
  if(!board)pickSite(data.site,data.spot)
  for(const k of ['room','body','evidence','year','alias','contact'])$(k).value=data[k]||''
  $('guess').checked=!!data.guess
- $('allow').checked=false
  editor.title.value=data.title||''
  editor.writtenOn.value=data.writtenOn||''
  editor(board)
@@ -325,10 +328,9 @@ $('room').oninput=()=>{
  if(cell&&cell.building.site!==$('site').value)pickSite(cell.building.site)
  updateSelected()
 }
-$('compose').oninput=e=>{
- generation++;$('seal').disabled=false;text('seal','投信')
+$('compose').oninput=()=>{
+ generation++;readyToPost()
  formError('')
- if(e.target.id!=='allow')$('allow').checked=false
  updateSelected()
 }
 async function inputFile(control,max){
@@ -353,7 +355,7 @@ $('insert').onclick=()=>{
  pickSite(locationOf(r.id).building.site)
  $('room').value=r.id;$('year').value=r.year
  $('body').value=[r.usage,r.detail].filter(Boolean).join('。')
- $('guess').checked=r.guess;$('allow').checked=false;$('evidence').value=''
+ $('guess').checked=r.guess;$('evidence').value=''
  updateSelected();formError('');focusForm()
 }
 const dispatch=outbox($('sendStatus'),{
@@ -365,20 +367,20 @@ const dispatch=outbox($('sendStatus'),{
   if(note())editor.sent()
   drafts.delete(page)
   for(const id of ['body','alias','year','evidence','contact'])$(id).value=''
-  $('allow').checked=false;$('guess').checked=false
+  $('guess').checked=false
   editor.title.value=''
   editor(note())
   updateSelected()
  },
- onBack(){resetDelivery();if(note())editor.refresh();$('allow').checked=false;focusForm()}
+ onBack(){resetDelivery();if(note())editor.refresh();focusForm()}
 })
-function deliver(token,m){
+function deliver(token,m,backup=false){
  text('envelopeInfo',m?.type==='note'?'校友寄语':m?caption(m)+(m.guess?' · 有些细节记不太准':''):'')
  text('signature',m?[m.alias||'一位校友',m.year].filter(Boolean).join('　·　'):'')
  $('sentPaper').hidden=!m;$('preview').hidden=!m
  if(m?.type==='note')readNote($('preview'),m)
  else text('preview',m?.body||'')
- dispatch.start(token,!m,m)
+ dispatch.start(token,!m,m,backup)
  $('delivery').hidden=false;$('relay').hidden=true;$('compose').hidden=true
  focusForm()
 }
@@ -386,16 +388,16 @@ $('compose').onsubmit=async e=>{
  e.preventDefault()
  if($('seal').disabled)return
  formError('')
- const own=++generation
- $('seal').disabled=true;text('seal','密封中…')
+ const own=++generation,backup=e.submitter===$('spare')
+ $('spare').disabled=$('seal').disabled=true;text(backup?'spare':'seal','密封中…')
  try{
   const d=snapshot(),loc=where()
   for(const k of ['site','room','spot'])delete d[k]
-  const m=readContent({...d,...loc,schema:'dayu.mail.1',type:note()?'note':'place',guess:!note()&&d.guess,allow:$('allow').checked})
+  const m=readContent({...d,...loc,schema:'dayu.mail.1',type:note()?'note':'place',guess:!note()&&d.guess,allow:true})
   const token=await sealDraft[page](m)
-  if(generation===own&&$('allow').checked)deliver(token,m)
+  if(generation===own)deliver(token,m,backup)
  }catch(e){if(generation===own)formError(e.message)}
- finally{if(generation===own){$('seal').disabled=false;text('seal','投信')}}
+ finally{if(generation===own){readyToPost()}}
 }
 $('envelopeFile').onchange=async()=>{
  const own=++generation
