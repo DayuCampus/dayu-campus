@@ -133,7 +133,7 @@ export function liDetails(b){
 function westWall(b){
  const x=b.left,z=b.F,N=b.N,F=b.front
  let alabaster='#f0efea',dark='#5e666a',glaze='#97b0b7',metal='#828c90'
- const h=b.H*b.n
+ const h=b.y(b.n)-b.y(0)
  box(x-.13,b.y(0)+h/2,(N+F)/2,.049,h,F-N,alabaster,'cream')
  box(x-.165,.721,(N+F)/2,.061,1.097,F-N,'#696968')
  cyl(x-.266,h*.5,N+.135,.073,h+.297,'#bdbdb2','metal',.074,9)
@@ -166,6 +166,16 @@ function westWall(b){
 export function yingDetail(b){
  westWall(b)
  const x=b.x,z=b.F
+ // 从萤竹楼东梯朝阅览室仰看，西段格栅连同底梁向外突出，东段贴原柱线。
+ const slots=b.levels[5].cells.filter(q=>q.key==='r')
+ const l=slots[0].l,r=slots[3].r,c=(l+r)/2,w=r-l,y=b.y(5),d=1.78
+ box(c,y-.028,z+d/2,w+.34,.24,d+.18,white,'cream')
+ box(c,y+b.H-.09,z+d/2,w+.34,.25,d+.19,white,'cream')
+ for(const end of [l,r])box(end,y+b.H/2,z+d/2,.28,b.H,d+.16,white,'cream')
+ for(let j=1,n=Math.ceil(w/.52);j<n;j++)
+  box(l+j*w/n,y+b.H/2,z+d-.112,.123,b.H-.164,.4,'#f5f3e9','cream')
+ for(let j=0;j<=12;j++)box(l+j*w/12,y-.209,z+d/2,.187,.21,d,'#d5d1c8','cream')
+ box(c,y-.171,z+d+.027,w+.38,.083,.094,'#95938a','stone')
  for(let k of [-1,0,1]){
   let u=x+k*5.26
   box(u,b.y(2)+.632,z+.367,1.448,1.488,.155,white)
@@ -185,6 +195,7 @@ export function yingDetail(b){
   for(let f=1;f<5;f++){
     const v=b.y(f)
     for(let i=0;i<5;i++){
+     if(k>0&&i>=3)continue
      const a=x+k*(3.841+i*6.674)
      let t=(i+f)%3===1?.48:0
      box(a,v+1.132,z+.496,3.69-t,.176,1.129,white,'cream')

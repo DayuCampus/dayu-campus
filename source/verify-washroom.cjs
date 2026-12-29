@@ -42,6 +42,7 @@ run(async({page,call,shot,browser})=>{
   const {w,route3,stepY,inspectFloor,washApproach}=art.session(),b=w.washWing
   const yes=(v,...msg)=>{if(!v)throw Error(msg.join(' '))}
   let tested=0,denied=0
+  yes(w.washEntries.length===24,'entry door count',w.washEntries.length)
   yes(w.cubicles.length===120,'stall door count',w.cubicles.length)
   for(const style of [0,1]){
    art.access(style)
@@ -49,7 +50,8 @@ run(async({page,call,shot,browser})=>{
    for(const l of b.levels)for(const r of l.cells.filter(q=>q.kind==='W')){
     const p=washApproach(w,b,l.f,r),y=b.y(l.f),x=p.vx
     const mark=[style,l.f+1,r.x]
-    const other=r.x-1.514*s
+    const other=2*r.x-x
+    yes(Math.abs(r.w-8.58)<.001,"washroom width",r.w)
     art.view(other,p.vz,0,-.39,y)
     let c=art.session()
     c.moveBy(0,-6.87)
@@ -83,25 +85,31 @@ run(async({page,call,shot,browser})=>{
  })
  assert.deepEqual(out,{tested:120,denied:24})
  console.log('manual and routed, entry and exit, separated by role',out)
+ const [front,y,male,female]=await page.evaluate(()=>{
+  const {w,washApproach}=art.session(),b=w.washWing,r=b.levels[4].cells.at(-1)
+  art.access(0)
+  const male=washApproach(w,b,4,r).vx
+  return [b.front,b.y(4),male,2*r.x-male]
+ })
  const start=async (style,x)=>{
   await call('access',style)
-  await call('view',x,-9.7,0,-.425,15.293,79)
+  await call('view',x,-9.7,0,-.425,y,79)
   await call('still')
  }
- await start(1,74.929)
+ await start(1,male)
  await page.keyboard.down('w')
- try{await page.waitForFunction(()=>art.session().foot.z<-11.37);await page.waitForTimeout(370)}
+ try{await page.waitForFunction(()=>art.session().foot.z<art.session().w.washWing.front+.05);await page.waitForTimeout(370)}
  finally{await page.keyboard.up('w')}
- assert((await call('pose')).z>=-11.42)
- await start(0,74.929)
+ assert((await call('pose')).z>=front)
+ await start(0,male)
  await page.keyboard.down('Alt')
  try{await page.mouse.click(540,331)}finally{await page.keyboard.up('Alt')}
- await page.waitForFunction(()=>art.session().foot.z<-12.314&&!art.session().guide,null,{timeout:12000})
+ await page.waitForFunction(()=>art.session().foot.z<art.session().w.washWing.front-.894&&!art.session().guide,null,{timeout:12000})
  assert((await page.innerText('#locationText')).includes('男厕'))
  await shot('wash-basins')
- await call('view',74.811,-16.179,-Math.PI/2,-.958,15.293,84)
+ await call('view',male,-16.179,-Math.PI/2,-.958,y,84)
  await page.waitForTimeout(875);await shot('wash-stall')
- await start(1,77.96)
+ await start(1,female)
  await page.keyboard.down('w')
  try{await page.waitForFunction(()=>art.session().foot.z<-17)}
  finally{await page.keyboard.up('w')}

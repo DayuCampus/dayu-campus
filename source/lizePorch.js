@@ -1,10 +1,11 @@
 import {W,at,box,beam,face,sign,floorplan,shadow,zone,cyl,ell} from './world.js'
+import {office} from './interior.js'
 import {arch} from './architecture.js'
 import {PI} from './data.js'
 import {barrier} from './storey.js'
 import {circleWindows} from './stairGlass.js'
 
-const white='#eeede7',skirt='#59636a',frame='#555d5b',sill='#a6aaa7',steel='#777d79'
+const white='#eeede7',skirt='#898985',frame='#555d5b',sill='#a6aaa7',steel='#777d79'
 
 // 从街的两端都能望见这组四扇窗。砌体绕开窗洞，内外两面隔着同一层玻璃。
 function sideWindow(b,s,roof){
@@ -161,16 +162,26 @@ function innerArches(b,ceiling){
  }
 }
 
-export function porch(b){
- const {front,depth,opening,half,wall,shoulder}=b.lobby.porch,y=b.y(0),h=y+b.lobby.merge
+export function porch(b,corridorWall){
+ const {front,depth,opening,half,wall,shoulder}=b.lobby.porch,y=b.y(0),h=b.y(1)
  const mid=b.F+depth/2,u=b.y(1),top=b.y(2),low=5.07
- W.part='丽泽楼 · 南穿堂与圆窗平台'
+ W.part='丽泽楼 · 南穿堂与圆窗办公室'
  zone(b.id,b.x,mid,half*2,depth,top)
  floorplan(half*2,depth,b.x,mid,'#b2a794')
  shadow(b.x,mid,half*2+4.2,depth+4.5,.74,.119)
  box(b.x,y-.107,mid,2*half,.214,depth,'#d0cfc9','floor')
  box(b.x,y-.042,front+.021,2*opening,.091,.19,'#aeada6','stone')
- const span=b.stairs[1].entry.split-b.x
+ // 三圆窗办公室在中央，折返梯占用两翼，最后四步由南往北接走廊。
+ const room=b.roundOffice,inner=room.w/2
+ box(b.x,u-.095,mid,room.w,.19,depth,'#dad8ce','floor')
+ barrier(b,1,b.x,front-.236,room.w,.47)
+ for(const s of [-1,1]){
+  const x=b.x+s*(inner-.085)
+  box(x,(top+u)/2,mid,.17,b.H,depth,white,'cream')
+  barrier(b,1,x,mid,.17,depth)
+ }
+ corridorWall(b,room,1,b.F)
+ office(b,room,1,front-.42)
  for(const s of [-1,1]){
   const x=b.x+s*(opening+half-wall)/2,w=half-opening-wall,z=front-wall/2
   box(x,(u+y)/2,z,w,u-y,wall,white)
@@ -178,16 +189,14 @@ export function porch(b){
   barrier(b,0,x,z,w,wall)
   sideWindow(b,s,low)
   roofWing(b,s,low,top)
-  const a=b.x+s*(span+.077)
-  box(a,u-.531,mid,.161,1.105,depth,white)
-  for(const dy of [.33,.668,.991])beam([a,u+dy,b.F-.075],[a,u+dy,front-.392],.028,frame,'metal')
-  for(let i=0;i<4;i++)box(a,u+.5,b.F+i*(depth-.391)/3,.053,1.027,.057,frame,'metal')
-  const end=b.x+s*(span+b.stairs[1].entry.extent/2)
-  barrier(b,1,end,b.F,b.stairs[1].entry.extent,.219)
-  box(end,u+.529,b.F,b.stairs[1].entry.extent,1.058,.219,white)
   box(b.x+s*2.421,h-.215,mid,.118,.076,1.245,'#fcf5d4','light')
-  // 檐下回接，两翼保留高侧窗采光。
-  box(b.x+s*(shoulder+span)/2,u+.457,b.F,shoulder-span,.955,.241,white)
+  const stair=b.stairs[+(s>0)].entry,cut=Math.abs(stair.cut-b.x)
+  const finish=b.lobby.join+b.lobby.width
+  // 半层平台处留足净高，楼板在回梯与四级短梯上方留洞。
+  box(b.x+s*(cut+half)/2,u-.074,mid,half-cut,.146,depth,white)
+  box(b.x+s*(inner+cut)/2,u-.074,(finish+front)/2,cut-inner,.146,front-finish,white)
+  barrier(b,1,(stair.end+b.x+s*half)/2,b.F,half-inner-b.lobby.width,.093)
+  box(b.x+s*(cut+half)/2,u+.501,b.F,half-cut,1.003,.21,white)
  }
  innerArches(b,h-.178)
  box(b.x,(h+u-.18)/2,front-.232,2*opening,u-h+.18,.464,white)

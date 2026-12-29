@@ -6,7 +6,7 @@ import {roomKey,byCode} from './catalog.js'
 import {locationOf} from './replies.js'
 import {roomPose,hallPose} from '../decks.js'
 export function codeOf(b,f,r){
- if(!r||r.kind==='-'||r.kind==='S')return ''
+ if(!r||r.round||r.kind==='-'||r.kind==='S')return ''
  if(b.interior)return r.ref||''
  if(r.kind==='W')return 'C'+(f+1)+(r.x<b.x?'00':'07')
  return roomKey(b.id,f,r.index)

@@ -1,4 +1,4 @@
-import {stallDoors} from './stallDoors.js'
+import {stallDoors,entranceDoors} from './stallDoors.js'
 import {petals} from './art/petals.js'
 import {classCard,clockFace,examBoard,gradeBoard,offScreen} from './art/newClass.js'
 import {nationalFlag,display} from './art/teaching.js'
@@ -39,6 +39,37 @@ function gateBoom(origin,group,material,geometry){
   const dx=view.x-arm.position.x,dz=view.z-arm.position.z
   const distance=Math.hypot(dx,dz-clamp(dz,-L,0))
   arm.rotation.x=view.ground?(1-T.MathUtils.smoothstep(distance,2.8,6.8))*1.547:0
+ }
+}
+// 门扇转向下方的两级台阶，避免扫过门后的上行踏步。
+function fortDoors(gate,group,material,geometry){
+ if(!gate)return
+ const frame=new T.Group()
+ frame.name='水城古城墙 · 灰铁门'
+ frame.position.fromArray(gate.origin)
+ frame.rotation.y=gate.angle
+ group.add(frame)
+ const panels=[-1,1].map(s=>{
+  const leaf=new T.InstancedMesh(geometry,material,7)
+  frame.add(leaf)
+  leaf.position.x=s*1.052
+  let n=0
+  function plate(u,v,z,w,h,d,col){
+   const m=new M().makeScale(w,h,d)
+   m.setPosition(-s*u,v,z)
+   leaf.setMatrixAt(n,m);leaf.setColorAt(n++,color(col))
+  }
+  plate(.526,1.141,0,1.047,2.254,.048,'#757979')
+  for(const v of [.061,1.017,2.23])plate(.526,v,.024,1.049,.067,.032,'#5e6667')
+  for(const u of [.041,1.004])plate(u,1.14,.028,.062,2.265,.032,'#565e60')
+  plate(.91,1.119,.063,.045,.222,.066,'#393e3f')
+  return leaf
+ })
+ return view=>{
+  const d=Math.hypot(view.x-frame.position.x,view.z-frame.position.z)
+  const angle=view.ground?(1-T.MathUtils.smoothstep(d,1.83,3.96))*PI/2:0
+  panels[0].rotation.y=-angle
+  panels[1].rotation.y=angle
  }
 }
 function geom(tag) {
@@ -375,9 +406,12 @@ function* layers(w,group) {
  for(let [p,sz] of w.flares){
   let sp=new T.Sprite(glowMat);sp.scale.setScalar(sz);sp.position.fromArray(p);group.add(sp)
  }
- const doors=stallDoors(w.cubicles,group,mat('flat'),geos.box)
+ const stalls=stallDoors(w.cubicles,group,mat('flat'),geos.box)
+ const entries=entranceDoors(w,group,mat('flat'),geos.box)
+ const doors=stalls?(p,t,fast)=>{stalls(p,t,fast);entries?.(p)}:null
  const boom=gateBoom(w.eastBoom,group,mat('flat'),geos.box)
- return {materials,flags,glowMat,field,zones,geos,assetsReady,namePlates,doors,boom}
+ const fortDoor=fortDoors(w.fortGate,group,mat('flat'),geos.box)
+ return {materials,flags,glowMat,field,zones,geos,assetsReady,namePlates,doors,boom,fortDoor}
 }
 const skyV='varying vec3 vSky;void main(){vSky=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.99999;}'
 const skyF=`
@@ -597,7 +631,8 @@ export class Viewer{
   }
   cam.position.set(position.x,position.y,position.z)
   cam.rotation.set(position.pitch,position.yaw,0,'YXZ')
-  let near=view.ground||view.airborne?.076:clamp(view.y*.011,.32,2.9)
+  // 步行时给远处薄层和砖缝留出深度精度。坐姿、跟拍和自由飞行仍要允许靠近物件。
+  const near=view.ground||view.airborne ? (view.airborne||show ? .10 : .15) : clamp(view.y*.011,.32,2.9)
   if(cam.fov!==view.fov||cam.near!==near){cam.fov=view.fov;cam.near=near;cam.updateProjectionMatrix()}
   this.sky.position.copy(cam.position)
   for(let {f,w,h,b} of this.context.flags) {
@@ -611,6 +646,7 @@ export class Viewer{
   this.context.zones.update(view)
   this.context.doors?.(view,t,steady)
   this.context.boom?.(view)
+  this.context.fortDoor?.(view)
   if(this.festival?.visible)this.festival.userData.tick?.(steady?0:t)
   this.friends?.frame(view,t,!this.pass?.visible&&!this.inStory)
   this.neighbors?.frame(view,t,!this.pass?.visible&&!this.inStory,steady||this.stillFans)

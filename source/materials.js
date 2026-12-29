@@ -259,6 +259,18 @@ function makeTile(key,paper,rng){
   grain(40,.016)
   return
  }
+ if(key==='yingTile'){
+  // 横贴的浅米色墙裙，淡色砖缝和稀疏的云纹。
+  rect(0,0,N,N,'#d4c9b7')
+  for(let j=0;j<8;j++)for(let i=0;i<4;i++){
+   const x=i*128,y=j*64
+   rect(x+1,y+1,126.8,62.8,pick(['#fff8ed','#fbf5e9','#fffbf2','#fdf7ef']))
+   rect(x+1,y+1,126,1,'#fff')
+   for(let k=0;k<14;k++)circ(x+rnd(11,117),y+rnd(9,55),rnd(3,11),'#bb8e4e0b')
+  }
+  grain(3)
+  return
+ }
  if(['brick','cream','block','paving','floor','terrazzo','slate'].includes(key)){
   let [w,h,offset,dust,noise]=({brick:[64,22.26,.5,18,13],cream:[32,64,0,7,4],block:[128,64,.5,25,24],paving:[128,128,0,11,13],floor:[128,128,0,8,6],terrazzo:[128,128,0,8,19],slate:[32,74,0,13,15]})[key]
   rect(0,0,N,N,key==='brick'?'#ffe8d6':key==='slate'?'#7e7e7e':'#bcbab7')
@@ -371,13 +383,13 @@ export function beginTextures(){
  return backgroundTask
 }
 export function makeMat(key,meshFaces=false,outdoor=null) {
- let metre={galleryTile:2.5,labStone:4.8,ringTile:1.28,crag:1.095,strips:1.48,pebble:3.34,board:3,brick:2,greyBrick:2.36,agedBrick:3.54,cream:2.4,block:3.4,paving:3.1,floor:2.5,terrazzo:2.4,slate:4.2,bark:2.9,wood:3.4,grass:5.2,canopy:5.2,hedge:2.5,asphalt:6.1,sport:6.8,stone:3.2,water:18,worn:9.82,tar:7.89}[key]
+ let metre={yingTile:2.4,galleryTile:2.5,labStone:4.8,ringTile:1.28,crag:1.095,strips:1.48,pebble:3.34,board:3,brick:2,greyBrick:2.36,agedBrick:3.54,cream:2.4,block:3.4,paving:3.1,floor:2.5,terrazzo:2.4,slate:4.2,bark:2.9,wood:3.4,grass:5.2,canopy:5.2,hedge:2.5,asphalt:6.1,sport:6.8,stone:3.2,water:18,worn:9.82,tar:7.89}[key]
  let flat=['towerGold','towerWall','towerStone','blade','backboard','veil','clearPane','flat','trim','petal','metal','stainless','unlit','light','paint','ground','line','flag','silk','brass'].includes(key)
  let opt={side:meshFaces||key==='leaves'||key==='petal'?T.DoubleSide:T.FrontSide}
  if(!flat)opt.map=tile(key==='galleryTile'?'floor':key)
  let mat
  if(key==='unlit')mat=new T.MeshBasicMaterial(opt)
- else if(key==='galleryTile')mat=new T.MeshPhongMaterial({...opt,specular:0x787976,shininess:38})
+ else if(key==='galleryTile'||key==='yingTile')mat=new T.MeshPhongMaterial({...opt,specular:0x787976,shininess:38})
  else if(key==='stainless'){
   // 银色圆管的上下两面分别映出天空和地面，亮带随视线转动。
   mat=new T.MeshPhongMaterial({...opt,specular:0xecf6ff,shininess:92})
@@ -438,7 +450,7 @@ export function makeMat(key,meshFaces=false,outdoor=null) {
  }
  if(key==='clearPane'){mat.transparent=true;mat.opacity=.185;mat.depthWrite=false;mat.side=T.DoubleSide;mat.forceSinglePass=true}
  if(key==='backboard'){mat.transparent=true;mat.opacity=.326;mat.depthWrite=false}
- if(key==='leaves'){mat.alphaTest=.52;mat.shadowSide=T.DoubleSide}
+ if(key==='leaves'){mat.alphaTest=.52;mat.alphaToCoverage=true;mat.shadowSide=T.DoubleSide}
  if(key==='line'||key==='paint'){mat.polygonOffset=true;mat.polygonOffsetFactor=-.25;mat.polygonOffsetUnits=-1}
  if(metre) {
    opt.map.repeat.set(1/metre,1/metre)
@@ -446,7 +458,17 @@ export function makeMat(key,meshFaces=false,outdoor=null) {
     s.vertexShader=s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\n#ifdef USE_MAP\nvec3 sc=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));vMapUv*=(abs(normal.y)>0.7?sc.xz:(abs(normal.x)>0.7?sc.zy:sc.xy));\n#endif')
    }
  }
- mat.customProgramCacheKey=()=>key==='veil'||key==='blade'||key==='stainless'?key:metre&&!meshFaces?'scaled':'plain'
+ // 对规则砖缝与粗糙路面略提前使用下一层纹理，降低斜向行走时的细线闪烁。
+ const filter=['cream','brick','floor','paving','asphalt','stone','terrazzo','labStone','ringTile','yingTile','galleryTile','worn'].includes(key)
+ if(filter){
+  const compile=mat.onBeforeCompile
+  mat.onBeforeCompile=function(shader,renderer){
+   compile.call(this,shader,renderer)
+   shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',
+    T.ShaderChunk.map_fragment.replace('texture2D( map, vMapUv )','texture2D( map, vMapUv, 0.55 )'))
+  }
+ }
+ mat.customProgramCacheKey=()=>filter?(meshFaces?'filtered-face':'filtered-instance'):key==='veil'||key==='blade'||key==='stainless'?key:metre&&!meshFaces?'scaled':'plain'
  mat.userData.key=key;mat.userData.period=metre
  return mat
 }

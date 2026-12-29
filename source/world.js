@@ -122,6 +122,9 @@ export function envelopes(w){
   areas.push([t.left-.3,t.right+.3,b.F,t.front+.3,b.y(t.last+1)+.1])
  }
  if(w.data.id==='old')for(const b of Object.values(oldHalls))areas.push([b.x-b.width/2-.44,b.x+b.width/2+.44,b.z-b.depth/2-.6,b.z+b.depth/2+.6,b.H*b.floors+1])
+ // 东门长楼顺着院墙旋转，分段给凸窗留净空。
+ if(w.data.id==='old')for(let j=0;j<6;j++)areas.push([146.5+j*6.34,153.05+j*6.34,2.32+j*.585,15.41+j*.585,16.6])
+ if(w.data.id==='old')areas.push([149.82,183.88,33.01,44.96,8.31],[183.37,190.34,29.82,46.15,4.64])
  // 旗杆上方须留出净空。树冠可以遮住花坛，不能穿过旗面和旗绳。
  const flags=w.zones.find(z=>z.id==='flags')
  if(flags&&w.data.id==='old'){

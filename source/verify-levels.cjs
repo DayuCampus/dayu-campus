@@ -1,6 +1,7 @@
 const esbuild=require('esbuild')
 const root=`
 import {campuses,len,mix} from './data.js'
+import {eastBridge} from './dimensions.js'
 import {use} from './world.js'
 import {oldSite} from './old.js'
 import {newSite} from './new.js'
@@ -188,8 +189,37 @@ for(let id of ['old','new']){
    }
  }else{
    let a=w.buildings[2],b=w.buildings[3]
+   const {left,right,far,near,rise}=eastBridge,midX=(left+right)/2
+   if(Math.abs(right-left-2)>1e-6||Math.abs(a.right-left)+Math.abs(b.left-right)>1e-6)bad('两楼净距和桥长')
+   if(Math.abs(a.F-a.front-3.6)>1e-6)bad('萤竹走廊宽度')
+   if(Math.abs((near-far)-(b.F-b.front)-1)>1e-6)bad('天桥宽度')
+   if(stepY(w,midX,a.hall,a.y(5))!==null)bad('六层出现悬空天桥')
    for(let f=0;f<5;f++){
-    let middle=[.5*(a.right+b.left),a.hall,a.y(f)]
+    const z=b.hall,middle=[midX,z,(a.y(f)+b.y(f))/2]
+    if(Math.abs(a.y(f)-b.y(f)-(f?2*rise:0))>1e-6)bad('跨楼高差',f)
+    for(const v of [far+.06,near-.06])if(stepY(w,midX,v,middle[2])!==null)bad('越过桥栏',f,v)
+    const west=[left-.63,z,a.y(f)],east=[right+.63,z,b.y(f)]
+    for(const [from,to] of [[west,east],[east,west]]){
+     let h=from[2],count=0
+     for(let i=1;i<=80;i++){
+      const x=mix(from[0],to[0],i/80),next=stepY(w,x,z,h)
+      if(next==null){bad('桥面断开',f,x);break}
+      if(Math.abs(next-h)>.001){
+       if(Math.abs(Math.abs(next-h)-rise)>.001)bad('单级高度',f,x,h,next)
+       count++
+      }
+      h=next
+     }
+     if(count!==(f?2:0)||Math.abs(h-to[2])>.001)bad('双向踏步',f,h,count)
+     const path=route3(w,from,to)
+     check(w,path,'跨楼双向步行')
+     if(path&&(Math.abs(path[0][2]-from[2])>.001||Math.abs(path.at(-1)[2]-to[2])>.001))bad('天桥路线两端标高',f)
+     if(f){
+      const tx=to===east?right-.16:left+.16,dy=to[2]-from[2]-1.65
+      const hit=roomRay(w,{x:from[0],y:from[2]+1.65,z},{x:tx-from[0],y:dy,z:0},from[2])
+      if(!hit||Math.abs(hit[2]-to[2])>.001)bad('点选对面平台',f,tx,hit)
+     }
+    }
     check(w,route3(w,middle,gate),'跨楼后返回校门')
     for(let t of [a,b])check(w,route3(w,middle,point(hallPose(t,f))),'外廊中途转向')
    }

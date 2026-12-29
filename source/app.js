@@ -15,7 +15,7 @@ import {roleAccess,wrongSide,washSide,washNames,washApproach} from './washroomPl
 import {galleryDestinations,galleryName,officePassage,skyFloor} from './skyway.js'
 import {route3,inPassage,stepY,floorY,wingAt,inspectFloor,roomRay} from './storey.js'
 import {seatNear,roomPose,hallPose,floorLabel,roomByExam} from './decks.js'
-import {shots} from './viewpoints.js'
+import {shots,reviewShots} from './viewpoints.js'
 import {pictureOf} from './people/gallery.js'
 import {Plan} from './map.js'
 import {controls,steady,still,locked,releaseMouse,mouseFollows,recentlyUnlocked,manualSpeed,speedFactor,isTouch} from './controls.js'
@@ -1391,7 +1391,7 @@ function syncLevel(){
  }
  if(bench)return ''
  if(link){
-  let label=c.id==='new'?galleryName(link,foot.x,foot.z):'萤竹楼 — 梅国楼外廊'
+  let label=c.id==='new'?galleryName(link,foot.x,foot.z):'萤竹楼 — 梅国楼小天桥'
   set('locationText',label);el('upOne').disabled=true;el('downOne').disabled=true
   return label
  }
@@ -1426,7 +1426,7 @@ function findCode(){
  el('levels').close()
  travelTo(code.building.site,()=>{
   const info=cellInfo(w,code)
-  const label=info?.r.kind==='W'?(washNames[w.washStyle]||'卫生间')+'入口':code.b==='F'?'馆内':info?info.r.open?'教室内':'门口':'附近地标'
+  const label=info?.r.kind==='W'?(washNames[w.washStyle]||'卫生间')+'入口':code.b==='F'?'馆内':info?info.r.kind==='O'?'办公室内':info.r.open?'教室内':'门口':'附近地标'
   const name=companions?.usage(code.id)
   toast([code.id,code.building.name,name,label].filter(Boolean).join(' · '),3000)
   return arrive(w,code)
@@ -1476,7 +1476,7 @@ function targetCell(){
   if(r){
    q.name=b.name+' · '+floorLabel(fPick)+r.label+'口'
    if(r.entry&&fPick===0){
-    q.vx=q.tx=r.entry.outer;q.vz=b.lobby.aisle;q.tz=b.lobby.knee;q.pitch=.12
+    q.vx=r.entry.approach;q.tx=r.entry.knee;q.vz=q.tz=b.lobby.aisle;q.pitch=.12
    }else{
     q.tx=r.x+r.dir*(fPick===b.n-1?-1.06:1.06);q.tz=b.B;q.vx=q.tx;q.pitch=fPick===b.n-1?-.32:.12
    }
@@ -1617,7 +1617,8 @@ function drawGallery(site){
  el('views').scrollTop=0
 }
 function positionShot(key,flash=true){
- let q=shots.find(s=>s.site===c.id&&s.id===key)
+ const matches=s=>s.site===c.id&&s.id===key
+ const q=shots.find(matches)||(!usePersonal&&reviewShots.find(matches))
  if(!q||!viewer)return false
  el('toast').classList.remove('active')
  if(flash)transition()
