@@ -114,6 +114,8 @@ function shelter(x,z,angle,length,width,finish,number,seed){
     const v=(length-.36)*((i+.5)/n-.5)
     if(gap&&s*gap.x>0&&Math.abs(v-gap.v)<gap.r+1.79)continue
     if((seed+3*i+s+7)%6===0||hole!==null&&Math.abs(v-hole)<2.35)continue
+    // 萤竹楼西梯后门正对棚尾。最后一格空出供推车转向，保留原有棚柱和栏杆。
+    if(x===11.75&&s<0&&i===n-1)continue
     const count=(length-.36)/n>3.53?4:3
     // repeat 只平移，键中保留屋脊方位、左右侧和车数，防止跨棚共用错误朝向。
     repeat('棚内单车/'+angle+'/'+s+'/'+count,centre,.013,v,()=>{

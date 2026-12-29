@@ -1,4 +1,4 @@
-import {stallDoors} from './stallDoors.js'
+import {stallDoors,entranceDoors} from './stallDoors.js'
 import {petals} from './art/petals.js'
 import {classCard,clockFace,examBoard,gradeBoard,offScreen} from './art/newClass.js'
 import {nationalFlag,display} from './art/teaching.js'
@@ -388,7 +388,9 @@ function* layers(w,group) {
  for(let [p,sz] of w.flares){
   let sp=new T.Sprite(glowMat);sp.scale.setScalar(sz);sp.position.fromArray(p);group.add(sp)
  }
- const doors=stallDoors(w.cubicles,group,mat('flat'),geos.box)
+ const stalls=stallDoors(w.cubicles,group,mat('flat'),geos.box)
+ const entries=entranceDoors(w,group,mat('flat'),geos.box)
+ const doors=stalls?(p,t,fast)=>{stalls(p,t,fast);entries?.(p)}:null
  const boom=gateBoom(w.eastBoom,group,mat('flat'),geos.box)
  const fortDoor=fortDoors(w.fortGate,group,mat('flat'),geos.box)
  return {materials,flags,glowMat,field,zones,geos,assetsReady,namePlates,doors,boom,fortDoor}

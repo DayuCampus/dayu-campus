@@ -11,7 +11,7 @@ export const liPorch={depth:3.94,half:11.64,shoulder:7.72,opening:5.16,wall:.34,
 export const dimensions={
  guang:{x:-116.8,z:-15.5,width:61.2,depth:10.38,H:3.9,corridor:2.38,stair:3.9,outer:12.9,run:3.64,steps:13},
  li:{x:schoolAxis,z:-15.15,width:54,depth:10.05,H:3.62,corridor:2.39,stair:3.94,outer:9.72,centre:7.46,run:3.6,steps:12},
- ying:{x:40.09,z:-14.63,width:77,depth:12.08,H:3.78,corridor:3.18,stair:4.38,run:3.6,steps:12},
+ ying:{washWidth:8.58,x:40.09,z:-14.63,width:77,depth:12.08,H:3.78,corridor:3.18,stair:4.38,run:3.6,steps:12},
  mei:{x:103.46,z:-14.01,width:47.88,depth:10.14,H:3.78,corridor:2.18,stair:4.08,run:3.6,steps:12}
 }
 // 校友指认及“教室走廊”全景。两楼南檐相近，内墙错开。卫星图只用于校核楼缝。
@@ -62,6 +62,6 @@ export const oldHalls={
 export const diningFront=oldHalls.dining.z+oldHalls.dining.depth/2
 export const dormStreet={z:-57.32,width:4.42}
 export const gateHouse={west:-12.62,east:oldHalls.dining.x-oldHalls.dining.width/2-.22,depth:3.56}
-// 食堂西门向南移一跨，门北一扇格窗、南侧四扇。门心和宿舍院铺装共用同一南北坐标。
+// 从宿舍楼 2 向东看，玻璃门位于两根圆柱之间。以西南梯、蓝顶屋和宿舍墙定位，门心暂取靠南一跨。
 export const diningWestBay=4.407
-export const diningWestZ=oldHalls.dining.z-7.85+diningWestBay
+export const diningWestZ=oldHalls.dining.z-7.85+2*diningWestBay

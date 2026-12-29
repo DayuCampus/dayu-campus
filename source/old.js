@@ -1,11 +1,12 @@
 import {use,W,random as R,choose,loc,pos,at,mark,polyMark,lineMark,block,curb,item,box,ell,cyl,beam,face,sign,seg,strip,arc,rounded,pad,shadow,wall,zone,floorplan,stair} from './world.js'
-import {TAU,PI,D,clamp,mix,rng,inside,trackSite,trackRoad,flagCourt,flagTrees,ground,oldWalls,oldCourt,diningRoad} from './data.js'
-import {tree,hedge,bench,flowerbed,lamp,flag,fence,street} from './landscape.js'
+import {TAU,PI,D,clamp,mix,rng,inside,trackSite,trackRoad,flagCourt,flagTrees,ground,oldWalls,eastReturn,oldCourt,diningRoad} from './data.js'
+import {tree,hedge,bench,flowerbed,lamp,flag,street} from './landscape.js'
 import {cycleYard,sideShelters} from './cycleShelters.js'
 import {eastGarden,shadeCourt,libraryGarden,sidelines,labGarden,trackCorner,avenueDetails,canopyGroups} from './oldGarden.js'
 import {labI,labII,comprehensive,dorm} from './heritage.js'
 import {labAprons,labTreeWells} from './labAprons.js'
 import {canteen} from './canteen.js'
+import {campusWall} from './eastFrontage.js'
 import {annexes} from './oldAnnexes.js'
 import {riverWalls} from './riverWalls.js'
 import {oldHalls,schoolAxis,diningFront,dormStreet,gateHouse,dimensions} from './dimensions.js'
@@ -139,7 +140,7 @@ export function oldSite(){
  W.part='道路与绿化'
  gradedRoad(trackRoad,5.36,.083)
  riverWalls()
- fence(oldWalls.bend,1.9,iron,'#ab9f93',0,false)
+ campusWall(oldWalls.bend)
  pad(55,-74,16,29,.064,'#d4cdb9','paving')
  const {z:cross,width:roadWidth}=dormStreet
  street([[-78.5,cross],[-16,cross],[-4,-57.2]],roadWidth,.121,true)
@@ -211,8 +212,8 @@ export function oldSite(){
  })
  W.part='道路与绿化'
  for(let k=0;k<4;k++)bench(-62+k*14,-33,PI)
- fence(oldWalls.west,1.93,iron,'#b6a38b',0,false)
- fence(oldWalls.south.slice(1),1.86,iron,'#bf9a78')
+ campusWall(oldWalls.west)
+ campusWall(oldWalls.south.slice(eastReturn.length-1))
  labGarden()
  avenueDetails()
  canopyGroups()

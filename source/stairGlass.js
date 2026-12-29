@@ -36,7 +36,7 @@ export function stairWindow(b,s,bottom,height){
  })
 }
 
-// 丽泽楼共用平台上的三圆窗，内外共用一道窗洞和玻璃，砌体只填到圆边。
+// 丽泽楼二楼办公室上的三圆窗，内外共用一道窗洞和玻璃，砌体只填到圆边。
 export function circleWindows(b,y){
  const z=b.lobby.porch.front-.494,mid=y+1.82,r=1.01,inner=.947,stucco='#eeede7'
  // 圆角和周围矩形用同一平面的抹灰面，避免每块墙脚单独变暗。

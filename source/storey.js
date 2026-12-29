@@ -42,10 +42,10 @@ export function stairFlight(b,s,f){
  if(b.dining)return diningFlight(b,s,f)
  let left=s.x+s.dir*pitch,right=s.x-s.dir*pitch,a=b.B,t=b.T,y=b.y(f),up=b.y(f+1),h=y+firstRise(b,s,f)
  if(s.entry&&f===0){
-  const {outer,inner}=s.entry,{aisle,start,knee,turn,rise,merge,join,top,exit}=b.lobby
-  return [[outer,aisle,y],[outer,start,y],[outer,knee,y+rise],[outer,turn,y+rise],
-   [inner,turn,y+rise],[inner,knee,y+rise],[inner,start,y+merge],[inner,join,y+merge],
-   [b.x,join,y+merge],[b.x,start,y+merge],[b.x,top,up],[b.x,exit,up]]
+  const {inner,outer,edge,end,exit}=s.entry,{aisle,start,knee,turn,rise,merge,join}=b.lobby
+  return [[inner,aisle,y],[inner,start,y],[inner,knee,y+rise],[inner,turn,y+rise],
+   [outer,turn,y+rise],[outer,knee,y+rise],[outer,start,y+merge],[outer,join,y+merge],
+   [edge,join,y+merge],[end,join,up],[exit,join,up]]
  }
  return [[left,corridorZ(b,f,left),y],[left,a,y],[left,t,h],[left,t-1.14,h],[right,t-1.14,h],[right,t,h],[right,a,up],[right,b.hall,up]]
 }
@@ -57,29 +57,26 @@ export function wingAt(w,x,z,r=0){
 const onYingBay=(b,x,z)=>b.id==='ying'&&Math.abs(x-b.stairs[1].x)<b.stairs[1].w/2&&z<=b.F+1.24
 const onTerrace=(b,f,x,z,r=0)=>b.terrace&&f>=b.terrace.first&&f<=b.terrace.last&&
  x>=b.terrace.left-r&&x<=b.terrace.right+r&&z<=b.terrace.front+r
-// 穿堂、圆窗平台和二层过道的平面投影有交叠，按脚底高度选面。
-// segment 对应 stairFlight 的线段，导航从任意踏步重新起步时也沿同一条路线走。
+// 首层两跑及朝外横转的短梯。段号对应 stairFlight，途中改变目的地可原路折返。
 function entrySurface(b,x,z,y,r=0){
  const e=b.lobby
- if(!e||z<e.back+r||z>e.porch.front-.467-r||y>b.y(1)+.25)return null
- const dx=Math.abs(x-b.x),s=b.stairs[+(x>b.x)],u=(x-s.entry.split)*s.dir
- const {extent}=s.entry
+ if(!e||z<e.back+r||z>b.F-.038-r||y>b.y(1)+.25)return null
+ const s=b.stairs[+(x>b.x)],{split,extent,edge,end}=s.entry,u=(x-split)*s.dir
  const at=(h,segment)=>({s,high:homeY+h,segment})
- if(y>homeY+e.merge-.66&&dx<=b.stairs[1].entry.split-b.x-.074-r){
-  if(z>=e.start-.00001){
-   if(z<e.start+r+.04&&dx>=e.half-r-.04&&dx<=e.half+r+.04)return null
-   return at(e.merge,z<e.join&&dx<e.half?8:z<e.join&&u>0&&u<extent?6:7)
-  }
-  if(dx<e.half-r-.04&&z>e.top-.39){
-   return z<=e.top?at(b.H,10):at(mix(e.merge,b.H,(e.start-z)/(e.start-e.top)),9)
-  }
-  if(dx>e.half+r+.04&&u>extent+r+.04&&z>=e.top+r+.04)return at(e.merge,7)
+ if(z>=e.start-.00001){
+  const t=(edge-x)*s.dir
+  if(y<homeY+e.merge-.37||t< -extent+r+.055||t>Math.abs(end-edge)+r+.003)return null
+  if(t>=0)return z<e.start+r+.04?null:at(mix(e.merge,b.H,Math.min(1,t/Math.abs(end-edge))),8)
+  return at(e.merge,z<e.join?6:7)
  }
- if(Math.abs(u)>extent-r||z>=e.start-.00001)return null
- if(z<e.knee-r-.08)return at(e.rise,3)
- if(Math.abs(u)<r+.085)return null
+ if(Math.abs(u)>extent-r-.03)return null
+ if(z<e.knee-r-.065)return at(e.rise,3)
+ if(Math.abs(u)<r+.066)return null
  const t=clamp((e.start-z)/(e.start-e.knee),0,1)
- return u<0?at(t*e.rise,z<e.knee?2:1):at(e.merge-t*e.rise,z<e.knee?4:5)
+ return u>0?at(t*e.rise,z<e.knee?2:1):at(e.merge-t*e.rise,z<e.knee?4:5)
+}
+function inRoundOffice(b,f,x,z){
+ return f===1&&b.roundOffice&&Math.abs(x-b.x)<b.lobby.porch.shoulder&&z>b.F&&z<b.lobby.porch.front
 }
 function floorIndex(b,y){
  const h=y-homeY
@@ -100,6 +97,7 @@ export function inspectFloor(w,x,z,y,tolerance=.21){
  }
  const a=entrySurface(b,x,z,y)
  if(a&&Math.abs(a.high-y)<tolerance*b.H)return {b,f:0,top:(a.high-homeY)/b.H,...a}
+ if(inRoundOffice(b,f,x,z)&&Math.abs(y-b.y(f))<.31)return {b,f,r:b.roundOffice,high:b.y(f)}
  if(b.lobby&&f>0&&z>b.F+.12)return null
  if(b.terrace&&z>b.F+.12&&!onTerrace(b,f,x,z,.12)&&!onYingBay(b,x,z))return null
  let s=b.stairs.find(s=>Math.abs(x-s.x)<=s.w/2&&z<b.B-.00001)
@@ -116,12 +114,12 @@ export function inspectFloor(w,x,z,y,tolerance=.21){
  if(Math.abs(f-q)>tolerance)return null
  let l=b.levels[f]
  if(x<l.left-.1||x>l.right+.1)return null
- let r=b.interior?libraryCell(b,f,x,z):z<b.front?l.cells.find(o=>x>=o.l&&x<=o.r):null
+ let r=b.interior?libraryCell(b,f,x,z):z<(b.lobby&&f===1&&Math.abs(x-b.x)<b.slots[2].w/2?b.lobby.office:b.front)?l.cells.find(o=>x>=o.l&&x<=o.r):null
  return {b,f,r,high:b.y(f)}
 }
 function levelWalk(w,b,f,x,z,r){
  let l=w.decks.find(d=>d.b===b).levels[f]
- if(!l||x<l.left||x>l.right||z>b.F&&!onTerrace(b,f,x,z)&&!onYingBay(b,x,z)||z<b.N||wrongSide(w,x,z))return false
+ if(!l||x<l.left||x>l.right||z>b.F&&!inRoundOffice(b,f,x,z)&&!onTerrace(b,f,x,z)&&!onYingBay(b,x,z)||z<b.N||wrongSide(w,x,z))return false
  if(b.dining?inFoodStair(b,x,z):z<b.B-.00001&&b.stairs.some(s=>Math.abs(x-s.x)<s.w/2))return false
  let obs=l.spatial[Math.floor(x/3)*4096+Math.floor(z/3)]
  return !obs?.some(o=>check(o,x,z,r))
@@ -208,7 +206,7 @@ function localNav(w,b,f){
  let group=w.buildings.filter(u=>u.group===b.group&&u.n>f)
  let min=Math.min(...group.map(u=>u.left)),max=Math.max(...group.map(u=>u.right))
  let north=Math.min(...group.map(u=>u.N))
- let south=Math.max(...group.map(t=>f===0&&t.lobby?t.lobby.porch.front:t.terrace?.front??t.F))
+ let south=Math.max(...group.map(t=>f<=1&&t.lobby?t.lobby.porch.front:t.terrace?.front??t.F))
  let flat={
   bounds:[min-1,north-1,max+1,south+(f===0?2.6:1)],
   data:{id:'floor'},plan:group.map(k=>({pts:[[k.left,k.hall],[k.right,k.hall]],paint:'#fff',w:1.25,layer:1})),
@@ -288,6 +286,7 @@ function stack(w,from,to,b,fa,fd,force=null){
   for(let i=fa;i!==fd;i+=sgn){
     let flight=up?stairFlight(t,s,i):stairFlight(t,s,i-1).reverse()
     if(!path)path=flatRoute(w,from,flight[0],b,fa)
+    else if(t.lobby&&i===1)path=join(path,flatRoute(w,path.at(-1),flight[0],t,i))
     else path.push(flight[0])
     if(!path)break
     path.push(...flight.slice(1))

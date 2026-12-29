@@ -1326,7 +1326,7 @@ function findCode(){
  el('levels').close()
  travelTo(code.building.site,()=>{
   const info=cellInfo(w,code)
-  const label=info?.r.kind==='W'?(washNames[w.washStyle]||'卫生间')+'入口':code.b==='F'?'馆内':info?info.r.open?'教室内':'门口':'附近地标'
+  const label=info?.r.kind==='W'?(washNames[w.washStyle]||'卫生间')+'入口':code.b==='F'?'馆内':info?info.r.kind==='O'?'办公室内':info.r.open?'教室内':'门口':'附近地标'
   const name=companions?.usage(code.id)
   toast([code.id,code.building.name,name,label].filter(Boolean).join(' · '),3000)
   return arrive(w,code)
@@ -1376,7 +1376,7 @@ function targetCell(){
   if(r){
    q.name=b.name+' · '+floorLabel(fPick)+r.label+'口'
    if(r.entry&&fPick===0){
-    q.vx=q.tx=r.entry.outer;q.vz=b.lobby.aisle;q.tz=b.lobby.knee;q.pitch=.12
+    q.vx=q.tx=r.entry.inner;q.vz=b.lobby.aisle;q.tz=b.lobby.knee;q.pitch=.12
    }else{
     q.tx=r.x+r.dir*(fPick===b.n-1?-1.06:1.06);q.tz=b.B;q.vx=q.tx;q.pitch=fPick===b.n-1?-.32:.12
    }

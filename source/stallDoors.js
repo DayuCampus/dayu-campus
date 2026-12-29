@@ -43,3 +43,48 @@ export function stallDoors(doors,group,material,geometry){
   if(changed)mesh.instanceMatrix.needsUpdate=true
  }
 }
+
+// 使用一个实例批次显示两端六层的入口扇。直达或倒退时按当前位置开合。
+export function entranceDoors(w,group,material,geometry){
+ if(!w.washEntries?.length)return
+ const list=w.washEntries.map(d=>{
+  const a=d.width
+  return {...d,angle:null,parts:[
+   [a/2,1.212,0,a,2.35,.058,'#819e95'],
+   [a/2,1.846,0,a-.194,.578,.074,'#c8d4cf'],
+   [a/2,1.508,0,a-.105,.063,.085,'#496661'],
+   [a-.134,1.12,0,.052,.264,.172,'#d9dad4'],
+   ...Array.from({length:6},(_,j)=>[a/2,.303+j*.069,0,a-.389,.029,.078,'#56766d'])
+  ]}
+ })
+ const count=list[0].parts.length,mesh=new T.InstancedMesh(geometry,material,list.length*count)
+ mesh.name='萤竹楼 · 卫生间入口门'
+ mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
+ const m=new T.Object3D(),tone=new T.Color()
+ const update=p=>{
+  let dirty=false
+  for(const [i,o] of list.entries()){
+   const dx=Math.abs(p.x-o.x+o.s*o.width/2),dz=p.z-o.z
+   const permitted=w.washStyle==null||w.washStyle===(o.s>0?1:0)
+   const distance=Math.max(dx*1.36,Math.abs(dz+.434))
+   const angle=permitted&&Math.abs(p.y-o.y-1.68)<1.32?-o.s*Math.PI/2*(1-T.MathUtils.smoothstep(distance,1.63,2.57)):0
+   if(angle===o.angle)continue
+   m.rotation.y=angle
+   o.parts.forEach(([u,y,z,a,b,d,c],j)=>{
+    const index=i*count+j
+    if(o.angle===null)mesh.setColorAt(index,tone.set(c))
+    m.position.set(o.x-o.s*u*Math.cos(angle),o.y+y,o.z+o.s*u*Math.sin(angle))
+    m.scale.set(a,b,d)
+    m.updateMatrix()
+    mesh.setMatrixAt(index,m.matrix)
+   })
+   o.angle=angle;dirty=true
+  }
+  if(dirty)mesh.instanceMatrix.needsUpdate=true
+ }
+ update({x:0,y:0,z:0})
+ mesh.computeBoundingSphere()
+ mesh.boundingSphere.radius+=1.6
+ group.add(mesh)
+ return update
+}

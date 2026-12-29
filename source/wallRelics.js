@@ -1,5 +1,5 @@
-import {W,at,box,cyl,beam,sign,block,mark,shadow,pad} from './world.js'
-import {PI,rng} from './data.js'
+import {W,at,box,cyl,beam,sign,block,mark,shadow,pad,seg,face} from './world.js'
+import {PI,rng,oldWalls} from './data.js'
 
 // 两个点都能辨清碑名。小字按全景的行距留金色刻线。
 export function wallTablet(x,z){
@@ -15,10 +15,40 @@ export function wallTablet(x,z){
  })
 }
 
+// 南端沿原院墙走向，与南校界求交。地图、墙体和阻挡线共用起讫点。
+const start=[-85.36,64.65],southX=-84.86
+const [a,b]=oldWalls.west.slice(2,4)
+const end=[southX,a[1]+(southX-a[0])*(b[1]-a[1])/(b[0]-a[0])]
+export const labWallLine=[start,end]
+function southRun(){
+ // 校友确认墙体直达南围墙。被棚顶遮挡处沿前端续砌，残高和横截面为推算。
+ seg(start,end,length=>{
+  const half=length/2,top=2.47,width=1.33,foot=1.73
+  block(0,0,length+.12,foot,top+.36)
+  mark(0,0,length,foot,'#625d56',4)
+  shadow(0,0,length+.79,foot+.99,.66,.118)
+  for(const s of [-1,1]){
+   const u=s*foot/2,v=s*width/2
+   face([[-half,0,u],[half,0,u],[half,top,v],[-half,top,v]],'#8d9094','agedBrick',
+    [[0,0],[length,0],[length,top],[0,top]])
+   // 两侧压顶沿墙线保持平直，留出中间较低的砖面。
+   box(0,top+.147,s*.539,length,.307,.258,'#81858b','greyBrick')
+   box(0,top+.326,s*.539,length,.062,.279,'#737374','stone')
+  }
+  box(0,top-.036,0,length,.074,width,'#85868a','greyBrick')
+  for(const s of [-1,1]){
+   const x=s*half
+   face([[x,0,-foot/2],[x,0,foot/2],[x,top,width/2],[x,top,-width/2]],'#8d9094','agedBrick',
+    [[0,0],[foot,0],[foot,top],[0,top]])
+  }
+ })
+}
+
 // 第二实验楼全景向南看。按东侧弯道与蓝色棚檐定位，保留棚口通道。
-// 背面被遮挡，短墙接原院墙。
+// 迎路端留出垛口和城墙碑，向南与长墙相接。
 export function labRemnant(){
  W.part='第二实验楼 · 水城古城墙遗段'
+ southRun()
  at(-85.68,63.56,PI,()=>{
   const depth=2.34,rand=rng(2113)
   block(0,0,3.42,depth,3.24)

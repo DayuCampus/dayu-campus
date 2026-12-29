@@ -12,14 +12,11 @@ const rows={
  mei:[['X',15,14,'X'],['O',12,13,'O'],['O',11,10,9],[5,6,7,8],[4,3,2,1]]
 }
 export const firstRise=(b,s,f)=>s.rear&&f===0?2.39:b.H*.5
-// 丽泽楼穿堂两侧各一副折返梯，在三扇圆窗后共用最后一跑。各段踏步数和尺寸按层高推算。
-// 首层的梯下与穿堂相通。朝北的凸窗和后门在转台之后，二楼从共用梯段直接进入横廊。
+// 丽泽楼首层由内侧往北起步，外侧回到圆窗办公室，向两端各转四级。
 function liEntry(b){
  const {B,H}=b,steps=8,finish=4,unit=H/(steps*2+finish)
- // 首层转台向南错开，回梯起步处避开二层横廊的板边。
- return {porch:{...liPorch,front:b.F+liPorch.depth},start:B+2.72,knee:B+.906,turn:B+.186,back:B-.534,aisle:B+3.47,
-  join:B+3.54,top:B+.883,exit:B+.388,office:B-.92,half:2.96,
-  steps,finish,rise:steps*unit,merge:2*steps*unit}
+ return {porch:{...liPorch,front:b.F+liPorch.depth},start:B+2.72,knee:B+1.097,turn:B+.377,back:B-.285,aisle:B+3.47,
+  join:B+3.47,top:B+1.004,exit:B+.503,office:B-.92,steps,finish,rise:steps*unit,merge:2*steps*unit}
 }
 export function corridorZ(b,f,x){
  if(b.lobby&&Math.abs(x-b.x)<=b.stairs[1].x-b.x+.48){
@@ -53,8 +50,9 @@ export function wing(id,name,x,z,width,keys,modern=false){
  let F=z+d/2,N=z-d/2,front=F-corridor,hall=(front+F)/2
  let B=F-(modern?5.31:corridor+1.85),T=B-run
  let modules=[],stairs=[],slots=[],roomCount=keys.filter(k=>k==='r').length
- const roomSpace=width-keys.reduce((t,k)=>t+(k==='s'?stair:k==='w'?4.29:0),0)
- const weights={s:stair,w:4.29,r:outer?(roomSpace-2*outer)/(roomCount-2):roomSpace/roomCount}
+ const wash=config.washWidth||0
+ const roomSpace=width-keys.reduce((t,k)=>t+(k==='s'?stair:k==='w'?wash:0),0)
+ const weights={s:stair,w:wash,r:outer?(roomSpace-2*outer)/(roomCount-2):roomSpace/roomCount}
  // 丽泽楼的双梯围着中间一跨，顶层退台下三跨不变。
  if(config.centre)weights.r=(roomSpace-2*outer-config.centre)/(roomCount-3)
  let t=x-width/2
@@ -74,9 +72,9 @@ export function wing(id,name,x,z,width,keys,modern=false){
    o.dir=(id==='mei'||id==='ying'||id==='li'&&o.index===0)?1:-1
    if(b.lobby){
     // 两跑之间为扶手。后门和玻璃凸窗在同一片开敞过厅。
-    const split=o.x-o.dir*.47,inner=split+o.dir*.72,outer=split-o.dir*.72
-    const width=1.304
-    o.entry={outer,inner,split,width,extent:.72+width/2,pass:o.x+o.dir*1.35}
+    const split=o.x+o.dir*.4,inner=split+o.dir*.68,outer=split-o.dir*.68
+    const width=1.26,extent=.68+width/2,edge=split-o.dir*extent
+    o.entry={outer,inner,split,width,extent,edge,end:edge-o.dir*1.06,exit:edge-o.dir*1.79,pass:o.x+o.dir*1.35}
    }
    stairs.push(o)
   }
@@ -89,12 +87,13 @@ export function wing(id,name,x,z,width,keys,modern=false){
    let code=m.key==='r'?row[m.index]:m.key==='s'?'S':'W'
    let kind=typeof code==='number'?'C':code
    let label=({S:m.index?'东梯':'西梯',W:'卫生间',O:'办公室',P:'穿堂',X:'未标注',C:'教室',B:'备用教室',R:'阅览室','-':'屋面'})[kind]
-   let open='CBRP'.includes(kind)
+   let open='CBRPO'.includes(kind)
    let serial=kind==='C'||kind==='B'?++room:0
    let unit=serial?(f+1)+'0'+(m.index+1):''
    let exam=typeof code==='number'?String(code).padStart(2,'0'):''
    let short=unit||label
    let cx=m.x,cz=(N+front)/2
+   if(id==='li'&&f===1&&m.index===2&&kind==='O')cz=(N+b.lobby.office)/2
    let door=m.w/2-1.06
    // 从正面由西往东数。+1 黑板在西端，-1 在东端，整室桌椅与讲台采用同一朝向。
    const eastBoard=id==='li'?[1,4]:id==='guang'?[0,4]:id==='ying'?[3]:[]
@@ -102,7 +101,14 @@ export function wing(id,name,x,z,width,keys,modern=false){
    const plate=modern&&unit?homeroom(id,unit):undefined
    return {...m,kind,code,exam,label,unit,short,plate,open,cx,cz,door,f,wing:id,axis,boardX:m.x-axis*(m.w/2-.32)}
   })
-  let inds=cells.filter(q=>q.kind!=='-')
+  // 三圆窗后为穿堂上方的办公室，和走廊北侧原有的 B203 分开，不占用原有房号。
+  if(id==='li'&&f===1){
+   const w=b.lobby.porch.shoulder*2,cz=(F+b.lobby.porch.front-.42)/2
+   b.roundOffice={kind:'O',key:'round',round:true,open:true,short:'圆窗办公室',label:'圆窗办公室',
+    x,cx:x,cz,w,l:x-w/2,r:x+w/2,f,axis:1,boardX:x-w/2+.31,wing:id,index:-1}
+   cells.push(b.roundOffice)
+  }
+  let inds=cells.filter(q=>!q.round&&q.kind!=='-')
   return {f,cells,left:inds[0].l,right:inds.at(-1).r,y:b.y(f),rooms:cells.filter(q=>q.open)}
  })
  return b
@@ -132,7 +138,7 @@ export const allWings={old:oldBlocks,new:newBlocks}
 export function roomPose(b,f,r){
  if(b.dining)return diningPose(b,f,r)
  if(b.interior)return libraryPose(b,f,r)
- let through=r.kind==='P',reading=r.kind==='R',x=r.x+(through?0:reading?2.58:r.axis*(r.w/2-1.03)),z=through?b.hall:r.cz
+ let through=r.kind==='P',reading=r.kind==='R',x=r.x+(through?0:reading?2.58:r.round?3.43:r.axis*(r.w/2-1.03)),z=through?b.hall:r.cz
  let suffix=r.unit?r.unit+' 教室':r.label
  return {id:'slot_'+b.id+'_'+f+'_'+r.index,name:b.name+' · '+(r.unit?suffix:floorLabel(f)+suffix),desc:through?'沿南北向穿过门洞。':reading?'书架和长桌沿窗布置。':'沿过道走向讲台，从前门或后门回到外廊。',rank:4,
   x:r.x,z:r.cz,h:b.y(f)+2,vx:x,vz:z,tx:r.boardX,tz:z,fy:b.y(f),pitch:(through?-1:reading?-4:-3)*D,block:b.id,f,slot:r.index}

@@ -17,11 +17,11 @@ run(async({page,call,wait})=>{
   const b=art.session().buildings.find(o=>o.id==='li')
   for(const s of b.stairs){
    const e=b.lobby
-   art.view(s.entry.outer,e.aisle,0)
+   art.view(s.entry.inner,e.aisle,0)
    const {moveBy,foot,route3,w}=art.session()
-   const path=route3(w,[s.entry.outer,e.aisle,b.y(0)],[b.x,e.exit,b.y(1)])
-   if(!path.some(q=>Math.abs(q[0]-s.entry.outer)<.01&&Math.abs(q[1]-e.start)<.01))throw Error('missing outer entry')
-   if(!path.some(q=>Math.abs(q[0]-b.x)<.01&&Math.abs(q[1]-e.join)<.01))throw Error('missing common stairs')
+   const path=route3(w,[s.entry.inner,e.aisle,b.y(0)],[b.x,e.exit,b.y(1)])
+   if(!path.some(q=>Math.abs(q[0]-s.entry.inner)<.01&&Math.abs(q[1]-e.start)<.01))throw Error('missing inner entry')
+   if(!path.some(q=>Math.abs(q[0]-s.entry.end)<.01&&Math.abs(q[1]-e.join)<.01&&Math.abs(q[2]-b.y(1))<.001))throw Error('missing four stairs to corridor')
    for(const pts of [path,path.slice().reverse()])for(const [x,z,h] of pts){
     moveBy(x-foot.x,z-foot.z)
     if(Math.hypot(x-foot.x,z-foot.z,h-foot.level)>.01)throw Error('stair '+s.index+' failed at '+[x,z,h]+' reached '+[foot.x,foot.z,foot.level])

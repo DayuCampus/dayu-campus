@@ -11,7 +11,7 @@ import {PI,TAU,mix,clamp,rng} from './data.js'
 import {arch,centreArch,pitched,glass,footing} from './architecture.js'
 import {initDecks,barrier} from './storey.js'
 import {skyFloor} from './skyway.js'
-import {classroom,stacks,lampRow} from './interior.js'
+import {classroom,stacks,lampRow,office} from './interior.js'
 import {cooling,guangRear,liDetails,yingDetail} from './details.js'
 import {floorLabel,firstRise,frogSpot} from './decks.js'
 const tile='#f3f3f0',old='#eeefea',white='#fffdf6',edge='#d1cfca',gray='#7b7e7f',metal='#6f7979',blue='#5f7d80',red='#9c4036',brick='#ac5142',ink='#553b3d'
@@ -111,7 +111,7 @@ function rail(b,f,l,r,z,style='plaster'){
  }
  barrier(b,f,x,z,w,.227)
 }
-// 外侧向北起步，平台上折返内侧。两边的回梯一起落在圆窗后的平台。
+// 首层沿穿堂朝北上，折返面向三圆窗办公室，各向外横转四级。
 function lobbyRail(x1,z1,h1,x2,z2,h2,n){
  const c='#525754'
  for(let i=0;i<=n;i++){
@@ -133,46 +133,27 @@ function lobbySteps(x,w,z1,z2,y1,y2,n){
  for(const u of [l,r])face([[u,y1-.109,z1],[u,y1,z1],[u,y2,z2],[u,y2-.263,z2]],edge)
 }
 function sideFlight(b,s,y){
- const {outer,inner,split,width:w,extent}=s.entry
- const {start,knee,back,top,rise,merge,steps}=b.lobby
- const m=y+rise,h=y+merge,u=y+b.H,k=s.dir
- lobbySteps(outer,w,start,knee,y,m,steps)
- slab(split-extent,split+extent,back,knee,m,.194,'#dbd7cc')
- lobbySteps(inner,w,knee,start,m,h,steps)
- const a=split-k*.067,c=split+k*.067
- lobbyRail(a,start,y,a,knee,m,steps)
- lobbyRail(c,knee,m,c,start,h,steps)
- beam([a,m+1.02,knee],[c,m+1.02,knee],.045,'#60473e','metal',8)
- // 过厅四面互通。转台背面和回梯外沿只做扶手，梯下不立隔墙。
- const side=split+k*(extent-.034),outside=split-k*(extent-.035)
- lobbyRail(outside,back,m,side,back,m,12)
- lobbyRail(side,back,m,side,knee,m,6)
- if(top>knee)lobbyRail(side,knee,m,side,top,m+rise*(top-knee)/(start-knee),2)
- lobbyRail(c,start,h,c,b.F-.12,h,6)
- // 承托第一折，露出斜底板。栏杆沿梯井布置，转角在二楼开口外沿收住。
- for(const j of [-1,1]){
-  box(split+j*(extent-.134),y+(rise-.18)/2,back+.14,.263,rise-.18,.273,tile,'cream')
- }
- box(split,m-.226,back+.138,extent*2,.147,.282,edge)
- lobbyRail(split,top,u,split,b.F-.16,u,12)
-}
-function commonFlight(b){
- const x=b.x,y=b.y(0),u=b.y(1),{merge,top,start,half,finish}=b.lobby,h=y+merge
- const {split,extent}=b.stairs[1].entry,span=split-x
- // 两个回梯落在同一整块平台。共用梯段两侧的楼板一直铺到梯边，不留悬空的小天井。
- slab(x-span,x+span,start,b.lobby.porch.front-.325,h,.179,'#d9d6cc')
- lobbySteps(x,half*2,start,top,h,u,finish)
- for(const k of [-1,1]){
-  const side=x+k*half,end=x+k*(span-extent),outer=x+k*span
-  slab(Math.min(side,end),Math.max(side,end),top,start,h,.179,'#d9d6cc')
-  box((side+end)/2,(u+h)/2,top+.054,Math.abs(end-side),u-h,.106,tile,'cream')
-  const apron=(z,v)=>[side,v,z]
-  face([apron(start,h-.16),apron(top,h-.16),apron(top,u-.02),apron(start,h)],edge)
-  lobbyRail(side,start,h,side,top,u,finish)
-  lobbyRail(side,top,u,outer,top,u,13)
-  const lip=end-k*.07
-  lobbyRail(lip,start,h,lip,top,h,7)
- }
+ const {outer,inner,split,width:w,extent,edge:a,end}=s.entry
+ const {start,knee,back,top,rise,merge,steps,finish}=b.lobby
+ const m=y+rise,h=y+merge,u=b.y(1),k=s.dir,side=split+k*(extent-.035)
+ lobbySteps(inner,w,start,knee,y,m,steps)
+ slab(split-extent,split+extent,back,knee,m,.16,'#dbd7cc')
+ lobbySteps(outer,w,knee,start,m,h,steps)
+ for(const x of [split+k*.052,side])lobbyRail(x,start,y,x,knee,m,steps)
+ for(const x of [split-k*.052,a+k*.034])lobbyRail(x,knee,m,x,start,h,steps)
+ lobbyRail(side,knee,m,side,back,m,6)
+ lobbyRail(a+k*.034,knee,m,a+k*.034,back,m,6)
+ lobbyRail(side,back,m,a+k*.034,back,m,11)
+ for(const j of [-1,1])box(split+j*(extent-.126),y+(rise-.16)/2,back+.134,.239,rise-.16,.241,tile,'cream')
+ // 短跑沿横廊方向，第四步正好落在二层楼板。栏杆留出转入短跑的位置。
+ slab(Math.min(split,a),Math.max(split,a),start,b.F,h,.16)
+ lobbyRail(split,start,h,split,b.F-.055,h,6)
+ const depth=b.F-start
+ at(a,start+depth/2,-k*PI/2,()=>lobbySteps(0,depth,0,Math.abs(a-end),h,u,finish))
+ for(const z of [start+.033,b.F-.04])lobbyRail(a,z,h,end,z,u,finish)
+ lobbyRail(split,top,u,split,start,u,6)
+ lobbyRail(a,top,u,a,start,u,6)
+ lobbyRail(split,top,u,a,top,u,6)
 }
 function flight(b,s,f){
  const x=s.x,y=b.y(f),ny=b.y(f+1),rise=firstRise(b,s,f),d=s.w/2-.213
@@ -210,11 +191,15 @@ function flight(b,s,f){
 export function landing(b,s,f){
  let z=b.B,x=s.x,y=b.y(f),l=s.l,r=s.r,H=b.y(f+1)-y
  if(s.entry&&f===1){
-  const {top}=b.lobby,{split}=s.entry
-  const inside=x+s.dir*s.w/2,outer=x-s.dir*s.w/2
-  slab(l,r,z,top,y,.15)
-  slab(Math.min(split,outer),Math.max(split,outer),top,b.F,y,.15)
-  barrier(b,f,(split+inside)/2,(b.F+top)/2,Math.abs(split-inside),b.F-top)
+  const {top,start}=b.lobby,{split,edge:a,end}=s.entry
+  const spans=(p,q,z1,z2)=>slab(Math.min(p,q),Math.max(p,q),z1,z2,y,.145)
+  const inside=x+s.dir*s.w/2,outside=x-s.dir*s.w/2
+  spans(l,r,z,top)
+  spans(inside,split,top,b.F)
+  spans(a,outside,top,start)
+  spans(end,outside,start,b.F)
+  barrier(b,f,(split+a)/2,(top+start)/2,Math.abs(a-split),start-top)
+  barrier(b,f,(split+end)/2,(b.F+start)/2,Math.abs(end-split)-.006,b.F-start)
  }else if(!b.interior)slab(l,r,z,b.F,y)
  if(f===0&&s.rear){
   // 首层穿廊和梯后相通。楼梯下方只在净高不足的第一跑保留碰撞，平台下可横穿。
@@ -268,11 +253,8 @@ function academicRoom(b,r,f){
  const recessed=b.lobby&&f===1&&r.index===2
  if(recessed){
   F=b.lobby.office
-  const {top}=b.lobby
-  barrier(b,f,x,(top+b.F)/2,w,b.F-top)
-  commonFlight(b)
  }
- slab(r.l,r.r,N,recessed?b.lobby.top:b.F,y,.215,modern?'#c3beb6':'#d3d2ca',modern?'terrazzo':'floor')
+ slab(r.l,r.r,N,b.F,y,.215,modern?'#c3beb6':'#d3d2ca',modern?'terrazzo':'floor')
  if(r.kind==='P'){
    for(let z of b.lobby?[N+.13]:[N+.13,F+.11]){
     box(x,y+H-.257,z,r.w,.402,.239,tile)
@@ -304,7 +286,7 @@ function academicRoom(b,r,f){
    return
  }
  if(r.kind==='W')return washroom(b,r,f)
- if(r.kind==='X'||r.kind==='O'){
+ if(r.kind==='X'){
    wall(b,f,x,(N+F)/2,w,F-N,modern?brick:tile,H,modern?'brick':'cream')
    box(x,y+.489,F+.073,w,.977,.213,f?old:gray)
    if(b.id==='guang'){
@@ -314,7 +296,6 @@ function academicRoom(b,r,f){
    for(let u of [0,.315])glass(x+u*w,y+1.93,F+.031,w*.225,1.983)
    box(x-w*.344,y+1.241,F+.14,1.18,2.49,.177,'#375c56')
    glass(x-w*.344,y+1.818,F+.234,.903,.806,0,false,false)
-   if(r.kind==='O')sign('办公室',x-w*.344,y+2.788,F+.132,1.138,.328,white,'#3a6a62',0,'sans')
    return
  }
  const reading=r.kind==='R'
@@ -347,7 +328,7 @@ function academicRoom(b,r,f){
  }
  windowBand(b,f,r.l,r.r,N+.046)
  windowBand(b,f,r.l+1.819,r.r-1.819,F,'front')
- const t=reading?'阅览区':r.unit
+ const t=reading?'阅览区':r.kind==='O'?'办公室':r.unit
  if(modern)modernDoor(x-pitch-.924,y,F,r.plate?.label||t,roomKey(b.id,f,r.index))
  if(!reading)sign(t,x-pitch,y+2.694,F+.128,.746,.293,'#fef7d8','#23665d',0,'sans')
  for(let j of [-1,1]){
@@ -358,6 +339,7 @@ function academicRoom(b,r,f){
    for(let k=0;k<3;k++)box(u,y+1.729-.056*k,F+.169,.212,.018,.034,'#899889')
  }
  if(reading)stacks(b,r,f)
+ else if(r.kind==='O')office(b,r,f,F)
  else classroom(b,r,f)
 }
 // 萤竹楼全景仰视：楼梯间逐层外凸。卫生间前是留横窗的实墙，桥身位于墙后。
@@ -577,7 +559,7 @@ function cabinet(b,f){
    W.part='丽泽楼 · 一层'
    for(let side of [-1,1]){
     const t=x+side*1.683
-    wall(b,f,t,b.front+.326,.369,.412,old,b.lobby.merge-.142)
+    wall(b,f,t,b.front+.326,.369,.412,old,b.H-.142)
    }
   }
    if(f===2||f===3)for(let k of [-1,1])box(x+k*4.16,y+b.H/2,z,.527,b.H,.461,tile)
@@ -698,7 +680,7 @@ function build(b){
  for(let l of b.levels){
   const f=l.f,y=l.y
   W.part=b.name+' · '+floorLabel(f)
-  const cells=l.cells.filter(q=>q.kind!=='-')
+  const cells=l.cells.filter(q=>!q.round&&q.kind!=='-')
   if(b.id==='li'&&f===4){
    for(let r of [l.cells[0],l.cells.at(-1)]){
     slab(r.l,r.r,b.N,b.F,y,.211,'#767877','stone')

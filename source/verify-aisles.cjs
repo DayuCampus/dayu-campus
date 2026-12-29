@@ -14,7 +14,7 @@ run(async({page,call,shot})=>{
    }
   }
   for(const j of [-1,1]){
-   const pts=rooms.flatMap(r=>[[r.x-3.47,r.cz+j*3.86],[r.x+3.44,r.cz+j*3.86],[r.x+3.44,r.cz+j*2.99],[r.x+5.99,r.cz+j*2.99],[r.x+5.99,r.cz+j*3.86]]).slice(0,-3)
+   const pts=rooms.flatMap(r=>[[r.x-3.47,r.cz+j*3.86],[r.x+3.44,r.cz+j*3.86],[r.x+3.44,r.cz+j*2.99],[r.x+r.w-3.47,r.cz+j*2.99],[r.x+r.w-3.47,r.cz+j*3.86]]).slice(0,-3)
    for(const path of [pts,pts.slice().reverse()]){
     walk(path)
     const p=route3(w,[...path[0],b.y(0)],[...path.at(-1),b.y(0)])

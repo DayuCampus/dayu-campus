@@ -1,5 +1,6 @@
 import {W,at,box,face,wall,pad,mark,seg,shadow,beam,strip,block} from './world.js'
 import {PI,rng,oldCourt,oldWalls} from './data.js'
+import {eastFrontage,eastBlock,southBlock} from './eastFrontage.js'
 import {labRemnant} from './wallRelics.js'
 import {riverCourt} from './riversideCourt.js'
 import {car} from './landscape.js'
@@ -119,30 +120,29 @@ export function annexes(){
  W.rand=rng(3566)
  W.part='东门南侧 · 附房与院墙'
  pad(167,25.2,44,37,.088,'#cebfaa','paving')
- wing(171.6,17.57,-.15,19.8,9.21,3.95,'#8d625a')
- wing(157.6,15.39,-.15,7.95,9.21,3.45,'#dedccc')
- wing(163.05,39.96,.016,24.62,8.69,3.79,'#747479',-1)
- wing(184.44,39.58,.016,9.96,8.47,3.44,'#999e9c',-1)
- boundary([[154,14.9],[145.91,12.2],[145.91,22.1]])
- boundary([[146,29.8],[177.7,29.8],[177.7,35.69]])
- boundary([[181.6,19.4],[188.16,20.65],[188.16,29.8],[183,29.8]])
+ eastBlock()
+ W.part='东门南侧 · 附房与院墙'
+ wing(150.55,13.82,-.15,7.08,8.63,4.01,'#dedccc')
+ boundary([[146.52,10.36],[145.91,14.34],[145.91,22.1]])
+ southBlock()
 
  riverCourt()
  W.part='东门 · 临河院墙'
- // 两侧临街段在东门全景中都是红褐色实墙。沿用校界拐点，不再叠一层铁栏。
- for(const [a,b] of [oldWalls.bank.slice(-2),oldWalls.south.slice(0,2)])seg(a,b,w=>{
+ const [a,b]=oldWalls.bank.slice(-2)
+ seg(a,b,w=>{
   wall(0,0,w+.04,.34,2.84,'#b57052','brick')
   box(0,.214,0,w+.07,.32,.391,'#855142','stone')
   box(0,2.736,0,w+.085,.073,.416,'#874a3c')
   box(0,2.887,0,w+.102,.146,.513,'#9a5843','brick')
   mark(0,0,w,.42,'#ae6f54',4)
  })
+ eastFrontage()
  // 食堂东门到南侧横路是连续开敞的院子。
  pad(56.66,-74.6,17.63,16.2,.072,'#dbd0b8','paving')
  W.part='南门西侧 · 附房与院墙'
  wing(-70.32,74.55,0,21.36,9.53,3.8,'#8d625a',-1)
  wing(-71.96,84.1,0,16.88,4.5,3.09,'#73797e',-1)
- boundary([[-85.36,64.68],[-84.86,84.95],[-80.4,84.95]])
+ boundary([[-84.86,84.95],[-80.4,84.95]])
  boundary([[-81,69.46],[-63.8,69.46]])
  boundary([[-58.4,66.53],[-55.73,66.53],[-55.73,85.9]])
 
