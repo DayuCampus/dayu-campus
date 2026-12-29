@@ -43,6 +43,17 @@ for(const side of [-1,1]){
 }
 test([[-53,-206],[-30,-206],[-24,-211],[-22,-218],[-23,-229],[-28,-239]],'书院东园')
 assert.equal(w.walk(-20,-219,BODY),false)
+const eastFoot=[42,-226],court=[-53,-221]
+const folds=[eastFoot,[6.5,-226],[6.5,-236],[-27,-236],[-23,-229],[-22,-218],[-24,-211],[-30,-206],[-53,-206],court]
+test(folds,'东北山脚经折梯到内庭')
+const eastRoute=route3(w,eastFoot,court)
+for(const d of [-1,1]){
+ test([[40,-226+d],[6.5+d,-226+d],[6.5+d,-236+d],[-26,-236+d]],'东北梯靠边 '+d)
+ assert(!w.walk(15,-226+1.5*d,BODY)&&!w.walk(-21,-236+1.5*d,BODY),'扶栏碰撞')
+}
+assert(eastRoute.some(([x,z])=>Math.abs(x-6.5)<1.5&&z<-227.5&&z>-234.5),'自动路线经过折梯')
+test(eastRoute,'东北山脚自动进院')
+follow(route3(w,court,eastFoot),'内庭自动下山东行')
 assert.equal(w.walk(-53,-183,BODY),false)
 test(route3(w,[-53,-137],[-53,-221]),'书院自动路线')
 test(route3(w,[0,45],[0,-74]),'校门到办公楼')
