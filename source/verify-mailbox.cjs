@@ -133,14 +133,14 @@ async function run(browser,mobile){
   await tap('#campusBoard');await show('#noteBodyInk')
   assert.equal(await p.inputValue('#noteBody'),'梅国楼的晚自习。')
   assert.equal(await p.inputValue('#noteAlias'),'纸飞机')
-  await tap('#letterSeal');assert.match(await p.innerText('#noteError'),/同意/)
-  await p.fill('#noteBodyInk','我的电话 13900009999');await tap('#noteAgree');await tap('#letterSeal')
+  assert.equal(await p.locator('#noteAgree').count(),0);assert.match(await p.innerText('#noteTerms'),/投递即同意/)
+  await p.fill('#noteBodyInk','我的电话 13900009999');await tap('#letterSeal')
   assert.match(await p.innerText('#noteError'),/联系方式/)
   const body='花开时，院子里的玉兰和桂花都很美。'.repeat(70).slice(0,1110)
   await p.fill('#noteBodyInk',body);assert.equal(await p.innerText('#noteLength'),'1110 字 · 已满')
-  assert(!await p.isChecked('#noteAgree'))
+  assert.equal(await p.locator('#noteAgree').count(),0)
   mail.fail='offline'
-  await tap('#noteAgree');await tap('#letterSeal');await show('#dispatchStatus[data-phase=fail]')
+  await tap('#letterSeal');await show('#dispatchStatus[data-phase=fail]')
   await tap('.sentPaper summary')
   assert.equal(await p.textContent('#dispatchBody .gridText'),body)
   assert.equal(await p.textContent('#dispatchBody .gridTitle'),'窗外')
@@ -164,10 +164,10 @@ async function run(browser,mobile){
    assert.equal(content.contact,'test@example.com')
    for(const k of ['site','spot','room','student','photo','look'])assert(!Object.hasOwn(content,k))
   }
-  await tap('#letterAmend');assert(!await p.isChecked('#noteAgree'))
+  await tap('#letterAmend');assert.equal(await p.locator('#noteAgree').count(),0)
   assert.equal(await p.inputValue('#noteBody'),body)
   mail.fail='wrong'
-  await tap('#noteAgree');await tap('#letterSeal');await show('#dispatchStatus[data-phase=fail]')
+  await tap('#letterSeal');await show('#dispatchStatus[data-phase=fail]')
   assert.equal(sealed,mail.sent.at(-1))
   mail.fail=''
   await tap('[data-field=retry]');await show('#dispatchStatus[data-phase=ok]')
@@ -223,7 +223,7 @@ async function run(browser,mobile){
   await p.fill('#noteBodyTitle',clean.title);await p.fill('#noteBodyInk',clean.body)
   await p.fill('#noteAlias',clean.alias);await p.fill('#noteYear','');await p.fill('#noteContact','demo@example.org')
   mail.publish=true;mail.entries=[publicEntry(clean,'a'.repeat(32),'2026-12-28')]
-  await tap('#noteAgree');await tap('#letterSeal');await show('#dispatchStatus[data-phase=ok]')
+  await tap('#letterSeal');await show('#dispatchStatus[data-phase=ok]')
   assert.match(await p.innerText('#dispatchStatus'),/已公开/)
   assert.equal(mail.candidates.at(-1).body,clean.body)
   assert(!Object.hasOwn(mail.candidates.at(-1),'contact'))

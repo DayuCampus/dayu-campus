@@ -166,6 +166,7 @@ export function draftSession(guide,fields,clock,apply){
  const pocket=letterPocket(guide,{
   snapshot,
   load:done=>storage('copies',null,done),
+  forwarded:(row,done)=>storage('keep',{...row,state:'forwarded',at:Date.now()},done),
   forget:(id,done)=>storage('forget',id,done),
   restore:(value,done)=>{
    if(!active)return

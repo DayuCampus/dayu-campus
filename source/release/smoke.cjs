@@ -81,7 +81,7 @@ const uri=site+'?still=1&v='+id.revision+'#old/view/archway'
   assert.equal(await q('#noteBody').inputValue(),'春天的教室。')
   await q('#noteBodyInk').fill('校园的玉兰又开了。')
   await p.waitForFunction(k=>JSON.parse(localStorage.getItem(k))?.body==='校园的玉兰又开了。',draftKey)
-  await q('#noteAgree').click()
+  assert.equal(await q('#noteAgree').count(),0)
   await q('#letterSeal').click()
   await q('#dispatchStatus[data-phase=ok]').waitFor()
   await p.waitForFunction(k=>localStorage.getItem(k)===null,draftKey)

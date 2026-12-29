@@ -1,3 +1,4 @@
+import {canForward,forwardSeal} from './forward.js'
 // 在本机取回正文。副本不保存联系方式或公开同意，联系字段只留在当前草稿和原密封件中。
 function element(tag,className='',text=''){
  const el=document.createElement(tag)
@@ -69,7 +70,7 @@ export function originalTools(snapshot){
  return box
 }
 const statusNames={draft:'旧草稿',pending:'未收到回执',received:'已收信',public:'已公开',forwarded:'备用站已接收'}
-export function letterPocket(guide,{snapshot,load,restore,forget}){
+export function letterPocket(guide,{snapshot,load,restore,forget,forwarded}){
  const box=element('section','letterPocket'),top=element('div','pocketTop')
  const heading=button('本机信夹',toggle),tools=originalTools(snapshot)
  const panel=element('div','pocketPanel'),msg=element('p','pocketNotice')
@@ -78,6 +79,7 @@ export function letterPocket(guide,{snapshot,load,restore,forget}){
  top.append(heading,tools)
  box.append(top,msg,panel)
  guide.closest('.writingGrid').prepend(box)
+ const forwarding=new Set()
  let count=0,serial=0
  function open(yes){
   heading.setAttribute('aria-expanded',String(yes))
@@ -129,7 +131,34 @@ export function letterPocket(guide,{snapshot,load,restore,forget}){
     actions.append(edit)
     if(packet)actions.append(button('下载密封信',()=>saveSeal(packet.envelope)))
     actions.append(remove)
-    item.append(label,time,paper,originalTools(()=>value),actions)
+    item.append(label,time)
+    if(state==='pending'&&packet&&canForward){
+     const bar=element('div','pocketControls')
+     const spare=button('备用投递',async()=>{
+      if(forwarding.has(row.id))return
+      forwarding.add(row.id)
+      spare.disabled=remove.disabled=true
+      spare.textContent='正在投递…'
+      warn('')
+      const ok=await forwardSeal(packet.envelope)
+      if(!ok){
+       forwarding.delete(row.id)
+       spare.disabled=remove.disabled=false
+       spare.textContent='重试备用投递'
+       warn('备用站未确认收信。原件仍保留在本机，可重试或下载密封信。')
+       return
+      }
+      forwarded(row,result=>{
+       warn('备用站已接收密封信，等待维护者审核，无需重复投递。'+(result.ok?'':'本机状态未能更新。'))
+       if(result.ok)refresh()
+       else{spare.textContent='备用站已接收';remove.disabled=false}
+      })
+     })
+     spare.disabled=forwarding.has(row.id)
+     bar.append(spare,element('small','','由 Formspree 转寄原密封信，人工审核后公开。'))
+     item.append(bar)
+    }
+    item.append(paper,originalTools(()=>value),actions)
     panel.append(item)
    }
   })

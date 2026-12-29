@@ -42,9 +42,9 @@ function template(){
     </div>
     <textarea id="noteBody" maxlength="${noteLimit}" rows="6" aria-describedby="noteLength" aria-label="校友寄语" required placeholder="亲爱的余中校友，"></textarea>
     <output id="noteLength" for="noteBody">0 / ${noteLimit}</output>
-    <label class="allowPost"><input id="noteAgree" type="checkbox" required>${consent}</label>
+    <p class="allowPost" id="noteTerms">${consent}</p>
     <p id="noteError" role="alert" hidden></p>
-    <div class="writeBottom"><span>免登录 · 不附校牌和证件照</span><button id="letterSeal" type="submit" class="primary">投信</button></div>
+    <div class="writeBottom"><span>免登录 · 不附校牌和证件照</span><div class="sendChoices"><button id="letterSeal" type="submit" class="primary" aria-describedby="noteTerms">投信</button><button id="letterSpare" type="submit" aria-describedby="noteTerms">备用投递</button></div></div>
    </form>
    <section id="letterDispatch" hidden>
     <div id="dispatchStatus"></div>
@@ -92,13 +92,16 @@ export function letterDesk({onOpen,onClose,campus}){
  function updateLength(){
   hidden('noteError',true)
  }
+ function readyToPost(){
+  $('letterSeal').disabled=$('letterSpare').disabled=false
+  txt('letterSeal','投信');txt('letterSpare','备用投递')
+ }
  function clearSeal(){
   ticket++;dispatch.reset()
   txt('dispatchBody','');txt('dispatchFrom','')
   $('letterDispatch').querySelector('details.sentPaper').open=false
-  $('letterSeal').disabled=false
+  readyToPost()
   hidden('letterDispatch',true);hidden('letterForm',false)
-  $('noteAgree').checked=false
   updateLength()
  }
  function switchView(page,title){
@@ -129,25 +132,25 @@ export function letterDesk({onOpen,onClose,campus}){
  function compose(){
   const story=readContent({schema:'dayu.mail.1',type:'note',
     alias:$('noteAlias').value,year:$('noteYear').value,contact:$('noteContact').value,title:editor.title.value,writtenOn:editor.writtenOn.value,body:$('noteBody').value,
-    allow:$('noteAgree').checked,evidence:'',guess:false})
+    allow:true,evidence:'',guess:false})
   return story
  }
  async function send(e){
   e.preventDefault()
   if($('letterSeal').disabled)return
-  const seq=++ticket
-  $('letterSeal').disabled=true;txt('letterSeal','密封中…')
+  const seq=++ticket,backup=e.submitter===$('letterSpare')
+  $('letterSpare').disabled=$('letterSeal').disabled=true;txt(backup?'letterSpare':'letterSeal','密封中…')
   try{
    const content=compose(),sealed=await seal(content)
-   if(seq!==ticket||!$('noteAgree').checked)return
+   if(seq!==ticket)return
    readNote($('dispatchBody'),content);txt('dispatchFrom',signature(content))
-   dispatch.start(sealed,false,content)
+   dispatch.start(sealed,false,content,backup)
    hidden('letterForm',true);hidden('letterDispatch',false);dlg.scrollTop=0
   }catch(err){
    if(seq!==ticket)return
    txt('noteError',err.message);hidden('noteError',false)
    $('noteError').scrollIntoView({block:'nearest'})
-  }finally{if(seq===ticket){$('letterSeal').disabled=false;txt('letterSeal','投信')}}
+  }finally{if(seq===ticket)readyToPost()}
  }
  function list(reset=true){
   const filter=$('findLetter').value.trim()
@@ -279,16 +282,14 @@ export function letterDesk({onOpen,onClose,campus}){
    onSent(){feed.cancel();editor.sent();seal=stationery();$('letterForm').reset();editor();updateLength()},
    onBack(){clearSeal();write();editor.focus()}})
   $('letterForm').onsubmit=send
-  $('letterForm').oninput=e=>{
+  $('letterForm').oninput=()=>{
    updateLength()
-   if(e.target.id!=='noteAgree'){
-    ticket++;$('noteAgree').checked=false;$('letterSeal').disabled=false;txt('letterSeal','投信')
-   }
+   ticket++;readyToPost()
   }
   dlg.onclose=()=>{
    ++request;feed.cancel()
    $('findLetter').value=''
-   if(!$('letterForm').hidden)$('noteAgree').checked=false
+   if(!$('letterForm').hidden){ticket++;readyToPost()}
    notify(false);onClose()
   }
  }

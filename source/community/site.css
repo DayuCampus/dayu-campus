@@ -82,14 +82,15 @@ textarea{display:block;resize:vertical;line-height:1.62}
 .box input{width:18px;height:18px;margin:2px 0;flex:none;accent-color:var(--green)}
 .picked{font-size:14px;color:var(--muted);margin:3px 0 -6px}
 .picked .text{min-height:38px;font-size:14px;flex:none}
-#seal{display:flex;width:100%;margin-top:20px}
+.sendChoices{display:grid;grid-template-columns:1.2fr 1fr;gap:10px;margin-top:14px}
+.sendChoices button{min-height:46px;min-width:0;padding-inline:6px}
 .tip,.sub,.meta{font-size:14px;line-height:1.66;color:var(--muted)}
 .tip{margin-top:16px}
 .warning,[data-failed]{font-size:14px;color:#983818;margin-top:12px}
 .warning:empty{display:none}
 .feedHead{gap:12px}
 #addLocation:not([hidden]){display:grid;gap:12px}
-#allowText{font:inherit;color:inherit}
+#allowText{color:var(--ink);margin:8px 0 0;font-size:13px}
 .feedHead #randomNote{white-space:nowrap}
 .feedHead .text{flex:none;margin:6px 0 0}
 .feedHead input{flex:1}
