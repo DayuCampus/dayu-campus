@@ -23,12 +23,16 @@ for(let d=136;d<=220;d+=4)high.add(-102,-d,0)
 high.bend(-69,-220,33,0)
 high.bend(-38,-225,28,1)
 high.bend(-30,-213.75,20,2)
-high.add(-36,-193.75,Math.PI)
+// 出弯后向西接平台，沿用弯末法线，左右路缘保持平行于前进方向。
+for(let x=-31;x>=-36;x--)high.add(x,-193.75,3*Math.PI/2)
 export const courtRoad=low.points,academyRoad=high.points
 const length=academyRoad.at(-1).s
-for(const p of courtRoad)p.h=0
+for(const p of courtRoad){p.h=0;p.half=3.6}
 // 接书院侧梯上平台，入口和平台前后缓坡过渡。
 for(const p of academyRoad){
+ // 最后 14 米平滑收窄至平台净宽。
+ const u=Math.min(1,(length-p.s)/14)
+ p.half=1.7+1.9*u*u*(3-2*u)
  const t=p.s/length
  p.h=6.942*t*t*(3-2*t)
 }

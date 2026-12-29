@@ -52,10 +52,12 @@ for(let id of ['old','new']){
    for(let j=1;j<path.length;j++){
     const a=path[j-1],b=path[j],n=Math.ceil((b.s-a.s)*2)
     check(b.h>=a.h,'下坡',b)
+    const dx=b.x-a.x,dz=b.z-a.z
+    check(Math.abs(dx*b.nx+dz*b.nz)<.05*(b.s-a.s),'路缘横断面偏离法线',b)
     for(let i=0;i<=n;i++){
      const mix=(u,v)=>u+(v-u)*i/n
      const x=mix(a.x,b.x),z=mix(a.z,b.z),h=mix(a.h,b.h)
-     const offset=path===academyRoad&&j===path.length-1?mix(3,1.5):3
+     const offset=mix(a.half,b.half)-.2
      for(const k of [-offset,0,offset]){
       const u=x+k*mix(a.nx,b.nx),v=z+k*mix(a.nz,b.nz)
       if(path===courtRoad)check(h===0&&!(u<=-142&&v>=-240&&v<=-164),'球场路',u,v)

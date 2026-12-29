@@ -61,7 +61,7 @@ function academyDrive(path){
  const width=7.2
  lineMark(path.map(p=>[p.x,p.z]),width,'#faf6e9',2)
  const edge=(p,k)=>{
-  const half=path===academyRoad&&p===path.at(-1)?1.7:width/2
+  const half=p.half
   return [p.x+k*p.nx*half,p.h+.108,p.z+k*p.nz*half]
  }
  for(let i=1;i<path.length;i++){
