@@ -1,4 +1,7 @@
 import {origin} from './service.json'
+import {deviceRequest} from './draft.js'
+import {originalTools,saveSeal,sealedFile} from './pocket.js'
+import {canForward,forwardSeal} from './forward.js'
 import {checkSeal,issueText} from './mail.cjs'
 import {sealWithId} from './seal.js'
 import {classify,extract} from './guard.cjs'
@@ -8,41 +11,58 @@ const mail=(subject,body='')=>'mailto:'+contact+'?subject='+encodeURIComponent(s
 async function receive(envelope,note){
  const id=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(checkSeal(envelope))))
  const expected='DY-'+Array.from(id.slice(0,8),n=>n.toString(16).padStart(2,'0')).join('').toUpperCase()
- const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),12500)
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),8000)
  try{
   const body=note?JSON.stringify({schema:'dayu.auto.1',allow:true,note,envelope}):envelope
   const response=await fetch(origin+(note?'/api/submit':'/api/deliver'),{
    method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body,mode:'cors',
    signal:ctrl.signal,credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',cache:'no-store'
   })
+  if(response.status===403)return {problem:'当前网络未能接通收信站，请改用下方的备用方式。'}
   if(response.status===429)return {problem:'来信较多，请稍后再试。'}
   if(!response.ok)throw Error()
   const ack=await response.json()
   if(ack?.schema!=='dayu.received.1'||ack.receipt!==expected||!Number.isSafeInteger(ack.received)||ack.received<=0)throw Error()
   return {receipt:expected,published:!!note&&ack.published===true}
  }catch{
-  return {problem:navigator.onLine===false?'目前处于离线状态。联网后再试。':'暂时没有收到回执。请检查网络后重试。'}
+  return {problem:navigator.onLine===false?'目前处于离线状态。联网后再试。':'未收到有效回执，可重试或换一种方式寄出。'}
  }finally{clearTimeout(timer)}
 }
 
-// A retry of the same draft must send identical bytes, even if the acknowledgement was lost.
+// 上传前将原密封件写入本机。页面刷新后，原稿未改就沿用它的编号和回执。
+async function fingerprint(text,length=32){
+ const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))
+ return Array.from(new Uint8Array(hash,0,length),n=>n.toString(16).padStart(2,'0')).join('')
+}
+async function packet(content,key){
+ if(content.type!=='note')return {envelope:(await sealWithId(content)).envelope}
+ const digest=await fingerprint(key)
+ const saved=await deviceRequest('copies')
+ const pending=saved.records?.find(r=>r.packet?.digest===digest)
+ if(pending)return pending.packet
+ const {id,envelope}=await sealWithId(content)
+ const publicId=await fingerprint('dayu.public.1\n'+envelope,16)
+ return {envelope,refs:[id,publicId],digest}
+}
 export function stationery(){
  let snapshot='',saved
- return async content=>{
+ return content=>{
   const key=JSON.stringify(content)
   if(key!==snapshot||!saved){
    snapshot=key
-   saved=sealWithId(content).then(async({id,envelope})=>{
-    if(content.type!=='note')return {envelope}
-    // 老留言册保留信内编号。云端发布采用服务器约定的公开编号。
-    const bytes=new TextEncoder().encode('dayu.public.1\n'+envelope)
-    const hash=await crypto.subtle.digest('SHA-256',bytes)
-    const publicId=Array.from(new Uint8Array(hash,0,16),n=>n.toString(16).padStart(2,'0')).join('')
-    return {envelope,refs:[id,publicId]}
-   }).catch(e=>{if(snapshot===key)saved=null;throw e})
+   saved=packet(content,key).catch(e=>{if(snapshot===key)saved=null;throw e})
   }
   return saved
  }
+}
+function localCopy(packet,content){
+ const {title='',body,alias='',year='',writtenOn=''}=content
+ return {id:packet.refs[1],state:'pending',at:Date.now(),packet,value:{title,body,alias,year,writtenOn}}
+}
+async function keep(copy,state,receipt){
+ if(!copy)return false
+ const result=await deviceRequest('keep',{...copy,state,receipt,at:Date.now()})
+ return result.ok
 }
 export function outbox(el,{backId,onBack,onSent,onRecord,desk=false}){
  const main=desk?'primary':'solid',plain=desk?'':'outline'
@@ -54,13 +74,23 @@ export function outbox(el,{backId,onBack,onSent,onRecord,desk=false}){
     <p><a data-field="chase" target="_blank" rel="noopener noreferrer">联系 ${contact} 催审</a></p>
    </div>
   </div>
+   <div data-field="options" class="postOptions" hidden>
+    <div class="postRoutes">
+     <button type="button" data-field="relay" class="${main}" hidden>备用投递</button>
+     <button type="button" data-field="share" hidden>分享密封文件</button>
+     <a data-field="quick" target="_blank" rel="noopener noreferrer">用邮件寄出 ↗</a>
+    </div>
+    <p data-field="tip"></p>
+    <p role="status" data-field="relayStatus"></p>
+   </div>
+   <div data-field="original" hidden></div>
   <div class="postActions actions">
    <button type="button" data-field="retry" class="${main}" hidden>重新投递</button>
    <button type="button" id="${backId}" data-field="back" class="${plain}">返回修改</button>
   </div>
   <details data-field="backup" class="postBackup" hidden>
-   <summary>改用邮件投递</summary>
-   <p>把密封文件作为附件寄到 <a data-field="email" target="_blank" rel="noopener noreferrer">${contact}</a>，也可以复制密文粘贴到邮件里。</p>
+   <summary>下载密封信或复制密文</summary>
+   <p>把密封文件作为附件寄到 <a data-field="email" target="_blank" rel="noopener noreferrer">${contact}</a>，长信请使用附件，聊天软件可能截短长段文字。</p>
    <div class="postActions actions">
     <button type="button" class="text" id="${desk?'saveLetter':'download'}" data-field="save">下载密封信</button>
     <button type="button" class="text" id="${desk?'copyLetter':'copy'}" data-field="copy">复制密文</button>
@@ -70,8 +100,14 @@ export function outbox(el,{backId,onBack,onSent,onRecord,desk=false}){
   </details>`
  const $=field=>el.querySelector('[data-field="'+field+'"]')
  let token='',refs=null,candidate=null,sending=false,done=false,relay=false,number=0
+ let local=null
+ const original=originalTools(()=>local?.value)
+ $('original').append(original)
  $('email').href=mail('余中校友来信')
  function paint(heading,description,stage){
+  const before=el.getBoundingClientRect()
+  const win=window.visualViewport
+  const follow=stage==='busy'||stage==='ready'||(before.bottom>0&&before.top<(win?.height||innerHeight))
   sending=stage==='busy'
   done=stage==='ok'
   el.dataset.phase=stage
@@ -82,44 +118,122 @@ export function outbox(el,{backId,onBack,onSent,onRecord,desk=false}){
   $('retry').hidden=sending||done
   $('retry').textContent=stage==='ready'?'确认投递':'重新投递'
   $('success').hidden=!done
+  $('original').hidden=true
+  $('options').hidden=stage!=='fail'
   $('backup').hidden=stage!=='fail'
   $('backup').open=false
+  // 收起答题卡、展开回执时浏览器会尝试保持下方列表的位置，须等新高度生效。
+  if(follow)requestAnimationFrame(()=>{
+   if(!el.isConnected||!el.offsetHeight||el.dataset.phase!==stage)return
+   const desk=el.closest('#postOffice')
+   if(desk)desk.scrollTop=0
+   else el.closest('#composer')?.scrollIntoView({block:'start',behavior:'instant'})
+  })
  }
  function reset(){
   number++;token='';refs=null;candidate=null;done=false;sending=false
   $('receipt').textContent='';$('chase').removeAttribute('href')
   $('manual').hidden=true;$('manual').value='';$('status').textContent=''
+  local=null;original.reset()
+  $('quick').removeAttribute('href')
+  $('quick').hidden=$('tip').hidden=$('retry').disabled=$('back').disabled=false
+  $('quick').onclick=null
+  $('options').hidden=$('original').hidden=true
   el.removeAttribute('data-phase')
+ }
+ function fallback(){
+  $('relay').hidden=!canForward
+  $('relay').disabled=false
+  $('relayStatus').textContent=''
+  $('share').hidden=true
+  try{
+   if(navigator.share&&navigator.canShare?.({files:[sealedFile(token)]}))$('share').hidden=false
+  }catch{}
+  const email=mail('余中校友来信',issueText(token))
+  const long=email.length>1850
+  $('quick').href=long?mail('余中校友来信'):email
+  $('quick').textContent=long?'下载密封信并打开邮件 ↗':'用邮件寄出 ↗'
+  $('quick').onclick=()=>{if(long&&token)saveSeal(token)}
+  $('tip').textContent=(canForward?'备用投递只把密文交给 Formspree 转寄，等待人工查收。':'')+
+   (long?'长信请将下载的 .sealed.json 附到邮件里，发给 '+contact+'，不要粘贴长密文。':
+    '邮件只带密文。请在邮件应用里点发送，若未打开请用下方的密封文件寄到 '+contact+'。')
+ }
+ $('share').onclick=async()=>{
+  if(!token||sending)return
+  const n=number
+  try{
+   await navigator.share({files:[sealedFile(token)],title:'余中校友来信'})
+   if(n===number)$('relayStatus').textContent='请确认文件已发给收件人。分享操作不会生成本站回执。'
+  }catch(e){
+   if(n===number&&e.name!=='AbortError')$('relayStatus').textContent='无法调用分享，请下载密封信后作为附件寄出。'
+  }
+ }
+ $('relay').onclick=async()=>{
+  if(!canForward||!token||sending||done)return
+  const n=number,copy=local,record=refs,value=token
+  sending=true
+  $('relay').disabled=$('retry').disabled=$('back').disabled=true
+  $('relayStatus').textContent='正在转交密封信…'
+  const accepted=await forwardSeal(value)
+  if(accepted){
+   await keep(copy,'forwarded')
+   if(record)onRecord?.(record)
+  }
+  if(n!==number)return
+  sending=false
+  $('retry').disabled=$('back').disabled=false
+  if(accepted){
+   $('relay').hidden=$('retry').hidden=true
+   $('headline').textContent='备用站已接收密封信'
+   $('summary').textContent='等待维护者从邮箱查收和审核。这里不会生成主站回执，请勿重复寄送。'
+   $('relayStatus').textContent=''
+   $('quick').hidden=$('share').hidden=$('tip').hidden=true
+   el.dataset.phase='forwarded'
+  }else{
+   $('relay').disabled=false
+   $('relayStatus').textContent='备用站也没有确认。请保存密封文件，通过邮件寄出。'
+  }
  }
  async function send(){
   if(!token||sending||done)return
-  const n=number,record=refs
-  paint('正在投递…',candidate?'正在核对拟公开的寄语，联系方式已密封。':'信已在本机密封，正在等候回执。','busy')
-  const {receipt,problem,published}=await receive(token,candidate)
-  if(receipt&&record)onRecord?.(record)
+  const n=number,record=refs,copy=local,value=token,note=candidate
+  paint('正在投递…',note?'正在核对拟公开的寄语，联系方式已密封。':'信已在本机密封，正在等候回执。','busy')
+  const safe=await keep(copy,'pending')
+  if(n!==number)return
+  const {receipt,problem,published}=await receive(value,note)
+  let kept=false
+  if(receipt){
+   if(record)onRecord?.(record)
+   kept=await keep(copy,published?'public':'received',receipt)
+  }
   if(n!==number)return
   if(receipt){
    $('receipt').textContent=receipt
    $('chase').href=mail('校友寄语催审 '+receipt,'请帮忙查收来信，回执号为 '+receipt+'。')
    if(published)paint('已收信 · 已公开','这封信已通过审核，在「全部来信」和校友留言板都能读到。','ok')
    else paint('已收信 · 等待审核','信已交给维护者。审核通过后会出现在共建簿里。','ok')
+   if(kept)$('summary').textContent+=' 原文和回执可在「写寄语 → 本机信夹」查看。'
+   if(copy&&!kept){
+    $('summary').textContent+=' 本机信夹保存失败，请复制原文并记下回执。'
+    $('original').hidden=false
+   }
    $('chase').textContent=published?'联系维护者更正或撤下':'联系 '+contact+' 催审'
    if(published)$('chase').href=mail('校友寄语更正或撤下 '+receipt,'回执号 '+receipt+'，请帮我处理这封寄语。')
    token='';candidate=null
    $('manual').value=''
    onSent(relay,published)
   }else{
-   paint('还没确认收信',problem+' 原信已保留，重复投递同一封信只收一次。','fail')
+   const saved=safe?' 原文已存入「本机信夹」，可随时找回。':copy?' 本机信夹未能保存，请先复制原文或保存到文件。':' 请保存密封文件后再离开。'
+   paint('还没确认收信',problem+saved,'fail')
+   $('original').hidden=!copy
+   fallback()
   }
  }
  $('back').onclick=()=>{if(!sending)onBack(done,relay)}
  $('retry').onclick=send
  $('save').onclick=()=>{
   if(!token)return
-  const file=new Blob([JSON.stringify({schema:'dayu.sealed.1',envelope:token})],{type:'application/json'})
-  const a=document.createElement('a');a.href=URL.createObjectURL(file)
-  a.download='dayu-'+Date.now()+'.sealed.json';a.click()
-  setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+  saveSeal(token)
   $('status').textContent='密封文件已生成，请附在邮件里寄出。'
  }
  $('copy').onclick=async()=>{
@@ -138,6 +252,7 @@ export function outbox(el,{backId,onBack,onSent,onRecord,desk=false}){
   reset()
   token=checkSeal(forward?value:value.envelope);relay=forward
   refs=forward?null:value.refs
+  local=refs?localCopy(value,content):null
   if(!relay&&classify(content)==='auto')candidate=extract(content)
   if(forward)paint('确认投递密封信','只能由收件人打开正文。请确认你已得到写信人同意。','ready')
   else send()

@@ -120,3 +120,34 @@
 }
 @keyframes letterArrive{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @keyframes letterFloat{0%,100%{transform:translateY(1px) rotate(-5deg)}50%{transform:translateY(-2px) rotate(4deg)}}
+
+/* 本机保存提示与稿纸分开，窄屏可直接取回文字。 */
+.letterPocket{margin:0 0 9px;padding:5px 10px;border-radius:8px;color:#19483f;background:#fffdf5ed;border:1px solid #24544626;font:14px/1.6 "Microsoft YaHei",sans-serif;min-width:0;overflow-wrap:anywhere;text-align:left}
+.pocketTop,.originalTools,.pocketControls,.postRoutes{display:flex;align-items:center;flex-wrap:wrap;gap:3px 10px}
+.pocketTop{justify-content:space-between}
+.pocketTop .originalTools{margin-left:auto}
+.originalTools{justify-content:flex-start;max-width:100%;font:14px/1.55 "Microsoft YaHei",sans-serif}
+.originalTools span{flex-basis:100%;color:#245b50}
+.originalTools span:empty,.pocketNotice:empty,.postOptions p:empty{display:none}
+.letterPocket button,.originalTools button,#postOffice :is(.letterPocket,.originalTools) button{background:transparent;color:#1b5a50;font-size:14px;padding:5px 4px;border:0;min-height:38px;line-height:1.45;font-weight:600;white-space:nowrap;cursor:pointer}
+.letterPocket .pocketOpener:after{content:'▾';margin-left:5px}
+.letterPocket .pocketOpener[aria-expanded=true]:after{content:'▴'}
+.letterPocket button:is(.unconfirmed,.pocketRemove),#postOffice .letterPocket button:is(.unconfirmed,.pocketRemove),.letterPocket .pocketNotice{color:#98472c}
+.letterPocket .pocketNotice,.letterPocket .pocketPanel p,.postOptions p{margin:5px 0;line-height:1.65;font-size:14px}
+.pocketPanel{padding:6px 2px 9px;border-top:1px dashed #1e584f47}
+.pocketPanel details{color:#17463e;border-bottom:1px solid #25474026;padding:4px 0;min-width:0}
+.pocketPanel summary{cursor:pointer;padding:7px 0;overflow-wrap:anywhere}
+.pocketPanel summary b{margin-right:10px;color:#8c4a2d}
+.pocketPanel .pocketTime{color:#526a62}
+.letterPocket .pocketPanel .pocketText{white-space:pre-wrap;user-select:text;color:#302a24;font:17px/1.8 var(--serif,serif);background:#fffefa;padding:10px}
+.originalTools textarea,#postOffice .originalTools textarea{background:#fff;color:#27241f;flex-basis:100%;width:100%;font:16px/1.6 serif;user-select:text;padding:5px;border:1px solid #729988;border-radius:4px}
+.postRoutes a{display:inline-flex;align-items:center;min-height:42px;border-radius:7px;padding:6px 13px;background:#15584d;color:#fff;text-decoration:none;line-height:1.5;font-size:15px;font-weight:600}
+.postRoutes a[hidden],.letterPocket [hidden],.originalTools [hidden],.postRoutes button[hidden]{display:none!important}
+.postOptions{padding:9px 0;color:#284f45}
+.postOptions p{overflow-wrap:anywhere}
+@media(max-width:480px){
+ .letterPocket{padding:3px 6px}
+ .originalTools,.pocketTop{gap:1px 6px}
+ .letterPocket button,.originalTools button,#postOffice :is(.letterPocket,.originalTools) button{font-size:13px;padding:6px 3px}
+ .postRoutes a{justify-content:center;width:100%}
+}

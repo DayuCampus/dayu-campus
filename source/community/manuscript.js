@@ -577,5 +577,6 @@ export function writingGrid(input,sender,limit){
  update.focus=()=>active?ink.focus({preventScroll:true}):input.focus({preventScroll:true})
  update.refresh=()=>draft.refresh()
  update.sent=()=>draft.sent()
+ update.recover=()=>draft.recover()
  return update
 }
