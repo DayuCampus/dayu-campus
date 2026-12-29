@@ -2,7 +2,7 @@ import {diningWing,diningCell,diningStep,diningFlight,inFoodStair} from './dinin
 import {fortSurface,alongFort,stairRay} from './fortPlan.js'
 import {wrongSide} from './washroomPlan.js'
 import {libraryWing,libraryCell} from './libraryPlan.js'
-import {passage,skyY,bend,onLink} from './skyway.js'
+import {skyFloor,skyY,bend,onLink} from './skyway.js'
 import {homeY,allWings,roomPose,firstRise,corridorZ,labWing} from './decks.js'
 import {len,clamp,mix} from './data.js'
 import {Navigator,BODY,GUARD} from './nav.js'
@@ -260,13 +260,17 @@ function stack(w,from,to,b,fa,fd,force=null){
  return null
 }
 function newRoute(w,a,d,A,B){
- // 一旦站上连廊，可在支廊中途停步，接着走到另一栋楼或回到地面。
- let S=onLink(w,...a,.25),T=onLink(w,...d,.25)
- let left=S?.side||(A&&Math.sign(A.b.x)),right=T?.side||(B&&Math.sign(B.b.x))
+ // 庭院外廊只从南楼进入。先回到对应的三层走廊，再决定是否需要换楼。
+ const S=onLink(w,...a,.21),T=onLink(w,...d,.21)
+ if(S?.b&&S===T)return [a,d]
+ if(S?.b)return join([a,bend(S,a),S.entry],openRoute(w,S.entry,d))
+ if(T?.b)return join(openRoute(w,a,T.entry),[T.entry,bend(T,d),d])
+ const network=K=>K&&w.sky.find(s=>s.branches.some(t=>t.b===K.b))
+ const left=S||network(A),right=T||network(B)
  const toMain=(p,K,v)=>{
    if(v)return [p,bend(v,p)]
-   const link=passage(K.b)
-   return join(stack(w,p,link.entry,K.b,K.f,1),[link.entry,link.knee])
+   const link=left.branches.find(t=>t.b===K.b)
+   return join(stack(w,p,link.entry,K.b,K.f,skyFloor),[link.entry,link.knee])
  }
  if(left&&left===right&&(S||T||(A?.b!==B?.b&&A?.f>0&&B?.f>0))){
    let first=toMain(a,A,S),last=toMain(d,B,T)
@@ -289,7 +293,7 @@ function newRoute(w,a,d,A,B){
 }
 export function inPassage(w,x,z,y){
  if(wingAt(w,x,z))return false
- return !!onLink(w,x,z,y,.25)||bridgeAt(w,x,z,y,.23)
+ return onLink(w,x,z,y,.21)||bridgeAt(w,x,z,y,.23)
 }
 function openRoute(w,a,d){
  let A=inspectFloor(w,...a),B=inspectFloor(w,...d)

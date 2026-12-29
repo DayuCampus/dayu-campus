@@ -20,4 +20,4 @@ for(const [block,south,north,grade] of groups){
 }
 export function homeroom(wing,unit){return proposed.get(wing+'-'+unit)}
 export const homeRooms=Array.from(proposed.values())
-export const placementNote='班牌按每级 32 班推排，楼栋和教室位置可在「补充地点」里纠正。房号用来定位，二楼有连廊。'
+export const placementNote='班牌按每级 32 班推排，楼栋和教室位置可在「补充地点」里纠正。房号用来定位，三楼有环廊。'

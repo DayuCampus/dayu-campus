@@ -1,7 +1,7 @@
 import {W,random as R,choose,loc,pos,at,mark,polyMark,lineMark,block,curb,item,box,ell,cyl,beam,face,sign,seg,strip,arc,rounded,pad,shadow,wall,zone,floorplan,stair} from './world.js'
 import {TAU,PI,D,clamp,mix,rng,inside,ground} from './data.js'
 import {academyFlowers} from './flowerBeds.js'
-import {orangeSpot} from './dimensions.js'
+import {orangeSpot,courtFront} from './dimensions.js'
 import {gate,flagIsland} from './newGate.js'
 import {inscription as script} from './art/inscription.js'
 import {officeLetters} from './art/office.js'
@@ -326,15 +326,12 @@ function quadrangle(){
  edgeDrive()
  schoolBlocks()
  links()
- academic(0,-117.9,74,23.6,6,'office','',{office:true})
+ academic(0,-117.9,courtFront.officeWidth,23.6,6,'office','',{office:true})
  for(let i of [-1,1]){
-  academic(i*96,-33.9,68,19.75,4,i===1?'eastwing':'west',i===1?'东风楼':'光华楼',{front:true})
-  bridge(i*52.7,-53.626,33.837,PI/2,3.958)
-  bridge(i*43.934,-111.556,13.78,0,3.958)
-  bridge(i*57.55,-34,10.97)
-  if(i===1)tower(55,-34,10.1,10.1,26.47,'东风楼',true)
-  if(i===-1)tower(-57.1,-34,7.68,7.94,9.892,'',false)
-  bridge(i*122,-57,27.84,PI/2,4.35)
+  academic(i*96,courtFront.z,68,courtFront.depth,4,i===1?'eastwing':'west',i===1?'东风楼':'光华楼',{front:true})
+  // 南端塔楼贴着前排山墙，三层环廊直接收在塔楼北面。
+  const {x,w,d,h}=i>0?courtFront.east:courtFront.west
+  tower(x,courtFront.towerZ,w,d,h,i>0?'东风楼':'',i>0)
   for(let k=0;k<5;k++)tree(i*(68+k*13),-18.692,5.24)
  }
  street([[136,-128],[135,-212]],7.25,.084,false,true)
@@ -478,26 +475,6 @@ function academic(x,z,w,d,n,id,name,opt={}){
    box(s*w*.285,h+1.675,-1.853,6.51,3.14,4.28,ivory,'cream')
    box(s*w*.285,h+3.365,-1.853,6.93,.26,4.729,pearl)
   }
- })
-}
-function bridge(x,z,len,a=0,h=4.53){
- at(x,z,a,()=>{
-  let n=Math.max(1,Math.round(len/5.5))
-  for(let j of [-1,1]){
-   box(0,h+.264,j*2.185,len,.583,.37,brickDeep,'brick')
-   box(0,h+3.334,j*2.21,len,.41,.47,white)
-   for(let i=0;i<=n;i++){
-    let u=(i/n-.5)*len
-    if(i%2===0||i===n)pillar(u,j*1.984,.441,.41,h)
-    box(u,h+1.913,j*2.18,.493,2.927,.31,pearl)
-    if(i<n)glass(u+len/n/2,h+1.864,j*2.143,len/n-.37,2.228,j===1?0:PI,false,false)
-   }
-  }
-  box(0,h,0,len,.47,4.98,white)
-  box(0,h+3.655,0,len,.4,5.38,pearl)
-  box(0,h+3.971,0,len,.31,5.38,slate,'slate')
-  mark(0,0,len,4.88,'#d7b198',3.7)
-  for(let i of [-1,1])shadow(0,i*1.96,len*1.34,6,.45,.119)
  })
 }
 function tower(x,z,w,d,h,name,clock=false){

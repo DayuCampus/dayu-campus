@@ -1257,7 +1257,7 @@ function syncLevel(){
  }
  if(bench)return ''
  if(link){
-  let label=c.id==='new'?(foot.x>0?'东侧':'西侧')+' · 二层连廊':'萤竹楼 — 梅国楼外廊'
+  let label=c.id==='new'?link.name+' · 三层环廊':'萤竹楼 — 梅国楼外廊'
   set('locationText',label);el('upOne').disabled=true;el('downOne').disabled=true
   return label
  }

@@ -15,6 +15,11 @@ export const dimensions={
  mei:{x:103.46,z:-14.01,width:47.88,depth:10.14,H:3.78,corridor:2.48,stair:4.08,run:3.6,steps:12}
 }
 export const southBlock={depth:14.13,H:4.02,corridor:3.01,stair:4.38,run:3.86,steps:13}
+// 新校区前排和两座转角塔楼，环廊在各自的北墙收口。
+export const courtFront={
+ z:-33.9,depth:19.75,towerZ:-34,officeWidth:74,
+ east:{x:56.95,w:10.1,d:10.1,h:26.47},west:{x:-58.16,w:7.68,d:7.94,h:12.28}
+}
 // 从萤竹楼西端向西能同时看到丽泽楼东侧窗和图书馆。按遮挡关系推算三层取景位置。
 const west=dimensions.ying.x-dimensions.ying.width/2
 const street=dimensions.ying.z+dimensions.ying.depth/2
