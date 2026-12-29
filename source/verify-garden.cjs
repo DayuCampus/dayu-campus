@@ -239,6 +239,20 @@ function test(id){
  traverse([[-71,-61.43],[-30,-61.43]],'inside dorm wall')
  check(!w.walk(-33,dormFront,BODY)&&!w.walk(-52,dormFront,BODY),'solid dorm walls')
  check(!w.walk(-76,-90,BODY)&&!w.walk(-24,dormFront,BODY),'dorm perimeter')
+ assert(w.trees.some(([x,z])=>Math.hypot(x+15,z+82.9)<.1),'宿舍圆池中心保留树干')
+ assert(!w.walk(-14,-82.9,BODY),'树池不穿行')
+ assert(!w.walk(169,1.01,BODY),'东门青瓦墙实体')
+ assert(!w.walk(-71.93,14.37,BODY),'卵石步道旁的景石')
+ const carving=w.signs.filter(s=>s.part==='图书馆西北 · 武漢大學题石').sort((a,b)=>b.p[1]-a.p[1])
+ assert.equal(carving.map(s=>s.t).join(''),'武漢大學')
+ assert(carving.every(s=>Math.sin(s.a)<0&&Math.cos(s.a)<0),'刻面朝向光华楼东侧的路口')
+ pass(-75.29,6,20,'景石与路边之间')
+ traverse([[158,-5],[172,-6],[186,-9]],'东门青瓦墙前通道')
+ for(const [x,z] of [[-53,11.8],[-34,10.5]])assert(w.trees.some(([a,b])=>Math.hypot(a-x,b-z)<.01),'树池内保留原有香樟')
+ for(const s of [-1,1]){
+  pass(dormAxis+s*4.62,5.7,20,'图书馆北门绿篱内侧')
+  assert(!w.walk(dormAxis+s*8.4,10.4,BODY),'北侧花坛碰撞')
+ }
  check(!w.plan.some(p=>p.paint==='#fcfbef'&&p.pts?.some(([x,z])=>x> -73&&x< -15&&z< -112&&z> -130)),'unverified dorm back road')
  let count=0
  for(let b of w.buildings)for(let s of b.stairs)if(s.rear){
@@ -360,6 +374,8 @@ function test(id){
  for(const s of stalls)check(s.p[0]>40&&Math.sin(s.a)<-.99,'east counter',s.t,s.p,s.a)
  // 正门直通餐厅中轴，西门对着宿舍，东门在两排侧窗的院子一端。南面两旁原来的门已复原为窗。
  pass(24.5,-54.1,-89.5,'main dining entrance')
+ for(const x of [23.54,25.46])pass(x,-59.6,-64,'食堂南门两扇玻璃门之间')
+ for(const x of [20.1,27.54,32.72])assert(!w.walk(x,-61.79,BODY),'长槽与落地外机')
  for(const z of [-57.2,-56.5,-54.1])check(w.clear([0,z],[76,z],BODY),'road in front of dining hall',z)
  for(const [x,n] of yardRoofs)if(x<=47)check(n+59.66>=6,'canopy clearance',x,n)
  for(const x of [10.9,38.1])check(!w.walk(x,-62.244,BODY),'south window open',x)

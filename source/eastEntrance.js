@@ -81,7 +81,37 @@ function checkpoints(){
  block(6.905,2.277,.464,.424,1.028)
 }
 
+// 金球全景转向城上路，校内南侧墙脚随路缘折向门塔。青瓦、漏孔和嵌石
+// 按画面比例推算，碑面只表示行列。校庆外侧的临时横匾仍由 centenary 单独绘制。
+function innerWall(){
+ W.part='东门内 · 青瓦墙'
+ // 末端绕过门内检查棚，避免墙体穿过棚下长凳。
+ const corners=[[189,-2.62],[185,.22],[177.9,.22],[157.4,2.05]]
+ for(let i=1;i<corners.length;i++)seg(corners[i-1],corners[i],w=>{
+  const n=Math.round(w/3.8)
+  wall(0,0,w+.055,.384,2.17,'#aba79b','stone')
+  box(0,.295,0,w+.097,.42,.57,'#9e9081','stone')
+  box(0,1.037,.206,w,1.019,.066,'#34383c','stone')
+  for(const y of [.534,1.57,2.096])box(0,y,.189,w,.091,.172,'#9a9991','stone')
+  for(let j=0;j<n;j++){
+   const x=w*((j+.5)/n-.5)
+   box(x,1.332,.241,.794,.059,.012,'#c8ad76')
+   for(let k=0;k<7;k++)for(let r=0;r<4;r++){
+    box(x+(k-3)*w/n*.126,1.157-r*.139,.241,.263-.027*((k+r+j)%4),.023,.012,'#ac9369')
+   }
+  }
+  for(let j=0,count=Math.ceil(w/.237);j<count;j++){
+   const x=w*((j+.5)/count-.5)
+   if(j%2)box(x,1.921,.201,.193,.148,.023,'#3c3936')
+   beam([x,2.344,-.253],[x,2.155,.431],.065,j%3?'#616566':'#777775','stone',6)
+  }
+  box(0,2.231,.057,w+.088,.139,.709,'#555a59','slate')
+  box(0,2.38,-.264,w+.091,.124,.126,'#61615b','stone')
+  mark(0,0,w,.57,'#71675b',4)
+ })
+}
 export function eastGate(){
+ innerWall()
  at(190,-9,PI/2,()=>{
   const c='#9d3d36',brick='#853735'
   W.part='东大门'

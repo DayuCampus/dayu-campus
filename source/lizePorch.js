@@ -4,7 +4,7 @@ import {PI} from './data.js'
 import {barrier} from './storey.js'
 import {circleWindows} from './stairGlass.js'
 
-const white='#eeede7',skirt='#59636a',frame='#555d5b',sill='#a6aaa7',steel='#777d79'
+const white='#eeede7',skirt='#898985',frame='#555d5b',sill='#a6aaa7',steel='#777d79'
 
 // 从街的两端都能望见这组四扇窗。砌体绕开窗洞，内外两面隔着同一层玻璃。
 function sideWindow(b,s,roof){

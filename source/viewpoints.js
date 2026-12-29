@@ -15,6 +15,7 @@ function flagPose(side,distance,pitch,fov){
 }
 const album='https://www.meipian.cn/4wzeleq9'
 const original='https://www.meipian.cn/563uzcws'
+const dayuPanorama='https://www.720yun.com/vr/e80jOOyurm9'
 const campus='https://www.bilibili.com/video/BV1mJ41157Eq/?t='
 const teen='https://www.bilibili.com/video/BV1B14y167ai/?t='
 const high='https://www.bilibili.com/video/BV1zs4117781/?t='
@@ -97,7 +98,7 @@ export const shots=[
  {id:'brickhouse',name:'水城古城墙 · 烽火台',source:'校友实拍与圈注 · 高度估算',desc:'跑道和篮球场中间有座小烽火台，台上长着树。站在弯道上能看见老灰砖和墙上的青苔，通往台顶的旧砖梯旁立着「禁止攀登」的牌子。',walk:[-69.06,-164.54,2.516,.345,49],portrait:[-70.18,-166.12,2.558,.31,72]},
  {id:'bigcamphor',name:'球场东边 · 大樟树',source:'校友圈注与卫星影像',desc:'宿舍院西南的路口，一棵大樟树越过球场边道。树冠按圈出的范围估算。',walk:[-78,-35,-.26,.345,54],portrait:[-78,-35,-.26,.395,66]},
  {id:'rampart',name:'宿舍背后 · 老城墙',source:'校友圈注与卫星影像',desc:'从沿河宿舍背后看向体育场，墙线从烽火台缓缓向河坝延伸。墙体的宽度、坡度和残高按影像估算。',walk:[-39,-116,1.13,.18,54]},
- {id:'oldstage',name:'田径场 · 舞台',source:'校友指认 · 影像推演',desc:'舞台在直道西侧，台口面向运动场。卫星图拍摄时还在施工，檐口和顶棚为估算。',walk:[-96,-201,1.99,.116,45]},
+ {id:'oldstage',name:'田径场 · 舞台',source:'校友指认与海艺全景《云游余中》',link:dayuPanorama,desc:'台口朝向直道，白色背墙两边各有一只音箱。早期卫星图里还在施工，挑檐和台高按体育场全景估算。',walk:[-96,-201,1.99,.116,45]},
  {id:'labcourt',name:'第一实验楼 · 台阶前',source:'校友圈注与合照',desc:'台阶下的长砖一行行错开，深灰的石带一直铺到树池旁。沿着楼角向右拐，就能望见升旗台。',walk:[87.09,39.08,.466,-.376,69],portrait:[87.09,39.08,.466,-.366,84]},
  {id:'redcourt',name:'升旗台旁 · 红白花砖',source:'校友圈注与地砖近照',desc:'隔着小路，树荫下换成了一格红、一格白的方砖。蹲下去看，砖上的圆弧和小方格正好能拼在一起。',walk:[125.15,30.1,-.245,-.36,65],portrait:[125.15,30.1,-.22,-.434,76]},
  {id:'stallpath',name:'食堂 · 档口之间',source:'校友指认 · 东门通道',desc:'从关东水煮和石磨肠粉中间穿出去，瓷砖墙上开着一排窗，两边都能看到灶台。',walk:[41.12,-77,-1.57,.039,69],portrait:[41.12,-77,-1.57,.018,79]},

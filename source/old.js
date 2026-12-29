@@ -18,6 +18,23 @@ import {eastGate} from './eastEntrance.js'
 import {southGate} from './southEntrance.js'
 import {stadium,basketball,oldCourts} from './sports.js'
 const gray='#a7a699',pave='#e1d5c4'
+// 东门全景与卫星图交叉定位。以金球池心为基准，三角区内的斜纹裁到两条边。
+function trafficIsland(points,slope,spacing){
+ const outline=[...points,points[0]],paint='#f5f1df'
+ strip(outline,.18,.143,paint,'line')
+ const offsets=points.map(([x,z])=>z-slope*x)
+ const step=spacing*Math.hypot(1,slope)
+ for(let h=Math.min(...offsets)+step*.6;h<Math.max(...offsets);h+=step){
+  const line=[]
+  points.forEach(([x,z],i)=>{
+   const [u,v]=outline[i+1],a=offsets[i],b=offsets[(i+1)%3]
+   if((h>=a)===(h>=b))return
+   const t=(h-a)/(b-a)
+   line.push([mix(x,u,t),mix(z,v,t)])
+  })
+  strip(line,.157,.141,paint,'line')
+ }
+}
 // 弯道各断面在角平分线上对接，路面和两条石边与行走地形共用采样高度。
 function gradedRoad(points,width,h,color='#797c7a',material='asphalt'){
  const half=width/2,offsets=[-half-.28,-half,-half/2,0,half/2,half,half+.28]
@@ -76,16 +93,17 @@ export function oldSite(){
  lineMark(rearPath,2.04,'#e2ddd2',2)
  street([[-151,0],[117,0]],10,.095,false,true)
  // 怀朴大道。十字路口的横道之间留出转弯空间，黄线在横道前收住。
- const crossings=[-85,-73,-10,2]
+ // 两个路口按各自中心量距。卫星图上横道长约 6 m，中间留出转弯区。
+ const crossings=[-87,-71,-12,4]
  for(let x=-148;x<116;x+=4){
-  if(crossings.every(u=>Math.abs(x-u)>3.1))pad(x,0,1.88,.153,.116,'#f4cc64','line')
+  if([-79,-4].every(u=>Math.abs(x-u)>12))pad(x,0,1.88,.153,.116,'#f4cc64','line')
  }
  for(const x of crossings){
-  for(let i=-5;i<=5;i++)pad(x,i*.866,3.28,.437,.125,'#f4f1e8','line')
+  for(let i=-5;i<=5;i++)pad(x,i*.866,5.86,.437,.125,'#f4f1e8','line')
  }
- for(const x of [-79,-4]){
-  for(let i=-3;i<=3;i++)pad(x+i*.873,7.42,.446,3.084,.125,'#f4f1e8','line')
-  pad(x,10.46,5.98,.146,.116,'#f4f1e8','line')
+ for(const x of [-79,-4])for(const s of [-1,1]){
+  for(let i=-3;i<=3;i++)pad(x+i*.873,s*8.23,.446,5.87,.125,'#f4f1e8','line')
+  pad(x,s*11.94,5.98,.146,.116,'#f4f1e8','line')
  }
  street([[117,0],[126,-1.1],[141,.8],[155,-1.5],[164,-9],[191,-9]],6.8,.094)
  for(let x of [171,177,183])pad(x,-9,3.6,.148,.128,'#f5cb6a','line')
@@ -94,11 +112,9 @@ export function oldSite(){
    pad(x,-9.68,3.37,.133,.148,'#f1efe4','line')
    face([[x-2.41,.148,-9.68],[x-1.239,.148,-10.441],[x-1.239,.148,-8.901]],'#f1efe4','paint')
  }
- strip([[151,-6.4],[151,-13.75],[160,-9],[151,-6.4]],.163,.131,'#eeeae0','line')
- for(let i=0;i<7;i++){
-  let x=151.558+1.061*i
-  strip([[x,-13.369+i*.574],[x,-6.751-i*.281]],.133,.133,'#efece3','line')
- }
+ trafficIsland([[151,-12.6],[151,-6.9],[158.8,-9.5]],.87,.89)
+ trafficIsland([[131.8,-27.9],[131.8,-19.2],[142.8,-22.7]],.59,.96)
+ trafficIsland([[135.3,.3],[143.3,.5],[141,5.65]],1.73,.96)
  street([[118,-1],[124,-15],[134,-20.7],[148,-20.3],[164,-9]],6.34,.09)
  for(let z of [-9,38,68])pad(schoolAxis,z,7.6,16,.119,pave,'paving')
  lineMark([[schoolAxis,-57],[schoolAxis,87]],6,'#fefff2',2.25)
@@ -118,6 +134,8 @@ export function oldSite(){
  fence(oldWalls.bend,1.9,iron,'#ab9f93',0,false)
  pad(55,-74,16,29,.064,'#d4cdb9','paving')
  street([[-78.5,-57.32],[-16,-57.32],[-4,-57.2]],4.42,.091,true)
+ // 蓝顶小屋西侧横道。宿舍全景与卫星图均可见它在院墙内侧。
+ for(let j=-2;j<=2;j++)pad(-16.64,-63.46+j*.854,4.75,.415,.128,'#f5f2e6','line')
  street([[-10,-29],[-10,-57.32]],5.2,.079)
  strip([[-16.64,-57.32],[-16.64,-63.6],[-13,-79],[-6,diningWestZ],[1,diningWestZ]],2.78,.103,'#c9c3b8','paving')
  // 门与两排教学建筑。
@@ -138,7 +156,7 @@ export function oldSite(){
  annexes()
  shadeCourt();libraryGarden();sidelines();sideShelters();eastGarden()
  W.part='道路与绿化'
- for(let [x,z,scale] of [[8.6,9,1.9],[15,12,1.4],[130.8,-23.4,2.44]]){
+ for(let [x,z,scale] of [[8.6,9,1.9],[15,12,1.4],[129.8,-23.4,2.44]]){
   ell(x,scale*.53,z,scale*.69,scale*.76,scale*.438,'#a99a80','stone','rock2')
   block(x,z,scale*1.17,scale*.76,1.88)
  }
@@ -199,8 +217,10 @@ function sculpture(){
   for(let i=0;i<7;i++)cyl(0,.714+i*.134,0,4.54-i*.349,.139,i===6?'#bb9e96':i%2?'#4b5558':'#656a6e','stone',4.498-i*.349,8)
   for(let i=0;i<119;i++){
    let a=i*TAU/119
-   ell(Math.sin(a)*6.953,.731,Math.cos(a)*6.953,.33,R(.26,.364),.341,choose(['#6b8537','#9ba548','#627a3a']),'hedge','bush')
-   if(i%2===0)ell(Math.sin(a)*6.984,1.008,Math.cos(a)*6.984,.092,.091,.09,'#d9644d','flat','tiny')
+   const h=R(.33,.392),color=choose(['#789837','#94a839','#648239'])
+   ell(Math.sin(a)*7.018,.847,Math.cos(a)*7.018,.406,h,.319,color,'hedge','bush',a)
+   ell(Math.sin(a)*6.592,.971,Math.cos(a)*6.592,.418,h+.023,.348,i%3?'#773e36':'#914836','hedge','bush',a)
+   ell(Math.sin(a)*6.246,1.009,Math.cos(a)*6.246,.38,h+.062,.277,i%4?'#38582a':'#4a672e','hedge','bush',a)
   }
   const stops=[[1.527,0,0,.636,.15],[2.5,-.14,.06,.93,.02],[3.39,-1.239,.48,2.278,-.23],[4.09,-1.42,.636,2.368,-.57],[4.671,.93,1.19,1.268,-.54],[5.41,1.62,.41,.78,-.51],[5.91,.86,-.636,.829,-.73],[6.4,-.99,-.49,.71,-.71],[7.31,-.795,.12,.537,-.53],[8.72,.69,.18,.251,-.38],[10.416,3.479,.53,.016,0]]
   let rows=[]
