@@ -190,6 +190,8 @@ for(let id of ['old','new']){
  }else{
    let a=w.buildings[2],b=w.buildings[3]
    const {left,right,far,near,rise}=eastBridge,midX=(left+right)/2
+   if(Math.abs(right-left-2)>1e-6||Math.abs(a.right-left)+Math.abs(b.left-right)>1e-6)bad('两楼净距和桥长')
+   if(Math.abs(a.F-a.front-3.6)>1e-6)bad('萤竹走廊宽度')
    if(Math.abs((near-far)-(b.F-b.front)-1)>1e-6)bad('天桥宽度')
    if(stepY(w,midX,a.hall,a.y(5))!==null)bad('六层出现悬空天桥')
    for(let f=0;f<5;f++){

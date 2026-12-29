@@ -25,6 +25,7 @@ import {byCode} from './rooms/catalog.js'
 import {recollections} from './rooms/memories.js'
 import {stepY,floorY,route3,stairFlight,inspectFloor,roomRay} from './storey.js'
 import {yardLevel,yardRoads,yardXY,roadAxes,lot,outsideParking} from './fitnessPlan.js'
+import {roomFront,officeDoor} from './libraryPlan.js'
 import {homeY,roomPose,bearSpot} from './decks.js'
 let failures=[]
 const check=(v,...message)=>{if(!v)failures.push(message)}
@@ -347,7 +348,21 @@ function test(id){
  traverse([[li.x-4.65,porch.front-.9],[li.x+4.65,porch.front-.9]],'平口内侧横穿')
  for(const side of [-1,1])for(const offset of [1.71,4.36])assert.equal(stepY(w,li.x+side*offset,porch.front-porch.recess,homeY,BODY),null,'穿堂拱柱阻挡')
  const round=li.roundOffice,insideOffice=[li.x,round.cz,li.y(1)]
- traverse([[li.x,li.lobby.exit,li.y(1)],insideOffice],'二楼圆窗办公室门口')
+ let offices=0
+ for(const b of w.buildings)for(const l of b.levels)for(const r of l.rooms){
+  if(r.kind!=='O')continue
+  offices++
+  const z=r.round?b.F:b===li&&l.f===1&&r.index===2?li.lobby.office:b.front
+  const dir=r.round?1:-1,name=b.name+(l.f+1)+'层'+r.label
+  assert.equal(stepY(w,r.x,z,l.y,BODY),null,name+'两门间为窗墙')
+  for(const side of [-1,1]){
+   const x=r.x+side*r.door,point=[x,z+dir*.77,l.y]
+   traverse([[x,b.hall,l.y],point],name+(side<0?'前门':'后门'))
+   const p=roomPose(b,l.f,r)
+   check(route3(w,point,[p.vx,p.vz,l.y]),name+'门内到工位',side)
+  }
+ }
+ assert.equal(offices,12)
  assert.equal(stepY(w,li.x,porch.front-.433,li.y(1),BODY),null,'圆窗前止步')
  assert.equal(stepY(w,li.x,porch.front-1,roundY,BODY),null,'撤去圆窗前的半层平台')
  for(const side of [-1,1])assert.equal(stepY(w,li.x+side*(porch.half-.14),li.F+1.92,homeY,BODY),null,'门厅侧墙封闭')
@@ -451,7 +466,14 @@ function test(id){
  for(const x of [dormAxis-9,dormAxis-15]){
   pass(x,30.7,34.77,'library interior')
   assert.equal(stepY(w,x,lib.F-.125,homeY,BODY),null,'no exterior doors')
-  traverse([[x,lib.z,lib.y(1)],[x,lib.z+3.51,lib.y(1)]],'团委内廊')
+  if(x===dormAxis-15){
+   const y=lib.y(1)
+   assert.equal(stepY(w,x,lib.z+roomFront,y,BODY),null,'团委办公室中间窗墙')
+   for(const k of [-1,1]){
+    const door=x+k*officeDoor
+    traverse([[door,lib.z,y],[door,lib.z+3,y],[x,lib.z+3,y]],'团委办公室前后门')
+   }
+  }else traverse([[x,lib.z,lib.y(1)],[x,lib.z+3.51,lib.y(1)]],'团委内廊')
  }
  for(const key of ['F104','F105','F204','F205']){
   const q=arrive(w,byCode(key))
@@ -583,6 +605,8 @@ function test(id){
  traverse([[138.75,.4],[142,12],[142,22]],'旗台南侧支路')
  assert(w.walk(124.6,11.05,BODY))
  const ft=sportsFlag
+ assert(Math.abs(ft.z+65.3)<.001&&Math.abs(ft.x-courtEast(ft.z)-2.23)<.001,'球场旗台沿阶南移')
+ assert.equal(flagCourt.z,9.26,'第一实验楼前的三杆旗台保持原位')
  assert(w.flags.some(([p,,,,kind])=>kind==='national'&&Math.hypot(p[0]-ft.x,p[2]-ft.z)<.05))
  assert(Math.abs(w.height(ft.x+1,ft.z)-.514)<.02)
  assert(w.trees.some(([x,z])=>Math.hypot(x+49.193,z+36.317)<.02))

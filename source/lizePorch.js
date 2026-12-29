@@ -162,7 +162,7 @@ function innerArches(b,ceiling){
  }
 }
 
-export function porch(b){
+export function porch(b,corridorWall){
  const {front,depth,opening,half,wall,shoulder}=b.lobby.porch,y=b.y(0),h=b.y(1)
  const mid=b.F+depth/2,u=b.y(1),top=b.y(2),low=5.07
  W.part='丽泽楼 · 南穿堂与圆窗办公室'
@@ -176,16 +176,11 @@ export function porch(b){
  box(b.x,u-.095,mid,room.w,.19,depth,'#dad8ce','floor')
  barrier(b,1,b.x,front-.236,room.w,.47)
  for(const s of [-1,1]){
-  const x=b.x+s*(inner-.085),a=b.x+s*(inner+.86)/2
+  const x=b.x+s*(inner-.085)
   box(x,(top+u)/2,mid,.17,b.H,depth,white,'cream')
   barrier(b,1,x,mid,.17,depth)
-  box(a,(top+u)/2,b.F+.091,inner-.86,b.H,.182,white,'cream')
-  barrier(b,1,a,b.F+.091,inner-.86,.182)
-  box(a,u+.56,b.F-.015,inner-.86,1.12,.045,'#aeb9b3')
-  box(b.x+s*.835,u+1.26,b.F,.088,2.52,.203,'#4d645e','metal')
  }
- box(b.x,u+3.05,b.F,1.746,1.15,.186,white)
- for(const a of [0,PI])sign('办公室',b.x,u+2.748,b.F+.117*Math.cos(a),1.121,.341,'#ffffef','#2b675b',a,'sans')
+ corridorWall(b,room,1,b.F)
  office(b,room,1,front-.42)
  for(const s of [-1,1]){
   const x=b.x+s*(opening+half-wall)/2,w=half-opening-wall,z=front-wall/2

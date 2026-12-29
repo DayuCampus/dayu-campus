@@ -129,7 +129,9 @@ function place(id,name,x,z,h,vx,vz,tx,tz,pitch,desc,rank=3) {
 }
 const p=place
 // 由场内两座相邻篮球架、宿舍端墙和台阶反推。随球场东缘定位，独立于金球旁的三杆旗台。
-export const sportsFlag={x:courtEast(-70.3)+2.23,z:-70.3,angle:-Math.atan((oldCourt.east-oldCourt.corner)/(oldCourt.south-oldCourt.north)),side:3.3}
+// 沿篮球场东侧台阶向南移 5 米，保留旗台距上缘的退距。
+const courtFlagZ=-65.3
+export const sportsFlag={x:courtEast(courtFlagZ)+2.23,z:courtFlagZ,angle:-Math.atan((oldCourt.east-oldCourt.corner)/(oldCourt.south-oldCourt.north)),side:3.3}
 // “校园校训”和“签到处”对看，旗台退到两支路之间的铺地上，正面朝金球路口。
 // 两侧树池从旗杆中心放样，方花坛在面对旗台的右手。距离与高差为全景估算。
 export const flagCourt={x:132.42,z:9.26,angle:-.884,spacing:2.29,width:6.27,depth:3.46}

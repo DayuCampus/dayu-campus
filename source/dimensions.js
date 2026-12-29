@@ -11,15 +11,15 @@ export const liPorch={depth:3.94,half:11.64,shoulder:7.72,opening:5.16,wall:.34,
 export const dimensions={
  guang:{x:-116.8,z:-15.5,width:61.2,depth:10.38,H:3.9,corridor:2.38,stair:3.9,outer:12.9,run:3.64,steps:13},
  li:{x:schoolAxis,z:-15.15,width:54,depth:10.05,H:3.62,corridor:2.39,stair:3.94,outer:9.72,centre:7.46,run:3.6,steps:12},
- ying:{washWidth:8.58,x:40.09,z:-14.63,width:77,depth:12.08,H:3.78,corridor:3.18,stair:4.38,run:3.6,steps:12},
- mei:{x:103.46,z:-14.01,width:47.88,depth:10.14,H:3.78,corridor:2.18,stair:4.08,run:3.6,steps:12}
+ ying:{washWidth:8.58,x:40.09,z:-14.84,width:77,depth:12.5,H:3.78,corridor:3.6,stair:4.38,run:3.6,steps:12},
+ mei:{westRoom:8.86,x:103.995,z:-14.01,width:46.81,depth:10.14,H:3.78,corridor:2.18,stair:4.08,run:3.6,steps:12}
 }
-// 校友指认及“教室走廊”全景。两楼南檐相近，内墙错开。卫星图只用于校核楼缝。
+// 校友指认及“教室走廊”全景。保留萤竹南檐和梅国东山墙。楼缝约 2 米，桥面仍比梅国廊宽约 1 米。
 const {ying,mei}=dimensions
 const left=ying.x+ying.width/2,right=mei.x-mei.width/2
 const edgeZ=ying.z+ying.depth/2
 export const eastBridge={
- left,right,near:edgeZ,far:edgeZ-ying.corridor,rise:.15,
+ left,right,near:edgeZ,far:edgeZ-(mei.corridor+1),rise:.15,
  // 由梅国楼向西上两级，中间踏面和两端平台均有落脚宽度。
  cuts:[left+(right-left)/3,right-(right-left)/3]
 }

@@ -141,7 +141,8 @@ function lozenge(x,y,z){
 export function office(b,r,f,front){
  const x=r.x,y=b.y(f),z=r.cz,d=front-(r.round?b.F:b.N)
  const compact=d<6.4,span=compact?1.46:2.19
- const desks=r.round?[-2.55,3.12]:r.w>8.65?[-1.07,1.21]:[.18]
+ // 圆窗一侧进深只有约 3.5 米，工位沿窗单排布置，门前留通道。
+ const desks=r.round?[-1.84,1.84]:r.w>8.65?[-1.07,1.21]:[.18]
  at(x,z,0,()=>{
   if(!compact)boardAndLight({...b,front},r,0,rng(781))
   else{
@@ -153,8 +154,8 @@ export function office(b,r,f,front){
    box(L+.213,1.756,0,.055,1.315,2.742,'#32574f','board')
    for(const k of [-1,1])lampRow(k*r.w*.264,b.H-.249,0)
   }
-  for(const u of desks)for(const side of [-1,1]){
-   const v=side*(r.round?1.2:span*.836)
+  for(const u of desks)for(const side of (r.round?[1]:[-1,1])){
+   const v=side*(r.round?1.13:span*.836)
    at(u,v,side>0?PI:0,()=>{
     for(let j of [-1,1]){
      const a=j*.675

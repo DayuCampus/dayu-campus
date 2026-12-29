@@ -245,6 +245,36 @@ export function landing(b,s,f){
   sign(floorLabel(f),u,y+1.881,z+.67,.717,.314,white,'#327769',-side*PI/2,'sans')
  }
 }
+// 教室和办公室共用两端门洞、中间窗带。圆窗办公室在走廊南侧，门牌朝北。
+function corridorWall(b,r,f,F){
+ const {modern}=b,{x,w}=r,y=b.y(f),H=b.y(f+1)-y,reading=r.kind==='R'
+ const pitch=r.door,side=r.round?-1:1
+ for(let s of [-1,1]){
+  const p=x+pitch*s
+  lineWall(b,f,p-.8,p-.7,F,.227)
+  lineWall(b,f,p+.7,p+.8,F,.227)
+  box(p,y+2.69,F,1.574,.412,.118,'#6f8887','glass')
+  box(p,y+(2.892+H)/2,F,1.62,H-2.892,.221,tile)
+  for(let j of [-1,1])box(p+j*.722,y+1.286,F+side*.071,.074,2.539,.14,modern?'#37454b':b.id==='guang'&&!f?'#4b3c36':'#465d51')
+  box(p,y+2.473,F,1.536,.079,.282,metal)
+  if(b.id==='ying'&&!reading){
+   for(let k=-3;k<=3;k++)box(p+k*.241,y+2.692,F,.032,.409,.141,'#254942','metal')
+   box(p,y+2.896,F,1.556,.063,.147,'#254942','metal')
+  }
+  box(p,y+.018,F,1.46,.029,.299,gray)
+ }
+ windowBand(b,f,r.l+1.819,r.r-1.819,F,'front')
+ const t=reading?'阅览区':r.kind==='O'?'办公室':r.unit
+ if(modern)modernDoor(x-pitch-.924,y,F,r.plate?.label||t,roomKey(b.id,f,r.index))
+ if(!reading)sign(t,x-pitch,y+2.694,F+side*.128,.746,.293,'#fef7d8','#23665d',r.round?PI:0,'sans')
+ for(let j of [-1,1]){
+   let u=x+j*(r.w/2-1.878)
+   if(modern)continue
+   box(u,y+1.68,F+side*.145,.282,.389,.042,'#e9ece2')
+   box(u,y+1.806,F+side*.17,.245,.071,.037,'#29745e')
+   for(let k=0;k<3;k++)box(u,y+1.729-.056*k,F+side*.169,.212,.018,.034,'#899889')
+ }
+}
 function academicRoom(b,r,f){
  let modern=b.modern,F=b.front,N=b.N,H=b.y(f+1)-b.y(f),y=b.y(f),x=r.x,w=r.w
  const recessed=b.lobby&&f===1&&r.index===2
@@ -296,21 +326,6 @@ function academicRoom(b,r,f){
    return
  }
  const reading=r.kind==='R'
- const pitch=r.w*.5-1.061
- for(let s of [-1,1]){
-  const p=x+pitch*s
-  lineWall(b,f,p-.8,p-.7,F,.227)
-  lineWall(b,f,p+.7,p+.8,F,.227)
-  box(p,y+2.69,F,1.574,.412,.118,'#6f8887','glass')
-  box(p,y+(2.892+H)/2,F,1.62,H-2.892,.221,tile)
-  for(let j of [-1,1])box(p+j*.722,y+1.286,F+.071,.074,2.539,.14,modern?'#37454b':b.id==='guang'&&!f?'#4b3c36':'#465d51')
-  box(p,y+2.473,F,1.536,.079,.282,metal)
-  if(b.id==='ying'&&!reading){
-   for(let k=-3;k<=3;k++)box(p+k*.241,y+2.692,F,.032,.409,.141,'#254942','metal')
-   box(p,y+2.896,F,1.556,.063,.147,'#254942','metal')
-  }
-  box(p,y+.018,F,1.46,.029,.299,gray)
- }
  if(!reading)for(let s of [-1,1]){
   let xx=x+s*w/2
   if(b.id==='ying'){
@@ -324,17 +339,7 @@ function academicRoom(b,r,f){
   box(xx,y+1.34,(N+F)*.5,.248,.044,F-N,modern?'#dbd9d1':'#858d86')
  }
  windowBand(b,f,r.l,r.r,N+.046)
- windowBand(b,f,r.l+1.819,r.r-1.819,F,'front')
- const t=reading?'阅览区':r.kind==='O'?'办公室':r.unit
- if(modern)modernDoor(x-pitch-.924,y,F,r.plate?.label||t,roomKey(b.id,f,r.index))
- if(!reading)sign(t,x-pitch,y+2.694,F+.128,.746,.293,'#fef7d8','#23665d',0,'sans')
- for(let j of [-1,1]){
-   let u=x+j*(r.w/2-1.878)
-   if(modern)continue
-   box(u,y+1.68,F+.145,.282,.389,.042,'#e9ece2')
-   box(u,y+1.806,F+.17,.245,.071,.037,'#29745e')
-   for(let k=0;k<3;k++)box(u,y+1.729-.056*k,F+.169,.212,.018,.034,'#899889')
- }
+ corridorWall(b,r,f,F)
  if(reading)stacks(b,r,f)
  else if(r.kind==='O')office(b,r,f,F)
  else classroom(b,r,f)
@@ -551,7 +556,7 @@ function cabinet(b,f){
  if(b.id==='li'){
   if(f===0){
    porchGalleries(b)
-   porch(b)
+   porch(b,corridorWall)
    barrier(b,1,frogSpot.x,frogSpot.z,.712,.757)
    W.part='丽泽楼 · 一层'
    for(let side of [-1,1]){

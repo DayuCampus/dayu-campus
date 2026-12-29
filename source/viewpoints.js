@@ -2,7 +2,7 @@
 // 俯仰和水平角以弧度记录，末项为垂直视场角。取景参考链接只在手动访问时联网。
 import {schoolAxis,diningWestZ,diningFront,terrace,dimensions} from './dimensions.js'
 import {homeY,oldBlocks} from './decks.js'
-import {flagCourt,flagPoint} from './data.js'
+import {flagCourt,flagPoint,sportsFlag} from './data.js'
 import {approach} from './community/mailLocations.js'
 function letterView(id,site,gate,desc){
  const p=approach(site,gate)
@@ -23,6 +23,8 @@ const newAlbum='https://www.toutiao.com/article/7588712180075102766/'
 const AMap='https://uri.amap.com/search?keyword=江西省大余中学&city=赣州市'
 // 本地对照页的直达机位。与公开相册分开，保留原有的视点顺序和编号。
 export const reviewShots=[
+ {id:'courtwide',name:'篮球场 · 沿台阶看升旗台',source:'校友指认 · 沿球场向南移五米',walk:[-100,-77,-2.62,.09,74]},
+ {id:'rounddoors',name:'丽泽楼 · 圆窗办公室前后门',source:'校友指认',walk:[schoolAxis,-14.31,Math.PI,.015,113],level:oldBlocks[1].y(1)},
  {id:'meirock',name:'梅国楼东 · 食堂路口景石',source:'校园校训全景 · 红字依可见轮廓描绘',link:dayuPanorama,walk:[143.5,-19.94,1.291,.119,49]},
  {id:'yingfins',name:'萤竹楼 · 顶层挑檐',source:'萤竹楼与阅览室入口全景',link:dayuPanorama,walk:[61.2,-2.23,1.139,.708,76]},
  {id:'compfront',name:'综合教学楼 · 正门',source:'综合教学楼和停车场全景',link:dayuPanorama,walk:[26.45,61.8,0,.331,61]},
@@ -172,7 +174,7 @@ export const shots=[
  {id:'lizejoin',name:'丽泽楼 · 东梯转角',source:'校友回忆 · 踏步尺寸推算',desc:'沿圆窗办公室外墙折回，转向楼内再上四级就是东廊。西梯与它左右对称。',walk:[schoolAxis+6.38,-7.47,.025,-.062,84],level:homeY+oldBlocks.find(b=>b.id==='li').lobby.merge},
  {id:'lizeround',name:'丽泽楼 · 从圆窗望向图书馆',source:'校友回忆与实拍',desc:'办公室的三扇圆窗朝向主干道和图书馆，侧墙仍留着讲台。',walk:[-42,-9.55,Math.PI,.024,90],level:3.793},
  {id:'plane',name:'古樟树旁 · 法国梧桐',source:'校友指认',desc:'长椅前的小树上挂着一块白底黑字的树牌，上面写着“法国梧桐”。',walk:[-49.8,-39.2,-2.94,-.022,56]},
- {id:'courtflag',name:'篮球场 · 方形升旗台',source:'校友指认 · 尺寸推算',desc:'沿球场东侧的台阶往上，是铺着大块棕色瓷砖的方形旗台。这里升一面国旗。',walk:[-99,-70.3,-1.57,.367,72],portrait:[-101,-70.3,-1.57,.342,73]},
+ {id:'courtflag',name:'篮球场 · 方形升旗台',source:'校友指认 · 尺寸推算',desc:'沿球场东侧的台阶往上，是铺着大块棕色瓷砖的方形旗台。这里升一面国旗。',walk:[-99,sportsFlag.z,-1.57,.367,72],portrait:[-101,sportsFlag.z,-1.57,.342,73]},
  {id:'brush',name:'图书馆西墙 · 练字台',source:'校友指认 · 台面尺度估算',desc:'从光华楼这头走到图书馆西墙，字板下有一条写毛笔字的长台。板上是“博学、审问、慎思、明辨、笃行”。',walk:[-72.69,34.58,-1.265,-.01,61],portrait:[-76.184,35.91,-1.258,-.008,89]},
  {id:'shouzheng',name:'守正大道 · 树下的路牌',source:'校友实拍 · 位置推算',desc:'路牌后面是景石和蓝色池沿。顺着树荫往前走，就到了图书馆。',walk:[-45.35,51.03,1.294,.07,55],portrait:[-45.35,51.03,1.065,.04,67]},
  {id:'librarywest',name:'图书馆 · 打印室与课本库房',source:'2019 级校友回忆',desc:'从南门方向进入穿堂后左转，沿内廊可以走到 F104 打印室和 F105 档案室、仓库。当年在这里领教科书。',walk:[-54,29.959,Math.PI,.116,94],portrait:[-51,30.22,Math.PI,.18,89]},

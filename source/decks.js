@@ -57,6 +57,8 @@ export function wing(id,name,x,z,width,keys,modern=false){
  const wash=config.washWidth||0
  const roomSpace=width-keys.reduce((t,k)=>t+(k==='s'?stair:k==='w'?wash:0),0)
  const weights={s:stair,w:wash,r:outer?(roomSpace-2*outer)/(roomCount-2):roomSpace/roomCount}
+ // 梅国楼西端收进一跨的部分宽度，保留两处梯井与车棚推车道的对位。
+ if(config.westRoom)weights.r=(roomSpace-config.westRoom)/(roomCount-1)
  // 丽泽楼的双梯围着中间一跨，顶层退台下三跨不变。
  if(config.centre)weights.r=(roomSpace-2*outer-config.centre)/(roomCount-3)
  let t=x-width/2
@@ -68,7 +70,11 @@ export function wing(id,name,x,z,width,keys,modern=false){
  if(id==='ying')b.terrace=terrace
  for(let key of keys){
   let wide=key==='r'&&outer&&(slots.length===0||slots.length===roomCount-1)
-  let w=wide?outer:key==='r'&&config.centre&&slots.length===2?config.centre:weights[key],o={key,x:t+w/2,w,l:t,r:t+w}
+  let w=weights[key]
+  if(key==='r'&&!slots.length&&config.westRoom)w=config.westRoom
+  else if(wide)w=outer
+  else if(key==='r'&&config.centre&&slots.length===2)w=config.centre
+  const o={key,x:t+w/2,w,l:t,r:t+w}
   if(key==='s'){
    o.index=stairs.length
    // 保留光华楼从走廊看左边上楼、右边出球场的方向。梅国、萤竹从车棚向南看右侧通行。
@@ -108,7 +114,7 @@ export function wing(id,name,x,z,width,keys,modern=false){
   if(id==='li'&&f===1){
    const w=b.lobby.officeHalf*2,cz=(F+b.lobby.porch.front-.42)/2
    b.roundOffice={kind:'O',key:'round',round:true,open:true,short:'圆窗办公室',label:'圆窗办公室',
-    x,cx:x,cz,w,l:x-w/2,r:x+w/2,f,axis:1,boardX:x-w/2+.31,wing:id,index:-1}
+    x,cx:x,cz,w,door:w/2-1.06,l:x-w/2,r:x+w/2,f,axis:1,boardX:x-w/2+.31,wing:id,index:-1}
    cells.push(b.roundOffice)
   }
   let inds=cells.filter(q=>!q.round&&q.kind!=='-')
