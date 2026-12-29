@@ -1,6 +1,7 @@
+import {pingPong} from './tableTennis.js'
 import {W,random as R,choose,loc,pos,at,mark,lineMark,block,stair,item,box,ell,cyl,beam,face,sign,seg,strip,arc,rounded,pad,shadow,zone} from './world.js'
 import {rostrum} from './arrival.js'
-import {PI,TAU,D,oldCourt,courtEast,sportsFlag,trackSite,oldGoal} from './data.js'
+import {PI,TAU,D,pingSite,oldCourt,courtEast,sportsFlag,trackSite,oldGoal} from './data.js'
 import {lamp,smallTree,flag,bench,hedge} from './landscape.js'
 const white='#fff6e1'
 function courtLine(points,w=.093,y=.138,c=white){
@@ -300,5 +301,49 @@ export function ballFence(points){
   for(let y of [.14,2.365,h])box(0,y,0,len,.045,.046,col,'metal')
   face([[-len/2,.14,0],[len/2,.14,0],[len/2,h,0],[-len/2,h,0]],col,'cyclone',[[0,0],[len*2,0],[len*2,8],[0,8]])
   block(0,0,len,.058,h)
+ })
+}
+
+export function pingYard(){
+ const {x,z,a,w,d,ramp,h}=pingSite
+ at(x,z,a,()=>{
+  W.part='看台北侧乒乓区'
+  const red='#c76151'
+  pad(0,0,w,d,h,red,'sport')
+  mark(0,0,w,d,red,3.2)
+  for(let i=0;i<4;i++)at(0,0,i*PI/2,()=>{
+   const u=(i%2?d:w)/2,v=(i%2?w:d)/2
+   // 延伸到草地网格以下，坡脚在 ramp 处与步行零高度重合。
+   const toe=ramp*(1+.05/h)
+   face([[-u,h,v],[-u-toe,-.05,v+toe],[u+toe,-.05,v+toe],[u,h,v]],'#86b955','grass')
+  })
+  at(0,0,0,()=>{
+   for(const u of [-5,0,5])for(const v of [-1.75,1.75]){
+    at(u,v,PI/2,()=>pingPong(0,0))
+    mark(u,v,2.74,1.525,'#466194',3.3)
+   }
+  },h-.093)
+ })
+}
+
+export function tennis(x,z){
+ at(x,z,0,()=>{
+  W.part='网球场'
+  // 参考图内场约为篮球场宽度的 52%、长度的 61%。
+  const w=7.8,d=17,singles=w*.75,service=d*.269
+  pad(0,0,w,d,.115,'#da896b','sport')
+  mark(0,0,w,d,'#da896b',3.1)
+  rectLine(0,0,w,d,.075)
+  rectLine(0,0,singles,2*service,.065)
+  courtLine([[0,-service],[0,service]],.065)
+  for(const s of [-1,1]){
+   courtLine([[s*singles/2,-d/2],[s*singles/2,d/2]],.065)
+   courtLine([[0,s*d/2],[0,s*(d/2-.15)]],.065)
+   const end=s*(w/2+.75)
+   box(end,.65,0,.085,1.1,.085,'#28534b','metal')
+   face([[0,.14,0],[end,.14,0],[end,1.18,0],[0,1.025,0]],'#253b40','cyclone',[[0,0],[13,0],[13,2],[0,2]])
+   beam([0,1.025,0],[end,1.18,0],.025,white,'line',6)
+  }
+  block(0,0,w+1.58,.09,1.18)
  })
 }
