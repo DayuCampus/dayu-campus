@@ -1,5 +1,5 @@
 const esbuild=require('esbuild'),fs=require('node:fs')
-const src=`import {campuses,len} from './data.js'
+const src=`import {campuses,len,ground} from './data.js'
 import {courtRoad,academyRoad} from './academyRoad.js'
 import {use} from './world.js'
 import {Navigator,guidePath,BODY} from './nav.js'
@@ -36,6 +36,18 @@ for(let id of ['old','new']){
  check(Object.values(w.faces).every(f=>ok(f.p)&&ok(f.u)),id,'faces')
  check(w.plan.every(t=>!t.x||ok([...t.x,t.w,t.d,t.r])&&t.w>0&&t.d>0),id,'plan')
  if(id==='new'){
+  const level=(x,z)=>ground(x,z,id)
+  for(const [x,z] of [[-187,-207],[-199,-62],[91,-189],[-117,-320],[-14,-303],[-115,-532],[30,-290],[-53,-269],[-29,-269],[-22,-262.22],[-16,-259.22],[42,-220]]){
+   check(level(x,z)===0,'山脚外场地应与球场同高',x,z)
+  }
+  for(const x of [-76,-53,-30]){
+   check(level(x,-245)>7,'书院北墙下方缺土',x)
+   for(let d=245;d<265;d++)check(level(x,-d)+.02>=level(x,-d-1),'书院北坡反坡',x,d)
+  }
+  for(const d of [165,190,215]){
+   for(let x=-126;x<-78;x++)check(level(x,-d)<=level(x+1,-d)+.01,'环路西侧凹陷',x,d)
+  }
+  check(!w.plan.some(p=>p.pts?.some(([x,z])=>x===9&&z===-206)),'办公楼后支路仍在地图上')
   for(const path of [courtRoad,academyRoad]){
    for(let j=1;j<path.length;j++){
     const a=path[j-1],b=path[j],n=Math.ceil((b.s-a.s)*2)

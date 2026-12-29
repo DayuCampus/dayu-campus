@@ -14,7 +14,7 @@ import {classroom,utilWing,steps,balustrade,glass,windowRow,paneDoor,pitched,arc
 import {inscription,busStop} from './arrival.js'
 import {stadium,basketball,ballFence} from './sports.js'
 import {fitness} from './fitness.js'
-import {yardRoads} from './fitnessPlan.js'
+import {yardLevel,yardRoads} from './fitnessPlan.js'
 const brick='#b4614c',brickDeep='#9e4636',pearl='#f7f4ec',gray='#c2c4c0',pave='#ebe6d8',slate='#525c67'
 const gh=(x,z)=>ground(x,z,'new')
 function pillar(x,z,w,d,h,b=0){
@@ -75,23 +75,22 @@ function backCampus(){
  // 楼群随地块依次退让。
  let rows=[[-14,-303,51],[-12,-342,86],[-18,-383,100],[-41,-422,93],[-66,-461,91],[-91,-501,83],[-115,-532,66]]
  for(let [i,[x,z,w]] of rows.entries()){
-   utilWing(x,z,w,13.856,i===0?6:7,0,'res','','new',10)
+   utilWing(x,z,w,13.856,i===0?6:7,0,'res','','new',yardLevel)
    at(x,z+16,0,()=>{
     street([[-w/2-3,0],[w/2+4,0]],7.66)
     for(let j=-w/2;j<w/2;j+=12){tree(j,7.34,7.52);lamp(j,-5,4.76)}
     for(let j=-w/2;j<w/2-5;j+=20)planter(j,-7.99,10.2,3.85,1.12)
-   },10)
+   },yardLevel)
  }
  fitness()
  hillsideRoad([yardRoads.dorm[0],[34,-392],[10,-433],[-17,-474],[-41,-513],[-57,-548]],8)
  hillsideRoad([[-47,-269],[-47,-276],[-48,-317],[-74,-358],[-86,-400],[-115,-443],[-140,-487],[-158,-530],[-155,-546],[-55,-547]],7)
  hillsideRoad([[-219,-245],[-208,-257],[-164,-261],[-135,-269],[-109,-269]],7.56)
- hillsideRoad([[-47,-269],[-40,-269],[-29,-263],yardRoads.west[0]],7.56)
+ hillsideRoad([[-47,-269],[-28,-269],[-16,-263],yardRoads.west[0]],7.56)
  hillsideRoad([[-84,-334],[-61,-324],[-46,-323],yardRoads.cross[0]])
  hillsideRoad([[-76,-366],[-16,-366],yardRoads.dorm[0]])
  academyDrive(courtRoad)
  academyDrive(academyRoad)
- hillsideRoad([[43,-139],[20,-151],[9,-176],[9,-206],[-10,-216]],6.78)
  hillsideRoad([[-53,-133],[-53,-145],[-53,-158]],9.61,'#ddd4c3','paving')
  at(-117,-320,.51,()=>{
   W.part='学生食堂'
@@ -114,11 +113,11 @@ function backCampus(){
    box(0,1.68,17.571,6.33,3.4,.927,'#544238','block')
    sign('食　堂',0,4.231,20.457,5.257,1.043,gold)
   })
- },10)
- for(let i=0;i<4;i++)rowTrees([[-167+i*30,-385-i*42],[-180+i*23,-493-i*18]],13,9,'regular',10)
+ },yardLevel)
+ for(let i=0;i<4;i++)rowTrees([[-167+i*30,-385-i*42],[-180+i*23,-493-i*18]],13,9,'regular',yardLevel)
  for(let i=0;i<95;i++){
    let x=R(-164,17),z=R(-256,-142),h=gh(x,z)
-   if(Math.abs(x+53)<32.48||(x<-132&&z>-230)||roadSection(x,z,0).distance<6||roadSection(x,z,1).distance<6||Math.hypot(x+10,z+216)<20||x>4)continue
+   if(Math.abs(x+53)<32.48||(x<-132&&z>-230)||roadSection(x,z,0).distance<6||roadSection(x,z,1).distance<6||x>15)continue
    smallTree(x,z,R(5,10),h-.22)
  }
 }
