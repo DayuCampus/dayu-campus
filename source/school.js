@@ -205,7 +205,8 @@ export function landing(b,s,f){
  if(s.entry&&f===1){
   const {top}=b.lobby,{split}=s.entry
   const inside=x+s.dir*s.w/2,outer=x-s.dir*s.w/2
-  slab(l,r,z,top,y,.15)
+  // 首层经圆窗后方的中央梯段到二楼。东西梯间从后窗到梯口连续铺板。
+  slab(l,r,b.N,top,y,.15)
   slab(Math.min(split,outer),Math.max(split,outer),top,b.F,y,.15)
   barrier(b,f,(split+inside)/2,(b.F+top)/2,Math.abs(split-inside),b.F-top)
  }else if(!b.interior)slab(l,r,z,b.F,y)
@@ -223,7 +224,7 @@ export function landing(b,s,f){
   // 只让真实的梯脚挡住地面导航，转台后方留出横穿两座梯间的过厅。
   block(split,(back+start-.4)/2,extent*2,start-.4-back,b.H)
   slab(pass-.533,pass+.533,rear,b.N,y,.161)
-  box(x,y+b.H-.187,back-.076,s.w,.373,.248,tile,'cream')
+  box(x,y+b.H-.262,back-.076,s.w,.223,.248,tile,'cream')
   sign(s.index?'东 梯':'西 梯',outer+s.dir*.09,y+1.922,start-.41,.77,.296,white,'#327769',s.dir*PI/2,'sans')
  }else if(f===0){
   // 平面导航不穿过梯间。楼梯的坡面与平台在三维移动中单独计算。

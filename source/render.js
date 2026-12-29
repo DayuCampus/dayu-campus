@@ -523,18 +523,29 @@ export class Viewer{
   if(spin)spin.value=this.stillFans?0:(t*1.587)%TAU
   this.scene.fog.near=42+Math.max(view.y-20,0)*1.28
   this.scene.fog.far=times[this.time].far+Math.max(view.y-20,0)*.48
-  const follow=view.follow,position=follow||view
+  const follow=view.follow,position=follow||view,seat=view.seat
   const contact=this.context.field.walker.value
   contact.w=0
-  if(this.avatar)this.avatar.root.visible=!!follow?.show
-  if(follow?.show){
-   if(!this.avatar||this.avatarLook!==follow.look){
+  const show=!!(seat||follow?.show)
+  if(this.avatar)this.avatar.root.visible=show
+  if(show){
+   const look=seat?view.look:follow.look
+   if(!this.avatar||this.avatarLook!==look){
     this.avatar?.root.removeFromParent()
     this.avatar?.dispose()
-    this.avatarLook=follow.look
-    this.avatar=figure(follow.look,true)
+    this.avatarLook=look
+    this.avatar=figure(look,true)
     this.scene.add(this.avatar.root)
    }
+  }
+  if(seat){
+   // 视线可以转向黑板或同桌，腿始终跟座椅同向。
+   const {root,sit}=this.avatar
+   root.rotation.y=seat.direction
+   root.position.set(seat.x,seat.floor,seat.z)
+   root.translateZ(seat.bench?-.082:-.063)
+   sit(seat.bench)
+  }else if(follow?.show){
    const {root,locomotion}=this.avatar
    const base=view.jump?.base||0
    const floor=base?view.level+base:this.shoeFloor(view.x,view.z,view.level)

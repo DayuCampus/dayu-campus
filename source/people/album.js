@@ -3,6 +3,13 @@ const views={
  old:[['eastfront','城上路 · 东门'],['rosewalk','校道边的茶花'],['libraryfront','图书馆'],['magnolia','白玉兰'],['reunion','校庆之夜']],
  new:[['atgate','庾岭大道 · 校门'],['newlesson','萤竹楼 · 教室'],['comingofage','操场 · 成人礼']]
 }
+const tips=[
+ '校园常有新变化，偶尔刷新一下，看看又多了什么。',
+ '试试先不看地图，凭记忆走回自己的教室。',
+ '路过长椅，坐下来看看以前每天走过的路。',
+ '打开校友信箱，随机抽一封，看看别人的余中。',
+ '想把眼前的风景留下来？点一下右上角的相机。'
+]
 const lite=document.documentElement.hasAttribute('data-light-campus')
 function localSlides(){
  let tag=document.getElementById('album-slides')
@@ -15,12 +22,24 @@ export function prepareAlbum(site,root=document){
  el.innerHTML='<div class="snapDesk"><div class="snapStamp"><span>江西省大余中学</span><span class="snapSite"></span></div>'+
   '<figure><div class="snapImage"><img alt="" decoding="async"></div><figcaption><b></b><i></i></figcaption></figure>'+
   '<p class="snapText" role="status"></p><div class="snapLine"><i></i></div><small class="snapNote"></small>'+
-  '<div class="snapActions" hidden><button type="button">重试</button><a href="./scene.html?full=1">完整单页版</a></div></div>'
+  '<div class="snapActions" hidden><button type="button">重试</button><a href="./scene.html?full=1">完整单页版</a></div><p class="snapTip"></p></div>'
  const get=s=>el.querySelector(s),figure=get('figure'),note=get('.snapNote'),line=get('.snapLine'),status=get('.snapText')
- let page=site,n=0,interval,alarm,job,issue=false,request=0,slides
+ let page=site,n=0,interval,alarm,job,issue=false,request=0,slides,order=[]
+ const last={}
+ function shuffle(){
+  n=0
+  order=views[page].slice()
+  for(let i=order.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1))
+   ;[order[i],order[j]]=[order[j],order[i]]
+  }
+  // 网络快时可能只来得及看到第一张，下一次也从另一张开始。
+  try{last[page]??=localStorage.getItem('dayu-album-last-'+page)}catch{}
+  if(order.length>1&&order[0][0]===last[page])order.push(order.shift())
+ }
  const motion=matchMedia('(prefers-reduced-motion: reduce)')
  async function picture(){
-  const list=views[page],index=n,[src,caption]=list[index],token=++request
+  const list=order,index=n,[src,caption]=list[index],token=++request
   slides??=localSlides()
   const url=slides?.[src]||(/^https?:$/.test(location.protocol)?'./mobile/views/'+src+'.webp':'')
   if(!url)return
@@ -32,11 +51,14 @@ export function prepareAlbum(site,root=document){
    if(photo.decode){photo.src=url;await photo.decode()}
    else await new Promise((ok,fail)=>{photo.onload=ok;photo.onerror=fail;photo.src=url})
   }catch{return}
-  if(token!==request||el.hidden||list!==views[page]||!photo.naturalWidth)return
+  if(token!==request||el.hidden||list!==order||!photo.naturalWidth)return
+  last[page]=src
+  try{localStorage.setItem('dayu-album-last-'+page,src)}catch{}
   get('.snapImage').replaceChildren(photo)
   get('.snapSite').textContent=page==='old'?'建桂街 · 老校区':'庾岭大道 · 新校区'
   get('figcaption b').textContent=caption
   get('figcaption i').textContent='0'+(index+1)+' / 0'+list.length
+  get('.snapTip').textContent=tips[index%tips.length]
   if(!motion.matches&&figure.animate)figure.animate([
    {opacity:.4,transform:'translateY(9px) rotate(-5deg)'},{opacity:1,transform:'translateY(0) rotate(-2.4deg)'}
   ],{duration:450,easing:'ease-out'})
@@ -64,10 +86,11 @@ export function prepareAlbum(site,root=document){
   el.hidden=false;status.textContent=title
   progress(job)
   if(!first)return
-  clear();picture()
+  clear();shuffle();get('.snapTip').textContent=tips[0];picture()
   interval=setInterval(()=>{
    if(document.hidden||!el.isConnected)return
-   n=(n+1)%views[page].length;picture()
+   if(++n>=order.length)shuffle()
+   picture()
   },motion.matches?6500:4000)
   const guarded=root!==document&&window.dayuLoading
   if(guarded||lite)return
@@ -112,7 +135,7 @@ export function prepareAlbum(site,root=document){
   link.searchParams.delete('lite');get('a').href=link.href;get('a').target='_top'
  }else get('a').hidden=true
  const album=window.campusAlbum={
-  select(k){if(views[k]&&k!==page){page=k;n=0;if(!el.hidden)picture()}},
+  select(k){if(views[k]&&k!==page){page=k;if(!el.hidden){shuffle();picture()}}},
   step(text){if(!issue)show(text)},
   progress,
   wait(text){issue=true;show(text,root.getElementById('issue'))},

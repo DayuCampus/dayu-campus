@@ -2,7 +2,7 @@ import {campuses} from '../data.js'
 import {sections,roomIndex,byCode} from '../rooms/catalog.js'
 import {elevation} from '../rooms/front.js'
 import {photoStudio} from '../people/studio.js'
-import {choices,appearance} from '../people/figure.js'
+import {choices,appearance,kitOrder} from '../people/profile.js'
 import {readPhoto} from '../people/passart.js'
 import {normalize,parseInterview,hints,usable,key,readRole,behavior,facing,spots,consent,address,fields} from './profile.js'
 import {zipSync,strToU8} from 'fflate'
@@ -16,7 +16,7 @@ const camera=$('look')
 const notice=(s)=>txt('alert',s)
 try{studio=photoStudio(camera,[480,700])}catch{$('bad').hidden=false;camera.hidden=true}
 const looks=['style','kit','hair','glasses','skin','bag','build']
-for(let k of looks.slice(0,-1))fill(k,choices[k],k==='skin'||k==='kit'?1:0)
+for(let k of looks.slice(0,-1))fill(k,k==='kit'?kitOrder.map(i=>[i,choices.kit[i]]):choices[k],k==='skin'||k==='kit'?1:0)
 fill('face',facing);fill('spot',spots);fill('idle',choices.action);fill('greet',behavior,4);fill('scope',consent,0)
 function style(){return appearance(Object.fromEntries(looks.map(k=>[k,n(k)])))}
 function place(){return {site:val('site'),point:val('point'),room:val('room'),spot:n('spot'),face:n('face'),detail:val('place')}}
