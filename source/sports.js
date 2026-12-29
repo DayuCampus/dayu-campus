@@ -318,9 +318,9 @@ export function pingYard(){
    face([[-u,h,v],[-u-toe,-.05,v+toe],[u+toe,-.05,v+toe],[u,h,v]],'#86b955','grass')
   })
   at(0,0,0,()=>{
-   for(const u of [-4.4,0,4.4])for(const v of [-3,3]){
-    pingPong(u,v)
-    mark(u,v,1.525,2.74,'#466194',3.3)
+   for(const u of [-5,0,5])for(const v of [-1.75,1.75]){
+    at(u,v,PI/2,()=>pingPong(0,0))
+    mark(u,v,2.74,1.525,'#466194',3.3)
    }
   },h-.093)
  })
@@ -329,21 +329,21 @@ export function pingYard(){
 export function tennis(x,z){
  at(x,z,0,()=>{
   W.part='网球场'
-  pad(0,0,18.25,31.92,.108,'#47988b','sport')
-  pad(0,0,10.97,23.77,.115,'#da896b','sport')
-  mark(0,0,18.25,31.92,'#47988b',3)
-  mark(0,0,10.97,23.77,'#da896b',3.1)
-  rectLine(0,0,10.97,23.77,.075)
-  rectLine(0,0,8.23,12.8,.065)
-  courtLine([[0,-6.4],[0,6.4]],.065)
+  // 参考图内场约为篮球场宽度的 52%、长度的 61%。
+  const w=7.8,d=17,singles=w*.75,service=d*.269
+  pad(0,0,w,d,.115,'#da896b','sport')
+  mark(0,0,w,d,'#da896b',3.1)
+  rectLine(0,0,w,d,.075)
+  rectLine(0,0,singles,2*service,.065)
+  courtLine([[0,-service],[0,service]],.065)
   for(const s of [-1,1]){
-   courtLine([[s*4.115,-11.885],[s*4.115,11.885]],.065)
-   courtLine([[0,s*11.885],[0,s*11.73]],.065)
-   const end=s*6.4
+   courtLine([[s*singles/2,-d/2],[s*singles/2,d/2]],.065)
+   courtLine([[0,s*d/2],[0,s*(d/2-.15)]],.065)
+   const end=s*(w/2+.75)
    box(end,.65,0,.085,1.1,.085,'#28534b','metal')
    face([[0,.14,0],[end,.14,0],[end,1.18,0],[0,1.025,0]],'#253b40','cyclone',[[0,0],[13,0],[13,2],[0,2]])
    beam([0,1.025,0],[end,1.18,0],.025,white,'line',6)
   }
-  block(0,0,12.88,.09,1.18)
+  block(0,0,w+1.58,.09,1.18)
  })
 }
