@@ -55,7 +55,7 @@ function stage(pack,dir,local){
  // 测试用发行包和下载版保留自包含 HTML。网站先送签收单，随后分段收取同一个完整文件。
  const web=local&&require('./online.cjs').split(portable,dir,id)
  const index=web?decorate(launcher(pack,web)):portable
- const sw=read('worker.js').replace('/*CACHE_ID*/',()=>JSON.stringify(id))
+ const sw=read('worker.js').replace('/*CACHE_ID*/',()=>JSON.stringify(id)).replace('/*REVISION*/',String(manifest.revision))
  for(const [name,data]of [['.nojekyll',''],['index.html',index],['sw.js',sw],['channel.json',JSON.stringify(ticket)+'\n']])fs.writeFileSync(path.join(dir,name),data)
  if(local){
   fs.writeFileSync(path.join(local,autoName),portable)
