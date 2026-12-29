@@ -225,3 +225,9 @@ footer a:last-child{padding-right:0}
  #letterMark img{width:39px;height:39px}#letterMark{gap:8px}#letterMark .gateStamp{width:63px;top:-1px}
  #letterMark div{max-width:calc(100% - 115px)}.stationery #ask{font-size:16px}.stationery #sender{gap:12px}
 }
+
+/* 在系统深色外观和内置浏览器中，让原生列表的字色与底色成对生效。 */
+select,optgroup,option{color-scheme:light;background-color:#fffef9;color:#193c34;-webkit-text-fill-color:currentColor}
+select option:checked{background:#dcefe4;color:#123f35}
+select option:disabled{color:#62736d}
+@media(forced-colors:active){select,optgroup,option,select option:checked{color:CanvasText;background-color:Canvas}}

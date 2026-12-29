@@ -384,7 +384,7 @@ export function beginTextures(){
 }
 export function makeMat(key,meshFaces=false,outdoor=null) {
  let metre={yingTile:2.4,galleryTile:2.5,labStone:4.8,ringTile:1.28,crag:1.095,strips:1.48,pebble:3.34,board:3,brick:2,greyBrick:2.36,agedBrick:3.54,cream:2.4,block:3.4,paving:3.1,floor:2.5,terrazzo:2.4,slate:4.2,bark:2.9,wood:3.4,grass:5.2,canopy:5.2,hedge:2.5,asphalt:6.1,sport:6.8,stone:3.2,water:18,worn:9.82,tar:7.89}[key]
- let flat=['towerGold','towerWall','towerStone','blade','backboard','veil','clearPane','flat','trim','petal','metal','stainless','unlit','light','paint','ground','line','flag','silk','brass'].includes(key)
+ let flat=['towerGold','towerWall','towerStone','blade','backboard','veil','clearPane','flat','trim','petal','metal','stainless','unlit','light','tube','coolLight','paint','ground','line','flag','silk','brass'].includes(key)
  let opt={side:meshFaces||key==='leaves'||key==='petal'?T.DoubleSide:T.FrontSide}
  if(!flat)opt.map=tile(key==='galleryTile'?'floor':key)
  let mat

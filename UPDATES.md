@@ -2,6 +2,10 @@
 
 [进入校园](https://dayucampus.github.io/dayu-campus/)　[翻看更新记录](https://dayucampus.github.io/dayu-campus/updates.html)　[GitHub 贡献记录](https://dayucampus.github.io/dayu-campus/contributors.html)　[校园开放素材](https://dayucampus.github.io/dayu-campus/resources/)
 
+## 4.0　放学路上
+
+- **4.0.0　把校服穿回去**　领校牌时可以边选发型、五官和校服，边转动人物看效果。教室挂钟和钟楼跟着校园时间走。走到第二实验楼前，还能看看气象站里的风向标。新校区的课堂、看台和书院长廊也添上了实景细节。漫游可收起名牌、单独关闭环境音效。改进了人物落脚和夜间路灯的绘制。网页更新时能复用已保存的视点相册。开放素材里增加了校服与校园设施模型。
+
 ## 3.4　同一片天空
 
 - **3.4.0　把时间拨到放学以后**　点右上角的时钟，看四季里不同的日出、晚霞、雨雪和星空。沿着操场走到暗处，能看见更多星星。按 H 暂时收起界面，再按一次恢复。进校先加载场景，视点照片可以随看随取，也能在版本菜单里提前下载。发现新版时，点红点就能看更新简介。

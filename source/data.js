@@ -97,6 +97,10 @@ export function ground(x,z,which) {
  const top=mix(2.4+10.6*center,34,edge),bottom=mix(10+20*center,51,edge)
  const entry=-3.6*clamp((z-top)/(bottom-top),0,1)
  const d=-z
+ if(x>147&&x<202&&d>17&&d<147){
+  const bank=clamp((x-147)/6,0,1)*clamp((202-x)/20,0,1)*clamp((d-17)/23,0,1)*clamp((147-d)/23,0,1)
+  return entry-2.114*bank
+ }
  if(x<=-126||x>=30||d<=132||d>=265)return entry+yardHeight(x,d,0)
  // 书院是独立山包。中轴按台阶断面升到院基，北侧在食堂横路前收坡。
  let j=1

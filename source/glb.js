@@ -9,6 +9,9 @@ import {oldSite} from './old.js'
 import {newSite} from './new.js'
 import {drainCovers} from './coverScene.js'
 import {surface} from './render.js'
+import {observatory} from './art/observatory.js'
+import {stations} from './stationSites.js'
+import {atmosphere} from './atmosphere.js'
 const boundaries={
  old:[[-182,-264],[-141,-300],[-102,-309],[-62,-302],[-5,-222],[37,-155],[64,-118],[117,-91],[174,-77],[217,-56],[220,57],[124,66],[37,94],[-29,107],[-119,103],[-160,76],[-174,32],[-174,-115],[-149,-174],[-176,-222]],
  new:[[-283,61],[-283,-150],[-263,-192],[-254,-268],[-235,-331],[-202,-392],[-192,-536],[-178,-578],[-74,-587],[-32,-577],[179,-203],[189,-121],[186,61]]
@@ -211,6 +214,11 @@ async function pack(id){
  }
  scene.userData={title:scene.name,description:'按校园总图和公开照片重建的近似模型。尺寸与室内为示意。坐标单位约为米。'}
  drainCovers(scene,id)
+ const station=observatory(id),{x,y,z,yaw}=stations[id]
+ station.root.position.set(x,y,z)
+ station.root.rotation.y=yaw
+ station.update({...atmosphere(744,80,w.data.angle,80,'sunny'),season:0},0,true)
+ scene.add(station.root)
  let buf=await new GLTFExporter().parseAsync(scene,{binary:true,onlyVisible:true,trs:true,maxTextureSize:2048})
  let url=URL.createObjectURL(new Blob([buf],{type:'model/gltf-binary'}))
  let a=document.createElement('a');a.href=url;a.download=id+'.glb';a.click()

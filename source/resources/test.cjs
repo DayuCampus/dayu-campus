@@ -60,9 +60,20 @@ async function check(){
  for(const file of Object.keys(archive).filter(f=>f.endsWith('.glb'))){
   const data=read(file),report=await validateBytes(new Uint8Array(data),{uri:file,maxIssues:250})
   const doc=JSON.parse(data.toString('utf8',20,20+data.readUInt32LE(12)))
-  assert.equal(report.issues.numErrors,0,file+JSON.stringify(report.issues.messages.slice(0,2)))
+  assert.equal(report.issues.numErrors,0,file+JSON.stringify(report.issues.messages.filter(m=>m.severity===0).slice(0,2)))
   assert(report.info.totalTriangleCount>0)
   assert(![...doc.buffers,...(doc.images||[])].some(o=>o.uri))
+  if(file.startsWith('water-')){
+   const data=json('water'),q=file==='water-pair.glb'?data.pair:data.single
+   assert.deepEqual(data.placements,[])
+   assert.equal(doc.nodes.filter(n=>n.extras?.outlet).length,3*q.count)
+   assert.equal(q.units.length,q.count);assert.equal(q.front,'+Z')
+   assert(q.units.every(u=>u.taps.length===3&&u.taps.every(t=>t.y>q.drainHeight&&Math.abs(t.x)<q.width/2)))
+  }
+  const kit=json('campus-kit')
+  if(file.startsWith('station-'))for(const key of ['风速杯','风向标'])assert(doc.nodes.some(n=>n.name===key))
+  if(file==='cats.glb'||file==='students.glb')for(const o of (file==='cats.glb'?kit.cats:kit.people).examples)assert(doc.nodes.some(n=>n.name===o.id))
+  if(file==='class-bin.glb')assert.equal(doc.nodes.filter(n=>n.name==='折叠提环').length,2)
   if(file==='books.glb')assert.equal(doc.meshes.length,16)
   if(file==='cover.glb')assert(doc.nodes.some(n=>n.name==='铸铁盖板'))
  }
@@ -88,6 +99,6 @@ async function check(){
    }
   }
  }finally{await browser.close()}
- console.log('PASS',expected.size,'resources,',count,'places,',rooms,'rooms,',views,'views, 5 GLB, desktop and mobile')
+ console.log('PASS',expected.size,'resources,',count,'places,',rooms,'rooms,',views,'views,',Object.keys(archive).filter(f=>f.endsWith('.glb')).length,'GLB, desktop and mobile')
 }
 check().catch(e=>{console.error(e);process.exitCode=1})

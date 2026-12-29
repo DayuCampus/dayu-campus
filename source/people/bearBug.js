@@ -14,7 +14,7 @@ function fabric(parent,name,rows,width,height,paint){
  map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
  const mat=new T.MeshStandardMaterial({map,roughness:.94})
  mat.userData.free=true
- const n=72,pos=[],uv=[],indices=[],low=rows[0][0],h=rows.at(-1)[0]-low
+ const n=72,pos=[],uv=[],indices=[],low=rows[0][0],h=rows[rows.length-1][0]-low
  for(const [j,[y,w,d,z=0]] of rows.entries()){
   for(let i=0;i<=n;i++){
    const a=(i/n-.5)*tau,k=j*(n+1)+i

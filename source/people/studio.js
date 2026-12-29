@@ -1,4 +1,5 @@
 import * as T from 'three'
+import samples from './samples.json'
 import {localPreview} from './localPreview.js'
 import {figure,appearance} from './figure.js'
 export function photoStudio(canvas,rect=[450,600]){
@@ -17,7 +18,7 @@ export function photoStudio(canvas,rect=[450,600]){
  let rim=new T.DirectionalLight(0xd3e5ff,1.76)
  rim.position.set(3,2,-4);scene.add(key,fill,rim)
  let model,cache=''
- function show(person,t=0,action=0,full=false,yaw=0){
+ function show(person,t=0,action=0,full=false,yaw=0,frame=null){
   let look=appearance(person),key=JSON.stringify(look)
   if(cache!==key){
    if(model){scene.remove(model.root);model.dispose()}
@@ -25,14 +26,14 @@ export function photoStudio(canvas,rect=[450,600]){
   }
   model.pose(t,action,!full);model.root.rotation.y=yaw
   const scale=look.style?.963:1
-  const h=(full?Math.max(2.04,1.11/ratio):.73)*scale
-  const center=full?.93:1.47
-  cam.position.set(0,center*scale,4)
+  const h=(frame?.[0]??(full?Math.max(2.04,1.11/ratio):.73))*scale
+  const center=frame?.[1]??(full?.93:1.47)
+  cam.position.set((frame?.[2]||0)*scale,center*scale,4)
   cam.zoom=1/h;cam.updateProjectionMatrix()
   r.render(scene,cam)
   return canvas
  }
- return {show,software:!context,close(){model?.dispose();r.dispose?.();r.forceContextLoss?.()}}
+ return {show,samples,software:!context,close(){model?.dispose();r.dispose?.();r.forceContextLoss?.()}}
 }
 export function portrait(studio,q){
  const sticker=document.createElement('canvas')

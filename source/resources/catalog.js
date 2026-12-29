@@ -12,6 +12,8 @@ export {skyGlow} from '../nightZones.js'
 import {books} from '../bookList.js'
 
 // 只取静态地图和公共模型字段。同学录、寄语、学生资料和个人存档都不参与导出。
+export {modelData} from './modelData.js'
+export {waterLayout} from '../art/waterStation.js'
 export function publicSite(id){
  const c=campuses[id],w=use(c)
  groundBase(c)

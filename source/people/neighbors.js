@@ -1,7 +1,9 @@
 import {orangeSpot} from '../dimensions.js'
 import {nameTag,tagRadius} from './nameTag.js'
 import {orange} from './orange.js'
-import {coralDesk,frogSpot,bearSpot} from '../decks.js'
+import {coralDesk,orangeDesk,skySpot,frogSpot,bearSpot} from '../decks.js'
+import {siesta,skyWatcher} from './schoolmates.js'
+import {conversation} from './dialogue.js'
 import {milkFrog} from './milkFrog.js'
 import {bearBug} from './bearBug.js'
 import {coral} from './coral.js'
@@ -9,12 +11,16 @@ import {smooth} from '../data.js'
 
 const casts={
  old:[
+  {name:'小橙子',make:siesta,place:orangeDesk,range:2.86,lines:[
+   'zzz','zzZ…','zZzZ…','我不要学行政管理…','南昌大学一点都不好玩…','回到高中就好了…','嘿嘿，鸭脖好好吃…'
+  ]},
+  {name:'芷',make:skyWatcher,place:skySpot,range:3.25,lines:[['要是能有个调色盘…','把天空的颜色取下来就好了…']]},
   {name:'小珊瑚',make:coral,place:coralDesk,range:2.86,lines:['zzz','zzZ','zZZ','我不要吃酸甜的鸡…']},
   {name:'王怀信',make:milkFrog,place:frogSpot,range:3.25,lines:[
    '你说人类为什么要学材料学呢…','位错是晶体中的…','晶界是相邻晶粒…','过冷度是理论结…','固溶强化是指溶质…','再结晶是变形金属…'
   ]},
   {name:'蒋KY',make:bearBug,place:bearSpot,range:3.45,lines:[
-   '旺仔水饺！',['余中地方','自古以来','大小考试不断'],'80分对60分，优势在我'
+   '旺仔水饺！',['余中地方','自古以来','大小考试不断'],'80分对60分，优势在我','数学分析…','高等代数…','数论…'
   ]}
  ],
  new:[{name:'小橙子',make:orange,place:orangeSpot,range:3.78,lines:['泥嚎哇','想吃黄氏鸭脖']}]
@@ -52,7 +58,8 @@ export function neighbors(w,scene){
 }
 function neighbor(w,scene,{name,place:p,make,range,lines}){
  const line=document.getElementById('npcLine')
- let person,tag,timer,close=false,since=-Infinity
+ let person,tag,now=0,since=-Infinity
+ const speech=conversation(name,lines,line,()=>{since=now})
  const distance=v=>v?.ground&&Math.abs((v.level??v.y-1.685)-p.y)<.45?Math.hypot(v.x-p.x,v.z-p.z):Infinity
  // 只有面对同层、无遮挡的角色时才让出画面中央。触发距离始终按玩家位置算。
  function shoulder(v){
@@ -61,29 +68,12 @@ function neighbor(w,scene,{name,place:p,make,range,lines}){
   const ahead=((v.x-p.x)*Math.sin(v.yaw)+(v.z-p.z)*Math.cos(v.yaw))/Math.max(.55,d)
   return smooth((tagRadius-d)/(tagRadius-range))*smooth((ahead-.15)/.72)
  }
- function silence(){
-  clearTimeout(timer)
-  if(line?.textContent.startsWith(name+'：')){line.hidden=true;line.textContent=''}
- }
- function say(t){
-  since=t;close=true
-  if(!line)return
-  // 一次靠近只抽一次，连续对白共用一个可随时取消的计时器。
-  const choice=lines[Math.floor(Math.random()*lines.length)]
-  const parts=Array.isArray(choice)?choice:[choice]
-  function show(i){
-   line.textContent=name+'：'+parts[i]
-   line.hidden=false
-   timer=i+1<parts.length?setTimeout(()=>show(i+1),1450):setTimeout(silence,parts.length>1?2400:3680)
-  }
-  show(0)
- }
  function frame(view,t,allow,still){
   const d=distance(view)
   const near=d<tagRadius&&reachable(w,p,view,d)
-  if(!near||!allow||d>range+1.38){
-   if(close){close=false;since=-Infinity;silence()}
-  }else if(!close&&d<=range)say(t)
+  now=t
+  if(!near||!allow||d>range+1.38){since=-Infinity;speech.leave()}
+  else if(d<=range)speech.enter()
   // 廊外只看得到角色，不触发楼上的名字和对白。
   const below=p.balcony&&view.ground&&view.level<p.y&&Math.hypot(view.x-p.x,view.z-p.z)<34
   if(d>28&&!below){if(person){person.root.visible=false;tag.sprite.visible=false}return false}
@@ -102,5 +92,5 @@ function neighbor(w,scene,{name,place:p,make,range,lines}){
   person.frame(t,t-since,d<7?Math.atan2(Math.sin(angle),Math.cos(angle)):0,still)
   return near&&allow
  }
- return {frame,shoulder,active:v=>distance(v)<11,dispose:silence}
+ return {frame,shoulder,active:v=>distance(v)<11,dispose:speech.leave}
 }

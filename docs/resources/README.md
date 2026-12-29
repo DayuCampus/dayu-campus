@@ -34,6 +34,30 @@ SVG 画布 1120 × 1584，文字可编辑。PNG 为 1680 × 2376 像素，已排
 
 cover.glb 中「铸铁盖板」可单独移动。roe.glb 为乌鱼子酱，heart.glb 为欧洲之心，tear.glb 为沙漠之泪。搜索、揭晓和左手展示的动作由漫游程序控制。
 
+### 观测设备与日常物件
+
+`station-old.glb` 和 `station-new.glb` 各含一套百叶箱、仪器架、屏幕与测风设备。两个转动节点分别叫「风速杯」「风向标」，绕各自的 Y 轴旋转。表盘是一帧示例，漫游中的时间与天气由场景生成。两处位置和尺寸按参考影像及路缘估算，适合搭景。
+`class-bin.glb` 以桶底为原点，左右提环各自保留转轴。`students.glb` 有三款校服的无名示例。发型、眼镜和五官的编号对应 `source/people/profile.js`，可用 `figure(look, true)` 重新组合。
+`cats.glb` 里八只猫各为独立节点。调用 `source/art/feline.js` 导出的 `feline(id, pose)` 选择毛色与姿势，取 `.root` 加入场景。姿势可用 walk、curl、loaf、crouch 或 arch。GLB 保留静态姿势，步态、眨眼和摆尾由源码里的 `frame` 控制。
+`campus-kit.json` 提供两站的摆放参数、人物选项、校服和猫的节点名与配色。人物和猫的位置仅用于导出文件中的陈列。
+### 三龙头饮水机
+
+`water-pair.glb` 内含两台并排的机柜，`water-single.glb` 是单台。尺寸按外形比例估算，每台宽 1.08 米、深 0.458 米、高 1.204 米。原点在整组底面的中心，Y 轴朝上，正面朝 +Z。面板和接水盘与机柜一起移动，每个「出水口」节点的原点在龙头下端，可接水流、音效或交互。两台之间默认留 0.024 米。
+
+`water.json` 列出占地、机柜中心和各出水点在组内的坐标。校园内的位置尚未确定，`placements` 为空。可在项目中这样复用，楼层高度和朝向由调用处给出。
+
+```js
+import {waterStation, waterLayout} from './art/waterStation.js'
+
+const group = waterStation()
+group.position.set(x, floorY, z)
+group.rotation.y = yaw
+scene.add(group)
+const {footprint} = waterLayout()
+```
+
+单台可向两个函数传入 `{count:1}`。放置时用同一组参数读取占地，再随整组朝向旋转。
+
 ## 重新生成
 
 从[项目仓库](https://github.com/DayuCampus/dayu-campus)进入 source 目录，按仓库说明安装 Node.js、依赖和 Chrome。运行 `npm run resources` 生成 docs/resources，再运行 `npm run test:resources` 检查文件和索引。改地图样式看 resources/maps.cjs，改导出字段看 resources/catalog.js，改模型看 resources/models.js。

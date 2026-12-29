@@ -3,7 +3,7 @@ const assert=require('node:assert/strict')
 const cast=[
  {id:'coral',name:'小珊瑚',lines:['zzz','zzZ','zZZ','我不要吃酸甜的鸡…'],view:[-91.176,-18.784,.609,-.409,4.073,52]},
  {id:'frog',name:'王怀信',lines:['你说人类为什么要学材料学呢…','位错是晶体中的…','晶界是相邻晶粒…','过冷度是理论结…','固溶强化是指溶质…','再结晶是变形金属…'],view:[-56.97,-11.705,-1.847,-.187,3.793,57]},
- {id:'bear',name:'蒋KY',lines:['旺仔水饺！','余中地方','80分对60分，优势在我'],view:[5.22,-8.13,2.083,-.315,7.733,54]},
+ {id:'bear',name:'蒋KY',lines:['旺仔水饺！','余中地方','80分对60分，优势在我','数学分析…','高等代数…','数论…'],view:[5.22,-8.13,2.083,-.315,7.733,54]},
  {id:'orange',name:'小橙子',lines:['泥嚎哇','想吃黄氏鸭脖'],view:[-45.6,-213.22,-2.107,-.305,9.662,54]}
 ]
 run(async({page,call,ready,wait,shot})=>{
@@ -83,7 +83,7 @@ run(async({page,call,ready,wait,shot})=>{
     observe.observe(line,{childList:true})
     const enter=()=>{
      const random=Math.random
-     try{Math.random=()=>.5;npc.frame(view,performance.now()/1000,true,false)}finally{Math.random=random}
+     try{Math.random=()=>.25;npc.frame(view,performance.now()/1000,true,false)}finally{Math.random=random}
     }
     enter()
     await Promise.race([finished,new Promise(resolve=>setTimeout(resolve,8800))])
@@ -119,7 +119,10 @@ run(async({page,call,ready,wait,shot})=>{
   }
   await page.waitForSelector('#npcLine[hidden]',{state:'attached',timeout:5200})
   await call('still');await wait(160)
-  assert(await page.isHidden('#npcLine'),'待在原地不可重复弹出')
+  assert(await page.isHidden('#npcLine'),'两段对白之间应有停顿')
+  await page.waitForSelector('#npcLine:not([hidden])',{timeout:6100})
+  const again=await page.textContent('#npcLine')
+  assert(again.startsWith(name+'：')&&again!==name+'：'+lines.at(-1),'站在原地应自动换一段台词')
   if(id==='coral'){
    const [x,y,z]=result.point
    await call('view',x-.365,z,0,0,y)

@@ -70,6 +70,9 @@ export function face(pts,col,mat='flat',uv=null) {
   if(j>=2)batch.i.push(i,i+j-1,i+j)
  }
 }
+export function dial(x,y,z,r,a=0){
+ if(W.render&&!W.skipAsset)W.dials.push({p:loc(x,y,z),r,a:W.a+a,asset:W.asset})
+}
 export function sign(t,x,y,z,w,h,col='#e9c982',bg='',a=0,font='kai',vertical=false,horizontal=false) {
  if(!W.render)return
  const entry={t,p:loc(x,y,z),w,h,col,bg,a:a+W.a,font,vertical,horizontal,part:W.part}
@@ -167,7 +170,7 @@ function trimPlants(w){
 }
 class World {
  constructor(c) {
-  this.data=c; this.rand=rng(c.id==='old'?821053:73928);this.batches={};this.faces={};this.plan=[];this.signs=[];this.zones=[];this.spatial={};this.obs=[];this.steps=[];this.shades=[];this.flags=[];this.badges=[];this.flares=[];this.trees=[];this.benches=[];this.drawings=[];this.render=true
+  this.data=c; this.rand=rng(c.id==='old'?821053:73928);this.batches={};this.faces={};this.plan=[];this.signs=[];this.zones=[];this.spatial={};this.obs=[];this.steps=[];this.shades=[];this.flags=[];this.badges=[];this.flares=[];this.dials=[];this.trees=[];this.benches=[];this.drawings=[];this.render=true
   this.a=this.ox=this.oy=this.oz=this.s=0;this.c=1;this.pool=null
   this.bounds=c.bounds.slice();this.edge=c.edge.map(p=>p.slice())
   if(c.id==='old') {

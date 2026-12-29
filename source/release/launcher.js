@@ -32,7 +32,7 @@ function at(k){return Object.prototype.hasOwnProperty.call(labels,k)}
 function dataOf(v){
  const scheme=['touch','mouse','auto'].includes(v?.scheme)?v.scheme:'auto'
  const sensitivity=+v?.sensitivity,moveSpeed=+v?.moveSpeed
- return {scheme,moveSpeed:moveSpeed>=.5&&moveSpeed<=2.5?moveSpeed:1,viewMode:['still','classic'].includes(v?.viewMode)?v.viewMode:'stable',dragOnly:v?.dragOnly===true,sensitivity:sensitivity>=35&&sensitivity<=180?sensitivity:100}
+ return {...(v?.ambient===false?{ambient:false}:{}),scheme,moveSpeed:moveSpeed>=.5&&moveSpeed<=2.5?moveSpeed:1,viewMode:['still','classic'].includes(v?.viewMode)?v.viewMode:'stable',dragOnly:v?.dragOnly===true,sensitivity:sensitivity>=35&&sensitivity<=180?sensitivity:100}
 }
 function attributes(r){
  let controls

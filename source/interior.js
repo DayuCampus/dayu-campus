@@ -1,5 +1,5 @@
 import {studyDesk,modernFront,boardLabels} from './classFurniture.js'
-import {W,at,box,cyl,beam,ell,face,sign,block,shadow,loc,item} from './world.js'
+import {W,at,box,cyl,beam,ell,face,sign,block,shadow,loc,item,dial} from './world.js'
 import {PI,TAU,rng,mix} from './data.js'
 import {deskRows} from './decks.js'
 import {barrier} from './storey.js'
@@ -30,7 +30,7 @@ export function lampRow(x,y,z,w=1.29){
  const metal='#afb2aa'
  for(let k of [-1,1])box(x+k*w*.369,y-.108,z,.013,.22,.013,metal)
  box(x,y-.245,z,w,.087,.176,'#dbdbd0')
- for(let k of [-1,1])box(x,y-.304,z+k*.045,w-.04,.038,.043,'#fffcdf','light')
+ box(x,y-.304,z,w-.04,.041,.148,'#fffef9','tube')
 }
 function desk(x,z,modern,seed,k,withBooks){
  let rng=seed
@@ -87,8 +87,7 @@ function boardAndLight(b,r,variant,seed){
  let ax=L+.196
  for(let [x,rr,cc] of [[ax,.238,'#777c74'],[ax+.031,.211,'#faf9f2']])item('cyl24_1','flat',cc,loc(x,2.963,0),[rr,.05,rr],0,[1,0,0])
  for(let j=0;j<12;j++)box(ax+.065,2.963+Math.sin(j*PI/6)*.172,.172*Math.cos(j*PI/6),.017,.02,.021,'#535351')
- beam([ax+.08,2.963,0],[ax+.08,3.06,.067],.012,iron)
- beam([ax+.08,2.963,0],[ax+.08,2.95,.158],.009,iron)
+ dial(ax+.079,2.963,0,.19,PI/2)
  for(let k of [-1,1]){
   box(L+.173,3.05,k*3.04,.15,.21,.32,'#454640')
   box(L+.198,3.211,k*1.95,.047,.36,1.63,rust)

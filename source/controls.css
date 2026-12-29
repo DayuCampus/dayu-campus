@@ -6,6 +6,7 @@
 #aim{position:fixed;pointer-events:none;left:50%;top:50%;height:6px;width:6px;border-radius:50%;background:#fffc;border:1px solid #0006;transform:translate(-50%,-50%);box-shadow:0 0 3px #14433888;z-index:3}
 #device{display:grid;gap:12px;background:#eff4ed;border-radius:14px;padding:16px 17px}
 #device>div:first-child,#device label,#device #speedWrap{display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:13px}
+#device .naturePick input{margin:0;accent-color:var(--green);width:19px;height:19px}
 #device #inputName{font-weight:700}
 #device select{border-radius:8px;font:500 13px var(--ui);background:#fffef9;padding:8px;border:1px solid #c0cec4;color:var(--ink);max-width:55%}
 #device #turnStyle{max-width:68%}
@@ -175,7 +176,7 @@ body.still #atlas::backdrop{background:#e7eee7}
 @media(pointer:coarse){#nightPrompt kbd{display:none}#nightPrompt{padding-right:15px}}
 @media(max-width:715px){#nightPrompt{top:calc(var(--top) + 159px)}#ui:has(#nightPrompt:not([hidden])) #toast{top:calc(var(--top) + 211px)}}
 @media(max-height:540px) and (orientation:landscape){#nightPrompt{top:calc(var(--top) + 96px);font-size:13px;padding:4px 12px}#ui:has(#nightPrompt:not([hidden])) #toast{top:calc(var(--top) + 138px)}}
-body.inStory>:not(#scene,#nightScreen),body.inStory #scene>:not(#view){display:none!important}
+body.inStory>:not(#scene,#nightScreen,#afterClass),body.inStory #scene>:not(#view){display:none!important}
 #nightScreen{position:fixed;inset:0;outline:none;z-index:100;touch-action:manipulation;cursor:none;background:linear-gradient(#060911 0 3.2%,#02071224 3.2%,transparent 18%,transparent 64%,#040a16b8 96.8%,#060911 96.8%);user-select:none}
 #nightScreen:after{content:"";position:absolute;inset:0;pointer-events:none;background:#050810;opacity:var(--night-fade,1)}
 #nightLine{position:absolute;bottom:max(9%,env(safe-area-inset-bottom));left:0;right:0;text-align:center;font:600 clamp(17px,min(2.4vw,4vh),36px)/1.55 "Songti SC","STSong","SimSun","Noto Serif CJK SC",serif;color:#fffdf5;letter-spacing:.072em;text-shadow:0 1px 4px #081328,0 1px 14px #010408,0 0 21px #071126}
@@ -384,8 +385,8 @@ body.searching #scene #aim{display:none!important}
 #ui #rail #north{width:41px;height:41px}
 #ui #rail #north svg{width:38px;height:38px}
 #ui #rail button{border-radius:50%}
-#ui #moments button.glass{padding:0;width:40px;height:37px;min-width:0;border-radius:21px;justify-content:center}
-#ui #moments button:not(#campusBoard) span{display:none}
+#ui #moments button.glass{padding:0 9px;width:auto;height:37px;min-width:0;border-radius:21px;justify-content:center;gap:5px;font-size:13px}
+#ui #moments button.glass:not(#campusBoard) span{display:inline}
 #ui #moments #campusBoard.glass{position:static;min-width:0;padding:0 11px 0 8px;width:auto;gap:0;color:var(--green)}
 #ui #moments #campusBoard i{margin-right:5px}
 #ui #moments button.glass[aria-pressed=true]{color:#fff;background:var(--green)}
@@ -476,3 +477,39 @@ body.skyOpen #ui>:not(#clockPanel,#utilities,#brand),body.skyOpen :is(#pins,#aim
  @keyframes hKey{0%{opacity:.1}10%,80%{opacity:.94}100%{opacity:0}}
 }
 @media(prefers-reduced-motion:reduce){#clockPanel button,#ui button,#ui #fade,dialog button{transition:none}}
+
+/* 常用入口在触屏上也有短标签。宽屏横排，窄屏保留原有的按钮宽度。 */
+#ui #utilities :is(#full,#shot){width:auto;border-radius:19px;gap:5px;padding-inline:9px;font-size:13px}
+#time .clockShort{display:none}
+#ui #viewMore{flex-direction:column;gap:0;line-height:1.1;font-size:11px;padding:0}
+#ui #viewMore svg{width:16px;height:16px}
+@media(max-width:1199px),(max-height:540px){
+ #ui #moments button.glass:not(#campusBoard),#ui #utilities :is(#full,#shot){flex-direction:column;padding:0;gap:1px;font-size:11px;line-height:1.16;letter-spacing:0}
+ #ui #moments button.glass:not(#campusBoard){width:38px}
+ #ui #utilities :is(#full,#shot){width:34px}
+ #ui #moments button.glass:not(#campusBoard) svg,#ui #utilities :is(#full,#shot) svg{width:16px;height:16px}
+ #ui #moments button.glass:not(#campusBoard) span{white-space:nowrap}
+}
+@media(max-width:960px),(max-height:540px) and (orientation:landscape){
+ #ui #utilities #time{flex-direction:column;width:34px;padding:0;gap:1px;border-radius:17px}
+ #ui #utilities #time span{display:none}
+ #ui #utilities #time .clockShort{display:block;font-size:11px;font-weight:600;line-height:1.16}
+ #ui #utilities #time svg{width:16px;height:16px}
+}
+@media(max-width:715px){
+ #ui #moments button.glass:not(#campusBoard){width:clamp(30px,9vw,37px)}
+}
+@media(max-width:375px){
+ #ui #moments button.glass:not(#campusBoard){width:clamp(28px,calc((100vw - 212px)/4),33px)}
+ #ui #utilities :is(#full,#shot,#time){width:30px}
+ #ui #moments #festival.glass:not(#campusBoard){min-width:32px;font-size:10.5px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #ui #moments button.glass:not(#campusBoard){width:33px}
+ #ui #moments button.glass:not(#campusBoard) svg{height:14px;width:14px}
+}
+/* 在系统深色外观和内置浏览器中，让原生列表的字色与底色成对生效。 */
+select,optgroup,option{color-scheme:light;background-color:#fffef9;color:#193c34;-webkit-text-fill-color:currentColor}
+select option:checked{background:#dcefe4;color:#123f35}
+select option:disabled{color:#62736d}
+@media(forced-colors:active){select,optgroup,option,select option:checked{color:CanvasText;background-color:Canvas}}

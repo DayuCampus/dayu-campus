@@ -1,6 +1,6 @@
 # 大余中学双校区漫游 · GitHub 贡献记录
 
-统计至 2026-12-29 主线提交 [9979116](https://github.com/DayuCampus/dayu-campus/commit/99791166709eb02a1d621e4c18600f3ae28e3ac5)。按 GitHub 关联的作者账号归属，共 102 笔普通提交、28 笔合并提交。合并提交包含分支同步，和下方 PR 记录有重合。
+统计至 2026-12-30 主线提交 [92968bf](https://github.com/DayuCampus/dayu-campus/commit/92968bf4cd8c6787b90ebe0b8ffddef522d4dac9)。按 GitHub 关联的作者账号归属，共 105 笔普通提交、28 笔合并提交。合并提交包含分支同步，和下方 PR 记录有重合。
 点击短编号可查看原始改动。日期按北京时间显示，审阅栏只列 GitHub 有记录的正式批准。
 
 [网页版](https://dayucampus.github.io/dayu-campus/contributors.html)　[历次更新](UPDATES.md)　[提交数据](docs/contributions.json)
@@ -26,8 +26,10 @@
 | 3.2.19 至 3.2.20 | **校服、坐姿与丽泽楼字牌**　补齐三款翻领校服和第一人称坐姿，调整二层楼板与开场相册。依照实拍重描「麗澤樓」三块字牌并补回横架。 | [550c300](https://github.com/DayuCampus/dayu-campus/commit/550c3003d7cbd6d474a9b2ab8b3658caae0d4faa)　[87b2368](https://github.com/DayuCampus/dayu-campus/commit/87b23688059e59d33d39eccc53ecf334704f6b0a) |
 | 3.3.0 | **全天光影与可复用的校园**　加入随设备时间变化的天空和手动时钟，更新教材与教辅。开放六张地图、独立模型和场景数据，在主站与离线包加入历次更新。 | [63a1554](https://github.com/DayuCampus/dayu-campus/commit/63a155462937613e401ecdc7e6fc4ce440c293e5)　[924b043](https://github.com/DayuCampus/dayu-campus/commit/924b04324da66d7b98ec7375321b6317c61e4e49)　[0820fce](https://github.com/DayuCampus/dayu-campus/commit/0820fce74140c34581aa8a4555229ead9d98e730) |
 | 3.3.1 | **收录楼梯与通道更新，整理贡献记录**　将老校区楼梯、办公室和通道更新接入主站、下载包与开放素材。按 GitHub 提交和合并记录整理各版本的作者、内容及原始链接。 | [ca8de3f](https://github.com/DayuCampus/dayu-campus/commit/ca8de3f27b000507e0c22caebe24e0f3f1486649) |
+| 3.4.0 | **时钟、天气和下载选择**　整合双校区四季星空和飘雪，增加日出日落、天气选择、八种霞光与分区观星。整理电脑与触屏界面、按需下载、更新提醒、开放地图和离线包。 | [0038f9e](https://github.com/DayuCampus/dayu-campus/commit/0038f9ef6258bc7c8b1b938437a5a27721c30ecc) |
+| 3.4.0 | **维护校友寄语**　核对来信版本和公开范围，收录校友寄语，按维护意见更新公开列表与折叠阅读版本。 | [e91d140](https://github.com/DayuCampus/dayu-campus/commit/e91d140130fe7e486ec4a9ea6e4bd897f01bb9ef)　[92968bf](https://github.com/DayuCampus/dayu-campus/commit/92968bf4cd8c6787b90ebe0b8ffddef522d4dac9) |
 
-普通提交 67 笔，合并与同步 6 笔。
+普通提交 70 笔，合并与同步 6 笔。
 
 [9979116](https://github.com/DayuCampus/dayu-campus/commit/99791166709eb02a1d621e4c18600f3ae28e3ac5)　[2a133a1](https://github.com/DayuCampus/dayu-campus/commit/2a133a12f23c65ec9642e0e5b5b5c19a62faecbf)　[06da47f](https://github.com/DayuCampus/dayu-campus/commit/06da47f4e0577d733795abd4626ac46dfde2e74c)　[f8ed15d](https://github.com/DayuCampus/dayu-campus/commit/f8ed15d4b7afec9ef24b82a4a212c0ba8f3e73ec)　[b3ad5f0](https://github.com/DayuCampus/dayu-campus/commit/b3ad5f089a523626de52025fb4213af9849296f0)　[fe93e1b](https://github.com/DayuCampus/dayu-campus/commit/fe93e1b033dbe3a0cad20d4e3a66aa4d9e56a9fd)
 
