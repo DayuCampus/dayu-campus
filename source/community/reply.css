@@ -17,24 +17,18 @@
 /* 校友来信的编者页与信箱共用，正文以纯文本排版。 */
 .campusLetters{scroll-margin-top:18px;min-width:0;margin:0 0 17px;--mailgreen:#13594f;--papertone:#fffef8}
 #deskLetters{scroll-margin-top:67px}
-.correspondents{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(226px,100%),1fr));gap:8px;container-type:inline-size}
-.campusLetters a.specialCover,#postOffice .campusLetters a.specialCover{
- display:flex;align-items:center;text-decoration:none;gap:14px;min-width:0;
- background:#eaf2e9;border:1px solid #c0d5c8;border-radius:9px;line-height:1.45;
- padding:11px 16px;color:var(--mailgreen);cursor:pointer
-}
-.campusLetters a.specialCover:is(:hover,[aria-expanded=true]),#postOffice .campusLetters a.specialCover:is(:hover,[aria-expanded=true]){background:#daebdf;border-color:#7aab91}
-.specialCover>svg{flex:0 0 30px;width:30px;height:27px;color:#985329}
-.specialCover small{display:block;font-size:12px;font-weight:500;color:#426a5c;letter-spacing:.04em;text-wrap:balance}
-.specialCover b{display:block;font:700 16px/1.5 STSong,"Songti SC",SimSun,serif;text-wrap:balance}
-.specialCover i{margin-left:auto;font:27px/1 Georgia,serif;color:#477366}
-.specialCover[aria-expanded=true] i{transform:rotate(90deg)}
+.pinnedLetter .letterPin{flex:none;color:#994527}
+.pinnedLetter .meta time{margin-left:auto}
+#notes .pinnedLetter{display:grid;gap:10px;color:var(--ink);text-decoration:none;scroll-margin-top:72px}
+#notes .pinnedLetter .meta{display:flex;align-items:center;gap:10px}
+#notes .pinnedLetter>span{font:17px/1.8 var(--serif)}
+#notes .pinnedLetter:hover{border-color:#82a996}
 .campusNote{background:var(--papertone);margin-top:10px;border:1px solid #d5dbcc;border-radius:9px;padding:clamp(15px,3vw,34px);user-select:text;outline:none;color:#1b3632}
 #letterSheet .campusNote{padding:0 2px 10px;border:0;background:transparent}
 .specialHead,.specialEnd{display:flex;gap:8px 16px;align-items:baseline;justify-content:space-between;flex-wrap:wrap;font:500 14px/1.65 "Microsoft YaHei",sans-serif}
 .specialHead{border-bottom:1px solid #d5dbcc;padding:6px 0 10px;letter-spacing:.055em;color:#9a4328}
 .campusNote a{color:var(--mailgreen);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.campusNote a:focus-visible,.specialCover:focus-visible{outline:2px solid #97531c;outline-offset:3px}
+.campusNote a:focus-visible,.pinnedLetter:focus-visible{outline:2px solid #97531c;outline-offset:3px}
 .campusLetters .campusNote h2{margin:1em 0 .85em;font:700 clamp(21px,2.8vw,26px)/1.4 STKaiti,KaiTi,"Songti SC",serif;letter-spacing:.02em;color:var(--mailgreen)}
 #letterSheet .campusNote p,.campusLetters .campusNote p{margin:0 0 .94em;text-indent:2em;overflow-wrap:anywhere;font:400 17px/1.95 STSong,"Songti SC","Noto Serif CJK SC",SimSun,serif;letter-spacing:.02em}
 #letterSheet .campusNote p:first-of-type,.campusLetters .campusNote p:first-of-type{text-indent:0}
@@ -53,14 +47,7 @@
 .specialEnd .returnToBoard{margin-left:auto}
 #letterSheet:has(.campusNote:not([hidden]))>:is(#letterShelf,#letterRead,#letterWrite,#readState,.deskFoot){display:none}
 @media(max-width:540px){
- .campusLetters a.specialCover,#postOffice .campusLetters a.specialCover{gap:10px;padding:9px 12px}
  #letterSheet .campusNote p,.campusLetters .campusNote p{font-size:16px}
- .specialCover b{font-size:15px}
-}
-@container (min-width:460px) and (max-width:548px){
- .campusLetters a.specialCover,#postOffice .campusLetters a.specialCover{gap:7px;padding:11px 9px}
- .specialCover>svg{flex-basis:24px;width:24px}
- .specialCover b{font-size:15px}
 }
 /* 人工智能的回信只有阅读、复制与保存操作。 */
 .campusLetters .campusNote.chatLetter,#letterSheet .campusNote.chatLetter{
@@ -78,6 +65,7 @@
 .chatLetter .chatQuestion{width:fit-content;margin:0 0 29px auto;border-radius:21px;background:#f2f2f2;padding:11px 18px;color:#191919;max-width:91%;font-size:16px}
 .chatLetter .answerBody h2{font:650 clamp(21px,2.4vw,25px)/1.5 "Microsoft YaHei","PingFang SC",sans-serif;color:#111;letter-spacing:0;margin:0 0 .85em}
 .campusLetters .chatLetter .answerBody p,#letterSheet .chatLetter .answerBody p{
+ white-space:pre-wrap;
  margin:0 0 1em;color:#212121;letter-spacing:.005em;font:400 16px/1.85 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;text-indent:0;overflow-wrap:anywhere
 }
 .chatLetter .specialBy{margin:17px 0 0;text-align:left;font-size:16px;line-height:1.75}

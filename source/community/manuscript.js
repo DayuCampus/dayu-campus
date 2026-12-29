@@ -249,16 +249,27 @@ function editableDate(paper,id,onEdit){
  picker.addEventListener('change',change)
  return field
 }
-export function readGrid(host,text,full=false,title='',letter={}){
+export function readGrid(host,text,full=false,title='',letter={},postscript=null){
  const ink=document.createElement('div')
  ink.className='gridText'
  const group=Array.isArray(text),parts=group?text:[text]
  for(const [i,t] of parts.entries())ink.append(line(t,group,i?2:0))
- ink.dataset.lines=ink.querySelectorAll('.inkRow').length
+ ink.dataset.lines=ink.querySelectorAll('.inkRow').length+(postscript?1:0)
  host.replaceChildren()
  host.classList.add('manuscript')
  if(!host.closest('.examPaper'))host.classList.add('examPaper')
  mount(host,ink,full,false,title)
+ if(postscript){
+  // 卷末链接与正文共用格宽，在三栏整卷和逐栏阅读时都贴齐最后一格。
+  const text=postscript.textContent
+  postscript.setAttribute('aria-label',text)
+  postscript.replaceChildren(...letters(text).map(ch=>{
+   const cell=span('inkCell')
+   cell.textContent=ch
+   return cell
+  }))
+  ink.before(postscript)
+ }
  dateline(host,letter)
 }
 // 纯文本编辑器的换行可能是文本、br，也可能是浏览器生成的 div。

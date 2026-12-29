@@ -13,9 +13,30 @@ function checked(data){
  value.started=started
  return value
 }
+// 两个校区及留言板共用本机阅读状态。只保存成功投递的两个可能公开编号。
+const seenKey='dayu.letter.welcome.v1',sentKey='dayu.letter.sent.v1'
+const validPair=pair=>Array.isArray(pair)&&pair.length===2&&pair.every(id=>typeof id==='string'&&/^[0-9a-f]{32}$/.test(id))
+function library(store,action,pair){
+ let first=false,refs=[]
+ if(action==='openMailbox'){
+  first=!store.getItem(seenKey)
+  if(first)store.setItem(seenKey,'1')
+ }
+ try{
+  const saved=JSON.parse(store.getItem(sentKey))
+  if(Array.isArray(saved))refs=saved.filter(validPair)
+ }catch{}
+ if(action==='saveLetter'){
+  if(!validPair(pair))return {ok:false}
+  refs=[pair,...refs.filter(r=>r[0]!==pair[0])].slice(0,500)
+  store.setItem(sentKey,JSON.stringify(refs))
+ }
+ return {ok:true,first,refs}
+}
 function access({action,draft}){
  try{
   const store=window.localStorage
+  if(['openMailbox','listLetters','saveLetter'].includes(action))return library(store,action,draft)
   if(action==='read'){
    const text=store.getItem(key)
    return {ok:true,value:text?checked(JSON.parse(text)):null}

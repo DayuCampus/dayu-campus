@@ -90,7 +90,8 @@
 .manuscript .gridWarning:not(:empty){display:block;color:#9b2417;font:600 13px/1.65 sans-serif;padding-top:8px}
 #writing.isBoard .split{display:flex;flex-direction:column;align-items:stretch;gap:18px}
 #writing.isBoard #feed{display:contents}
-#writing.isBoard #boardLetters{order:-2;margin:0}
+#writing.isBoard #boardLetters{margin:0}
+#writing.isBoard #boardLetters[hidden],#postOffice [hidden]{display:none!important}
 #writing.isBoard #composer{order:-1}
 #writing.letterOpen #feed>:not(#boardLetters),#writing.letterOpen :is(#composer,#toWrite){display:none!important}
 #writing.isBoard #composer.stationery{border:0;background:none;padding:0;box-shadow:none}
@@ -133,6 +134,12 @@
 .authorNote .specialBy small{font-size:13px;color:#504440}
 .authorNote .specialBy b{border-bottom:1px solid #534d43;padding-inline:11px;line-height:1.35}
 .authorNote .specialEnd{border-top:0;margin:6px 0 0}
+.campusNote .gridArea a.postscript,#postOffice .campusNote .gridArea a.postscript{
+ position:absolute;z-index:1;right:0;bottom:0;display:flex;align-items:center;width:max-content;height:var(--gridLine);
+ background:none;border:0;padding:0;margin:0;color:#126052;text-decoration:none;white-space:nowrap
+}
+.gridArea a.postscript::after{content:"";position:absolute;bottom:var(--halfGap);left:0;right:0;border-bottom:1px solid currentColor}
+.gridArea a.postscript:hover .inkCell{background:#c9e8df70}
 #postOffice #letterSheet:has(#letterRead:not([hidden]))>.letterhead{display:none}
 #postOffice #letterSheet:has(#letterRead:not([hidden])){padding:12px clamp(8px,2vw,25px)}
 #postOffice .manuscript{max-width:100%;min-width:0}
@@ -147,10 +154,6 @@
  body:has(#writing.isBoard:not([hidden])) .top{min-height:54px}
  body:has(#writing.isBoard:not([hidden])) .brand img{width:36px;height:36px}
  body:has(#writing.isBoard:not([hidden])) .brand{font-size:21px}
- #boardLetters a.specialCover{padding:6px 13px;gap:10px}
- #boardLetters .specialCover>span{display:flex;align-items:baseline;gap:12px}
- #boardLetters .specialCover b{font-size:15px}
- #boardLetters .specialCover small{font-size:12px}
  #writing.isBoard .gridPrompt{padding-bottom:7px}
  #postOffice:has(#letterWrite:not([hidden]) #letterForm:not([hidden]),#letterRead:not([hidden]),.authorNote:not([hidden])){width:min(1270px,max(960px,calc(154dvh - 291px)),96vw)}
  #postOffice #letterSheet:has(.authorNote:not([hidden])) #deskLetters{scroll-margin-top:55px}
@@ -159,10 +162,6 @@
  #postOffice #letterSheet:has(#letterWrite:not([hidden]),.campusNote:not([hidden])){padding-block:8px 20px}
  #postOffice .deskHead{padding-block:6px}
  #postOffice #deskLetters{margin-bottom:9px}
- #postOffice .campusLetters .correspondents a.specialCover{padding:6px 13px;gap:10px}
- #postOffice .campusLetters .specialCover>span{display:flex;align-items:baseline;gap:12px}
- #postOffice .campusLetters .specialCover small{font-size:12px}
- #postOffice .campusLetters .specialCover b{font-size:15px}
  #postOffice .gridPrompt{padding-bottom:7px}
 }
 @media(max-width:949px){
@@ -196,31 +195,17 @@
  #postOffice .deskHead{padding-block:3px}
  #postOffice #deskLetters{margin-bottom:4px}
  #postOffice #letterSheet:has(#letterWrite:not([hidden]),.campusNote:not([hidden])){padding-block:5px 15px}
- #postOffice .campusLetters .correspondents a.specialCover{padding-block:3px}
  #postOffice .gridPrompt{padding-bottom:4px}
  #postOffice .manuscript .subjectField input{height:30px}
  #postOffice:has(.examPaper){max-height:calc(100dvh - 12px)}
  body:has(#writing.isBoard:not([hidden])) .top{min-height:46px}
  #writing.isBoard .split{margin-top:6px;gap:6px}
- #boardLetters a.specialCover{padding-block:3px}
  .examPaper{padding-block:9px 9px}
 }
 @media(max-width:520px){
- #boardLetters .correspondents,#postOffice .correspondents{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
- #boardLetters a.specialCover,#postOffice .campusLetters a.specialCover{padding:8px 9px;gap:5px}
- #boardLetters .specialCover>svg,#postOffice .specialCover>svg{display:none}
- #boardLetters .specialCover i,#postOffice .specialCover i{display:none}
- #boardLetters .specialCover small,#postOffice .specialCover small{font-size:11px;letter-spacing:0}
- #boardLetters .specialCover b,#postOffice .specialCover b{font-size:clamp(12px,3.85vw,15px);letter-spacing:0}
  #writing.isBoard .heading{margin:17px 0 8px}
  #writing.isBoard .heading .eyebrow{display:none}
  #writing.isBoard .split{gap:13px}
-}
-@media(max-width:350px){
- #boardLetters .correspondents,#postOffice .correspondents{grid-template-columns:minmax(0,1fr)}
- #boardLetters .specialCover>span,#postOffice .specialCover>span{display:flex;gap:8px;align-items:baseline}
- #boardLetters a.specialCover,#postOffice .campusLetters a.specialCover{padding-block:5px}
- #boardLetters .specialCover i,#postOffice .specialCover i{display:block;font-size:19px}
 }
 /* 日期在答题框和定位标记下方，不占正文方格。 */
 .letterDate{display:flex;align-items:center;justify-content:flex-end;gap:.45em;margin:0 -5px -5px 0;min-height:24px;font:400 13px/1.4 var(--examSong,serif);letter-spacing:.04em;color:#66564a}
@@ -329,4 +314,36 @@
  .manuscript .examClock[data-phase=finished] .clockDigits{font-size:11px}
  .manuscript .examClock{font-size:11px}
  .examPaper .examFields .privateLine,#postOffice .examPaper .examFields .privateLine{margin-right:144px}
+}
+
+/* 摘录和校友来信共用阅读器，出处放在方格下方，不占正文。 */
+.letterKinds{display:flex;align-items:center;gap:3px;flex-wrap:wrap;padding:3px;width:fit-content;max-width:100%;border-radius:10px;background:#e9eee5}
+#noteKinds{margin:12px 0 7px;scroll-margin-top:94px}
+@media(max-width:540px){
+ #noteKinds:has([data-kind=mine]:not([hidden])){display:grid;grid-template-columns:repeat(2,1fr);width:100%}
+}
+#shelfKinds{margin:0 0 14px}
+.letterKinds button,#postOffice .letterKinds button{
+ min-height:34px;padding:5px clamp(8px,2vw,15px);font-size:14px;line-height:1.5;font-weight:600;
+ border:0;border-radius:7px;background:transparent;color:#386156;letter-spacing:0;white-space:nowrap
+}
+.letterKinds button[aria-pressed=true],#postOffice .letterKinds button[aria-pressed=true]{background:#fffef8;box-shadow:0 1px 4px #28463c26;color:#104f43}
+.letterKinds button:hover,#postOffice .letterKinds button:hover{color:#843d2b}
+#notes .memoirMark,#letterIndex .memoirMark{color:#83503a;font:500 12px/1.5 var(--song,serif);letter-spacing:.06em;white-space:nowrap}
+#notes .memoirMark:before,#letterIndex .memoirMark:before{content:"";display:inline-block;width:8px;height:12px;margin-right:6px;vertical-align:-1px;background:#a4503c;clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%)}
+.examPaper:has(.memoirCredit):after{letter-spacing:1.3em;top:calc(50% + .65em)}
+.manuscript .memoirCredit{display:flex;align-items:center;justify-content:flex-end;margin:4px 0 -4px;color:#6e5849;font:400 14px/1.6 var(--examSong)}
+.manuscript .memoirCredit a,#postOffice .memoirCredit a{display:inline-flex;align-items:center;min-height:36px;font-weight:600;color:#10594e;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#549487}
+.memoirCredit a:after{content:"↗";font:16px/1 sans-serif}
+#postOffice:has(#letterRead.excerpt:not([hidden])):not(:has(.campusNote:not([hidden]))){width:min(646px,96vw)}
+#letterRead.excerpt{max-width:536px;margin:0 auto}
+#letterRead.excerpt #readerSalute{padding:8px 8px 4px}
+#letterRead.excerpt #approvedBody{max-width:100%;margin:10px auto}
+#letterSheet #readState:empty{display:none}
+@media(max-width:650px){
+ #writing.isBoard #notes .entry:has(.memoirCredit){padding-block:15px 5px}
+ #notes .entry:has(.memoirCredit) .meta{padding-inline:12px}
+}
+@media(max-width:360px){
+ .letterKinds button,#postOffice .letterKinds button{font-size:13px;padding-inline:7px}
 }

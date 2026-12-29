@@ -1,6 +1,6 @@
 import {origin} from './service.json'
 import {checkSeal,issueText} from './mail.cjs'
-import {seal} from './seal.js'
+import {sealWithId} from './seal.js'
 import {classify,extract} from './guard.cjs'
 
 const contact='jelson@qq.com'
@@ -32,12 +32,19 @@ export function stationery(){
   const key=JSON.stringify(content)
   if(key!==snapshot||!saved){
    snapshot=key
-   saved=seal(content).catch(e=>{if(snapshot===key)saved=null;throw e})
+   saved=sealWithId(content).then(async({id,envelope})=>{
+    if(content.type!=='note')return {envelope}
+    // 老留言册保留信内编号。云端发布采用服务器约定的公开编号。
+    const bytes=new TextEncoder().encode('dayu.public.1\n'+envelope)
+    const hash=await crypto.subtle.digest('SHA-256',bytes)
+    const publicId=Array.from(new Uint8Array(hash,0,16),n=>n.toString(16).padStart(2,'0')).join('')
+    return {envelope,refs:[id,publicId]}
+   }).catch(e=>{if(snapshot===key)saved=null;throw e})
   }
   return saved
  }
 }
-export function outbox(el,{backId,onBack,onSent,desk=false}){
+export function outbox(el,{backId,onBack,onSent,onRecord,desk=false}){
  const main=desk?'primary':'solid',plain=desk?'':'outline'
  el.innerHTML=`<div class="postReply" role="status" aria-live="polite">
    <h3 data-field="headline"></h3>
@@ -62,7 +69,7 @@ export function outbox(el,{backId,onBack,onSent,desk=false}){
    <p role="status" data-field="status"></p>
   </details>`
  const $=field=>el.querySelector('[data-field="'+field+'"]')
- let token='',candidate=null,sending=false,done=false,relay=false,number=0
+ let token='',refs=null,candidate=null,sending=false,done=false,relay=false,number=0
  $('email').href=mail('余中校友来信')
  function paint(heading,description,stage){
   sending=stage==='busy'
@@ -79,16 +86,17 @@ export function outbox(el,{backId,onBack,onSent,desk=false}){
   $('backup').open=false
  }
  function reset(){
-  number++;token='';candidate=null;done=false;sending=false
+  number++;token='';refs=null;candidate=null;done=false;sending=false
   $('receipt').textContent='';$('chase').removeAttribute('href')
   $('manual').hidden=true;$('manual').value='';$('status').textContent=''
   el.removeAttribute('data-phase')
  }
  async function send(){
   if(!token||sending||done)return
-  const n=number
+  const n=number,record=refs
   paint('正在投递…',candidate?'正在核对拟公开的寄语，联系方式已密封。':'信已在本机密封，正在等候回执。','busy')
   const {receipt,problem,published}=await receive(token,candidate)
+  if(receipt&&record)onRecord?.(record)
   if(n!==number)return
   if(receipt){
    $('receipt').textContent=receipt
@@ -128,7 +136,8 @@ export function outbox(el,{backId,onBack,onSent,desk=false}){
  }
  return {reset,start(value,forward=false,content=null){
   reset()
-  token=checkSeal(value);relay=forward
+  token=checkSeal(forward?value:value.envelope);relay=forward
+  refs=forward?null:value.refs
   if(!relay&&classify(content)==='auto')candidate=extract(content)
   if(forward)paint('确认投递密封信','只能由收件人打开正文。请确认你已得到写信人同意。','ready')
   else send()

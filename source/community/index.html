@@ -45,11 +45,12 @@
  <button id="toWrite" class="solid" hidden>写一封寄语</button>
  <div class="split">
   <div class="left" id="feed" hidden>
-   <section id="boardLetters" aria-label="给校友的信"></section>
    <div class="feedHead"><button id="randomNote" class="text" type="button">随机抽信</button>
-    <label class="sr" for="filter">筛选留言</label><input id="filter" type="search" placeholder="找署名、年份或一句话" maxlength="40"><button id="reload" class="text">刷新</button>
+    <label class="sr" for="filter">筛选留言</label><input id="filter" type="search" placeholder="搜标题、作者、正文或年份" maxlength="40"><button id="reload" class="text">刷新</button>
    </div>
+   <div class="letterKinds" id="noteKinds" role="group" aria-label="留言来源"></div>
    <p class="sub" id="state" role="status">正在翻开留言册…</p>
+   <section id="boardLetters" aria-label="给校友的信" hidden></section>
    <div id="notes"></div><button id="more" hidden class="outline">再看一些</button>
    <p class="tip">通过审核的留言会显示在这里。页面会定时刷新。催审请联系 <a href="mailto:jelson@qq.com?subject=校友寄语催审">jelson@qq.com</a>，请注明回执号或投递日期。</p>
   </div>

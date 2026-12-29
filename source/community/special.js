@@ -1,10 +1,11 @@
 import {readGrid,dateline} from './manuscript.js'
 import edition from './special.json'
+import {memoirLink} from './memoir.js'
 
 // 特别来信随网页排版。只有编入本期的正文会出现在这里，不根据普通来信的署名认领作者。
 const order=['author','chatgpt']
 const nameOf=id=>'letter-'+id
-const icon='<svg width="31" height="28" viewBox="0 0 32 28" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5" aria-hidden="true"><path d="M2 11 16 2l14 9v15H2z"/><path fill="#fffdf2" d="M6 14V5h20v9l-10 6z"/><path d="m2 11 14 9 14-9M2 26l11-8m17 8-11-8M10 9h12m-12 3h7"/></svg>'
+const pin='<svg class="letterPin" role="img" aria-label="置顶" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><title>置顶</title><g transform="rotate(36 12 12)"><path fill="#f6d7b5" d="M7 3h10v2l-2 1v5l3 3v1H6v-1l3-3V6L7 5z"/><path d="M12 15v7"/></g></svg>'
 function el(tag,cl,txt){
  const a=document.createElement(tag)
  if(cl)a.className=cl
@@ -101,10 +102,10 @@ function chatTools(text,title){
  tools.append(copy,download,info)
  return tools
 }
-function layoutLetter(paper,id,note,back,header){
+function layoutLetter(paper,id,note,back,header,postscript){
  const {title,name,role,paragraphs,photoGuide}=note
  const author=el('div','specialBy')
- author.append(el('b','',name),el('small','',id==='author'?role.replace(/^大余中学双校区漫游/,''):role))
+ author.append(el('b','',name),el('small','',role))
  paper.setAttribute('aria-label',title)
  if(id==='author'){
   paper.className='campusNote authorNote'
@@ -113,7 +114,7 @@ function layoutLetter(paper,id,note,back,header){
   top.append(author)
   leaf.append(top,body)
   paper.append(header,leaf)
-  readGrid(body,paragraphs,true,title,note)
+  readGrid(body,paragraphs,true,title,note,postscript)
   return
  }
  paper.className='campusNote chatLetter'
@@ -131,7 +132,9 @@ function layoutLetter(paper,id,note,back,header){
  body.append(el('h2','',title))
  for(const text of paragraphs){
   if(!photoGuide?.qq||!text.includes(photoGuide.qq)){
-   body.append(el('p','',text))
+   const p=el('p')
+   for(const part of text.split(/(《余中回忆录》)/g))p.append(part==='《余中回忆录》'?memoirLink():part)
+   body.append(p)
    continue
   }
   const [before,after]=text.split(photoGuide.qq)
@@ -141,23 +144,39 @@ function layoutLetter(paper,id,note,back,header){
  }
  body.append(author)
  const plain=[title,...paragraphs,name+'\n'+role].join('\n\n')
- chat.append(el('div','chatQuestion','给余中的校友写一封信吧。'),body,chatTools(plain,title),files)
+ chat.append(el('div','chatQuestion','你是谁？'),body,chatTools(plain,title),files)
  paper.append(header,chat)
  dateline(paper,note)
 }
 
-export function specialLetters(host,{desk=false,letters=edition}={}){
+export function specialLetters(host,{desk=false,letters=edition,onClose}={}){
  const ids=order.filter(id=>letters[id]?.paragraphs?.length)
- const links=new Map()
- const bar=el('div','correspondents'),paper=el('article','campusNote')
+ const paper=el('article','campusNote')
  const base=desk?'https://dayucampus.github.io/dayu-campus/join.html':''
  host.className='campusLetters'
- host.hidden=!ids.length
- paper.hidden=true
+ host.hidden=paper.hidden=true
  paper.tabIndex=-1
- host.replaceChildren(bar,paper)
+ host.replaceChildren(paper)
  const match=hash=>ids.find(k=>hash==='#'+nameOf(k))
- let current
+ let current,preview
+ const normalize=value=>value.normalize('NFKC').toLowerCase().trim()
+ // 只有作者信置顶，附信只从卷末进入。两封都不属于随机抽取的来信集合。
+ function pinned(query=''){
+  const r=letters.author
+  if(!ids.includes('author')||!normalize([r.title,r.name,r.role,...r.paragraphs].join(' ')).includes(normalize(query)))return null
+  const row=desk?el('button','pinnedLetter'):link('author','entry pinnedLetter')
+  if(desk){
+   row.type='button'
+   row.onclick=()=>show('author',true)
+  }
+  const meta=el('div','meta'),date=el('time','',r.publishedOn)
+  date.dateTime=r.publishedOn
+  meta.append(el(desk?'strong':'b','',[r.name,r.role].filter(Boolean).join(' · ')),date)
+  meta.insertAdjacentHTML('beforeend',pin)
+  row.append(meta,el('span','','《'+r.title+'》　'+r.paragraphs[0]))
+  preview=row
+  return row
+ }
  function link(id,cl,label){
   const a=el('a',cl,label)
   a.href=base+'#'+nameOf(id)
@@ -172,17 +191,19 @@ export function specialLetters(host,{desk=false,letters=edition}={}){
  }
  function close(){
   if(!current)return
-  const prev=links.get(current)
   show()
-  prev.focus({preventScroll:true})
-  host.scrollIntoView({block:'start'})
+  if(onClose?.())return
+  if(preview?.isConnected){
+   preview.focus({preventScroll:true})
+   preview.scrollIntoView({block:'nearest'})
+  }
  }
  function show(id,focus=false){
-  if(id&&!links.has(id))return
+  if(id&&!ids.includes(id))return
   current=id
+  host.hidden=!id
   paper.hidden=!id
   paper.replaceChildren()
-  for(const [key,a] of links)a.setAttribute('aria-expanded',String(id===key))
   if(!id)return
   const {title}=letters[id]
   const header=el('div','specialHead')
@@ -190,13 +211,12 @@ export function specialLetters(host,{desk=false,letters=edition}={}){
   back.href='#board'
   if(desk)back.onclick=e=>{e.preventDefault();close()}
   else back.onclick=()=>{host.scrollIntoView({block:'start'})}
-  layoutLetter(paper,id,letters[id],back,header)
+  const ps=id==='author'&&ids.includes('chatgpt')?link('chatgpt','postscript','你好人类，点我看看呗'):null
+  layoutLetter(paper,id,letters[id],back,header,ps)
   const end=el('div','specialEnd'),again=back.cloneNode(false)
   again.textContent='收起信纸 ↑'
   again.onclick=back.onclick
-  if(id==='author'&&links.has('chatgpt')){
-   end.append(link('chatgpt','postscript','你好人类，点我看看呗'))
-  }else if(id==='chatgpt'&&links.has('author')){
+  if(id==='chatgpt'&&ids.includes('author')){
    end.append(link('author','postscript','回到王怀信的信'))
   }
   end.append(again)
@@ -208,16 +228,5 @@ export function specialLetters(host,{desk=false,letters=edition}={}){
   }
   return title
  }
- for(const id of ids){
-  const note=letters[id]
-  const a=link(id,'specialCover')
-  a.setAttribute('aria-expanded','false')
-  const text=el('span')
-  text.append(el('small','',note.name+'  /  给校友的信'),el('b','',note.title))
-  a.innerHTML=icon
-  a.append(text,el('i','','›'))
-  links.set(id,a)
-  bar.append(a)
- }
- return {match,show}
+ return {match,show,pinned,close,get active(){return current}}
 }

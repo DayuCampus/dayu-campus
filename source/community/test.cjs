@@ -90,13 +90,14 @@ async function paired(browser){
   const code=require('esbuild').buildSync({stdin:{
    contents:`import {specialLetters} from './special.js'
     import issue from './special.json'
-    specialLetters(document.querySelector('section'),{desk:true,letters:{...issue,
-     author:{title:"测试用稿",name:"测试署名",role:"样例",paragraphs:["一段文字"]}}})`,
+    const mail=specialLetters(document.querySelector('section'),{desk:true,letters:{...issue,
+     author:{title:"测试用稿",name:"测试署名",role:"样例",paragraphs:["一段文字"]}}})
+    document.body.append(mail.pinned())`,
    resolveDir:__dirname},bundle:true,write:false,charset:'utf8'}).outputFiles[0].text
   await tab.setContent('<section></section>')
   await tab.addScriptTag({content:code})
-  assert.equal(await tab.locator('.specialCover').count(),2)
-  await tab.click('.specialCover[href$="#letter-author"]')
+  assert.equal(await tab.locator('.pinnedLetter').count(),1)
+  await tab.click('.pinnedLetter')
   const ps=tab.locator('.postscript')
   assert.equal(await ps.innerText(),'你好人类，点我看看呗')
   await ps.click()
@@ -104,7 +105,7 @@ async function paired(browser){
   await ps.click()
   assert.equal(await tab.innerText('.specialBy b'),'测试署名')
   assert.equal(await tab.innerText('.campusNote p'),'一段文字')
-  await tab.click('.specialCover[href$="#letter-author"]')
+  await tab.click('.specialHead .returnToBoard')
   assert(!await tab.isVisible('.campusNote'))
  }finally{await tab.close()}
 }
@@ -123,7 +124,10 @@ async function checkLetterGrid(paper){
   const frame=area.closest('.gridFrame'),date=frame.nextElementSibling
   const clear=date.getBoundingClientRect().top-frame.getBoundingClientRect().bottom>=30
   const rules=area.querySelector('.gridRules').getBoundingClientRect()
-  return aligned&&clear&&rules.width===w&&rules.height===pitch*25
+  const ps=area.querySelector('a.postscript')
+  const last=ps.lastElementChild.getBoundingClientRect()
+  const end=Math.abs(last.right-box.right)<.5&&Math.abs(last.top+last.height/2-box.bottom+pitch/2)<.5
+  return aligned&&clear&&end&&getComputedStyle(ps,'::after').borderBottomWidth==='1px'&&rules.width===w&&rules.height===pitch*25
  })
  assert(result,'仿宋文字须对齐格心，日期须避开底部栏号')
 }
@@ -254,8 +258,17 @@ async function run(){
   await ink.fill('')
   await scratch(page,'board')
   const issue=require('./special.json')
-  const covers=page.locator('#boardLetters .specialCover')
-  assert.deepEqual(await covers.evaluateAll(links=>links.map(a=>a.hash)),['#letter-author','#letter-chatgpt'])
+  const pinnedAuthor=page.locator('#notes .pinnedLetter')
+  assert.equal(await pinnedAuthor.count(),0)
+  await page.click('#noteKinds [data-kind=all]')
+  assert.equal(await page.locator('#notes > :first-child .letterPin').count(),1)
+  await page.fill('#filter',issue.chatgpt.title)
+  assert.equal(await pinnedAuthor.count(),0)
+  assert.equal(await page.locator('#notes .empty').count(),1)
+  await page.fill('#filter',issue.author.name)
+  assert.equal(await pinnedAuthor.count(),1)
+  await page.fill('#filter','')
+  assert.equal(await pinnedAuthor.getAttribute('href'),'#letter-author')
   await page.fill('#bodyInk','先写半句')
   const paper=page.locator('#boardLetters .campusNote')
   async function checkLetter(id){
@@ -268,7 +281,7 @@ async function run(){
    assert.equal(await paper.locator('.letterDate time').getAttribute('datetime'),issue[id].publishedOn)
    assert.equal(await page.inputValue('#body'),'先写半句')
   }
-  await covers.first().click()
+  await pinnedAuthor.click()
   await checkLetter('author')
   assert.equal(await paper.locator('.photoList').count(),0)
   for(const width of [393,320,1366]){
@@ -277,11 +290,12 @@ async function run(){
    await checkLetterGrid(paper)
   }
   const ps=paper.locator('.postscript')
-  assert.equal(await ps.innerText(),'你好人类，点我看看呗')
+  assert.equal(await ps.textContent(),'你好人类，点我看看呗')
   await ps.click()
   await checkLetter('chatgpt')
   assert.match(await page.innerText('.campusNote'),/我就是那个额度用不完的 AI/)
   assert.equal(await paper.locator('.groupNumber').textContent(),'1141948197')
+  assert.equal(await paper.locator('.answerBody p a').first().getAttribute('href'),'https://m.q.qq.com/a/s/2a77d94ced467f824c57d8446d0adbea')
   const photos=paper.locator('.photoList')
   assert(!await photos.evaluate(e=>e.open))
   await photos.locator('summary').click()
@@ -294,7 +308,7 @@ async function run(){
   for(const width of [320,390,768,1024,1280]){
    await page.setViewportSize({width,height:785})
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
-   assert(await covers.locator('small,b').evaluateAll(labels=>labels.every(e=>e.clientHeight<=parseFloat(getComputedStyle(e).lineHeight)+1)))
+   assert.equal(await page.locator('.campusNote .chatQuestion').textContent(),'你是谁？')
   }
   await photos.locator('summary').click()
   await ps.click()
@@ -363,6 +377,18 @@ async function run(){
   await page.waitForSelector('nav [href="#board"][aria-current]')
   await page.click('#reload')
   await page.waitForSelector('#notes .entry')
+  await page.click('#noteKinds [data-kind=memoir]')
+  assert.equal(await page.locator('#notes .memoirCredit a').count(),8)
+  assert.equal(await page.locator('#notes .letterDate').count(),0)
+  await page.click('#more')
+  assert.equal(await page.locator('#notes .memoirCredit a').count(),require('./memoir.json').length)
+  await page.fill('#filter','WZP')
+  assert.equal(await page.locator('#notes .entry').count(),1)
+  assert.match(await page.textContent('#notes .gridText'),/怀念分班/)
+  assert.equal(await page.getAttribute('#notes .memoirCredit a','href'),'https://m.q.qq.com/a/s/2a77d94ced467f824c57d8446d0adbea')
+  await page.fill('#filter','')
+  await page.click('#noteKinds [data-kind=letters]')
+  assert.equal(await page.locator('#notes .memoirCredit').count(),0)
   assert.equal(await page.locator('#notes .entry').count(),8)
   assert.equal(await page.locator('#notes strong').count(),0)
   assert.equal(await page.locator('#notes .letterDate').first().textContent(),'收录于 2026年12月28日')
@@ -372,6 +398,7 @@ async function run(){
   assert.equal(await page.locator('#notes .entry').count(),1)
   assert.equal(await page.locator('#notes .chips').count(),0)
   await page.click('#randomNote')
+  assert(!await page.isVisible('#boardLetters'))
   const firstPick=await page.innerText('#notes')
   await page.click('#reload');await page.waitForSelector('#reload:not(:disabled)')
   assert.equal(await page.innerText('#notes'),firstPick)
