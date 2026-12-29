@@ -1,5 +1,6 @@
 import {W,at,pos,loc,box,block,wall,beam,item,ell,cyl,face,curb,sign,shadow,pad,strip,zone,mark} from './world.js'
 import {PI,rng} from './data.js'
+import {riverBins} from './riverBins.js'
 
 // 梅国楼后窗能看到树杈之间的食堂。车棚里的一株先穿过棚顶，在檐口上方才开始斜生。
 export function spreadingCamphor(x,z,h,lean=0,seed=6,throughRoof=false){
@@ -119,4 +120,5 @@ export function riverCourt(){
  pad(84.712,-68.065,2.81,2.917,.277,'#c2bbb0','stone',.17)
  pad(84.712,-68.065,2.537,2.632,.358,'#735748','stone')
  block(84.712,-68.065,2.737,2.819,.381)
+ riverBins()
 }

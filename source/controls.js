@@ -61,6 +61,8 @@ export function controls({refresh,walking,beginWalk,canLock,rotate,reset,toast,h
   body.classList.toggle('steady',steady())
   body.classList.toggle('still',still())
   $('motionNote').textContent=still()?'点地点直接到达。按方向键、WASD 或推一次摇杆走一步。拖动松手换方向，按 Z 或 X 转 30°。':steady()?'镜头不随脚步起伏。步速和转向可分开调节。':'保留脚步起伏。步速和转向可分开调节。'
+  $('stick').setAttribute('aria-label',still()?'推一次摇杆走一步':'摇杆圈内步行，圈外疾跑，松手停止')
+  $('stickGuide').textContent=still()?'往想去的方向推一次走一步，松手再推可继续。':'圈内轻推慢走，推出白圈疾跑，收回圈内恢复步行。松手停下。'
   $('inputName').textContent=(scheme==='auto'?'自动识别 · ':'当前 · ')+(touch?'触屏':'键盘和鼠标')
   $('inputScheme').value=scheme;$('speedLook').value=sensitivity
   $('speedMove').value=moveSpeed

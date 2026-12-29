@@ -369,6 +369,20 @@ function test(id){
  for(const x of [52,56.5,57.4])pass(x,-77,-56.5,'open yard outside east door')
  // 同一片棚下的车列应始终留出中线。13 号有实拍的树池，绕行走邻棚。
  traverse(diningRoad,'food hall to east gate')
+ // 梅国楼后：两只勾臂箱、小桶从墙角依次向外，三只后沿贴同一段右墙。
+ const bins=[[107.224,-65.270,1.39],[107.600,-63.113,1.39],[108.117,-61.721,1.048]].map(([x,z,h])=>{
+  const bin=w.obs.find(o=>Math.hypot(o.x-x,o.z-z)<.01&&Math.abs(o.h-h)<.01)
+  assert(bin&&w.solid(x,z,.01,h-.05),'missing riverside bin '+x)
+  return bin
+ })
+ const right=w.obs.find(o=>Math.hypot(o.x-108.498,o.z+64.161)<.01)
+ for(const b of bins){
+  const back=(b.x-right.x)*right.s+(b.z-right.z)*right.c-b.d-right.d
+  check(Math.abs(b.s-right.s)<1e-6&&Math.abs(b.c-right.c)<1e-6&&back>=0&&back<.04,'bin alignment',b,back)
+ }
+ const binLabels=w.signs.filter(o=>o.part==='梅国楼后 · 临河垃圾箱').map(o=>o.t)
+ assert.deepEqual(binLabels,['大余中学欢迎您','大余中学欢迎您','厨余垃圾'])
+ traverse([[105,-65.6],[105.44,-62.8],[106.1,-60.5],[108,-60.2]],'path in front of riverside bins')
  traverse([[.7,-21.53],[78.8,-21.53],[81,-20.28],[112.8,-20.28]],'narrow passage behind classrooms')
  for(const [x,,z] of yardRoofs){
   const gap=(x<79?-20.42:-19.08)-z

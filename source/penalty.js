@@ -3,6 +3,9 @@ import {trackSite as track,oldGoal as goal,clamp} from './data.js'
 // 物理量均为米、秒。进球以整只球从场内越过门线为准。
 const cos=Math.cos(track.angle),sin=Math.sin(track.angle)
 export const radius=.125, chargeTime=1.15
+export const spotPitch=-.322, maxLoft=Math.PI/3
+// 白点默认姿态保留原先约 7.5° 的低平球。抬高视角可挑传，向下看则能贴地推球。
+export const kickAngle=(pitch=spotPitch)=>clamp(Math.PI/24+pitch-spotPitch,0,maxLoft)
 const {z:line,half,post,bar,brace,spot}=goal
 const plane=line+.0625+radius,reach=2.05
 export function fieldPoint(x,z){
@@ -10,11 +13,11 @@ export function fieldPoint(x,z){
 }
 export function penaltyPose(){
  const p=fieldPoint(0,spot-1.94),aim=fieldPoint(0,line)
- return {vx:p.x,vz:p.z,tx:aim.x,tz:aim.z,pitch:-.322}
+ return {vx:p.x,vz:p.z,tx:aim.x,tz:aim.z,pitch:spotPitch}
 }
 export function localPlayer(foot){
  const x=foot.x-track.x,z=foot.z-track.z
- return {x:x*cos-z*sin,z:x*sin+z*cos,yaw:foot.yaw-track.angle,jump:foot.jump?.height||0}
+ return {x:x*cos-z*sin,z:x*sin+z*cos,yaw:foot.yaw-track.angle,pitch:foot.pitch??spotPitch,jump:foot.jump?.height||0}
 }
 export const atSpot=p=>!!p&&Math.hypot(p.x,p.z-spot)<=reach
 export const canKick=(b,p)=>!!p&&p.jump<.34&&b.y<.86&&Math.hypot(p.x-b.x,p.z-b.z)<=reach
@@ -26,12 +29,26 @@ export function turf(x,z){
 export function kickoff(){
  return {x:0,y:turf(0,spot)+radius,z:spot,vx:0,vy:0,vz:0,onGround:true,armed:true}
 }
-export function kick(b,yaw,power){
- const k=clamp(power,0,1),speed=4+17*k
- b.vx=-Math.sin(yaw)*speed
- b.vz=-Math.cos(yaw)*speed
- b.vy=.5+2.28*k
+export function kick(b,yaw,power,angle=kickAngle()){
+ const k=clamp(power,0,1),speed=Math.hypot(4+17*k,.5+2.28*k)
+ const loft=clamp(angle,0,maxLoft),flat=speed*Math.cos(loft)
+ b.vx=-Math.sin(yaw)*flat
+ b.vz=-Math.cos(yaw)*flat
+ b.vy=Math.sin(loft)*speed
  b.onGround=false
+}
+// 在副本上走一小段真实轨迹。遇到第一次落地反弹、撞门框或出界时截断。
+export const guideCount=10
+export function kickGuide(ball,yaw,power,angle){
+ const b={...ball},points=[]
+ kick(b,yaw,power,angle)
+ const interval=(1.1+1.65*clamp(power,0,1))/Math.hypot(b.vx,b.vy,b.vz)/guideCount
+ for(let i=0;i<guideCount;i++){
+  const {vx,vy,vz}=b
+  if(advanceBall(b,interval,null)||b.vy>Math.max(0,vy)+.001||Math.abs(vx*b.vz-vz*b.vx)>.001||vx*b.vx+vz*b.vz<=0)break
+  points.push([b.x,b.y,b.z])
+ }
+ return points
 }
 // 立柱、横梁和两根斜撑按有厚度的线段处理。沿接触法向分离并反弹。
 function rebound(b,x,y,z,r){

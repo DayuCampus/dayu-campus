@@ -85,7 +85,7 @@
   </button>
   <div id="miniCaption"><i data-icon="loc"></i><span id="miniName">全校鸟瞰</span><button id="fold" title="折叠小地图" aria-label="折叠小地图"><i data-icon="down"></i></button></div>
  </div>
- <div id="stick" hidden aria-label="按住摇杆移动"><div id="thumb"></div></div>
+ <div id="stick" hidden aria-label="移动摇杆"><span id="paceRing" aria-hidden="true"></span><div id="thumb"></div></div>
  <button id="jumpBtn" hidden aria-label="跳跃，长按连续跳跃" aria-pressed="false"><svg viewBox="0 0 24 20" width="24" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10l7-7 7 7M12 4v11M5 18h14"/></svg></button>
  <div id="localFloor" hidden class="glass">
   <button id="downOne" title="走到下一层" aria-label="下楼"><i data-icon="down"></i></button>
@@ -95,9 +95,10 @@
   <button id="sit" hidden aria-pressed="false" title="在长椅或课桌前坐下或起身  E">坐下</button>
  </div>
  <div id="dock">
+  <button id="binAction" hidden aria-keyshortcuts="E"><kbd>E</kbd><span>打开桶盖</span></button>
   <div id="penalty" hidden role="group" aria-label="老校区点球">
    <strong id="shotGoal" hidden role="status">好球！</strong>
-   <button id="shootBall" hidden aria-keyshortcuts="F" title="朝向球门，按住蓄力，松开射门"><kbd>F</kbd><span>长按射门</span><progress id="shotCharge" hidden aria-label="射门力度" max="100" value="0"></progress><span id="shotPercent" hidden>0%</span></button>
+   <button id="shootBall" hidden aria-keyshortcuts="F" title="按住蓄力，左右调方向，上下调仰角，松开踢球" aria-label="按住蓄力并拖动瞄准，松开踢球"><kbd>F</kbd><span>按住拖动踢球</span><span id="shotAngle" hidden></span><progress id="shotCharge" hidden aria-label="踢球力度" max="100" value="0"></progress><span id="shotPercent" hidden>0%</span></button>
    <button id="returnBall" hidden aria-keyshortcuts="E" title="在点球点把球放回原处"><kbd>E</kbd>放回球</button>
   </div>
   <nav id="wallBar" class="glass" hidden aria-label="老城墙取景">
@@ -117,6 +118,22 @@
   <button id="freeWalk" hidden>自由步行</button>
   <div id="hint"></div>
  </div>
+ <section id="paperHUD" hidden aria-label="投纸团">
+  <div id="paperScore">
+   <strong>投纸团</strong><span id="paperTries" aria-hidden="true"></span><span id="paperCount"></span>
+  </div>
+  <button id="paperExit" aria-keyshortcuts="E Escape"><kbd>E</kbd><span>退出</span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M3 13L13 3"/></svg></button>
+  <div id="paperNote" role="status"></div>
+  <div id="paperGuide"></div>
+  <button id="paperHold" aria-label="按住蓄力，松手投出" aria-pressed="false" aria-keyshortcuts="F">
+   <svg viewBox="0 0 28 28" width="29" height="29" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 10 7-7 10 3 3 11-6 7-12-2-4-7zm0 0 8 4 9-8M13 14l1 7 5 3M8 7l5 7-6 8m11-12 7 7"/></svg>
+   <strong>蓄力</strong>
+  </button>
+  <div id="paperEnd" hidden>
+   <div id="paperFinal" role="status"></div><strong id="paperVerdict"></strong>
+   <button id="paperDone"><kbd>E</kbd>结束</button>
+  </div>
+ </section>
  <div id="travel" class="glass" hidden>
   <div id="travelTop"><span id="travelNo"></span><strong id="travelName"></strong><span id="travelDist"></span><button class="icon sm" id="endTour" title="停止并自由漫游" aria-label="结束路线"><i data-icon="close"></i></button></div>
   <p id="travelText"></p>
@@ -240,7 +257,7 @@
    </div>
   </div>
   <div id="touchGuide">
-   <div class="moveLine"><b>左下角摇杆</b><span>按住往想去的方向推，推得越远走得越快。</span></div>
+   <div class="moveLine"><b>左下角摇杆</b><span id="stickGuide"></span></div>
    <div class="moveLine"><b>切换视角</b><span>步行时点右上角「第三人称」看自己的角色，点「第一人称」切回。小屏上显示 3P 和 1P。</span></div>
    <div class="moveLine"><b>右下角跳跃</b><span>点按跳一次，长按落地连跳。可同时推左侧摇杆控制方向。</span></div>
    <div class="moveLine"><b>右手滑动画面</b><span>左右转身，上下抬头低头。两只手可以同时操作。</span></div>
@@ -254,7 +271,7 @@
   <div id="mouseGuide">
    <div class="moveLine"><b>按 Q 自由步行</b><span>结束导览或定点看景，从原地跟随鼠标。按 Esc 放开鼠标，再点画面继续。</span></div>
    <div class="moveLine"><b>WASD 或 ↑↓←→</b><span>前后左右移动。按住 Shift 加速，Z / X 左右转身。</span></div>
-   <div class="moveLine"><b>射门</b><span>老校区田径场靠城墙的球门前，碰到足球就能带球。靠近球，朝想踢的方向长按 F 或「长按射门」，松开踢出。在点球点按 E 或点「放回球」复位。离开足球后，F 仍可切换全屏。</span></div>
+   <div class="moveLine"><b>踢球</b><span>老校区田径场靠城墙的球门前，碰到足球就能带球。按住 F 蓄力，用鼠标或方向键瞄准。手机按住踢球键直接滑动。左右调方向，上下调仰角，松开踢出。虚线只提示出脚的一小段。在点球点按 E 或点「放回球」复位。离开足球后，F 仍可切换全屏。</span></div>
    <div class="moveLine"><b>按 Y 切换视角</b><span>步行时在第一、第三人称之间切换。镜头靠近墙壁时自动收近。</span></div>
    <div class="moveLine"><b>跟随鼠标</b><span>步行时单击画面，移动鼠标就能看四周。按 Esc 或点右键可放开鼠标，重新操作菜单。</span></div>
    <div class="moveLine"><b>走到指定位置</b><span>放开鼠标后，按住 Alt 点地面。也可以在上方切换为按住拖动，再直接点地面。</span></div>
@@ -277,7 +294,7 @@
   <h3>从空中看校园</h3>
   <p>拖动旋转，滚轮拉近或拉远。按住右键拖动可平移。手机上用双指缩放、平移。点击楼栋或名字查看介绍，双击空地就能落到地面。</p>
   <h3>沿路走一走</h3>
-  <p>选择「步行漫游」从校门出发。按 <kbd>WASD</kbd> 或 <kbd>↑↓←→</kbd> 移动，按住 <kbd>Shift</kbd> 加速。用鼠标环顾四周，也能按 <kbd>Z</kbd> 向左转、<kbd>X</kbd> 向右转。移动速度默认 1 倍，可调到 0.5～2.5 倍。加快步速不会加快转向。自动导览可单独调速。手机上用左下角摇杆移动，右手拖动画面转向。</p>
+  <p>选择「步行漫游」从校门出发。按 <kbd>WASD</kbd> 或 <kbd>↑↓←→</kbd> 移动，按住 <kbd>Shift</kbd> 加速。用鼠标环顾四周，也能按 <kbd>Z</kbd> 向左转、<kbd>X</kbd> 向右转。移动速度默认 1 倍，可调到 0.5～2.5 倍。加快步速不会加快转向。自动导览可单独调速。手机自由步行时，左下角摇杆圈内走，圈外跑，右手拖动画面转向。新校区室外步速更快。</p>
   <p>手机点地面可自动走过去，电脑可以按住 Alt 点击地面。打开校园地图，点击编号或名称，选择「到这里」直接抵达，或选「步行前往」沿路走到目的地。手动移动会结束自动行走。</p>
   <h3>沿中轴走，去食堂吃饭</h3>
   <p>打开「影像视点」，在老校区选择「走中轴」或「去食堂」。定点看景时点左右箭头逐站切换。按 Esc 或点右上角的关闭按钮后，可以自己接着走。</p>

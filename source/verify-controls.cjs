@@ -54,11 +54,17 @@ async function check(){
    let a=await rot()
    await finger('touchStart',[[x,y]])
    await finger('touchMove',[[x,y-34]])
+   await p.waitForFunction(()=>document.querySelector('#thumb').style.transform.includes('translate'))
+   assert(!await $('#stick.sprinting').count())
    await finger('touchStart',[[x,y-34],[285,425]])
-   for(let i=0;i<8;i++){await finger('touchMove',[[x,y-37],[284-9*i,425+i*2]]);await tick(42)}
+   for(let i=0;i<8;i++){await finger('touchMove',[[x,y-55],[284-9*i,425+i*2]]);await tick(42)}
    await tick(280)
    assert.notEqual(await rot(),a)
    assert.match(await $('#thumb').getAttribute('style'),/translate/)
+   assert(await $('#stick.sprinting').isVisible())
+   await pic('touch-sprint')
+   await finger('touchMove',[[x,y-24],[221,439]])
+   await p.waitForFunction(()=>!document.querySelector('#stick.sprinting'))
    await finger('touchEnd');await tick(230)
    assert(!(await $('#thumb').getAttribute('style')||'').includes('translate'))
    await hit('#idBtn');await hit('#holdingHelp');assert(await $('#touchGuide').isVisible());await hit('#closeHelp');await hit('#putAway')

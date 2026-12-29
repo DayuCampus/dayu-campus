@@ -30,10 +30,20 @@ import {wallCamera,setupRamparts} from './rampartGuide.js'
 let activeStory=null
 const fortVisit=new FortVisit()
 import {footballControls} from './football.js'
+import {paperControls} from './paperGame.js'
 import {localPlayer,penaltyPose} from './penalty.js'
 import {letterDesk} from './community/desk.js'
 import {mailboxes,approach as mailboxPose} from './community/letterboxes.js'
-let correspondence,footballUI
+let correspondence,footballUI,paperUI
+const throwing=()=>viewer?.paper?.round
+function binPlayer(){
+ if(!viewer?.paper||!shown||!walk()||!foot||foot.seat||guide||info||viewer.pass?.visible||busy||modal())return null
+ return foot
+}
+function touchBin(x,y){
+ if(!binPlayer()||el('binAction').hidden)return false
+ return paperUI.open(viewer.paper.pick(viewer.cam,x,y))
+}
 function footballPlayer(){
  if(!viewer?.football||!walk()||!foot||foot.seat||guide||info||viewer.pass?.visible||busy||modal())return null
  const p=localPlayer(foot)
@@ -59,11 +69,12 @@ let viewer=null,w,c,plan,points,loaded=false,busy=false,
  mode='air',shown=true,tags=true,time=0,info=null,chosen=null,current=null,guide=null,
  speed=1,air,foot,view,focusMotion,dirty=true,repaintMap=true,pinData=[],lastRotate=0,lastRender=0,lastUI=0,
  lastTick=0,toastTimer=0,phase=0,autoClosing=false,holdMap=false
-let pointers=new Map(),keys=new Set(),joy={x:0,z:0},stickId=null,jumpId=null,gesture=null
+let pointers=new Map(),keys=new Set(),joy={x:0,z:0,run:false},stickId=null,jumpId=null,gesture=null
 const keySteps={
  KeyW:[0,-1],KeyS:[0,1],KeyA:[-1,0],KeyD:[1,0],
  KeyZ:[0,0,1],KeyX:[0,0,-1]
 }
+const sprinting=()=>joy.run||keys.has('ShiftLeft')||keys.has('ShiftRight')
 const arrows={ArrowUp:'KeyW',ArrowDown:'KeyS',ArrowLeft:'KeyA',ArrowRight:'KeyD'}
 const walk=()=>mode==='walk'
 const ramparts=setupRamparts(id=>positionShot(id))
@@ -156,7 +167,7 @@ function advanceGait(dt,owner,x,z){
  if(gait?.owner!==foot)gait={owner:foot,phase:0,weight:0,run:0,landing:0,turn:0}
  const g=gait,j=foot.jump,speed=d/dt
  const moving=speed>.05
- const running=guide?speed>4.6:keys.has('ShiftLeft')||keys.has('ShiftRight')
+ const running=guide?speed>4.6:sprinting()
  const blend=1-Math.exp(-dt*18)
  g.weight=mix(g.weight,moving?Math.min(1,.45+speed*.32):0,blend)
  g.run=mix(g.run,running&&moving?1:0,blend)
@@ -229,9 +240,13 @@ function followCamera(v){
  return v
 }
 function camera(){
+ if(throwing())return {...foot,fov:innerWidth/innerHeight<.84?70:59}
  if(!walk()||foot.seat)boom=null
  if(walk()&&foot.seat)return {...foot,...foot.seat,fov:steady()?foot.fov+(innerWidth/innerHeight<.84?12:0):foot.fov*(innerWidth/innerHeight<.84?1.08:.886)}
- if(walk())return followCamera({...foot,y:foot.y+(foot.jump?foot.jump.height-(foot.jump.bend||0):(steady()?0:Math.sin(phase)*foot.bob||0))-(foot.crouch||0),fov:foot.fov+(innerWidth/innerHeight<.84?12:0)})
+ if(walk()){
+  const v={...foot,y:foot.y+(foot.jump?foot.jump.height-(foot.jump.bend||0):(steady()?0:Math.sin(phase)*foot.bob||0))-(foot.crouch||0),fov:foot.fov+(innerWidth/innerHeight<.84?12:0)}
+  return followCamera(viewer?.football?.frameKick(v,thirdPerson)??v)
+ }
  let {x,z,yaw,pitch,d}=air
  let radius=d*Math.cos(pitch)
  return {x:x+radius*Math.sin(yaw),z:z+radius*Math.cos(yaw),y:Math.max(27.6,(air.pivot??w.height(x,z))+Math.sin(pitch)*d),yaw,pitch:-pitch,fov:air.fov?Math.min(80,air.fov*(innerWidth/innerHeight<1?1.55:1)):46,ground:false}
@@ -344,6 +359,7 @@ async function loadSite(id,opening=null){
  leaveStory()
  if(busy||!['old','new'].includes(id))return
  if(loaded&&c?.id===id&&!opening)return
+ paperUI?.exit(false)
  performance.mark('site-start');releaseMouse();busy=true;resetInput();focusMotion=null;guide=null;current=null;info=null;chosen=null
  if(modal()){el('atlas').close();el('about').close();el('levels').close();el('club').close();el('postOffice').close()}
  el('toast').classList.remove('active')
@@ -519,6 +535,7 @@ function refresh(){
  wallHUD()
  el('stick').hidden=!walking||!isTouch()||touring||!shown
  el('jumpBtn').hidden=el('stick').hidden||still()||!!foot?.seat||!!info
+ if(el('stick').hidden)stopStick()
  if(el('jumpBtn').hidden)stopJump()
  el('tag').innerHTML=icon(tags?'tag':'tagOff');pressed('tag',tags)
  el('mode').innerHTML=icon(walking?'air':'walk')+'<span>'+(walking?'返回鸟瞰':'步行漫游')+'</span>'
@@ -530,7 +547,7 @@ function refresh(){
  el('tour').title=still()?'用上一站和下一站切换地点  G':'从校门出发，按路线自动步行  G'
  if(still()&&viewer)set('hint',isTouch()?'点地点直接到达　·　滑动松手换方向':'方向键走一步　·　Z / X 转身　·　M 看地图')
  else set('hint',!viewer?'三维漫游需要支持 WebGL 2 的浏览器，当前为平面地图':walking?
-   (isTouch()?'左手摇杆移动　·　右手滑动转向　·　长按跳跃连跳':'WASD 或 ↑↓←→ 移动　·　'+(locked()?'Esc 放开鼠标':mouseFollows()?'点击画面跟随鼠标':'按住拖动转向')+'　·　空格跳跃　·　M 地图'):
+   (isTouch()?'摇杆圈内走，圈外跑　·　右手滑动转向　·　长按连跳':'WASD 或 ↑↓←→ 移动　·　'+(locked()?'Esc 放开鼠标':mouseFollows()?'点击画面跟随鼠标':'按住拖动转向')+'　·　空格跳跃　·　M 地图'):
    (isTouch()?'拖动旋转　·　双指缩放　·　点地标查看':'拖动旋转　·　滚轮缩放　·　双击地面步行'))
  inputUI?.walkButton()
  if(touring)transport()
@@ -702,6 +719,7 @@ function openMail(){
  correspondence()
 }
 function drawHUD(){
+ if(throwing())return
  el('perspective').hidden=!walk()||!!foot.seat||!!viewer?.inStory
  mailHUD()
  el('nightPrompt').hidden=!readyForStory()
@@ -761,6 +779,7 @@ function closeCard(){
 }
 function jump(p,flash=true){
  if(!viewer)return
+ paperUI?.exit(false)
  if(wrongSide(w,p.vx,p.vz)){wrongWashNotice();return}
  el('toast').classList.remove('active')
  if(flash)transition()
@@ -790,6 +809,7 @@ function animateAir(target){
 }
 function overhead(p=null){
  if(!viewer)return
+ paperUI?.exit(false)
  if(c.id==='old'&&p?.id==='fort'){positionShot('wallview');return}
  let fromFoot=walk()
  if(fromFoot)transition()
@@ -818,6 +838,7 @@ function syncTime(){
  viewer.setTime(time);refresh()
 }
 function zoom(factor){
+ if(throwing())return
  if(walk())foot.fov=clamp(foot.fov*factor,36,84)
  else{focusMotion=null;air.d=clamp(air.d*factor,56,970)}
  markDirty()
@@ -838,7 +859,16 @@ function pan(x,y,scale=manualSpeed()){
 let turnStamp=-1,turnX=0,turnY=0,stepped=false
 function rotate(dx,dy){
  let u=walk()?foot:air
- if(still())return
+ if(viewer?.football?.charging&&walk()){
+  const k=(locked()?.0023:clamp(2.45/Math.min(innerWidth,innerHeight),.0028,.006))*speedFactor()
+  foot.yaw-=dx*k*.64
+  viewer.football.tilt(-dy*k*.79)
+  lastRotate=performance.now();markDirty();return
+ }
+ if(throwing()){
+  if(throwing().phase!=='ready')return
+  dx*=.46;dy*=.46
+ }else if(still())return
  let k=(locked()?.00325:clamp(3.24/Math.min(innerWidth,innerHeight),.0028,.007))*speedFactor()
  if(walk()){
   const now=performance.now()
@@ -1078,7 +1108,7 @@ function tickManual(dt,now){
  let z=has('ArrowDown')-has('ArrowUp')+joy.z
  let rotate=has('KeyZ')-has('KeyX')
  let moving=Math.hypot(x,z)
- let fast=has('ShiftLeft')||has('ShiftRight')
+ const fast=sprinting()
  if(walk()){
   tickJump(dt)
   if(rotate){
@@ -1089,8 +1119,8 @@ function tickManual(dt,now){
    if(guide)endTrip()
    if(info)closeCard()
    const inside=wingAt(w,foot.x,foot.z)||fortSurface(w,foot.x,foot.z)!=null
-   // 走速与转向、镜头晃动分开。手柄和键盘满幅向前时同速。
-   const pace=inside?(fast?5.15:2.55):(fast?7.6:3.85)
+   // 室内和城墙上保留小步幅。两种操作共用同一档疾跑，转向和导览单独计速。
+   const pace=(inside?2.8:c.id==='new'?5.25:4.4)*(fast?2:1)
    let k=pace*dt*manualSpeed()/Math.max(1,moving)
    let ca=Math.cos(foot.yaw),sa=Math.sin(foot.yaw),prev=[foot.x,foot.z]
    moveBy((x*ca+z*sa)*k,(z*ca-x*sa)*k)
@@ -1131,12 +1161,13 @@ function step(now){
  const parts=Math.max(1,Math.ceil(elapsed/.04))
  for(let i=0;i<parts;i++){
   const owner=foot,x=foot?.x,z=foot?.z
-  tickManual(elapsed/parts,now)
+  if(!throwing())tickManual(elapsed/parts,now)
   if(guide)tickTrip(elapsed/parts,now)
   if(thirdPerson)advanceGait(elapsed/parts,owner,x,z)
   if(viewer.football?.step(elapsed/parts,footballPlayer(),lowMotion))dirty=true
   if(onSummit())return
  }
+ paperUI.step(elapsed,now)
  if(viewer.football)footballUI.sync(shown)
  if(dirty&&now-lastRender<13.8)return
  const inRoom=walk()&&wingAt(w,foot.x,foot.z)&&!viewer.software
@@ -1532,11 +1563,10 @@ function mapTap(e){
 }
 
 function resetInput(){
+ paperUI?.cancel()
  footballUI?.clear()
  keys.clear();pointers.clear();gesture=null;stepped=false;turnStamp=-1;turnX=turnY=0
- stopJump()
- joy.x=joy.z=0;stickId=null
- el('thumb').style.transform=''
+ stopJump();stopStick()
 }
 function adoptGesture(){
  let v=[...pointers.values()]
@@ -1550,6 +1580,8 @@ function pointerDown(e){
  if(locked()){
   if(e.button===2)releaseMouse()
   else if(e.button===0){
+   if(throwing()){paperUI.press('mouse');return}
+   if(touchBin(innerWidth/2,innerHeight/2))return
    const target=mailboxTarget(innerWidth/2,innerHeight/2)
    if(target)openMail()
   }
@@ -1574,7 +1606,7 @@ function pointerMove(e){
  }
  if(!p.moved&&len(p.start,[p.x,p.y])>4)p.moved=true
  if(!p.moved)return
- if(still())return
+ if(still()&&!throwing()&&!viewer?.football?.charging)return
  if(p.pan&&!walk())pan(dx,dy);else rotate(dx,dy)
 }
 let lastTap=null
@@ -1583,6 +1615,7 @@ function pointerUp(e){
  if(!p)return
  const multi=!!gesture
  pointers.delete(e.pointerId);adoptGesture()
+ if(throwing()||viewer?.football?.charging)return
  if(still()&&e.type==='pointerup'&&p.moved&&!multi&&!p.multi){
   let dx=p.x-p.start[0],dy=p.y-p.start[1],u=walk()?foot:air
   if(Math.max(Math.abs(dx),Math.abs(dy))<18)return
@@ -1596,6 +1629,7 @@ function pointerUp(e){
   if(walk()&&e.pointerType==='mouse'&&!e.altKey&&mouseFollows())inputUI.freeWalk()
   return
  }
+ if(touchBin(p.x,p.y))return
  const mailbox=mailboxTarget(p.x,p.y)
  if(mailbox){openMail();return}
  if(walk()&&e.pointerType==='mouse'&&!e.altKey&&!e.shiftKey&&!info&&inputUI.capture())return
@@ -1631,13 +1665,24 @@ function stopJump(e){
 }
 function stickMove(e){
  if(e.pointerId!==stickId)return
- let b=el('stick').getBoundingClientRect(),x=e.clientX-b.left-b.width/2,z=e.clientY-b.top-b.height/2,r=b.width*.34,h=Math.max(r,Math.hypot(x,z))
+ const stick=el('stick'),b=stick.getBoundingClientRect()
+ const x=e.clientX-b.left-b.width/2,z=e.clientY-b.top-b.height/2,d=Math.hypot(x,z)
+ // 直接量内圈半径，横竖屏共用触发边界。按手指距离切换步行和疾跑，再限制摇杆帽行程。
+ const r=el('paceRing').getBoundingClientRect().width/2
+ if(!r)return stopStick()
+ const h=Math.max(r,d)
  joy.x=x/h;joy.z=z/h
- if(still()&&!stepped&&Math.hypot(joy.x,joy.z)>.42){stepped=true;takeStep(joy.x,joy.z)}
- el('thumb').style.transform='translate('+joy.x*r+'px,'+joy.z*r+'px)'
+ joy.run=!still()&&d>r
+ stick.classList.toggle('sprinting',joy.run)
+ const k=Math.min(1,b.width*.4/Math.max(1,d))
+ el('thumb').style.transform='translate('+x*k+'px,'+z*k+'px)'
+ if(still()&&!stepped&&d>r*.42){stepped=true;takeStep(joy.x,joy.z)}
 }
 function stopStick(e){
- if(stickId===e.pointerId){stepped=false;stickId=null;joy.x=joy.z=0;el('thumb').style.transform=''}
+ if(stickId===null||e&&stickId!==e.pointerId)return
+ stepped=false;stickId=null;joy.x=joy.z=0;joy.run=false
+ el('stick').classList.remove('sprinting')
+ el('thumb').style.transform=''
 }
 function hideUI(){
  if(!viewer)return
@@ -1685,6 +1730,9 @@ function keydown(e){
   else if(!e.repeat&&code==='KeyM'&&el('atlas').open&&e.target.tagName!=='INPUT')el('atlas').close()
   return
  }
+ if(!e.isComposing&&!e.target.isContentEditable&&!e.target.matches?.('input,textarea,select')&&paperUI.key(e)){
+  e.preventDefault();return
+ }
  if(code==='Escape'){
   if(locked()){releaseMouse();return}
   if(recentlyUnlocked())return
@@ -1698,6 +1746,12 @@ function keydown(e){
  }
  if(!viewer&&!['Digit1','Digit2','KeyM','Slash'].includes(code))return
  if(e.isComposing||e.target.isContentEditable||e.target.matches?.('input,textarea,select'))return
+ if(viewer?.football?.charging&&arrows[code]){
+  e.preventDefault()
+  if(code==='ArrowLeft'||code==='ArrowRight')foot.yaw+=code==='ArrowLeft'?D:-D
+  else viewer.football.tilt(code==='ArrowUp'?D:-D)
+  markDirty();return
+ }
  const step=keySteps[arrows[code]||code]
  if(step||code==='ShiftLeft'||code==='ShiftRight'){
   if(still()){
@@ -1725,7 +1779,8 @@ function keydown(e){
 }
 function bind(){
  decorate()
- footballUI=footballControls(()=>viewer?.football,footballPlayer,markDirty)
+ footballUI=footballControls(()=>viewer?.football,footballPlayer,markDirty,rotate)
+ paperUI=paperControls({scene:()=>viewer?.paper,player:binPlayer,reset:resetInput,dirty:markDirty,toast,rotate,instant:()=>lowMotion||still()})
  correspondence=letterDesk({
   campus:()=>c?.id,
   onOpen(){resetInput();releaseMouse();if(guide&&!guide.paused)pause()},
@@ -1756,7 +1811,8 @@ function bind(){
  document.addEventListener('touchstart',e=>{
   tapButton=null
   let b=e.target.closest?.('button')
-  if(e.touches.length!==1||!b||b.disabled||b.id==='jumpBtn')return
+  // 这三个按钮已在 pointerup 结算，再补 click 会把蓄力短传覆盖成一次轻触。
+  if(e.touches.length!==1||!b||b.disabled||['jumpBtn','paperHold','shootBall'].includes(b.id))return
   let f=e.touches[0]
   tapButton={b,x:f.clientX,y:f.clientY,t:performance.now()}
  },{passive:true,capture:true})
@@ -1795,7 +1851,10 @@ function bind(){
  el('stick').addEventListener('pointermove',stickMove)
  for(let event of ['pointerup','pointercancel','lostpointercapture'])el('stick').addEventListener(event,stopStick)
  window.addEventListener('keydown',keydown)
- window.addEventListener('keyup',e=>{keys.delete(e.code);footballUI.up(e.code)})
+ window.addEventListener('keyup',e=>{
+  keys.delete(e.code);footballUI.up(e.code)
+  if(['KeyF','Enter','Space'].includes(e.code))paperUI.release(e.code)
+ })
  window.addEventListener('blur',resetInput)
  document.addEventListener('visibilitychange',()=>{activeStory?.pause(document.hidden);resetInput();lastTick=performance.now()})
  window.addEventListener('resize',()=>{

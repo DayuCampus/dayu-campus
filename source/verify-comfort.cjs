@@ -53,7 +53,7 @@ run(async({page,call,wait})=>{
   assert(Math.abs(samples[i][0]/samples[0][0]-scale)<1e-6)
   assert(samples[i][1]>0&&Math.abs(samples[i][1]-samples[0][1])<1e-6,'移动倍速不能带动镜头加速')
  }
- assert(Math.abs(samples[0][0]-.25*3.85)<.025,'default outdoor pace')
+ assert(Math.abs(samples[0][0]-.25*4.4)<.025,'default outdoor pace')
  await page.evaluate(()=>document.getElementById('resetLook').click())
  // 方向键与 WASD 同速。斜向归一化，同向不叠加，释放时按物理键区分。
  const dirs=await page.evaluate(()=>{
@@ -73,14 +73,14 @@ run(async({page,call,wait})=>{
   return list
  })
  const delta=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i]))
- const stride=3.85*.25
+ const stride=4.4*.25
  for(const [i,d] of [[0,-stride,0],[0,stride,0],[-stride,0,0],[stride,0,0]].entries()){
   assert(delta(dirs[i],d)<1e-6&&delta(dirs[i+4],d)<1e-6)
  }
  assert(delta(dirs[8],[stride/Math.SQRT2,-stride/Math.SQRT2,0])<1e-6)
  assert.deepEqual(dirs[8],dirs[9]);assert.deepEqual(dirs[10],dirs[2])
  for(const i of [11,13])assert.equal(Math.hypot(...dirs[i]),0)
- assert(delta(dirs[12],[0,-.25*7.6,0])<1e-6)
+ assert(delta(dirs[12],[0,-.25*8.8,0])<1e-6)
  console.log('PASS 箭头平移、WASD 混用、斜走、Shift、文本框')
  await call('view',205,-9,Math.PI/2,0)
  await page.focus('#view')

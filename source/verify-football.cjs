@@ -6,11 +6,11 @@ const src=require('esbuild').buildSync({stdin:{
 },bundle:true,platform:'node',write:false,format:'cjs'}).outputFiles[0].text
 const mod={exports:{}}
 new Function('module',src)(mod)
-const {trackSite,oldGoal:g,advanceBall,kick,kickoff,fieldPoint,localPlayer,powerFor,chargeTime,canKick,atSpot}=mod.exports
+const {trackSite,oldGoal:g,advanceBall,kick,kickoff,fieldPoint,localPlayer,powerFor,chargeTime,canKick,atSpot,kickAngle,kickGuide,spotPitch,maxLoft,guideCount,turf,radius}=mod.exports
 const angle=trackSite.angle+Math.PI
-function attempt(power,aim=0,dt=1/60){
+function attempt(power,aim=0,dt=1/60,loft){
  const b=kickoff()
- kick(b,Math.PI+aim,power)
+ kick(b,Math.PI+aim,power,loft)
  let goals=0
  for(let i=0;i<12/dt;i++)if(advanceBall(b,dt,null))goals++
  return {...b,goals}
@@ -25,6 +25,33 @@ function physics(){
   assert.equal(canKick(kickoff(),p),atSpot(p))
   assert.equal(atSpot(p),d<=2.05)
  }
+ // 力度给初速度大小，方向和仰角独立。预览不得让球提前起飞或透露整段轨迹。
+ assert.equal(kickAngle(-1),0);assert.equal(kickAngle(1.2),maxLoft)
+ assert(kickAngle(spotPitch)<kickAngle(0))
+ for(const power of [0,.3,.76,1]){
+  const base=kickoff(),p=kickoff()
+  kick(p,Math.PI,power)
+  for(const loft of [0,.13,.36,maxLoft]){
+   const q=kickoff(),yaw=Math.PI+.29
+   kick(q,yaw,power,loft)
+   assert(Math.abs(Math.hypot(q.vx,q.vy,q.vz)-Math.hypot(p.vx,p.vy,p.vz))<1e-9)
+   assert(Math.abs(Math.atan2(q.vy,Math.hypot(q.vx,q.vz))-loft)<1e-9)
+   const path=kickGuide(base,yaw,power,loft)
+   assert(path.length>0&&path.length<=guideCount)
+   assert.deepEqual(base,kickoff())
+   const distance=([x,y,z])=>Math.hypot(x-base.x,y-base.y,z-base.z)
+   assert(distance(path[0])<.28)
+   for(const [x,y,z] of path)assert(x>0&&z>g.spot&&distance([x,y,z])<=2.75&&y>=turf(x,z)+radius-1e-8)
+   const dt=(1.1+1.65*power)/Math.hypot(q.vx,q.vy,q.vz)/guideCount
+   for(const dot of path){
+    advanceBall(q,dt,null)
+    assert.deepEqual([q.x,q.y,q.z],dot)
+   }
+  }
+ }
+ assert.equal(attempt(1,0,1/60,0).goals,1)
+ assert.equal(attempt(1,0,1/60,.57).goals,0)
+ assert.equal(attempt(1,Math.PI/2,1/60,.04).goals,0)
  const soft=attempt(0)
  assert.equal(soft.goals,0);assert(soft.z>g.spot&&soft.z<g.z&&soft.vz===0)
  const full=attempt(1)
@@ -55,7 +82,7 @@ function physics(){
  advanceBall(b,.08,d,a);assert(b.z>g.spot&&b.vz>0)
  const home=kickoff()
  advanceBall(home,.1,d,d);assert.equal(home.z,g.spot)
- console.log('PASS 物理轨迹、双侧门柱、横梁、偏出、全球越线、反向、脚下碰撞和时步')
+ console.log('PASS 独立仰角、短辅助线、贴地传球、高球、双侧门柱、横梁、偏出、全球越线、反向、脚下碰撞和时步')
 }
 physics()
 
@@ -71,6 +98,10 @@ async function game(touch){
   }
   const state=()=>p.evaluate(()=>{const game=art.session().viewer.football;return game?{...game.ball,charge:game.charging,goal:game.celebrating}:null})
   const press=k=>p.keyboard.press(k)
+  const aim=()=>p.evaluate(()=>{
+   const {viewer,foot}=art.session(),mesh=viewer.model.getObjectByName('足球 · 出脚方向')
+   return {loft:viewer.football.angle,yaw:foot.yaw,x:foot.x,z:foot.z,dots:mesh.visible?mesh.count:0}
+  })
   const show=id=>p.locator('#'+id).waitFor({timeout:8000})
   const goal=()=>p.waitForFunction(()=>art.session().viewer.football.celebrating,null,{timeout:12000})
   const reset=async()=>{
@@ -91,6 +122,15 @@ async function game(touch){
    const cdp=await p.context().newCDPSession(p)
    const {x,y,width,height}=await p.locator('#shootBall').boundingBox()
    const tap=type=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchStart'?[{x:x+width/2,y:y+height/2}]:[]})
+   // 快速松手也只能触发一次踢球，不能被通用触摸补点覆盖成零蓄力。
+   await p.evaluate(()=>{
+    const game=art.session().viewer.football,release=game.release
+    window.kickCount=0
+    game.release=function(...args){window.kickCount++;return release.apply(this,args)}
+   })
+   await tap('touchStart');await wait(120);await tap('touchEnd');await wait(90)
+   assert.equal(await p.evaluate(()=>window.kickCount),1)
+   await reset()
    await tap('touchStart');await show('shotCharge')
    await wait(720);await shot('penalty-touch-held')
    await tap('touchEnd')
@@ -98,6 +138,18 @@ async function game(touch){
    await tap('touchStart');await show('shotCharge');await tap('touchCancel')
    assert(!(await state()).charge)
    assert.equal((await state()).z,g.spot)
+   await tap('touchStart');await show('shotAngle')
+   const a=await aim()
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+width/2+55,y:y+height/2-79}]})
+   await wait(380);await shot('penalty-mobile-loft')
+   const tilted=await aim()
+   assert(tilted.loft>a.loft+.15&&tilted.yaw<a.yaw-.1&&tilted.dots>0)
+   assert.equal(a.x,tilted.x);assert.equal(a.z,tilted.z)
+   await tap('touchEnd')
+   assert.equal((await aim()).dots,0)
+   assert.equal(await p.evaluate(()=>window.kickCount),3)
+   assert((await state()).vx<0)
+   await reset();await call('look',angle,spotPitch)
    for(const [width,height] of [[320,640],[500,320],[568,320],[667,375],[844,390]]){
     await p.setViewportSize({width,height})
     await wait(350)
@@ -129,13 +181,30 @@ async function game(touch){
    assert(!await p.evaluate(()=>!!document.fullscreenElement))
    await goal();await show('shotGoal');await wait(150);await shot('penalty-score')
    await reset()
+   await p.keyboard.down('f');await show('shotAngle')
+   const a=await aim()
+   await press('ArrowLeft');await press('ArrowUp')
+   const tilt=await aim()
+   assert(tilt.loft>a.loft&&tilt.yaw>a.yaw&&tilt.dots>0&&tilt.x===a.x&&tilt.z===a.z)
+   await p.mouse.move(580,315);await p.mouse.down()
+   await p.mouse.move(505,235,{steps:4});await p.mouse.up()
+   await wait(230);await shot('penalty-desktop-loft')
+   const free=await aim()
+   assert(free.loft>tilt.loft+.05&&free.yaw>tilt.yaw+.05)
+   await p.keyboard.up('f')
+   assert.equal((await aim()).dots,0)
+   assert((await state()).vx>0)
+   await reset();await call('look',angle,spotPitch)
    await press('y');await wait(320);await shot('penalty-follow')
    await p.keyboard.down('f')
    await p.waitForFunction(()=>document.getElementById('shotCharge').value===100)
+   assert((await aim()).dots>0)
+   await shot('penalty-follow-aim')
    await p.keyboard.up('f');await goal();await reset()
    await p.keyboard.down('f');await show('shotCharge')
    await p.evaluate(()=>window.dispatchEvent(new Event('blur')))
    await p.keyboard.up('f')
+   assert.equal((await aim()).dots,0)
    assert.equal((await state()).z,g.spot)
    await p.keyboard.down('f');await show('shotCharge')
    await press('m');await p.keyboard.up('f')
