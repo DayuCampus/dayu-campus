@@ -1,9 +1,10 @@
 # 大余中学双校区漫游 · 更新记录
 
-[进入校园](https://dayucampus.github.io/dayu-campus/)　[翻看更新记录](https://dayucampus.github.io/dayu-campus/updates.html)　[校园开放素材](https://dayucampus.github.io/dayu-campus/resources/)
+[进入校园](https://dayucampus.github.io/dayu-campus/)　[翻看更新记录](https://dayucampus.github.io/dayu-campus/updates.html)　[GitHub 贡献记录](https://dayucampus.github.io/dayu-campus/contributors.html)　[校园开放素材](https://dayucampus.github.io/dayu-campus/resources/)
 
 ## 3.3　从清晨到晚自习
 
+- **3.3.1　沿着老校区的楼梯走一趟**　丽泽楼穿堂两侧改成折返梯，最后四级通向二楼走廊。圆窗办公室的前后门都能走。梅国楼和萤竹楼之间接上了两级台阶，食堂西门内收，楼梯移到了室外。校门、车棚和篮球场边的旗台也按实景调整。页面上也能按账号查阅 GitHub 贡献记录了。
 - **3.3.0　校园有了自己的钟**　打开校园，天色跟着设备时间变化。点右上角的时钟，可以把夕阳留在喜欢的那一分钟。课桌上换了九科教材、六种教辅和周练卷。两座校园的六张地图、模型和场景数据也开放下载了。
 
 ## 3.2　再走一遍上学的路

@@ -37,8 +37,11 @@ async function generate(){
   json('books',books);json('daylight',skyData())
   const places=[['校区','地点编号','地点','x_m','z_m','站位_x_m','站位_z_m','看向_x_m','看向_z_m','视角俯仰_rad']]
   const rooms=[['校区','楼栋编号','楼栋','楼层','层面_y_m','房号','功能码','开放','中心_x_m','中心_z_m','开间_m']]
+  let buildingCount=0,viewCount=0
   for(const id of ['old','new']){
    const data=publicSite(id)
+   buildingCount+=data.buildings.length
+   viewCount+=data.viewpoints.length
    json(id,data)
    for(const q of data.places)places.push([data.name,q.id,q.name,q.x,q.z,q.vx,q.vz,q.tx,q.tz,q.pitch])
    for(const b of data.buildings)for(const f of b.levels)for(const r of f.rooms)rooms.push([data.name,b.id,b.name,f.floor,f.y,r.unit,r.kind,r.open,r.cx,r.cz,r.width])
@@ -59,7 +62,12 @@ async function generate(){
   console.log('public catalogue',places.length-1,'places',rooms.length-1,'rooms')
   for(const name of ['README.md','index.html']){
    const file=path.join(__dirname,name)
-   write(name,fs.readFileSync(file))
+   const page=fs.readFileSync(file,'utf8')
+    .replace(/\d+ (?=条房间记录)/g,(rooms.length-1)+' ')
+    .replace(/\d+ (?=个(?:地点与朝向|常用地点))/g,(places.length-1)+' ')
+    .replace(/\d+ (?=栋楼的)/g,buildingCount+' ')
+    .replace(/\d+ (?=处取景)/g,viewCount+' ')
+   write(name,page)
   }
   const entries=Object.fromEntries(Object.entries(files).map(([k,v])=>[k,[v,{mtime:new Date(2026,11,29,12,0,0),level:/png$/.test(k)?0:6}]]))
   // 离线打开时只索引已解压的内容。网页保留整包下载入口。
