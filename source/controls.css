@@ -343,3 +343,34 @@ body.throwing #ui>:not(#paperHUD),body.throwing #pins,body.throwing #wallLayer,b
  @media(min-width:560px){#paperNote{top:var(--top)}}
  #paperGuide{font-size:13px;bottom:var(--bottom)}
 }
+
+/* 路面的井盖。搜索期间保留开盖后的校园画面，只有目标格显色。 */
+#coverAction{pointer-events:auto;color:white;background:#0b574cf7;border:1px solid #ffffff7a;border-radius:24px;box-shadow:0 3px 14px #13221926;min-height:44px;padding:0 19px;font-size:15px}
+#coverAction kbd{border:1px solid #fff8;border-radius:5px;font:600 13px/1.4 var(--ui);padding:0 5px;margin-right:3px}
+.onTouch #coverAction kbd,#coverAction:not([hidden])~#hint,.searching :is(#ui,#pins,#aim,#chat,#toast),.showFind #mini{display:none!important}
+#coverDialog{--size:min(86vw,68vh,460px);width:var(--size);overflow:visible;padding:0;background:none;color:#f8f8f7;border:none;border-radius:0;box-shadow:none;backdrop-filter:none}
+@supports(height:1dvh){#coverDialog{--size:min(86vw,68dvh,460px)}}
+body.searching #scene #aim{display:none!important}
+#coverDialog::backdrop{background:rgba(27,29,31,.74);backdrop-filter:grayscale(1) blur(5px);-webkit-backdrop-filter:grayscale(1) blur(5px)}
+#coverDialog header{display:flex;gap:12px;align-items:center;padding:0 0 0 17px;margin:0 0 9px;min-height:44px;background:repeating-linear-gradient(-45deg,#f1958d12 0 2px,transparent 2px 6px) 0 0/34% 100% no-repeat,linear-gradient(100deg,#a73e35,#732928 60%,#712f2c);border:1px solid #db776675;border-left:3px solid #d75547;box-shadow:0 5px 30px #1612133d;letter-spacing:.075em;font-size:clamp(14px,2vw,17px)}
+#coverDialog header strong{font-weight:600}
+#coverClose{background:transparent;color:#f1ded8;border:0;margin-left:auto;border-radius:0;font:300 30px/1 Arial;width:48px;height:46px;padding:0}
+#coverClose:hover{background:#ffffff21;color:#fff}
+#coverClose:focus-visible{outline:2px solid white;outline-offset:-5px}
+.searchGlass{display:block;width:1em;height:1em;position:relative;font-size:16px;color:#ffece2}
+.searchGlass::before,.searchGlass::after{content:'';position:absolute}
+.searchGlass::before{left:0;top:0;width:68%;height:68%;border:.105em solid;border-radius:50%;box-sizing:border-box}
+.searchGlass::after{left:55%;top:52%;width:55%;height:13%;border-radius:1px;background:currentColor;transform:rotate(45deg);transform-origin:8% center}
+.searchGrid{width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr);background:linear-gradient(to right,#b1c3c537 1px,transparent 1px) 0 0/20% 100%,linear-gradient(#b1c3c537 1px,transparent 1px) 0 0/100% 20%,linear-gradient(144deg,#394246df,#242a2dea);border-right:1px solid #b1c3c537;border-bottom:1px solid #b1c3c537;box-shadow:0 10px 28px #0003}
+#coverSlot{position:relative;min-width:0;min-height:0;isolation:isolate;overflow:hidden;display:grid;grid-template-rows:auto 1fr;justify-items:center;border:1px solid #849698;background:repeating-linear-gradient(-45deg,#334143 0 2px,#202a2d 2px 5px)}
+#coverLens{position:absolute;top:50%;left:50%;font-size:calc(var(--size)*.061);color:#eff8f8;filter:drop-shadow(0 2px 2px #121719)}
+#coverDialog:not([data-stage=found]) :is(#findName,#findIcon),#coverDialog[data-stage=found] #coverLens{display:none}
+#coverDialog[data-stage=found] #coverSlot{background:radial-gradient(ellipse at 50% 60%,#942b34,#64151e 95%);border-color:#e66c68}
+#coverDialog[data-stage=found] #coverSlot::after{content:'';position:absolute;inset:0;opacity:0;background:#ff3833;box-shadow:inset 0 0 24px #ff9d86;animation:findPulse .41s ease-out both;pointer-events:none}
+@keyframes findPulse{0%{opacity:.4}20%{opacity:1}100%{opacity:0}}
+#findName{font-weight:500;line-height:1.4;font-size:clamp(9px,calc(var(--size)*.032),14px);padding-top:.12em;letter-spacing:.01em}
+#findIcon{position:absolute;width:72%;height:72%;bottom:2%;left:14%;filter:drop-shadow(0 2px 3px #20080795)}
+#coverHeld{position:fixed;z-index:3;bottom:0;left:0;pointer-events:none;width:min(47vw,62vh,474px);height:auto;filter:drop-shadow(0 6px 9px #0003);animation:holdFind 5s ease both}
+@keyframes holdFind{0%,100%{opacity:0;transform:translateY(19%)}5%,94%{opacity:1;transform:none}}
+@media(max-width:700px){#coverHeld{width:min(63vw,53vh);bottom:calc(var(--bottom) + 100px)}}
+@media(prefers-reduced-motion:reduce){#coverHeld,#coverDialog[data-stage=found] #coverSlot::after{animation:none}}

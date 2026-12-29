@@ -37,6 +37,40 @@ button:active{filter:brightness(.92)}
 #time{padding:0 12px;height:38px;font-size:13px;letter-spacing:.04em;gap:6px;border-radius:26px}
 #time i{color:#b27329}
 #time svg{width:21px;height:21px}
+#time small{padding-left:5px;font-size:12px;font-variant-numeric:tabular-nums;color:#48685d}
+#time[aria-expanded=true]{background:var(--mint)}
+#clockPanel{right:var(--right);top:calc(var(--top) + 59px);width:min(328px,calc(100vw - var(--left) - var(--right)));max-height:calc(100% - var(--top) - var(--bottom) - 60px);z-index:21;background:#fffefa;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:10px 14px 5px;box-shadow:0 9px 34px #10282440}
+#clockPanel header,#clockLive,.clockTicks{display:flex;align-items:center;justify-content:space-between}
+#clockPanel header{font-size:15px;margin:0 0 7px 2px}
+#clockClose{width:34px;height:34px;background:#edf2ed;border-radius:50%}
+#clockClose svg{width:17px;height:17px}
+#clockVista{height:95px;position:relative;border-radius:12px;overflow:hidden;isolation:isolate;background:linear-gradient(162deg,var(--zenith),var(--horizon))}
+#clockVista>svg,#clockVista:after{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+#clockVista:after{content:"";background:linear-gradient(90deg,#112e47a6,transparent 68%);z-index:-1}
+#clockVista>div{display:grid;align-content:center;height:100%;gap:3px;margin-left:13px;color:white;letter-spacing:.07em}
+#clockValue{background:transparent;color:white;color-scheme:dark;border:none;width:166px;min-height:38px;padding:0;letter-spacing:.01em;font:600 26px/1.1 var(--ui);font-variant-numeric:tabular-nums;text-align:left}
+#clockValue::-webkit-date-and-time-value{text-align:left}
+#clockValue::-webkit-calendar-picker-indicator{cursor:pointer;margin:0;padding:3px;width:15px;height:15px}
+#clockCaption{font-size:12px;text-shadow:0 1px 3px #1a3135}
+#clockRange{appearance:none;-webkit-appearance:none;width:100%;height:34px;background:transparent;cursor:ew-resize;touch-action:none;margin:7px 0 0;padding:0;--hours:linear-gradient(90deg,#26365b,#677db1 19%,#ffc49a 26%,#a8cfe9 40%,#84bada 60%,#f4ad75 74%,#7e7097 82%,#253257);--knob:0 1px 6px #0b252b60}
+#clockRange::-webkit-slider-runnable-track{height:7px;border-radius:8px;background:var(--hours)}
+#clockRange::-moz-range-track{height:7px;border-radius:8px;background:var(--hours)}
+#clockRange::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:19px;height:19px;border-radius:50%;border:3px solid white;background:var(--green);margin-top:-6px;box-shadow:var(--knob)}
+#clockRange::-moz-range-thumb{width:13px;height:13px;border-radius:50%;border:3px solid white;background:var(--green);box-shadow:var(--knob)}
+.clockTicks{font:11px/1.25 var(--ui);padding:0 1px 0 7px;color:#61776f;margin:-5px 0 12px}
+#clockPresets{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#clockPresets button{font-size:13px;gap:4px;height:37px;background:#eff3ee}
+#clockPresets svg{width:17px;height:17px}
+#clockPresets button[aria-pressed=true],#clockPresets button:hover{background:var(--green);color:#fff}
+#clockLive{margin-top:10px;border-top:1px solid #dfe7de;width:100%;text-align:left;border-radius:0;padding:12px 2px 8px;white-space:normal}
+#clockZone{display:block;font-size:11px;font-weight:400;color:var(--dim);line-height:1.4;margin-top:4px;overflow-wrap:anywhere}
+#clockLive b{padding:3px;background:#adbbb6;border-radius:15px;flex:none;width:40px}
+#clockLive b:before{content:"";width:17px;height:17px;display:block;border-radius:50%;background:white;box-shadow:0 1px 3px #10233533}
+#clockLive[aria-checked=true] b{background:var(--green)}
+#clockLive[aria-checked=true] b:before{margin-left:auto}
+@media(max-width:980px){#time small{display:none}}
+@media(max-width:715px){#clockPanel{top:calc(var(--top) + 51px)}}
+@media(max-height:480px){#clockVista{height:72px}#clockPanel{top:var(--top);max-height:calc(100% - var(--top) - var(--bottom))}}
 .divider{display:block;height:21px;width:1px;background:#193e351f;margin:0 4px}
 #utilities .icon{border-radius:50%;width:39px;height:39px}
 #utilities .icon svg{width:19px;height:19px}

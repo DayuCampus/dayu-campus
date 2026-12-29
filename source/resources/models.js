@@ -1,0 +1,52 @@
+import * as T from 'three'
+import {GLTFExporter} from 'three/examples/jsm/exporters/GLTFExporter.js'
+import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
+import {books} from '../bookList.js'
+import {bookGeometry,bookMaterial} from '../art/textbooks.js'
+import {drainCovers} from '../coverScene.js'
+import {collectible,findNames} from '../art/finds.js'
+
+function shelf(){
+ const group=new T.Group(),mat=bookMaterial()
+ group.name='高中课本与教辅'
+ books.forEach((q,id)=>{
+  const g=bookGeometry([{id,at:[0,q.thickness/2,0],a:0,up:false}])
+  const m=new T.Mesh(g,mat)
+  m.name=q.title;m.position.set((Math.floor(id/4)-1.5)*.33,0,(1.5-id%4)*.23)
+  group.add(m)
+ })
+ return group
+}
+function cover(){
+ const root=new T.Group()
+ drainCovers(root,'old')
+ const model=root.children[0].children[0]
+ model.position.set(0,0,0);model.removeFromParent();model.name='雨水井'
+ return model
+}
+async function pack(o){
+ const scene=new T.Scene()
+ scene.add(o)
+ const buffer=await new GLTFExporter().parseAsync(scene,{binary:true,onlyVisible:true,trs:true,maxTextureSize:2048})
+ const model=await new GLTFLoader().parseAsync(buffer,'')
+ let triangles=0
+ model.scene.traverse(obj=>{if(obj.isMesh)triangles+=(obj.geometry.index?.count||obj.geometry.attributes.position.count)/3})
+ if(!triangles||new T.Box3().setFromObject(model.scene).isEmpty())throw Error(o.name+' 导出异常')
+ const url=await new Promise(ok=>{
+  const file=new FileReader()
+  file.onload=()=>ok(file.result);file.readAsDataURL(new Blob([buffer]))
+ })
+ return {data:url.split(',')[1],triangles}
+}
+window.models=async()=>{
+ const files={},bookcase=shelf()
+ files['books.png']={data:bookcase.children[0].material.map.image.toDataURL('image/png').split(',')[1]}
+ files['books.glb']=await pack(bookcase)
+ files['cover.glb']=await pack(cover())
+ for(const id of Object.keys(findNames)){
+  const item=collectible(id)
+  item.scale.multiplyScalar(.065)
+  files[id+'.glb']=await pack(item)
+ }
+ return files
+}

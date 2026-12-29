@@ -127,7 +127,6 @@ export function oldSite(){
  street([[118,-1],[124,-15],[134,-20.7],[148,-20.3],[164,-9]],6.34,.09)
  for(let z of [-9,38,68])pad(schoolAxis,z,7.6,16,.119,pave,'paving')
  lineMark([[schoolAxis,dimensions.li.z-dimensions.li.depth/2],[schoolAxis,87]],6,'#fefff2',2.25)
- for(let k of [-117,-67,-40,29,83])cyl(k,.107,-2.956,.374,.019,'#656361','metal',.374,16)
  lineMark([[145,-10],[193,-9]],12,'#fff9ee',2.11)
  // 田径场与河湾。
  stadium(trackSite.x,trackSite.z,trackSite.angle,false)
