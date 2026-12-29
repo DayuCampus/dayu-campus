@@ -104,3 +104,19 @@
  .chatLetter .fileTile a.fileSave{width:42px;height:42px;flex-basis:42px;border:1px solid #e6e6e6}
  .chatLetter .specialEnd{padding-inline:13px;font-size:13px}
 }
+
+/* 信纸直接可读。网络稍慢时，信封才从提示旁出现。 */
+#readState[data-loading],#state[data-loading]{display:flex;align-items:center;justify-content:center;gap:8px}
+#readState[data-loading]::before,#state[data-loading]::before,[data-phase=busy] .postReply h3::before{
+ content:"";display:inline-block;width:17px;height:12px;border:1.4px solid currentColor;box-sizing:border-box;border-radius:2px;
+ background:linear-gradient(35deg,transparent 45%,currentColor 46% 54%,transparent 55%) left top/51% 7px no-repeat,linear-gradient(-35deg,transparent 45%,currentColor 46% 54%,transparent 55%) right top/51% 7px no-repeat;
+ vertical-align:1px;color:#236052
+}
+[data-phase=busy] .postReply h3::before{margin-right:9px}
+@media(prefers-reduced-motion:no-preference){
+ #readState[data-loading],#state[data-loading]{animation:letterArrive .15s .2s backwards}
+ #readState[data-loading]::before,#state[data-loading]::before,[data-phase=busy] .postReply h3::before{animation:letterFloat 1.25s ease-in-out infinite}
+ .authorNote>.examPaper,.chatLetter .chatStream{animation:letterArrive .2s ease-out}
+}
+@keyframes letterArrive{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes letterFloat{0%,100%{transform:translateY(1px) rotate(-5deg)}50%{transform:translateY(-2px) rotate(4deg)}}

@@ -117,11 +117,12 @@
 .manuscript .gridView.wholeSheet:not(.parallel){overflow-y:auto;scrollbar-width:none;scroll-padding-block:10px;overscroll-behavior:auto;touch-action:pan-y pinch-zoom}
 .manuscript .gridView.wholeSheet:not(.parallel)::-webkit-scrollbar{display:none}
 .manuscript .gridEditor:not(.parallel){max-height:clamp(170px,46dvh,550px);max-height:round(down,clamp(170px,46dvh,550px),var(--gridLine))}
-.manuscript .gridReader.wholeSheet:not(.parallel) :is(.inkRow,.gridTitle,.squarePanel){scroll-snap-align:start}
-.manuscript .gridReader.wholeSheet:not(.parallel){scroll-snap-type:y mandatory;scroll-padding:0;max-height:min(67dvh,calc(var(--gridLine)*25));max-height:round(down,min(67dvh,calc(var(--gridLine)*25)),var(--gridLine))}
+/* 最后一段和卷末链接之间有空白。强制吸附到文字行会把手机上的卷末弹回正文。 */
+.manuscript .gridReader.wholeSheet:not(.parallel){overflow-anchor:none;scroll-snap-type:none;scroll-padding:0;max-height:min(67dvh,calc(var(--gridLine)*25));max-height:round(down,min(67dvh,calc(var(--gridLine)*25)),var(--gridLine))}
 #postOffice .authorNote .gridReader.wholeSheet:not(.parallel){
- max-height:clamp(165px,100dvh - 350px,calc(var(--gridLine)*25));
- max-height:round(down,clamp(165px,100dvh - 350px,calc(var(--gridLine)*25)),var(--gridLine))
+ --readHeight:clamp(144px,calc(var(--mailViewport,100dvh) - 319px),calc(var(--gridLine)*25));
+ max-height:var(--readHeight);
+ max-height:round(down,var(--readHeight),var(--gridLine))
 }
 .manuscript .columnTabs{display:flex;justify-content:center;gap:7px;margin:9px -5px 12px}
 .manuscript .columnTabs:has(+.gridFrame .parallel){display:none}
@@ -138,6 +139,8 @@
  position:absolute;z-index:1;right:0;bottom:0;display:flex;align-items:center;width:max-content;height:var(--gridLine);
  background:none;border:0;padding:0;margin:0;color:#126052;text-decoration:none;white-space:nowrap
 }
+.gridArea a.postscript{touch-action:manipulation}
+.gridArea a.postscript::before{content:"";position:absolute;inset:min(-4px,calc(var(--gridLine) - 42px)) 0 0}
 .gridArea a.postscript::after{content:"";position:absolute;bottom:var(--halfGap);left:0;right:0;border-bottom:1px solid currentColor}
 .gridArea a.postscript:hover .inkCell{background:#c9e8df70}
 #postOffice #letterSheet:has(#letterRead:not([hidden]))>.letterhead{display:none}

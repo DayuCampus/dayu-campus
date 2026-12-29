@@ -204,3 +204,13 @@ body:has(#postOffice[open] #letterWrite:not([hidden]) #letterForm:not([hidden]))
  #postOffice:has(#letterWrite:not([hidden]) #letterForm:not([hidden])){width:calc(100vw - 8px);border-width:2px}
  #postOffice #letterForm .inputGuide{padding-inline:5px}
 }
+
+/* 以内嵌浏览器真正留给网页的高度为限，卷末和关闭按钮都能滑到。 */
+#postOffice{max-height:calc(100vh - 28px);max-height:calc(var(--mailViewport,100dvh) - max(24px,env(safe-area-inset-top) + env(safe-area-inset-bottom) + 12px))}
+#postOffice:has(#letterRead.excerpt:not([hidden])):not(:has(.campusNote:not([hidden]))) #approvedBy{padding-inline:8px}
+#letterSheet #readState:not([hidden]){margin:0 auto 10px;background:#e7f1eb;color:#285d51;border-radius:7px}
+#letterSheet #readState[hidden]{display:none}
+@media(max-height:700px){
+ #postOffice .deskHead{padding-block:5px}
+ #postOffice .authorNote .specialHead{padding:2px 0 4px}
+}

@@ -18,18 +18,57 @@ async function liveBoard(signal){
  }
  throw Error('公开寄语数量异常')
 }
-export async function readLetters(archive,signal){
- const ac=new AbortController()
- const stop=()=>ac.abort()
- signal?.addEventListener('abort',stop,{once:true})
- const timer=setTimeout(stop,8200)
- try{
-  const [older,recent]=await Promise.allSettled([get(archive,ac.signal).then(readBoard),liveBoard(ac.signal)])
-  if(signal?.aborted||older.status==='rejected'&&!recent.value?.length)throw Error('读取中断')
-  const seen=new Set(),entries=[]
-  for(const r of [...recent.value||[],...older.value||[]]){
-   if(!seen.has(r.id)){seen.add(r.id);entries.push(r)}
+// 来信按来源独立校验。只在本次打开期间保留上次成功的结果，刷新一个来源不会抹掉另一个。
+export function letterFeed(archive,onUpdate,validate=()=>{}){
+ let parts=[null,null],active,stamp=0
+ const data={entries:[],pending:false,partial:false,failed:false,time:0}
+ function cancel(){
+  active?.abort()
+  active=null
+  data.pending=false
+  stamp=0
+ }
+ function load(force=false){
+  if(active||!force&&Date.now()-stamp<60000)return
+  const ac=active=new AbortController()
+  const stop=setTimeout(()=>ac.abort(),5500)
+  data.pending=true
+  data.failed=data.partial=false
+  let left=2,miss=0
+  async function take(index,source){
+   let changed=false
+   try{
+    const entries=await source
+    if(ac!==active)return
+    for(const r of entries)validate(r)
+    parts[index]=entries
+    const seen=new Set()
+    data.entries=parts.flatMap(list=>list||[]).filter(r=>{
+     if(seen.has(r.id))return false
+     seen.add(r.id)
+     return true
+    })
+    data.time=Date.now()
+    changed=true
+   }catch{miss++}
+   if(ac!==active)return
+   if(!--left){
+    clearTimeout(stop)
+    active=null
+    data.pending=false
+    data.failed=miss===2||miss===1&&!parts[1]&&!data.entries.length
+    data.partial=!!miss&&!data.failed
+    stamp=Date.now()-(miss?48000:0)
+   }
+   if(changed||!left)onUpdate(data,changed)
   }
-  return {entries,partial:recent.status==='rejected'||older.status==='rejected'}
- }finally{clearTimeout(timer);signal?.removeEventListener('abort',stop)}
+  ac.signal.addEventListener('abort',()=>clearTimeout(stop),{once:true})
+  take(1,get(archive,ac.signal).then(readBoard))
+  take(0,liveBoard(ac.signal))
+ }
+ return {load,cancel,data}
+}
+export function unfold(node){
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+  node.animate?.([{opacity:.6,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:185,easing:'ease-out'})
 }

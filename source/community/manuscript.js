@@ -188,6 +188,14 @@ function mount(host,ink,full,writing,title=''){
   function highlight(){
    const h=layer.firstElementChild?.offsetHeight||1
    const current=Math.min(2,Math.floor((view.scrollTop+view.clientHeight*.3)/h))
+   // 横屏或浏览器工具栏压缩可视区域时，要让卷末真正落在弹窗可见范围内。
+   if(view.scrollTop>0&&current===2&&view.scrollHeight-view.clientHeight-view.scrollTop<=1){
+    const dialog=view.closest('#postOffice')
+    if(dialog){
+     const cut=view.getBoundingClientRect().bottom-dialog.getBoundingClientRect().bottom
+     if(cut>0)dialog.scrollTop+=cut+22
+    }
+   }
    for(let i=0;i<3;i++)nav.children[i].setAttribute('aria-pressed',String(i===current))
    single.firstElementChild.dataset.number='语文　第 '+(current+1)+' 栏（共 3 栏）'
   }
@@ -196,7 +204,11 @@ function mount(host,ink,full,writing,title=''){
    b.type='button'
    b.textContent=['第一栏','第二栏','第三栏'][i]
    b.setAttribute('aria-pressed',String(i===0))
-   b.onclick=()=>{view.scrollTop=layer.children[i].offsetTop;highlight()}
+   b.onclick=()=>{
+    const end=i===columns-1&&b.getAttribute('aria-pressed')==='true'
+    view.scrollTop=end?view.scrollHeight:layer.children[i].offsetTop
+    highlight()
+   }
    nav.append(b)
   }
   view.addEventListener('scroll',highlight,{passive:true})
@@ -249,6 +261,12 @@ function editableDate(paper,id,onEdit){
  picker.addEventListener('change',change)
  return field
 }
+export function readNote(host,note){
+ // 包含题目、段首空格和换行。只有真正占满第一栏才使用三栏整卷。
+ const full=measure(note.body,note.title).left<=(columns-1)*baseRows*perLine
+ readGrid(host,note.body,full,note.title,note)
+ return full
+}
 export function readGrid(host,text,full=false,title='',letter={},postscript=null){
  const ink=document.createElement('div')
  ink.className='gridText'
@@ -258,6 +276,7 @@ export function readGrid(host,text,full=false,title='',letter={},postscript=null
  host.replaceChildren()
  host.classList.add('manuscript')
  if(!host.closest('.examPaper'))host.classList.add('examPaper')
+ host.style.removeProperty('--sheetFit')
  mount(host,ink,full,false,title)
  if(postscript){
   // 卷末链接与正文共用格宽，在三栏整卷和逐栏阅读时都贴齐最后一格。
