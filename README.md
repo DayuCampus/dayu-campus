@@ -32,6 +32,8 @@
 
 ## 校友信箱
 
+[《余中回忆录》摘选](https://dayucampus.github.io/dayu-campus/join.html?from=memoir#board)保留原话，有署名的摘录会显示昵称。[校园剪报](https://dayucampus.github.io/dayu-campus/join.html?from=press#board)收录校友日记、老照片和校园报道，点击每条下方的篇名即可读原文。两栏都可以按关键词检索，也能在漫游信箱的「全部来信」里选取。
+
 [老校区东门](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/post) · [老校区南门](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/post/south) · [新校区正门](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#new/post)
 
 [王怀信《给读者的一封信》](https://dayucampus.github.io/dayu-campus/join.html#letter-author) · [ChatGPT《那道只用加三的算术题》](https://dayucampus.github.io/dayu-campus/join.html#letter-chatgpt) · [补拍用的 A4 正北标尺](https://dayucampus.github.io/dayu-campus/print/north-a4.pdf)

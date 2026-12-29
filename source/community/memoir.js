@@ -1,34 +1,58 @@
 import source from './memoir.json'
+import clippings from './clippings.json'
 import {readGrid} from './manuscript.js'
 import {deviceDraft} from './draft.js'
 
 // 摘录是随网页编入的文选，和收信、投稿审核及回执分开。链接只用于本地选定的原文。
 const excerpts=source.map(r=>({...r,id:'memoir-'+r.key}))
-const origin=new Set(excerpts)
+const press=clippings.map(r=>({...r,id:'press-'+r.key}))
+const pressSet=new Set(press)
+// 两类摘选交错编排，校友投来的信仍然排在前面。
+const anthology=excerpts.slice()
+const stride=Math.ceil(excerpts.length/Math.max(1,press.length))+1
+press.forEach((row,i)=>anthology.splice(2+i*stride,0,row))
+const origin=new Set(anthology)
+export const excerptLabel=r=>pressSet.has(r)?'校园剪报':'回忆录摘选'
 export const isExcerpt=r=>origin.has(r)
-export const nameOfExcerpt=r=>r.alias?r.topic+' · '+r.alias:r.topic
+export const nameOfExcerpt=(r,index=false)=>r.alias&&(index||!pressSet.has(r))?r.topic+' · '+r.alias:r.topic
 
-export function memoirLink(){
+function external(href,label,title){
  const link=document.createElement('a')
- link.href='https://m.q.qq.com/a/s/2a77d94ced467f824c57d8446d0adbea'
+ link.href=href
  link.target='_blank'
  link.rel='noopener noreferrer'
- link.textContent='《余中回忆录》'
- link.title='用腾讯文档小程序打开原文'
+ link.textContent=label
+ link.title=title
  return link
 }
+export function memoirLink(){
+ return external('https://m.q.qq.com/a/s/2a77d94ced467f824c57d8446d0adbea','《余中回忆录》','用腾讯文档小程序打开原文')
+}
 export function showExcerpt(paper,r){
- readGrid(paper,r.body)
+ readGrid(paper,[r.body])
  const line=document.createElement('div')
  line.className='memoirCredit'
- line.append('取自',memoirLink())
+ if(pressSet.has(r)){
+  line.classList.add('pressCredit')
+  const info=document.createElement('span')
+  info.textContent=['原文',r.alias,r.source].filter(Boolean).join(' · ')
+  const link=external(r.href,'《'+r.article+'》','打开原文')
+  line.append(info,link)
+ }else line.append('取自',memoirLink())
  paper.append(line)
 }
 
+const sourceText=r=>pressSet.has(r)?[r.article,r.source,'校园剪报'].join(' '):isExcerpt(r)?'余中回忆录 摘选':''
 const normalized=s=>s.normalize('NFKC').toLowerCase().trim()
 export function letterFilter(host,search,onChange,initial='all',shortcut=null){
- const kinds=[['all',shortcut?'全部':'全部来信'],['letters','校友来信'],['memoir','余中回忆录']]
+ const kinds=[['all',shortcut?'全部':'全部来信'],['letters','校友来信'],['memoir','余中回忆录'],['press','校园剪报']]
  if(!shortcut)kinds.push(['mine','我的信'])
+ const forum=external('https://tieba.baidu.com/f?kw=%E5%A4%A7%E4%BD%99%E4%B8%AD%E5%AD%A6','去大余中学吧逛逛 ↗','在百度贴吧浏览更多帖子')
+ forum.className='memoirForum'
+ const nav=document.createElement('div')
+ nav.className='memoirNav'
+ host.before(nav)
+ nav.append(host,forum)
  const access=deviceDraft(),mine=new Set()
  let kind,opened=false
  const buttons=kinds.map(([id,label])=>{
@@ -47,6 +71,7 @@ export function letterFilter(host,search,onChange,initial='all',shortcut=null){
  own.hidden=true
  function choose(value){
   kind=value
+  forum.hidden=kind!=='press'
   for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.kind===value))
  }
  function update(result){
@@ -69,11 +94,13 @@ export function letterFilter(host,search,onChange,initial='all',shortcut=null){
  function items(rows){
   const letters=rows.filter(r=>r.type==='note')
   if(kind==='mine')return letters.filter(r=>mine.has(r.id))
-  return kind==='letters'?letters:kind==='memoir'?excerpts:[...letters,...excerpts]
+  if(kind==='memoir')return excerpts
+  if(kind==='press')return press
+  return kind==='letters'?letters:[...letters,...anthology]
  }
  function find(notes){
   const q=normalized(search.value)
-  return q?notes.filter(r=>normalized([r.alias,r.year,r.title,r.topic,r.body,isExcerpt(r)?'余中回忆录 摘选':''].join(' ')).includes(q)):notes
+  return q?notes.filter(r=>normalized([r.alias,r.year,r.title,r.topic,r.body,sourceText(r)].join(' ')).includes(q)):notes
  }
- return {items,find,choose,load,record,get kind(){return kind}}
+ return {items,find,choose,load,record,get kind(){return kind},get curated(){return kind==='memoir'||kind==='press'}}
 }
