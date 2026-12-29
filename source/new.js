@@ -12,7 +12,7 @@ import {links,officeCore,skyFloor} from './skyway.js'
 import {schoolBlocks} from './school.js'
 import {classroom,utilWing,steps,balustrade,glass,windowRow,paneDoor,pitched,arch,ivory,white,blue,tile,gold,roof,iron,footing} from './architecture.js'
 import {inscription,busStop} from './arrival.js'
-import {stadium,basketball,ballFence} from './sports.js'
+import {stadium,basketball,tennis,pingYard,ballFence} from './sports.js'
 import {fitness} from './fitness.js'
 import {yardLevel,yardRoads} from './fitnessPlan.js'
 const brick='#b4614c',brickDeep='#9e4636',pearl='#f7f4ec',gray='#c2c4c0',pave='#ebe6d8',slate='#525c67'
@@ -166,10 +166,11 @@ export function newSite(){
  stadium(-199,-62,0,true)
  street([[-138,1],[-140,-148],[-147,-153],[-195,-156],[-235,-154]],5.2,.092)
  street([[-132,-153],[-147,-153]],4.68,.094)
- street([[-246,-144],[-243,-157],[-237,-163],[-235,-229],[-225,-244],[-219,-245]],4.21,.095)
+ pingYard()
  W.part='篮球场'
- pad(-191,-202,98,76,.039,'#afbcaa','stone')
- for(let i=0;i<5;i++)for(let j of [-1,1])basketball(-186+(i-2)*18.46,-203+j*16.49,0,true)
+ pad(-186,-202,92,76,.039,'#afbcaa','stone')
+ for(const j of [-1,1])tennis(-222.92,-203+j*16.49)
+ for(let i=1;i<5;i++)for(let j of [-1,1])basketball(-186+(i-2)*18.46,-203+j*16.49,0,true)
  for(let i of [-1,1]){
   let z=-203+i*33.64
   for(let j of [-1,1])ballFence([[-186+j*2.1,z],[-186+j*46.92,z]])

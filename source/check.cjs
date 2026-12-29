@@ -1,5 +1,5 @@
 const esbuild=require('esbuild'),fs=require('node:fs')
-const src=`import {campuses,len,ground} from './data.js'
+const src=`import {campuses,len,ground,pingSite} from './data.js'
 import {courtRoad,academyRoad} from './academyRoad.js'
 import {use} from './world.js'
 import {Navigator,guidePath,BODY} from './nav.js'
@@ -36,6 +36,16 @@ for(let id of ['old','new']){
  check(Object.values(w.faces).every(f=>ok(f.p)&&ok(f.u)),id,'faces')
  check(w.plan.every(t=>!t.x||ok([...t.x,t.w,t.d,t.r])&&t.w>0&&t.d>0),id,'plan')
  if(id==='new'){
+  const {x,z,a,d,ramp,h}=pingSite
+  const local=(u,v)=>[x+u*Math.cos(a)+v*Math.sin(a),z-u*Math.sin(a)+v*Math.cos(a)]
+  const tables=w.plan.filter(p=>p.w===1.525&&p.d===2.74)
+  check(tables.length===6&&tables.every(p=>w.solid(...p.x)),'六张乒乓球桌')
+  for(let i=0;i<=80;i++){
+   const v=i*(d/2+ramp+1)/80,p=local(2.2,v)
+   check(w.walk(...p)&&Math.abs(w.height(...p)-h*Math.min(1,Math.max(0,1-(v-d/2)/ramp)))<.001,'乒乓区草坡',p)
+  }
+  check(w.plan.filter(p=>p.w===10.97&&p.d===23.77).length===2,'网球场数量')
+  for(const z of [-219.49,-186.51])check(w.solid(-222.92,z)&&w.walk(-222.92,z+2)&&w.walk(-222.92,z-2),'网球网',z)
   const level=(x,z)=>ground(x,z,id)
   for(const [x,z] of [[-187,-207],[-199,-62],[91,-189],[-117,-320],[-14,-303],[-115,-532],[30,-290],[-53,-269],[-29,-269],[-22,-262.22],[-16,-259.22],[42,-220]]){
    check(level(x,z)===0,'山脚外场地应与球场同高',x,z)

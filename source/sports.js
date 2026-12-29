@@ -1,6 +1,7 @@
+import {pingPong} from './tableTennis.js'
 import {W,random as R,choose,loc,pos,at,mark,lineMark,block,stair,item,box,ell,cyl,beam,face,sign,seg,strip,arc,rounded,pad,shadow,zone} from './world.js'
 import {rostrum} from './arrival.js'
-import {PI,TAU,D,oldCourt,courtEast,sportsFlag,trackSite,oldGoal} from './data.js'
+import {PI,TAU,D,pingSite,oldCourt,courtEast,sportsFlag,trackSite,oldGoal} from './data.js'
 import {lamp,smallTree,flag,bench,hedge} from './landscape.js'
 const white='#fff6e1'
 function courtLine(points,w=.093,y=.138,c=white){
@@ -300,5 +301,49 @@ export function ballFence(points){
   for(let y of [.14,2.365,h])box(0,y,0,len,.045,.046,col,'metal')
   face([[-len/2,.14,0],[len/2,.14,0],[len/2,h,0],[-len/2,h,0]],col,'cyclone',[[0,0],[len*2,0],[len*2,8],[0,8]])
   block(0,0,len,.058,h)
+ })
+}
+
+export function pingYard(){
+ const {x,z,a,w,d,ramp,h}=pingSite
+ at(x,z,a,()=>{
+  W.part='看台北侧乒乓区'
+  const red='#c76151'
+  pad(0,0,w,d,h,red,'sport')
+  mark(0,0,w,d,red,3.2)
+  for(let i=0;i<4;i++)at(0,0,i*PI/2,()=>{
+   const u=(i%2?d:w)/2,v=(i%2?w:d)/2
+   // 延伸到草地网格以下，坡脚在 ramp 处与步行零高度重合。
+   const toe=ramp*(1+.05/h)
+   face([[-u,h,v],[-u-toe,-.05,v+toe],[u+toe,-.05,v+toe],[u,h,v]],'#86b955','grass')
+  })
+  at(0,0,0,()=>{
+   for(const u of [-4.4,0,4.4])for(const v of [-3,3]){
+    pingPong(u,v)
+    mark(u,v,1.525,2.74,'#466194',3.3)
+   }
+  },h-.093)
+ })
+}
+
+export function tennis(x,z){
+ at(x,z,0,()=>{
+  W.part='网球场'
+  pad(0,0,18.25,31.92,.108,'#47988b','sport')
+  pad(0,0,10.97,23.77,.115,'#da896b','sport')
+  mark(0,0,18.25,31.92,'#47988b',3)
+  mark(0,0,10.97,23.77,'#da896b',3.1)
+  rectLine(0,0,10.97,23.77,.075)
+  rectLine(0,0,8.23,12.8,.065)
+  courtLine([[0,-6.4],[0,6.4]],.065)
+  for(const s of [-1,1]){
+   courtLine([[s*4.115,-11.885],[s*4.115,11.885]],.065)
+   courtLine([[0,s*11.885],[0,s*11.73]],.065)
+   const end=s*6.4
+   box(end,.65,0,.085,1.1,.085,'#28534b','metal')
+   face([[0,.14,0],[end,.14,0],[end,1.18,0],[0,1.025,0]],'#253b40','cyclone',[[0,0],[13,0],[13,2],[0,2]])
+   beam([0,1.025,0],[end,1.18,0],.025,white,'line',6)
+  }
+  block(0,0,12.88,.09,1.18)
  })
 }
