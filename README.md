@@ -52,6 +52,10 @@
 
 ## 保存一份校园
 
+**[校园开放素材](https://dayucampus.github.io/dayu-campus/resources/)**　[整包下载](https://dayucampus.github.io/dayu-campus/resources/dayu-resources.zip) · [坐标和字段说明](docs/resources/README.md) · [生成源码](source/resources/)
+
+两座校园各有一张彩色导览图、黑白踏勘图和暮色插画。PNG 可打印，SVG 可改字和配色。想复原自己的教室，可以从课本模型里单独拿一本书，再从房间表和取景数据里找回教室的位置。
+
 [完整离线版](https://github.com/DayuCampus/dayu-campus/releases/latest/download/dayu-offline.zip) · [自动更新单文件](https://github.com/DayuCampus/dayu-campus/releases/latest/download/dayu-campus.html) · [两座校园的 GLB 模型](https://github.com/DayuCampus/dayu-campus/releases/latest/download/dayu-models.zip) · [房间编号和标注包](https://github.com/DayuCampus/dayu-campus/releases/latest/download/dayu-rooms.zip) · [手机扫码海报](docs/print/play.png) · [网页与发行包校验值](docs/SHA256SUMS.txt) · [全部下载与校验值](https://github.com/DayuCampus/dayu-campus/releases/latest)
 
 解压完整离线版，打开「从这里开始.html」即可断网浏览。模型包内有两份独立场景和导入预览。短片可以单独下载 [720p](https://github.com/DayuCampus/dayu-campus/releases/latest/download/dayu-mobile.mp4) 或 [1080p](https://github.com/DayuCampus/dayu-campus/releases/latest/download/dayu-walk.mp4)。
@@ -85,6 +89,10 @@
 点选两栋楼，可以对照立面和位置。第一实验楼分西、东两段。最近间距按主体外墙计算，走到门口的路程还要考虑绕行。地图在本地绘制，点“卫星图”或“标准图”后才连接高德。
 
 容易晕 3D 时，可以从「定点看景」进入，在「影像视点」里选位置。按 J 直接选景，按 Q 回到自由步行。手机自由步行时，左手轻推摇杆在白圈内走，推出白圈疾跑，收回圈内继续走，松手停下。右手点按「跳跃」跳一次，长按连续跳跃。电脑自由步行时按空格跳跃，长按连续跳，配合方向移动可越过室外低矮障碍，按 M 打开或关闭平面图。按住 Shift 疾跑，按住 Alt 点击地面可自动走过去。新校区室外步速更快，进楼后两个校区步速相同。步速在「操作」里可从 0.5 倍调到 2.5 倍，鼠标灵敏度和导览速度另调。靠近长椅按 E 坐下，再按一次或移动即可站起。按 C 切换老校区百年校庆或新校区高三成人礼。成人礼主席台按校牌上的入学年份加三显示届别，2021 级看到的是 2024 届。
+
+点右上角的时钟，可以拖动时间轴、输入时分、跳到晴日或黄昏，也可以打开「跟随设备时间」。第一次进入默认同步设备当地时间。日照长短按大余的季节估算，两个校区共用这只钟。
+
+在校道上靠近圆形井盖，按 E 或点提示。每个校区有五处，其中三处各藏着一件不同的物品。等搜索完成后点 ×，左手会拿起找到的东西。换校区再回来，已经找过的物品不会重复出现。
 
 萤竹楼东西两端各层的“卫”都能走进去。男厕在萤竹楼一侧，女厕在梅国楼一侧。选择人物后，从楼层图或房号抵达对应入口，走近隔间时门会打开。[到五楼东端](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/code/C507)
 
@@ -136,7 +144,7 @@
 
 可以自己选发型、眼镜和校服（老款藏青领、中间款藏青袖、最新款薄荷青），选好站位、平时的动作和遇见同学时的反应，再写一两句想说的话。也能先请 AI 按提示词访谈，再将结果粘贴到角色卡中，核对后生成文件。
 
-漫游中点双人图标或按 N，选择「导入角色包」，读入角色 JSON 或 ZIP。点「去找」，面对面时点「再聊一句」或按 K。也可以直接把自己的捏脸形象放在当前房间或最近地标。同学录只显示自己添加的角色。导入只影响本机，不会改动别人的校园。含照片的角色包请私下传递，使用或公开他人的个人资料前请先获得本人同意。
+漫游中点双人图标或按 N，选择「导入角色包」，读入角色 JSON 或 ZIP。点「去找」，面对面时点「再聊一句」或按 E、K。也可以直接把自己的捏脸形象放在当前房间或最近地标。同学录只显示自己添加的角色。导入只影响本机，不会改动别人的校园。含照片的角色包请私下传递，使用或公开他人的个人资料前请先获得本人同意。
 
 ## 编号依据
 
@@ -274,6 +282,8 @@ npm run build
 <a name="agent-resources"></a>
 
 ### 3 选择创作素材
+
+在 `source/` 运行 `npm run resources` 可以从场景生成[开放素材包](docs/resources/README.md)。修改地标、楼层、取景点、光照或书本模型后可重新导出。运行 `npm run test:resources` 核对文件、模型和目录显示，运行 `npm run test:explore` 验证时钟、飞行、教室书本和井盖寻物。
 
 | 想做的作品 | 从哪里取材 | 使用方法 |
 | --- | --- | --- |

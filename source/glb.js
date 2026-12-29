@@ -7,6 +7,7 @@ import {groundBase} from './landscape.js'
 import {yardBanks,yardKnots,outsideParking} from './fitnessPlan.js'
 import {oldSite} from './old.js'
 import {newSite} from './new.js'
+import {drainCovers} from './coverScene.js'
 import {surface} from './render.js'
 const boundaries={
  old:[[-182,-264],[-141,-300],[-102,-309],[-62,-302],[-5,-222],[37,-155],[64,-118],[117,-91],[174,-77],[217,-56],[220,57],[124,66],[37,94],[-29,107],[-119,103],[-160,76],[-174,32],[-174,-115],[-149,-174],[-176,-222]],
@@ -92,6 +93,7 @@ function site(id){
  return w
 }
 const matNames={labStone:'实验楼灰白条砖',ringTile:'红白压花地砖',strips:'走廊木格吊顶',marble:'校训石纹',tar:'防水面层',worn:'旧篮球场涂层',backboard:'透明玻璃板',blade:'扇叶',veil:'透光外窗',clearPane:'楼梯间透明玻璃',pebble:'卵石地',board:'黑板',grass:'草地',brick:'砖墙',glass:'玻璃',lampglass:'窗玻璃',asphalt:'沥青',flat:'基础饰面',ground:'背景构件',wood:'木作',cream:'浅色瓷砖',trim:'边框',line:'场地线',stone:'石材',paint:'涂层',slate:'屋瓦',metal:'金属',brass:'黄铜',leaves:'枝叶',canopy:'树冠',hedge:'灌木',bark:'树干',block:'砌石',sport:'运动面层',paving:'铺砖',floor:'室内地砖',light:'照明',water:'水面',silk:'灯笼',flag:'旗帜',crest:'校徽',sign:'校名和楼牌'}
+matNames.books='教材、练习册与周练试卷'
 function getStandard(material,key,cache){
  let map=material.map,name=key+(['sign','flag','crest'].includes(key)?map.uuid:'')
  if(cache.has(name))return cache.get(name)
@@ -208,6 +210,7 @@ async function pack(id){
    }
  }
  scene.userData={title:scene.name,description:'按校园总图和公开照片重建的近似模型。尺寸与室内为示意。坐标单位约为米。'}
+ drainCovers(scene,id)
  let buf=await new GLTFExporter().parseAsync(scene,{binary:true,onlyVisible:true,trs:true,maxTextureSize:2048})
  let url=URL.createObjectURL(new Blob([buf],{type:'model/gltf-binary'}))
  let a=document.createElement('a');a.href=url;a.download=id+'.glb';a.click()

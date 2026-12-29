@@ -3,6 +3,7 @@ import {W,at,box,cyl,beam,ell,face,sign,block,shadow,loc,item} from './world.js'
 import {PI,TAU,rng,mix} from './data.js'
 import {deskRows} from './decks.js'
 import {barrier} from './storey.js'
+import {arrangeBooks} from './bookList.js'
 const ivory='#faf8ef',iron='#555e64',slate='#375952',oak='#b88651',rust='#bc3433'
 const pages=['#cee0e1','#eae5cf','#b6cce2','#dfd2c4','#eee7dc','#dddba8','#b86a52','#5a8a8b','#f4c978','#6b97b3']
 // 成套桌椅以共享网格引用，室内物件跟随其楼层。独立 GLB 也复用同一份几何。
@@ -57,20 +58,8 @@ function desk(x,z,modern,seed,k,withBooks){
   box(lx+.184,.721,z,.033,.043,.406,leg,'metal')
  }
  if(withBooks>0){
-  let n=1+Math.floor(rng()*(modern?10:4))
-  for(let i=0;i<n;i++){
-   let a=(rng()-.5)*.241,u=x-.026+rng()*.04
-   box(u,.817+i*.034,z+.131,.281,.031,.206,'#f8f4df','flat',a)
-   box(u,.834+i*.034,z+.131,.29,.006,.214,pages[Math.floor(rng()*pages.length)],'flat',a)
-  }
- }
- if(withBooks>1){
-  let n=4+Math.floor(rng()*5)
-  for(let i=0;i<n;i++){
-   let h=.225+rng()*.094,a=x-.092+rng()*.02
-   box(a,.796+h*.5,z-.245+i*.027,.186,h,.025,pages[Math.floor(rng()*pages.length)])
-   box(a+.007,.797+h*.5,z-.245+i*.027,.174,h-.01,.021,'#f2edda')
-  }
+  const layout=W.repeats[W.asset].books??=[]
+  arrangeBooks((id,u,y,v,a,up)=>layout.push({id,at:loc(u,y,v),a:W.a+a,up}),x,z,modern,rng,withBooks)
  }else if(withBooks===0&&rng()>.52)box(x+.089,.801,z-.145,.118,.012,.017,'#493e38','flat',rng()*.45)
 }
 function boardAndLight(b,r,variant,seed){

@@ -6,7 +6,8 @@ import {placementNote} from './rooms/homerooms.js'
 import {newSite} from './new.js'
 import {ceremonyTitle} from './ceremonyPlan.js'
 import {beginTextures} from './materials.js'
-import {Viewer, times} from './render.js'
+import {Viewer} from './render.js'
+import {campusClock} from './campusClock.js'
 import {campusWalks,trailPath} from './walks.js'
 import {Navigator, guidePath, BODY} from './nav.js'
 import {icon,decorate} from './icons.js'
@@ -31,12 +32,15 @@ let activeStory=null
 const fortVisit=new FortVisit()
 import {footballControls} from './football.js'
 import {paperControls} from './paperGame.js'
+import {canFly,flyBy,touchdown,flightCode} from './freeFlight.js'
+import {coverSearch} from './coverSearch.js'
 import {localPlayer,penaltyPose} from './penalty.js'
 import {letterDesk} from './community/desk.js'
 import {mailboxes,approach as mailboxPose} from './community/letterboxes.js'
-let correspondence,footballUI,paperUI
+let correspondence,footballUI,paperUI,coverUI
 const throwing=()=>viewer?.paper?.round
 function binPlayer(){
+ if(airborne())return null
  if(!viewer?.paper||!shown||!walk()||!foot||foot.seat||guide||info||viewer.pass?.visible||busy||modal())return null
  return foot
 }
@@ -45,6 +49,7 @@ function touchBin(x,y){
  return paperUI.open(viewer.paper.pick(viewer.cam,x,y))
 }
 function footballPlayer(){
+ if(airborne())return null
  if(!viewer?.football||!walk()||!foot||foot.seat||guide||info||viewer.pass?.visible||busy||modal())return null
  const p=localPlayer(foot)
  return Math.abs(p.x)<41&&Math.abs(p.z)<69?p:null
@@ -63,10 +68,10 @@ const narrow=()=>innerWidth<716
 const lowMotion=matchMedia('(prefers-reduced-motion: reduce)').matches
 const delta=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a))
 const eye=1.685
-let celebration=false,daytime=null
+let celebration=false
 let bPick=null,fPick=0,rPick=null
 let viewer=null,w,c,plan,points,loaded=false,busy=false,
- mode='air',shown=true,tags=true,time=0,info=null,chosen=null,current=null,guide=null,
+ mode='air',shown=true,tags=true,info=null,chosen=null,current=null,guide=null,
  speed=1,air,foot,view,focusMotion,dirty=true,repaintMap=true,pinData=[],lastRotate=0,lastRender=0,lastUI=0,
  lastTick=0,toastTimer=0,phase=0,autoClosing=false,holdMap=false
 let pointers=new Map(),keys=new Set(),joy={x:0,z:0,run:false},stickId=null,jumpId=null,gesture=null
@@ -77,6 +82,68 @@ const keySteps={
 const sprinting=()=>joy.run||keys.has('ShiftLeft')||keys.has('ShiftRight')
 const arrows={ArrowUp:'KeyW',ArrowDown:'KeyS',ArrowLeft:'KeyA',ArrowRight:'KeyD'}
 const walk=()=>mode==='walk'
+let flightReady=false,spaceAt=-1000,flightTap=null
+const airborne=()=>walk()&&!!foot?.airborne
+const flightInput=flightCode(()=>{
+ // 在新校区，单按 C 会切到成人礼取景。连续输入时连同原来的视角一起恢复。
+ const previous={celebration,air,foot,mode,info,current,guide,focusMotion,tags,override:clock.sceneTime()}
+ return ()=>{
+  ;({celebration,air,foot,mode,info,current,guide,focusMotion,tags}=previous)
+  clock.special(previous.override)
+  el('toast').classList.remove('active')
+  resetInput();syncFestival();refresh()
+ }
+},()=>{
+ flightReady=true
+ resetInput();refresh()
+ toast('本次漫游已解锁飞行　·　双击画面或连按两次空格起飞',4200)
+})
+function finishFlight(){
+ if(!airborne())return
+ const safe=touchdown(w,foot,eye)
+ foot={...safe,yaw:foot.yaw,pitch:clamp(foot.pitch,-.48,.75),fov:68,ground:true}
+ resetInput();gait=null;boom=null
+}
+function toggleFlight(pos){
+ if(!flightReady||!viewer||isTouch()||viewer.pass?.visible||modal()||throwing()||viewer.football?.charging)return
+ if(airborne()){
+  finishFlight();refresh();toast('已落地');return
+ }
+ if(!walk()){
+  let safe=pos&&w.safe(...pos,10,.4)
+  if(!safe)safe=w.safe(air.x,air.z,12,.4)
+  if(safe)land(safe)
+  if(!walk())jump(c.points[0],false)
+ }
+ if(foot.seat)sit()
+ const {x,z,level,yaw,pitch}=foot
+ const y=level+eye
+ if(!canFly(w,x,y,z)){
+  toast('这里空间太小，往旁边走一点再起飞');return
+ }
+ info=null;current=null;guide=null;focusMotion=null
+ foot={x,z,level,y,yaw,pitch:clamp(pitch,-.33,.8),ground:true,fov:68,airborne:true,launch:{x,z,level,y},lift:2.9}
+ coverUI.exit();resetInput();gait=null;boom=null
+ if(still()){flyBy(w,foot,0,foot.lift,0,eye);foot.lift=0}
+ refresh();toast('空格上升　·　Q 下降　·　Shift 加速　·　双击落地',3300)
+}
+function flyStep(dt,x,z,turn,fast){
+ const up=Number(keys.has('Space'))-Number(keys.has('KeyQ')||keys.has('ControlLeft')||keys.has('ControlRight'))
+ if(!x&&!z&&!turn&&!up&&!foot.lift)return
+ if(turn)foot.yaw+=turn*dt*(steady()?1.14:1.8)
+ const {yaw,pitch}=foot,ca=Math.cos(yaw),sa=Math.sin(yaw)
+ const k=(fast?33:10)*dt*manualSpeed()/Math.max(1,Math.hypot(x,z,up))
+ const f=z*Math.cos(pitch)
+ if(up)foot.lift=0
+ const lift=Math.min(foot.lift,dt*7.5)
+ foot.lift-=lift
+ flyBy(w,foot,(x*ca+f*sa)*k,(up-z*Math.sin(pitch))*k+lift,(f*ca-x*sa)*k,eye)
+ markDirty()
+}
+const clock=campusClock((sample,preview)=>{
+ viewer?.setTime(sample,preview)
+ dirty=true
+},()=>{releaseMouse();resetInput()})
 const ramparts=setupRamparts(id=>positionShot(id))
 function wallOverview(){
  return c?.id==='old'&&!walk()&&['wallview','fieldwall'].includes(air?.shot)
@@ -90,7 +157,7 @@ function wallHUD(){
  }
  ramparts.update(id,tags)
 }
-const modal=()=>!!activeStory||waiting||el('issue').open||el('levels').open||el('atlas').open||el('about').open||el('club').open||el('postOffice').open
+const modal=()=>!!activeStory||coverUI?.active()||waiting||el('issue').open||el('levels').open||el('atlas').open||el('about').open||el('club').open||el('postOffice').open
 function toast(msg,delay=2450){
  clearTimeout(toastTimer)
  let t=el('toast');t.textContent=msg;t.classList.add('active')
@@ -147,6 +214,7 @@ function tickJump(dt){
 }
 let thirdPerson=false,boom=null,gait=null
 function togglePerspective(){
+ if(airborne())return
  if(!walk()||foot.seat||viewer?.pass?.visible||viewer?.inStory)return
  thirdPerson=!thirdPerson
  gait=null
@@ -240,6 +308,7 @@ function followCamera(v){
  return v
 }
 function camera(){
+ if(airborne())return {...foot,ground:false}
  if(throwing())return {...foot,fov:innerWidth/innerHeight<.84?70:59}
  if(!walk()||foot.seat)boom=null
  if(walk()&&foot.seat){
@@ -368,8 +437,10 @@ function start(path=location.hash.slice(1)||document.querySelector('meta[name="c
 }
 async function loadSite(id,opening=null){
  leaveStory()
+ flightInput.reset()
  if(busy||!['old','new'].includes(id))return
  if(loaded&&c?.id===id&&!opening)return
+ coverUI?.exit()
  paperUI?.exit(false)
  performance.mark('site-start');releaseMouse();busy=true;resetInput();focusMotion=null;guide=null;current=null;info=null;chosen=null
  if(modal()){el('atlas').close();el('about').close();el('levels').close();el('club').close();el('postOffice').close()}
@@ -378,8 +449,9 @@ async function loadSite(id,opening=null){
  window.campusAlbum?.select(id)
  loader.hidden=false
  loader.classList.toggle('quick',loaded);loader.classList.remove('ready')
+ clock.close()
  if(id!==c?.id||id==='new'){
-  if(daytime!==null)celebrationTime(false)
+  clock.special(null)
   celebration=false
  }
  c=campuses[id]
@@ -416,7 +488,7 @@ async function loadSite(id,opening=null){
   if(viewer){
    set('loadText','正在铺开'+c.name+'的道路和楼栋')
    if(tilesReady)await Promise.race([tilesReady,new Promise(res=>setTimeout(res,55))])
-   await viewer.load(w,time)
+   await viewer.load(w,clock.read(c.angle))
   }
   performance.mark('materials');if(usePersonal&&student&&viewer)companions.world(w,viewer)
   mode='air';air=defaultAir();foot=pose(c.points[0]);tags=true
@@ -516,9 +588,7 @@ function syncFestival(){
  markDirty()
 }
 function celebrationTime(enabled,setting=2){
- if(enabled&&time!==setting){daytime??=time;time=setting}
- if(!enabled&&daytime!==null){time=daytime;daytime=null}
- if(viewer.time!==time)viewer.setTime(time)
+ clock.special(enabled?setting:null)
 }
 function toggleFestival(){
  if(!viewer||busy)return
@@ -534,6 +604,7 @@ function toggleFestival(){
 }
 function markDirty(){dirty=true;repaintMap=true}
 function refresh(){
+ if(airborne()&&isTouch())finishFlight()
  let walking=walk(),touring=!!guide
  body.classList.toggle('walking',walking);body.classList.toggle('photoOnly',!shown)
  body.classList.toggle('travelling',touring)
@@ -552,14 +623,14 @@ function refresh(){
  el('mode').innerHTML=icon(walking?'air':'walk')+'<span>'+(walking?'返回鸟瞰':'步行漫游')+'</span>'
  el('dock').hidden=touring;el('travel').hidden=!touring
  el('card').hidden=!info||touring
- el('time').innerHTML=icon(['sun','sunset','moon'][time])+'<span>'+times[time].name+'</span>'
- el('time').setAttribute('aria-label','当前'+times[time].name+'，切换时段')
  el('tour').querySelector('span').textContent=still()?'逐站看景':'自动导览'
  el('tour').title=still()?'用上一站和下一站切换地点  G':'从校门出发，按路线自动步行  G'
- if(still()&&viewer)set('hint',isTouch()?'点地点直接到达　·　滑动松手换方向':'方向键走一步　·　Z / X 转身　·　M 看地图')
+ if(airborne())set('hint','飞行　·　WASD 移动　·　空格上升　·　Q 下降　·　Shift 加速　·　双击落地')
+ else if(still()&&viewer)set('hint',isTouch()?'点地点直接到达　·　滑动松手换方向':'方向键走一步　·　Z / X 转身　·　M 看地图')
  else set('hint',!viewer?'三维漫游需要支持 WebGL 2 的浏览器，当前为平面地图':walking?
    (isTouch()?'摇杆圈内走，圈外跑　·　右手滑动转向　·　长按连跳':'WASD 或 ↑↓←→ 移动　·　'+(locked()?'Esc 放开鼠标':mouseFollows()?'点击画面跟随鼠标':'按住拖动转向')+'　·　空格跳跃　·　M 地图'):
    (isTouch()?'拖动旋转　·　双指缩放　·　点地标查看':'拖动旋转　·　滚轮缩放　·　双击地面步行'))
+ if(flightReady&&!isTouch()&&!airborne())set('hint',walking?'双击画面或连按两次空格起飞　·　WASD 移动　·　M 地图':'拖动旋转　·　滚轮缩放　·　双击起飞')
  inputUI?.walkButton()
  if(touring)transport()
  if(info)cardContent()
@@ -653,6 +724,7 @@ function walkPlaceName(){
  return nearestPlace().name
 }
 function readyForStory(){
+ if(airborne())return false
  return !!viewer&&walk()&&shown&&!viewer.pass?.visible&&!guide&&!info&&!modal()&&landing(w,foot)
 }
 function playStory(){
@@ -662,6 +734,7 @@ function playStory(){
  activeStory=newYear(viewer,w)
 }
 function climbAvailable(){
+ if(airborne())return false
  return walk()&&foot&&!guide&&!info&&!modal()&&!viewer?.pass?.visible&&
     (atStairFoot(w,foot.x,foot.z)||fortSurface(w,foot.x,foot.z)!=null)
 }
@@ -671,6 +744,7 @@ function climb(){
  routeTo(atSummit(w,foot)?stairBase:summit)
 }
 function onSummit(){
+ if(airborne())return false
  if(!walk()||!fortVisit.arrive(w,foot))return false
  if(viewer.pass?.visible)liftCard()
  resetInput();releaseMouse()
@@ -693,6 +767,7 @@ function leaveStory(){
  canvas.focus({preventScroll:true});refresh();markDirty()
 }
 function nearbyBox(range=5){
+ if(airborne())return
  if(!viewer||!walk()||!foot||guide||info||modal()||viewer.pass?.visible||!shown)return
  return mailboxes.find(b=>b.site===c.id&&Math.hypot(foot.x-b.x,foot.z-b.z)<=range&&
   Math.abs(foot.level-b.y)<.65&&visibleLine(b,[b.x,1.3+b.y,b.z]))
@@ -730,8 +805,9 @@ function openMail(){
  correspondence()
 }
 function drawHUD(){
+ coverUI?.sync()
  if(throwing())return
- el('perspective').hidden=!walk()||!!foot.seat||!!viewer?.inStory
+ el('perspective').hidden=!walk()||airborne()||!!foot.seat||!!viewer?.inStory
  mailHUD()
  el('nightPrompt').hidden=!readyForStory()
  if(!shown||viewer?.pass?.visible||!loaded&&!points)return
@@ -790,6 +866,7 @@ function closeCard(){
 }
 function jump(p,flash=true){
  if(!viewer)return
+ coverUI?.exit()
  paperUI?.exit(false)
  if(wrongSide(w,p.vx,p.vz)){wrongWashNotice();return}
  el('toast').classList.remove('active')
@@ -820,6 +897,7 @@ function animateAir(target){
 }
 function overhead(p=null){
  if(!viewer)return
+ coverUI?.exit()
  paperUI?.exit(false)
  if(c.id==='old'&&p?.id==='fort'){positionShot('wallview');return}
  let fromFoot=walk()
@@ -844,9 +922,7 @@ function overviewReset(){
  if(walk())jump(c.points[0]);else overhead()
 }
 function syncTime(){
- daytime=null
- time=(time+1)%times.length
- viewer.setTime(time);refresh()
+ clock.setPreset((viewer.time+1)%3)
 }
 function zoom(factor){
  if(throwing())return
@@ -937,6 +1013,7 @@ function enterPath(route,p,index=-1,list=c.tour){
 }
 function routeTo(target,p=null){
  if(!viewer)return
+ if(airborne()){finishFlight();refresh()}
  let from=walk()?[foot.x,foot.z,foot.level]:[c.points[0].vx,c.points[0].vz]
  const goal=p?[p.vx,p.vz]:target
  if(goal&&wrongSide(w,goal[0],goal[1])){wrongWashNotice();return}
@@ -1112,7 +1189,7 @@ function takeStep(x,z,turn=0){
  markDirty()
 }
 function tickManual(dt,now){
- if(still()){if(walk())tickJump(dt);return}
+ if(still()&&!airborne()){if(walk())tickJump(dt);return}
  // 分别记录物理键。同向只计一次，松开其中一键时另一键仍然有效。
  const has=code=>keys.has(code)||keys.has(arrows[code])?1:0
  let x=has('ArrowRight')-has('ArrowLeft')+joy.x
@@ -1120,6 +1197,7 @@ function tickManual(dt,now){
  let rotate=has('KeyZ')-has('KeyX')
  let moving=Math.hypot(x,z)
  const fast=sprinting()
+ if(airborne()){flyStep(dt,x,z,rotate,fast);return}
  if(walk()){
   tickJump(dt)
   if(rotate){
@@ -1152,11 +1230,16 @@ function step(now){
  requestAnimationFrame(step)
  const elapsed=clamp((now-lastTick)/1000,0,.12)
  let dt=Math.min(elapsed,steady()?.056:.083);lastTick=now
+ if(coverUI?.active()){
+  if(!document.hidden)coverUI.frame(now)
+  return
+ }
  if(activeStory){
   if(!document.hidden&&!activeStory.frame(now))leaveStory()
   return
  }
  if(!loaded||!viewer||busy||document.hidden||modal())return
+ clock.tick(now)
  if(focusMotion){
   let {a,b,duration}=focusMotion
   focusMotion.t+=dt
@@ -1174,7 +1257,7 @@ function step(now){
   const owner=foot,x=foot?.x,z=foot?.z
   if(!throwing())tickManual(elapsed/parts,now)
   if(guide)tickTrip(elapsed/parts,now)
-  if(thirdPerson)advanceGait(elapsed/parts,owner,x,z)
+  if(thirdPerson&&!airborne())advanceGait(elapsed/parts,owner,x,z)
   if(viewer.football?.step(elapsed/parts,footballPlayer(),lowMotion))dirty=true
   if(onSummit())return
  }
@@ -1240,6 +1323,7 @@ function buildingFor(p){
  return w.buildings.find(b=>b.id===id)
 }
 function currentLevel(){
+ if(airborne())return null
  return walk()&&foot?inspectFloor(w,foot.x,foot.z,foot.level):null
 }
 function benchSeat(){
@@ -1282,6 +1366,10 @@ function sit(){
  syncLevel();refresh()
 }
 function syncLevel(){
+ if(airborne()){
+  el('localFloor').hidden=true
+  return '飞行 · 离地 '+Math.max(0,Math.round(foot.y-w.height(foot.x,foot.z)))+' 米'
+ }
  let a=currentLevel(),link=walk()&&foot&&inPassage(w,foot.x,foot.z,foot.level)
  const bench=!a&&!link&&!!benchSeat()
  const ascent=!!climbAvailable()
@@ -1575,6 +1663,7 @@ function mapTap(e){
 }
 
 function resetInput(){
+ spaceAt=-1000;flightTap=null
  paperUI?.cancel()
  footballUI?.clear()
  keys.clear();pointers.clear();gesture=null;stepped=false;turnStamp=-1;turnX=turnY=0
@@ -1589,6 +1678,13 @@ function adoptGesture(){
 }
 function pointerDown(e){
  if(!loaded||busy||!viewer||modal())return
+ if(flightReady&&walk()&&!isTouch()&&e.pointerType==='mouse'&&e.button===0&&!e.shiftKey&&!e.ctrlKey&&!e.altKey){
+  const now=performance.now()
+  if(flightTap&&now-flightTap.t<395&&(locked()||Math.hypot(flightTap.x-e.clientX,flightTap.y-e.clientY)<22)){
+   flightTap=null;toggleFlight();e.preventDefault();return
+  }
+  flightTap={t:now,x:e.clientX,y:e.clientY}
+ }
  if(locked()){
   if(e.button===2)releaseMouse()
   else if(e.button===0){
@@ -1642,6 +1738,10 @@ function pointerUp(e){
   return
  }
  if(touchBin(p.x,p.y))return
+ if(airborne()){
+  if(e.pointerType==='mouse'&&!e.altKey&&mouseFollows())inputUI.capture()
+  return
+ }
  const mailbox=mailboxTarget(p.x,p.y)
  if(mailbox){openMail();return}
  if(walk()&&e.pointerType==='mouse'&&!e.altKey&&!e.shiftKey&&!info&&inputUI.capture())return
@@ -1650,7 +1750,9 @@ function pointerUp(e){
  const now=performance.now()
  if(!walk()&&lastTap&&now-lastTap.t<400&&len(lastTap.p,[p.x,p.y])<24){
   lastTap=null
-  if(pos)land(pos);return
+  if(flightReady&&!isTouch()&&e.pointerType==='mouse')toggleFlight(pos)
+  else if(pos)land(pos)
+  return
  }
  if(info){closeCard();return}
  const building=hit.id&&points.has(hit.id)?points.get(hit.id):null
@@ -1711,7 +1813,7 @@ async function fullscreen(){
 function photo(){
  if(!viewer||busy)return
  let v=camera(),r=viewer.r,old=r.getPixelRatio()
- let name=(viewer.pass?.visible?'校牌合影_':'')+'大余中学_'+c.name+'_'+(walk()?(current||nearestPlace()).name:'鸟瞰')+'_'+times[time].name+'.png'
+ let name=(viewer.pass?.visible?'校牌合影_':'')+'大余中学_'+c.name+'_'+(walk()?(current||nearestPlace()).name:'鸟瞰')+'_'+viewer.illumination.name+'.png'
  try{
    let target=Math.min(Math.max(old,2048/Math.max(innerWidth,innerHeight)),Math.sqrt(6200000/(innerWidth*innerHeight)))
    if(viewer.software)target=Math.min(target,Math.max(old,1664/Math.max(innerWidth,innerHeight)))
@@ -1729,7 +1831,27 @@ function photo(){
  finally{r.setPixelRatio(old);markDirty()}
 }
 function keydown(e){
+ if(coverUI?.key(e))return
+ const writing=e.isComposing||e.target.isContentEditable||e.target.matches?.('input,textarea,select')
+ const active=viewer&&loaded&&!busy&&!waiting&&!modal()&&!isTouch()&&!writing&&!throwing()&&!viewer.pass?.visible&&!viewer.football?.charging
+ if(!active||e.ctrlKey||e.altKey||e.metaKey)flightInput.reset()
+ else if(!flightReady&&!e.repeat&&flightInput.push(e.code,performance.now())){
+  e.preventDefault();return
+ }
+ if(active&&airborne()&&['ControlRight','ControlLeft'].includes(e.code)){keys.add(e.code);return}
  if(!loaded||busy||waiting||e.ctrlKey||e.altKey||e.metaKey)return
+ if(active&&flightReady){
+  if(e.code==='Space'&&!e.repeat&&!e.target.matches('button:focus-visible')){
+   const now=performance.now()
+   if(now-spaceAt<365){spaceAt=-1000;e.preventDefault();toggleFlight();return}
+   spaceAt=now
+  }else if(e.code!=='Space'&&!e.repeat)spaceAt=-1000
+  if(airborne()&&['Space','KeyQ','KeyE','KeyK','KeyY','KeyF'].includes(e.code)){
+   if(e.code==='Space'||e.code==='KeyQ')keys.add(e.code)
+   e.preventDefault();return
+  }
+ }
+ if(clock.shortcut(e))return
  let code=e.code
  if(activeStory){
   e.preventDefault()
@@ -1766,7 +1888,7 @@ function keydown(e){
  }
  const step=keySteps[arrows[code]||code]
  if(step||code==='ShiftLeft'||code==='ShiftRight'){
-  if(still()){
+  if(still()&&!airborne()){
    if(!e.repeat&&step)takeStep(...step)
    e.preventDefault();return
   }
@@ -1775,7 +1897,14 @@ function keydown(e){
  if(e.repeat){if(code==='Space'&&keys.has(code))e.preventDefault();return}
  if((code==='KeyF'||code==='KeyE')&&footballUI.down(code)){e.preventDefault();return}
  const funcs={
-  KeyQ:()=>inputUI.freeWalk(),KeyE:()=>{const b=nearbyBox();if(b)openMail();else if(climbAvailable())climb();else sit()},KeyJ:()=>showHelp(2),KeyB:()=>openLevels(),KeyC:toggleFestival,KeyV:toggle,KeyG:()=>guide?endTrip():makeTour(),KeyR:overviewReset,
+  KeyQ:()=>inputUI.freeWalk(),KeyE:()=>{
+   if(coverUI.start())return
+   if(foot?.seat&&walk())sit()
+   else if(nearbyBox())openMail()
+   else if(climbAvailable())climb()
+   else if(readyForStory())playStory()
+   else if(!viewer?.friends?.talk())sit()
+  },KeyJ:()=>showHelp(2),KeyB:()=>openLevels(),KeyC:toggleFestival,KeyV:toggle,KeyG:()=>guide?endTrip():makeTour(),KeyR:overviewReset,
   KeyN:()=>companions?.show(),KeyK:()=>readyForStory()?playStory():viewer?.friends?.talk(),
   KeyI:liftCard,KeyP:photo,KeyF:fullscreen,KeyH:hideUI,KeyT:syncTime,KeyM:openAtlas,KeyY:togglePerspective,
   KeyL:()=>{tags=!tags;refresh()},Slash:showHelp,Digit1:()=>loadSite('old'),Digit2:()=>loadSite('new'),
@@ -1793,6 +1922,8 @@ function bind(){
  decorate()
  footballUI=footballControls(()=>viewer?.football,footballPlayer,markDirty,rotate)
  paperUI=paperControls({scene:()=>viewer?.paper,player:binPlayer,reset:resetInput,dirty:markDirty,toast,rotate,instant:()=>lowMotion||still()})
+ coverUI=coverSearch({world:()=>viewer,player:()=>viewer&&shown&&walk()&&foot&&!foot.seat&&!guide&&!info&&!viewer.pass?.visible&&!busy&&!modal()&&!throwing()?foot:null,
+  reset:()=>{releaseMouse();resetInput();clock.close()},dirty:markDirty,reduce:lowMotion})
  correspondence=letterDesk({
   campus:()=>c?.id,
   onOpen(){resetInput();releaseMouse();if(guide&&!guide.paused)pause()},
@@ -1848,7 +1979,7 @@ function bind(){
  },{passive:false})
  canvas.addEventListener('contextmenu',e=>e.preventDefault())
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();leaveStory();toast('画面正在恢复，请稍候',5500)})
- canvas.addEventListener('webglcontextrestored',()=>{if(viewer){viewer.setTime(time);markDirty()}})
+ canvas.addEventListener('webglcontextrestored',()=>{if(viewer?.illumination){viewer.setTime(viewer.illumination);markDirty()}})
  const jumpBtn=el('jumpBtn')
  jumpBtn.addEventListener('pointerdown',e=>{
   if(e.button!==0||jumpId!==null||jumpBtn.hidden||busy)return
@@ -1863,12 +1994,13 @@ function bind(){
  el('stick').addEventListener('pointermove',stickMove)
  for(let event of ['pointerup','pointercancel','lostpointercapture'])el('stick').addEventListener(event,stopStick)
  window.addEventListener('keydown',keydown)
+ window.addEventListener('compositionstart',flightInput.reset)
  window.addEventListener('keyup',e=>{
   keys.delete(e.code);footballUI.up(e.code)
   if(['KeyF','Enter','Space'].includes(e.code))paperUI.release(e.code)
  })
- window.addEventListener('blur',resetInput)
- document.addEventListener('visibilitychange',()=>{activeStory?.pause(document.hidden);resetInput();lastTick=performance.now()})
+ window.addEventListener('blur',()=>{flightInput.reset();resetInput()})
+ document.addEventListener('visibilitychange',()=>{flightInput.reset();activeStory?.pause(document.hidden);resetInput();lastTick=performance.now()})
  window.addEventListener('resize',()=>{
   // 校牌出现后模型可能还在构建。转屏时及时更新取景比例和照片画布。
   if(viewer)viewer.resize()
@@ -1885,7 +2017,7 @@ function bind(){
  on('changeHand',()=>{viewer.pass?.swap();body.classList.toggle('rightHand',viewer.pass?.right);markDirty()})
  on('enlargeID',()=>{set('enlargeID',viewer.pass?.zoom()?'拉远':'拉近');markDirty()})
  on('perspective',togglePerspective)
- on('festival',toggleFestival);on('time',syncTime);on('full',fullscreen);on('shot',photo);on('mode',()=>{toggle();if(walk())inputUI.capture()});on('home',overviewReset)
+ on('festival',toggleFestival);on('full',fullscreen);on('shot',photo);on('mode',()=>{toggle();if(walk())inputUI.capture()});on('home',overviewReset)
  on('zoomin',()=>zoom(.813));on('zoomout',()=>zoom(1/.813))
  for(const btn of document.querySelectorAll('[data-trail]'))btn.onclick=()=>{
   const route=btn.dataset.trail

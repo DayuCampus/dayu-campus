@@ -18,6 +18,12 @@ source/tmp/
 *.glb
 *.mp4
 !docs/film/dayu-mobile.mp4
+!docs/resources/dayu-resources.zip
+!docs/resources/books.glb
+!docs/resources/cover.glb
+!docs/resources/roe.glb
+!docs/resources/heart.glb
+!docs/resources/tear.glb
 __pycache__/
 *.pyc
 .DS_Store

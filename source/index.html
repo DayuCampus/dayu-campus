@@ -18,6 +18,17 @@
  </symbol></defs>
 </svg>
 <dialog id="issue" aria-labelledby="idTitle"></dialog>
+<dialog id="coverDialog" aria-labelledby="coverTitle">
+ <header><i class="searchGlass" aria-hidden="true"></i><strong id="coverTitle" role="status">正在搜索物资</strong><button id="coverClose" aria-label="关闭搜索，返回校园" aria-keyshortcuts="Escape E">×</button></header>
+ <div class="searchGrid">
+  <div id="coverSlot" hidden>
+   <i class="searchGlass" id="coverLens" aria-hidden="true"></i>
+   <span id="findName"></span>
+   <canvas id="findIcon" aria-hidden="true"></canvas>
+  </div>
+ </div>
+</dialog>
+<canvas id="coverHeld" hidden role="img"></canvas>
 <main id="scene" aria-label="校园三维地图">
  <canvas id="view" tabindex="0" aria-label="三维校园。可拖动或用方向键操作，按问号查看说明"></canvas>
  <div id="wallLayer" hidden>
@@ -53,12 +64,31 @@
  <button id="boxTap" hidden><i data-icon="letter"></i>校友信箱<kbd>E</kbd></button>
  <div id="utilities" class="glass">
   <button id="perspective" hidden aria-label="第三人称" aria-pressed="false" aria-keyshortcuts="Y" title="切换到第三人称  Y">第三人称</button>
-  <button id="time" title="切换时段  T"><i data-icon="sun"></i><span>晴日</span></button>
+  <button id="time" title="校园时间 · 按 T 切换时段" aria-expanded="false" aria-controls="clockPanel"><i data-icon="sun"></i><span>时间</span></button>
   <b class="divider"></b>
   <button id="shot" class="icon" title="保存无界面照片  P" aria-label="保存照片"><i data-icon="camera"></i></button>
   <button id="full" class="icon" title="全屏  F" aria-label="切换全屏"><i data-icon="full"></i></button>
   <button id="help" class="icon" aria-label="操作与设置" title="操作与设置  ?"><i data-icon="info"></i><span>操作</span></button>
  </div>
+ <section id="clockPanel" class="glass" aria-labelledby="clockTitle" hidden>
+  <header><strong id="clockTitle">校园时间</strong><button id="clockClose" aria-label="收起时间设置"><i data-icon="close"></i></button></header>
+  <div id="clockVista">
+   <svg viewBox="0 0 300 95" preserveAspectRatio="none" aria-hidden="true">
+    <g id="clockStars" fill="#fff9dc"><circle cx="172" cy="22" r="1"/><circle cx="191" cy="52" r="1.2"/><circle cx="220" cy="13" r=".8"/><circle cx="250" cy="41" r=".9"/><circle cx="279" cy="7" r="1.3"/><circle cx="284" cy="28" r=".8"/></g>
+    <g id="clockOrb"><circle r="22" fill="#fff4b0" opacity=".18"/><circle r="14" fill="#fff8d6"/></g>
+    <path fill="#2a505d" opacity=".52" d="M0 90L45 79 87 86 125 65 143 66 153 58 164 60 185 46 194 50 209 47 236 64 254 68 276 55 300 50V95H0Z"/>
+    <path fill="#133c42" opacity=".84" d="M0 89Q35 83 61 90T109 83L127 81Q134 70 142 78L150 75 158 78 176 68 200 72 241 81 265 70 272 69 300 61V95H0Z"/>
+    <path fill="#102f35" d="M242 88V69L237 66H246V61L242 58H248V53L245 51H250V47L248 45H252L255 35 258 45H262L260 47V51H265L262 53V58H268L264 61V66H273L268 69V88Z"/>
+    <path fill="#ffdc8d" d="M248 69h3v5h-3zm10 0h3v5h-3zm-5-9h3v4h-3z"/>
+    <path fill="#102f35" d="M110 95Q132 85 151 88Q164 72 176 87Q181 73 197 81Q221 72 242 81Q264 75 277 80Q293 67 300 73V95Z"/>
+   </svg>
+   <div><input id="clockValue" type="time" step="60" aria-label="设定校园时间"><span id="clockCaption"></span></div>
+  </div>
+  <input id="clockRange" aria-label="调节校园时间" type="range" min="0" max="1439" step="1">
+  <div class="clockTicks" aria-hidden="true"><span>0</span><span>6</span><span>12</span><span>18</span><span>24 时</span></div>
+  <div id="clockPresets"><button data-phase="0"><i data-icon="sun"></i>晴日</button><button data-phase="1"><i data-icon="sunset"></i>黄昏</button><button data-phase="2"><i data-icon="moon"></i>入夜</button></div>
+  <button id="clockLive" role="switch" aria-checked="true"><span>跟随设备时间<small id="clockZone"></small></span><b></b></button>
+ </section>
  <aside id="rail" aria-label="视图控制">
   <button id="north" class="glass" title="朝向北方" aria-label="朝向北方">
    <svg id="needle" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" stroke="#286558" stroke-opacity=".15" fill="none"/>
@@ -95,6 +125,7 @@
   <button id="sit" hidden aria-pressed="false" title="在长椅或课桌前坐下或起身  E">坐下</button>
  </div>
  <div id="dock">
+  <button id="coverAction" hidden aria-keyshortcuts="E"><kbd>E</kbd> 搜索井盖</button>
   <button id="binAction" hidden aria-keyshortcuts="E"><kbd>E</kbd><span>打开桶盖</span></button>
   <div id="penalty" hidden role="group" aria-label="老校区点球">
    <strong id="shotGoal" hidden role="status">好球！</strong>
@@ -281,8 +312,8 @@
    <b><kbd>?</kbd> 查看操作</b><b><kbd>Esc</kbd> 释放鼠标或返回</b>
    <b><kbd>V</kbd> 鸟瞰与步行</b><b><kbd>M</kbd> 开关地图</b>
    <b><kbd>Y</kbd> 第一、第三人称</b><b><kbd>Shift</kbd> 按住加速</b>
-   <b><kbd>B</kbd> 楼层和教室</b><b><kbd>E</kbd> 坐下或起身</b>
-   <b><kbd>N</kbd> 校园同学录</b><b><kbd>K</kbd> 对话</b>
+   <b><kbd>B</kbd> 楼层和教室</b><b><kbd>E</kbd> 场景互动、坐下或起身</b>
+   <b><kbd>N</kbd> 校园同学录</b><b><kbd>K</kbd> 或 <kbd>E</kbd> 对话</b>
    <b><kbd>I</kbd> 举牌或收起</b><b><kbd>P</kbd> 保存照片</b>
    <b><kbd>1</kbd><kbd>2</kbd> 切换校区</b><b><kbd>G</kbd> 自动导览</b>
    <b><kbd>空格</kbd> 跳跃（长按连跳）/ 导览暂停</b><b><kbd>J</kbd> 影像视点</b>
@@ -290,6 +321,8 @@
    <b><kbd>L</kbd> 地点标注</b><b><kbd>H</kbd> 收起界面</b>
    <b><kbd>R</kbd> 初始视角</b><b><kbd>F</kbd> 全屏</b>
   </div>
+  <p>校园默认跟随设备的当地时间。点右上角的时间，拖动滑块或直接输入时分，就能留住喜欢的光线。打开「跟随设备时间」回到此刻。</p>
+  <p>留意路上的圆形井盖。走近后按 <kbd>E</kbd> 或点「搜索井盖」，等搜索完成后点右上角的 ×，看看手里多了什么。</p>
   <details id="basicMore"><summary>楼梯、导览与拍照的更多操作</summary>
   <h3>从空中看校园</h3>
   <p>拖动旋转，滚轮拉近或拉远。按住右键拖动可平移。手机上用双指缩放、平移。点击楼栋或名字查看介绍，双击空地就能落到地面。</p>

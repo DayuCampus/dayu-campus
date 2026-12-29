@@ -11,7 +11,7 @@ window.art={
  route:(id)=>routeTo(null,points.get(id)),
  ensure:()=>({c:c.id,n:w.buildings.length,points:c.points.map(p=>p.id),err:!viewer}),
  still:()=>{viewer.frame(camera(),performance.now()/1000);drawHUD();dirty=false},
- time:i=>{time=i;viewer.setTime(i);refresh()},
+ time:i=>{clock.setPreset(i);refresh()},
  site:id=>loadSite(id),
  access:style=>roleAccess(w,{style}),
  session:()=>({c,w,viewer,foot,story:activeStory,points,guide,routeTo,washApproach,wrongSide,buildings:w.buildings,moveBy,route3,enterPath,pose,jump,tickTrip,tickManual,advanceGait,drawHUD,stepY,roomPose,hallPose,inspectFloor,syncLevel,markDirty,camera,refresh})
@@ -19,7 +19,7 @@ window.art={
 `
 function write(){
  const js=esp.buildSync({stdin:{contents:mock,resolveDir:__dirname,loader:'js'},bundle:true,minify:false,legalComments:'none',charset:'utf8',write:false,format:'iife',target:['es2020']}).outputFiles[0].text
- const code=fs.readFileSync('index.html','utf8').replace('<html ', '<html data-local-review ').replace('/*STYLE*/',()=>fs.readFileSync('style.css','utf8')+fs.readFileSync('floor.css','utf8')+fs.readFileSync('people/issue.css','utf8')+fs.readFileSync('people/mail.css','utf8')+fs.readFileSync('controls.css','utf8')+fs.readFileSync('people/club.css','utf8')).replace('/*APP*/',()=>js.replace(/<\/script/gi,'<\\/script'))
+ const code=fs.readFileSync('index.html','utf8').replace('<html ', '<html data-local-review ').replace('/*STYLE*/',()=>fs.readFileSync('style.css','utf8')+fs.readFileSync('floor.css','utf8')+fs.readFileSync('people/issue.css','utf8')+fs.readFileSync('people/mail.css','utf8')+fs.readFileSync('controls.css','utf8')+fs.readFileSync('people/club.css','utf8')+fs.readFileSync('community/desk.css','utf8')+['reply','grid-latin','grid-fang','manuscript'].map(k=>fs.readFileSync('community/'+k+'.css','utf8')).join('\n')).replace('/*APP*/',()=>js.replace(/<\/script/gi,'<\\/script'))
  fs.mkdirSync('captures',{recursive:true});fs.writeFileSync('captures/dev.html',require('./art/brand.cjs')(code))
 }
 async function run(fn,opt={}){
@@ -27,6 +27,7 @@ async function run(fn,opt={}){
  let browser=await pw.chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome',headless:true})
  try{
  const page=await browser.newPage({viewport:{width:opt.width||1080,height:opt.height||661},deviceScaleFactor:1,offline:true,...opt.settings})
+ if(opt.clock)await page.clock.setFixedTime(opt.clock)
  page.on('pageerror',e=>console.error('ERROR',e.stack));page.on('console',m=>{if(m.type()==='error')console.error(m.text().slice(0,800))})
  const call=(k,...args)=>page.evaluate(([k,a])=>window.art[k](...a),[k,args])
  const wait=ms=>page.waitForTimeout(ms)
@@ -34,6 +35,7 @@ async function run(fn,opt={}){
  const shot=async (id,ms=86)=>{await call('still');await wait(ms);await page.screenshot({path:'captures/'+id+'.jpg',quality:92});console.log(id)}
  const click=id=>page.locator('#'+id).click()
  await page.goto(pathToFileURL(path.resolve('captures/dev.html')).href+(opt.hash||''));await ready()
+ if(!opt.liveClock)await call('time',0)
  console.log(await call('ensure'))
  await fn({browser,page,call,click,shot,wait,ready})
  }finally{await browser.close()}

@@ -1,5 +1,4 @@
 import {stallDoors} from './stallDoors.js'
-import {lizePlaque} from './art/lizeInk.js'
 import {petals} from './art/petals.js'
 import {classCard,clockFace,examBoard,gradeBoard,offScreen} from './art/newClass.js'
 import {nationalFlag,display} from './art/teaching.js'
@@ -9,12 +8,16 @@ import {historyWall} from './centenary.js'
 import {birthday} from './festival.js'
 import {football} from './football.js'
 import {paperScene} from './paperScene.js'
+import {drainCovers} from './coverScene.js'
+import {bookGeometry,bookMaterial} from './art/textbooks.js'
 import {neighbors} from './people/neighbors.js'
 import {figure} from './people/figure.js'
 import {shoeFloor} from './people/footing.js'
 import * as T from 'three'
 import {makeMat,paper,tile} from './materials.js'
 import {lightfield} from './light.js'
+import {campusLight,presetMinute} from './sunlight.js'
+import {lizePlaque} from './art/lizeInk.js'
 import {PI,TAU,clamp,mix,rng} from './data.js'
 const V=T.Vector3, Q=T.Quaternion, M=T.Matrix4, C=T.Color, Y=new V(0,1,0), color=c=>new C(c)
 const neutral=new C(0xffffff)
@@ -161,6 +164,18 @@ function* layers(w,group) {
    if(!w.collect&&mesh.name.startsWith('@'))zones.interior(mesh.name,w.repeats[mesh.name],mesh)
    else add(mesh,!staticMat.includes(type)&&type!=='leaves'&&type!=='light',type!=='leaves')
   }
+  if(pause())yield .3
+ }
+ for(const [key,room] of Object.entries(w.repeats)){
+  if(!room.books?.length)continue
+  if(!materials.books){
+   materials.books=bookMaterial()
+   field.shade(materials.books)
+  }
+  const g=geos[key]=bookGeometry(room.books)
+  const stack=pack(g,'books',[[[0,0,0],[1,1,1],0xffffff,0,null,key]])
+  if(w.collect)add(stack,false)
+  else zones.interior(key,room,stack)
   if(pause())yield .3
  }
  performance.mark('objects')
@@ -367,7 +382,7 @@ function* layers(w,group) {
 const skyV='varying vec3 vSky;void main(){vSky=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.99999;}'
 const skyF=`
 varying vec3 vSky;
-uniform vec3 topC;uniform vec3 horiz;uniform vec3 sunny;uniform vec3 sunDir;uniform float cloud;
+uniform vec3 topC;uniform vec3 horiz;uniform vec3 sunny;uniform vec3 sunDir;uniform float cloud;uniform float stars;
 float hs(vec2 p){p=fract(p*vec2(345.11,543.33));p+=dot(p,p+34.5);return fract(p.x*p.y);}
 float ns(vec2 p){vec2 a=floor(p);vec2 f=fract(p); f=f*f*(3.-2.*f);
 return mix(mix(hs(a),hs(a+vec2(1.,0.)),f.x),mix(hs(a+vec2(0.,1.)),hs(a+vec2(1.)),f.x),f.y);}
@@ -377,17 +392,28 @@ void main(){
  vec3 col=mix(horiz,topC,pow(min(1.,v*1.24),.55));
  vec2 p=d.xz/max(.04,v+.08)*2.4;
  float n=.5*ns(p)+.26*ns(p*2.23)+.14*ns(p*4.61)+.07*ns(p*9.79)+.03*ns(p*19.4);
- col=mix(col,mix(horiz,vec3(1.),.87)*cloud,smoothstep(.53,.74,n)*smoothstep(.015,.16,v)*.68);
- float f=max(0.,dot(sunDir,d));
- col+=sunny*(.5*pow(f,8.)+.4*pow(f,75.)+1.9*pow(f,2400.));
+ float veil=smoothstep(.49,.75,n)*smoothstep(.01,.15,v);
+ float sun=clamp(dot(sunDir,d),-1.,1.);
+ float f=max(0.,sun);
+ float dusk=1.-smoothstep(.02,.46,abs(sunDir.y));
+ float light=smoothstep(-.21,.025,sunDir.y);
+ col+=sunny*light*(.29*pow(f,8.)+.55*pow(f,75.)+.91*pow(f,1800.));
+ col+=vec3(1.4,1.25,1.)*light*smoothstep(.99976,.99983,f);
+ if(stars>.001 && v>.0){
+  vec2 q=d.xz/(1.+d.y)*156.;
+  float seed=hs(floor(q));
+  vec2 r=fract(q)-.22-.56*vec2(hs(floor(q)+9.),hs(floor(q)-5.));
+  float flicker=(1.-smoothstep(.003,.009,dot(r,r)))*smoothstep(.981,1.,seed);
+  float m=max(0.,-sun);
+  col+=stars*smoothstep(.03,.26,v)*(vec3(.67,.8,1.)*flicker+vec3(.19,.27,.49)*pow(m,140.)+
+    vec3(.94,.96,1.)*smoothstep(.99971,.99979,m));
+ }
+ vec3 fluff=mix(horiz,vec3(1.),.84)*cloud;
+ fluff=mix(fluff,sunny*1.14,dusk*light*(.16+f*.7)*(1.-v));
+ col=mix(col,fluff,veil*.74);
  gl_FragColor=vec4(col,1.);
  #include <colorspace_fragment>
 }`
-export const times=[
- {name:'晴日',sky:0x519ace,fog:0xd5e6ed,far:1250,hemi:0xe1edfc,base:0xf1e9dc,amb:1.795,light:0xfff5e1,key:2.27,sun:[.64,1.1,.47],halo:0xffe2ac,cloud:1,day:1},
- {name:'黄昏',sky:0x5885b8,fog:0xffcc98,far:1000,hemi:0xa4bded,base:0xefbb99,amb:1.76,light:0xffbb6a,key:2.82,sun:[-.9,.41,.53],halo:0xffca83,cloud:.89,day:.62},
- {name:'入夜',sky:0x0b1c43,fog:0x425477,far:1030,hemi:0x8ab4f1,base:0x727b94,amb:.69,light:0xc2d7ff,key:.41,sun:[-.3,.85,.5],halo:0x283851,cloud:.057,day:.06}
-]
 export class Viewer{
  constructor(canvas){
   this.canvas=canvas;this.lite=innerWidth<800||navigator.hardwareConcurrency<6
@@ -404,7 +430,7 @@ export class Viewer{
   this.cam.rotation.order='YXZ'
   this.sky=new T.Mesh(new T.SphereGeometry(1600,36,25),new T.ShaderMaterial({
    vertexShader:skyV,fragmentShader:skyF,depthWrite:false,side:T.BackSide,uniforms:{
-    topC:{value:new C()},horiz:{value:new C()},sunny:{value:new C()},sunDir:{value:new V()},cloud:{value:1}
+    topC:{value:new C()},horiz:{value:new C()},sunny:{value:new C()},sunDir:{value:new V()},cloud:{value:1},stars:{value:0}
    }}))
   this.sky.frustumCulled=false;this.sky.renderOrder=150
   this.scene.add(this.sky)
@@ -456,6 +482,7 @@ export class Viewer{
   this.neighbors=neighbors(w,this.model)
   this.football=w.data.id==='old'?football(this.model):null
   this.paper=w.data.id==='old'?paperScene(this.model,w):null
+  this.covers=drainCovers(this.model,w.data.id)
   this.historyWall=w.data.id==='old'?historyWall():null
   if(this.historyWall)this.model.add(this.historyWall)
   this.festival=null
@@ -489,24 +516,34 @@ export class Viewer{
   }
  }
  partyLight(){
-  const amount=this.festival?.visible?1-times[this.time].day:0
+  const amount=this.festival?.visible?1-this.illumination.day:0
   this.context.field.party.value=amount
   this.festival?.userData.lighting?.(amount)
  }
- setTime(t){
-  let a=times[t],{sun,sky,fill,w}=this
-  this.time=t
+ setTime(t,preview=false){
+  const {sun,sky,fill,w}=this
+  // 旧的 0/1/2 快捷镜头固定用春分附近的光线，便于重拍相册和短片。
+  const a=typeof t==='number'?campusLight(presetMinute(t,80),80,w.data.angle):t
+  this.time=a.phase
+  this.illumination=a
   this.scene.fog.color.set(a.fog);this.scene.fog.near=42;this.scene.fog.far=a.far
   let U=sky.material.uniforms;U.topC.value.set(a.sky);U.horiz.value.set(a.fog);U.sunny.value.set(a.halo);U.sunDir.value.fromArray(a.sun).normalize();U.cloud.value=a.cloud
+  U.stars.value=a.stars
   fill.color.set(a.hemi);fill.groundColor.set(a.base);fill.intensity=a.amb
   sun.color.set(a.light);sun.intensity=a.key
   let old=w.data.id==='old',center=new V(old?0:-37,0,old?-90:-240)
-  sun.position.copy(U.sunDir.value).multiplyScalar(700).add(center)
+  sun.position.fromArray(a.direction).normalize().multiplyScalar(700).add(center)
   sun.target.position.copy(center)
   let cam=sun.shadow.camera,d=old?268:397
+  // 低角度掠照时扩大一点深度偏移，压住大平面上的条纹。
+  sun.shadow.bias=-.000105-(1-Math.min(1,Math.abs(a.sun[1])*2))*.00018
   Object.assign(cam,{left:-d,right:d,top:d,bottom:-d,near:130,far:1320})
   cam.updateProjectionMatrix()
-  this.r.shadowMap.needsUpdate=true
+  const now=performance.now()
+  if(!preview||!this.shadowAt||now-this.shadowAt>(this.lite?245:100)){
+   this.r.shadowMap.needsUpdate=true
+   this.shadowAt=now
+  }
   for(let mat of Object.values(this.context.materials)){
    let k=mat.userData.key
    if(mat.emissive){
@@ -516,7 +553,7 @@ export class Viewer{
   }
   this.context.field.dark.value=(1-a.day)**1.7
   this.context.glowMat.opacity=1-a.day
-  this.context.glowMat.visible=t!==0
+  this.context.glowMat.visible=a.day<.998
   this.historyWall?.userData.lighting(1-a.day)
   this.partyLight()
  }
@@ -525,7 +562,7 @@ export class Viewer{
   let spin=this.context.materials.blade?.userData.spin
   if(spin)spin.value=this.stillFans?0:(t*1.587)%TAU
   this.scene.fog.near=42+Math.max(view.y-20,0)*1.28
-  this.scene.fog.far=times[this.time].far+Math.max(view.y-20,0)*.48
+  this.scene.fog.far=this.illumination.far+Math.max(view.y-20,0)*.48
   const follow=view.follow,position=follow||view,seat=view.seat
   const contact=this.context.field.walker.value
   contact.w=0
@@ -560,7 +597,7 @@ export class Viewer{
   }
   cam.position.set(position.x,position.y,position.z)
   cam.rotation.set(position.pitch,position.yaw,0,'YXZ')
-  let near=view.ground?.076:clamp(view.y*.011,.32,2.9)
+  let near=view.ground||view.airborne?.076:clamp(view.y*.011,.32,2.9)
   if(cam.fov!==view.fov||cam.near!==near){cam.fov=view.fov;cam.near=near;cam.updateProjectionMatrix()}
   this.sky.position.copy(cam.position)
   for(let {f,w,h,b} of this.context.flags) {

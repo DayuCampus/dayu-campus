@@ -7,4 +7,6 @@ docs/channel.json -text
 *.pdf binary
 *.webp binary
 *.mp4 binary
+*.glb binary
+*.zip binary
 docs/mobile/*.bin binary
