@@ -41,7 +41,7 @@ function launcher(pack,web){
  let html=require('../art/brand.cjs')(require('../people/preface.cjs')(read('launcher.html'),true))
  const art=html.slice(html.indexOf('</title>')+8,html.indexOf('<style>\n:root'))
  if(!art.includes('rel="icon"')||!art.includes('em.schoolInk'))throw Error('请核对校名样式')
- const slides='<script id="album-slides" type="application/json">'+JSON.stringify(require('./previews.cjs').slides())+'</script>'
+ const slides='<script id="album-slides" type="application/json">'+JSON.stringify(web?.slides||require('./previews.cjs').slides())+'</script>'
  html=html.replace(art,'').replace('<div id="standby"',()=>slides+art+'<div id="standby"')
  if(web)html=require('./online.cjs').screen(html,logic,web)
  return html.replace('/*GATE*/',()=>early.replace(/<\/script/gi,'<\\/script')).replace('/*LAUNCH*/',()=>logic.replace(/<\/script/gi,'<\\/script')).replace('<!--EMBED-->',()=>serialize(embedded))

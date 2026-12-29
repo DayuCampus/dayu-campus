@@ -68,7 +68,8 @@ async function check(b,slow){
     const img=window.receiptUnderTest.querySelector('#waitAlbum img')
     return img.complete&&img.naturalWidth>0&&img.currentSrc
    })
-   assert.equal(image,'data:image/webp;base64,'+fs.readFileSync(path.join(__dirname,'../art/album',id+'.webp'),'base64'))
+   assert.equal(image,site+'mobile/album/'+id+'.webp')
+   assert(fs.readFileSync(path.join(root,'mobile/album',id+'.webp')).equals(fs.readFileSync(path.join(__dirname,'../art/album',id+'.webp'))))
    await snap(shot)
   }
   await photo('eastfront','城上路 · 东门','before')

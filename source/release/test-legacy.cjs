@@ -90,7 +90,7 @@ async function run(){
   stage(pack,fixture)
   const result=entry('new','--redirect',config,fixture)
   assert.equal(result.site,target)
-  assert(!fs.existsSync(path.join(result.website,'fonts','dayu-fang-2d55eb51.woff2')))
+  assert(!fs.existsSync(path.join(result.website,'fonts')))
   assert.equal(checkSource(result.website,config,'--redirect').origin,original.origin)
   for(const name of ['community.json','print/play.png','channel.json','scene.html','atlas.html','guide.html','role.html'])
     assert.equal(sha256(read(fixture,name)),sha256(read(result.website,name)))

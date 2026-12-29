@@ -1,3 +1,4 @@
+import {readPart} from './part.js'
 import {gunzipSync} from 'fflate'
 
 // 在线签收单与大文件使用不同请求。所有分段都属于一个固定版本，内容还原后再交给原有的签名核验流程。
@@ -22,35 +23,9 @@ async function piece(part){
  let last
  for(let count=0;count<3;count++){
   const controller=new AbortController()
-  const alarm=()=>setTimeout(()=>controller.abort(),24000+count*10000)
-  let timeout=alarm()
   waiting.add(controller)
   try{
-   const reply=await fetch('./mobile/'+part.name+'?v='+part.hash.slice(0,16),{
-    signal:controller.signal,credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',
-    cache:count?'reload':'default',priority:gate?.chosen?'low':'auto'
-   })
-   if(!reply.ok)throw Error('分段下载未完成')
-   const data=new Uint8Array(part.bytes)
-   if(reply.body?.getReader){
-    const reader=reply.body.getReader()
-    let pos=0
-    for(;;){
-     const chunk=await reader.read()
-     if(chunk.done)break
-     if(!chunk.value.length)continue
-     waiting.delete(controller)
-     clearTimeout(timeout);timeout=alarm()
-     data.set(chunk.value,pos)
-     pos+=chunk.value.length
-    }
-    if(pos!==data.length)throw Error('分段长度有误')
-   }else{
-    const buffer=await reply.arrayBuffer()
-    if(buffer.byteLength!==data.length)throw Error('分段长度有误')
-    data.set(new Uint8Array(buffer))
-   }
-   if(await checksum(data)!==part.hash)throw Error('文件内容与当前版本不符')
+   const data=await readPart(part.name,part.bytes,part.hash,controller,count,()=>waiting.delete(controller),gate?.chosen?'low':'auto')
    const raw=gunzipSync(data,{out:paper.subarray(part.at,part.at+part.length)})
    if(raw.length!==part.length)throw Error('分段不能还原')
    checked.add(part);received+=part.bytes;report()
@@ -58,7 +33,7 @@ async function piece(part){
   }catch(error){
    if(controller.signal.aborted&&waiting.has(controller)&&lightAt&&performance.now()-lightAt<1500)return false
    last=error
-  }finally{waiting.delete(controller);clearTimeout(timeout)}
+  }finally{waiting.delete(controller)}
   if(!navigator.onLine)break
   if(count<2)await sleep(600*(count+1))
  }

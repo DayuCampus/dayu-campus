@@ -137,6 +137,12 @@ async function test(browser){
   assert.equal(mail.sent.length,count)
   assert.equal(sent.length,3)
   assert.equal(sent.at(-1),(await get(copies))[0].packet.envelope)
+  assert(await page.isVisible('#edit'))
+  await page.tap('#edit')
+  assert.equal(await page.inputValue('#body'),'备用投递可以直接发出。')
+  await page.tap('#spare')
+  await page.waitForSelector('#sendStatus[data-phase=forwarded]')
+  assert.equal(sent.length,3)
   assert(!(await page.innerText('#delivery')).includes(original.contact))
   await go()
   await page.fill('#bodyInk','未确认的信能从本机信夹寄出。')
@@ -151,6 +157,8 @@ async function test(browser){
   assert.equal(sent.at(-1),stored)
   assert.equal(mail.sent.length,count+1)
   assert.equal((await get(copies))[0].state,'forwarded')
+  const postedId=(await get(copies))[0].id
+  assert((await get('dayu.letter.sent.v1')).some(pair=>pair[1]===postedId))
   console.log('PASS direct and pocket retry with same sealed file and no extra primary delivery')
   console.log('PASS encrypted backup only after click, negative and positive responses, no false primary receipt')
  }
