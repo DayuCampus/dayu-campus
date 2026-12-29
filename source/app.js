@@ -143,7 +143,18 @@ function flyStep(dt,x,z,turn,fast){
 const clock=campusClock((sample,preview)=>{
  viewer?.setTime(sample,preview)
  dirty=true
-},()=>{releaseMouse();resetInput()})
+},()=>{releaseMouse();resetInput()},()=>{
+ if(!loaded||busy)return
+ const a=viewer.illumination
+ const field=points.get(c.id==='old'?'track':'sports')
+ // 地点导览的落脚点在场边的城墙旁。观星改在草坪中央，自动对准当晚较高的银河或亮星。
+ jump({...field,vx:field.x,vz:field.z})
+ const target=viewer.night.target(a.season)
+ foot.yaw=Math.atan2(-target.x,-target.z)
+ foot.pitch=clamp(Math.asin(target.y)*.8,30*D,37*D)
+ foot.fov=78
+ markDirty()
+})
 const ramparts=setupRamparts(id=>positionShot(id))
 function wallOverview(){
  return c?.id==='old'&&!walk()&&['wallview','fieldwall'].includes(air?.shot)
@@ -1265,7 +1276,7 @@ function step(now){
  if(viewer.football)footballUI.sync(shown)
  if(dirty&&now-lastRender<13.8)return
  const inRoom=walk()&&wingAt(w,foot.x,foot.z)&&!viewer.software
- const renderCard=viewer.pass?.animate(now/1000)||(!lowMotion&&(viewer.friends?.active(view)||viewer.neighbors?.active(view)))
+ const renderCard=(!lowMotion&&viewer.winter.flakes.visible)||viewer.pass?.animate(now/1000)||(!lowMotion&&(viewer.friends?.active(view)||viewer.neighbors?.active(view)))
  if(!dirty&&renderCard&&now-lastRender<(viewer.pass?.fast(now/1000)?16:viewer.software?250:47))return
  if(!dirty&&!renderCard&&now-lastRender<(lowMotion?8000:viewer.software?2500:inRoom?41:walk()?116:335))return
  if(!dirty&&!renderCard&&(!walk()||Math.abs(foot.x)>155))return

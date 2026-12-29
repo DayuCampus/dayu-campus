@@ -1,3 +1,5 @@
+import {nightSky,nightUniforms,nightShader} from './nightSky.js'
+import {surfaceWeather,winter} from './weather.js'
 import {stallDoors,entranceDoors} from './stallDoors.js'
 import {petals} from './art/petals.js'
 import {classCard,clockFace,examBoard,gradeBoard,offScreen} from './art/newClass.js'
@@ -141,14 +143,14 @@ export function surface(w,group) {
  for(;;){let step=build.next();if(step.done)return step.value}
 }
 function* layers(w,group) {
- let materials={},geos={},store={},field=lightfield(w),zones=regions(group)
+ let materials={},geos={},store={},field=lightfield(w),weather=surfaceWeather(),zones=regions(group)
  let split=performance.now()
  const pause=()=>{if(performance.now()-split<21)return false;split=performance.now();return true}
  yield 0
  performance.mark('shadowfield')
  function mat(key,f=false){
    let k=key+(f?'#':'')
-   if(!materials[k]){let m=makeMat(key,f);field.shade(m);materials[k]=m}
+   if(!materials[k]){let m=makeMat(key,f);field.shade(m);weather.shade(m);materials[k]=m}
    return materials[k]
  }
  function add(mesh,cast=true,receive=true){
@@ -319,6 +321,11 @@ function* layers(w,group) {
   let geo=new T.BufferGeometry()
   geo.setAttribute('position',new T.Float32BufferAttribute(data,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(ix);geo.computeVertexNormals()
   let mt=new T.MeshBasicMaterial({map:atlas,transparent:true,alphaTest:.06,depthWrite:false,polygonOffset:true,polygonOffsetUnits:-1,polygonOffsetFactor:-1})
+  // 小字号门牌的透明笔画在走动时容易跳动。只在缩小时柔化一部分高频，不影响近看的字形。
+  mt.onBeforeCompile=shader=>{
+   shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',
+    T.ShaderChunk.map_fragment.replace('texture2D( map, vMapUv )','textureGrad( map, vMapUv, 1.55*dFdx(vMapUv), 1.55*dFdy(vMapUv) )'))
+  }
   mt.userData.free=true
   let mesh=add(new T.Mesh(geo,mt),false,false);mesh.renderOrder=3
   if(w.collect)mesh.userData.sections=entries.map(l=>l.part)
@@ -411,10 +418,11 @@ function* layers(w,group) {
  const doors=stalls?(p,t,fast)=>{stalls(p,t,fast);entries?.(p)}:null
  const boom=gateBoom(w.eastBoom,group,mat('flat'),geos.box)
  const fortDoor=fortDoors(w.fortGate,group,mat('flat'),geos.box)
- return {materials,flags,glowMat,field,zones,geos,assetsReady,namePlates,doors,boom,fortDoor}
+ return {materials,flags,glowMat,field,weather,zones,geos,assetsReady,namePlates,doors,boom,fortDoor}
 }
 const skyV='varying vec3 vSky;void main(){vSky=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.99999;}'
 const skyF=`
+${nightUniforms}
 varying vec3 vSky;
 uniform vec3 topC;uniform vec3 horiz;uniform vec3 sunny;uniform vec3 sunDir;uniform float cloud;uniform float stars;
 float hs(vec2 p){p=fract(p*vec2(345.11,543.33));p+=dot(p,p+34.5);return fract(p.x*p.y);}
@@ -433,15 +441,8 @@ void main(){
  float light=smoothstep(-.21,.025,sunDir.y);
  col+=sunny*light*(.29*pow(f,8.)+.55*pow(f,75.)+.91*pow(f,1800.));
  col+=vec3(1.4,1.25,1.)*light*smoothstep(.99976,.99983,f);
- if(stars>.001 && v>.0){
-  vec2 q=d.xz/(1.+d.y)*156.;
-  float seed=hs(floor(q));
-  vec2 r=fract(q)-.22-.56*vec2(hs(floor(q)+9.),hs(floor(q)-5.));
-  float flicker=(1.-smoothstep(.003,.009,dot(r,r)))*smoothstep(.981,1.,seed);
-  float m=max(0.,-sun);
-  col+=stars*smoothstep(.03,.26,v)*(vec3(.67,.8,1.)*flicker+vec3(.19,.27,.49)*pow(m,140.)+
-    vec3(.94,.96,1.)*smoothstep(.99971,.99979,m));
- }
+ ${nightShader}
+ veil=mix(veil*(1.-.65*stars),.78,overcast*.61);
  vec3 fluff=mix(horiz,vec3(1.),.84)*cloud;
  fluff=mix(fluff,sunny*1.14,dusk*light*(.16+f*.7)*(1.-v));
  col=mix(col,fluff,veil*.74);
@@ -450,6 +451,7 @@ void main(){
 }`
 export class Viewer{
  constructor(canvas){
+  this.reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches
   this.canvas=canvas;this.lite=innerWidth<800||navigator.hardwareConcurrency<6
   const renderer=this.r=new T.WebGLRenderer({canvas,alpha:false,antialias:true,powerPreference:'high-performance',stencil:false})
   const gl=renderer.getContext()
@@ -467,7 +469,9 @@ export class Viewer{
     topC:{value:new C()},horiz:{value:new C()},sunny:{value:new C()},sunDir:{value:new V()},cloud:{value:1},stars:{value:0}
    }}))
   this.sky.frustumCulled=false;this.sky.renderOrder=150
+  this.night=nightSky(this.sky)
   this.scene.add(this.sky)
+  this.winter=winter(this)
   this.fill=new T.HemisphereLight(0xffffff,0xffffff,1)
   this.sun=new T.DirectionalLight(0xffffff,2)
   this.sun.castShadow=true
@@ -563,6 +567,8 @@ export class Viewer{
   this.scene.fog.color.set(a.fog);this.scene.fog.near=42;this.scene.fog.far=a.far
   let U=sky.material.uniforms;U.topC.value.set(a.sky);U.horiz.value.set(a.fog);U.sunny.value.set(a.halo);U.sunDir.value.fromArray(a.sun).normalize();U.cloud.value=a.cloud
   U.stars.value=a.stars
+  this.night.set(a,w.data.angle)
+  this.winter.set(a)
   fill.color.set(a.hemi);fill.groundColor.set(a.base);fill.intensity=a.amb
   sun.color.set(a.light);sun.intensity=a.key
   let old=w.data.id==='old',center=new V(old?0:-37,0,old?-90:-240)
@@ -635,6 +641,8 @@ export class Viewer{
   const near=view.ground||view.airborne ? (view.airborne||show ? .10 : .15) : clamp(view.y*.011,.32,2.9)
   if(cam.fov!==view.fov||cam.near!==near){cam.fov=view.fov;cam.near=near;cam.updateProjectionMatrix()}
   this.sky.position.copy(cam.position)
+  this.night.frame(cam,this.r)
+  this.winter.frame(position,t,steady||this.reducedMotion)
   for(let {f,w,h,b} of this.context.flags) {
    let pos=f.geometry.attributes.position
    for(let i=0;i<pos.count;i++){

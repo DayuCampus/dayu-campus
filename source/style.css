@@ -383,3 +383,14 @@ noscript{position:fixed;bottom:7vh;left:5%;width:90%;z-index:99;text-align:cente
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 #thumbnails .photoCredit{color:#64746c;text-decoration:none;cursor:default}
+
+.seasonDate,.weatherOptions,#seasons{display:flex;align-items:center;gap:6px;margin-top:8px}
+.seasonDate{justify-content:space-between;font-size:13px;border-top:1px solid #dfe7de;padding-top:8px;margin-top:1px}
+#campusDate{border:1px solid #d8e4db;border-radius:7px;padding:3px 4px;color:inherit;min-width:0;width:142px;font:inherit;background:white;height:32px}
+#clockPanel .seasonDate button,#seasons button,.weatherOptions button,#watchSky{font-size:13px;height:32px;border-radius:9px;background:#edf3ee}
+#clockPanel .seasonDate button{padding:0 9px}
+#seasons button,.weatherOptions button{flex:1}
+#clockPanel #seasons button[aria-pressed=true],#clockPanel .weatherOptions button[aria-pressed=true]{color:white;background:var(--green)}
+#clockPanel #watchSky{width:100%;background:#213954;color:#fff;margin-top:9px;letter-spacing:.05em;height:36px}
+.skyHint{display:block;margin:7px 1px 8px;font-size:11px;line-height:1.5;color:#596b68}
+@media(max-height:730px){#clockPanel{padding-top:6px}#clockVista{height:69px}#clockPanel header{margin-bottom:4px}#clockLive{margin-top:5px;padding:6px 2px}}

@@ -88,6 +88,11 @@
   <div class="clockTicks" aria-hidden="true"><span>0</span><span>6</span><span>12</span><span>18</span><span>24 时</span></div>
   <div id="clockPresets"><button data-phase="0"><i data-icon="sun"></i>晴日</button><button data-phase="1"><i data-icon="sunset"></i>黄昏</button><button data-phase="2"><i data-icon="moon"></i>入夜</button></div>
   <button id="clockLive" role="switch" aria-checked="true"><span>跟随设备时间<small id="clockZone"></small></span><b></b></button>
+  <div class="seasonDate"><label for="campusDate">校园日期</label><input id="campusDate" type="date" min="1900-01-01" max="2100-12-31" aria-label="校园日期"><button id="seasonAuto">今天</button></div>
+  <div id="seasons" aria-label="四季" role="group"><button>春</button><button>夏</button><button>秋</button><button>冬</button></div>
+  <div class="weatherOptions"><button id="starGuide" aria-pressed="false">星图标注</button><button id="snowfall" aria-pressed="false">飘雪与积雪</button></div>
+  <button id="watchSky">去操场看星空 ↗</button>
+  <small class="skyHint">大余 · 按东八区解读表盘时间。星图取自 XHIP，银河亮度模拟波特尔 4～5 级夜空。冬雪为场景效果。</small>
  </section>
  <aside id="rail" aria-label="视图控制">
   <button id="north" class="glass" title="朝向北方" aria-label="朝向北方">
