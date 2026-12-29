@@ -3,7 +3,7 @@ import {pictureOf} from '../people/gallery.js'
 import {specialLetters} from './special.js'
 import {readContent,noteLimit} from './mail.cjs'
 import {letterFeed,unfold} from './board.js'
-import {letterFilter,isExcerpt,nameOfExcerpt,showExcerpt} from './memoir.js'
+import {letterFilter,isExcerpt,nameOfExcerpt,excerptLabel,showExcerpt} from './memoir.js'
 import {consent} from './guard.cjs'
 import {readNote,writingGrid} from './manuscript.js'
 import {outbox,stationery} from './deliver.js'
@@ -85,7 +85,7 @@ export function letterDesk({onOpen,onClose,campus}){
  classroom.setAttribute('aria-hidden','true')
  const dlg=$('postOffice')
  let special,editor,collection,welcome=false
- let active='',amount=12,ticket=0,request=0,dispatch,seal=stationery(),pendingAction=''
+ let active='',shelfTop=0,amount=12,ticket=0,request=0,dispatch,seal=stationery(),pendingAction=''
  const feed=letterFeed(approvedURL,updateFeed)
  const inbox=feed.data
  const items=()=>collection.items(inbox.entries)
@@ -155,25 +155,26 @@ export function letterDesk({onOpen,onClose,campus}){
  function list(reset=true){
   const filter=$('findLetter').value.trim()
   const items=collection.find(collection.items(inbox.entries))
-  const waiting=collection.kind!=='memoir'&&inbox.pending
+  const waiting=!collection.curated&&inbox.pending
   readStatus()
   const pinned=collection.kind==='all'?special.pinned(filter):null
   const index=$('letterIndex')
   index.replaceChildren()
   if(pinned)index.append(pinned)
   const total=items.length+Number(!!pinned)
-  const heading={all:'全部来信',letters:'校友来信',memoir:'回忆录摘选',mine:'我的信'}[collection.kind]
-  txt('readerTitle',filter?'找到 '+total+' 条':heading+' · '+total+' 条')
-  if(reset)amount=12
+  const heading={all:'全部来信',letters:'校友来信',memoir:'回忆录摘选',press:'校园剪报',mine:'我的信'}[collection.kind]
+  const unit=collection.kind==='press'?' 则':' 条'
+  txt('readerTitle',(filter?'找到 ':heading+' · ')+total+unit)
+  if(reset){amount=12;shelfTop=0}
   for(const r of items.slice(0,amount-index.childElementCount)){
    const leaf=document.createElement('button'),top=document.createElement('div')
    if(isExcerpt(r)){
-    const mark=box('small','回忆录摘选')
+    const mark=box('small',excerptLabel(r))
     mark.className='memoirMark'
-    top.append(box('strong',nameOfExcerpt(r)),mark)
+    top.append(box('strong',nameOfExcerpt(r,true)),mark)
    }else top.append(box('strong',[r.alias||'一位校友',r.year].filter(Boolean).join(' · ')),box('time',r.date))
    leaf.append(top,box('span',r.title?'《'+r.title+'》　'+r.body:r.body))
-   leaf.onclick=()=>openLetter(r)
+   leaf.onclick=()=>{shelfTop=dlg.scrollTop;openLetter(r)}
    index.append(leaf)
   }
   if(!total&&!waiting){
@@ -186,7 +187,7 @@ export function letterDesk({onOpen,onClose,campus}){
  function openLetter(r){
   active=r.id
   const excerpt=isExcerpt(r)
-  switchView('read',excerpt?'校友信箱 · 回忆录摘选':'校友信箱 · 见字如面')
+  switchView('read',excerpt?'校友信箱 · '+excerptLabel(r):'校友信箱 · 见字如面')
   $('letterRead').classList.toggle('excerpt',excerpt)
   txt('readerSalute',excerpt?nameOfExcerpt(r):'亲爱的余中校友，')
   hidden('approvedBy',excerpt)
@@ -207,11 +208,11 @@ export function letterDesk({onOpen,onClose,campus}){
   openLetter(others[Math.floor(Math.random()*others.length)])
  }
  function readStatus(){
-  const waiting=inbox.pending&&collection.kind!=='memoir'
+  const waiting=inbox.pending&&!collection.curated
   $('freshLetters').disabled=inbox.pending
   $('readState').toggleAttribute('data-loading',waiting)
-  const msg=collection.kind==='memoir'?'':waiting?'正在取回校友来信…':
-   inbox.failed?inbox.time?'暂时没有连上，保留刚才读到的寄语。请联网刷新。':'请联网刷新，仍可阅读回忆录摘选。':
+  const msg=collection.curated?'':waiting?'正在取回校友来信…':
+   inbox.failed?inbox.time?'暂时没有连上，保留刚才读到的寄语。请联网刷新。':'请联网刷新，仍可阅读回忆录和校园剪报。':
    inbox.partial?'部分来信没有取到，已保留可读的内容。请联网刷新。':''
   hidden('readState',!msg)
   txt('readState',msg)
@@ -227,19 +228,20 @@ export function letterDesk({onOpen,onClose,campus}){
   if(pendingAction==='random'&&pool.length){pick();return}
   if(pendingAction==='mine'&&pool.length===1){openLetter(pool[0]);return}
   if(!state.pending)pendingAction=''
-  if(collection.kind!=='memoir'&&(changed||!pool.length))list(false)
+  if(!collection.curated&&(changed||!pool.length))list(false)
   else readStatus()
  }
- function read(random=false,fresh=false,direct=false){
+ function read({random=false,fresh=false,direct=false,resume=false}={}){
   ++request
   switchView('shelf','校友来信')
   if(!random)collection.load(false)
-  if(collection.kind!=='memoir'||fresh)feed.load(fresh)
+  if(!collection.curated||fresh)feed.load(fresh)
   const pool=items()
   if(random&&pool.length){pick();return}
   if(direct&&pool.length===1){openLetter(pool[0]);return}
   if(inbox.pending)pendingAction=random?'random':direct?'mine':''
-  list()
+  list(!resume)
+  if(resume)dlg.scrollTop=shelfTop
  }
  function init(){
   const sizeDialog=()=>{
@@ -257,19 +259,20 @@ export function letterDesk({onOpen,onClose,campus}){
   }})
   collection=letterFilter($('shelfKinds'),$('findLetter'),()=>{
    pendingAction=''
-   if(collection.kind!=='memoir')feed.load()
+   if(!collection.curated)feed.load()
    list()
   },'all',$('myLetters'))
   button('writeLetter',write);button('beginLetter',write)
   button('drawLetter',()=>{
    if(!$('letterWrite').hidden||welcome||collection.kind==='mine'||special.active)collection.choose('all')
-   $('findLetter').value='';read(true)
+   amount=12;shelfTop=0
+   $('findLetter').value='';read({random:true})
   })
-  button('nextLetter',()=>read(true));button('allLetters',()=>{collection.choose('all');$('findLetter').value='';read()})
-  button('toMailbox',()=>read());button('freshLetters',()=>read(false,true))
+  button('nextLetter',()=>read({random:true}));button('allLetters',()=>{collection.choose('all');$('findLetter').value='';read()})
+  button('toMailbox',()=>read({resume:true}));button('freshLetters',()=>read({fresh:true}))
   button('moreLetters',()=>{amount+=12;list(false)})
   button('myLetters',()=>{
-   collection.choose('mine');$('findLetter').value='';read(false,true,true)
+   collection.choose('mine');$('findLetter').value='';shelfTop=0;read({fresh:true,direct:true})
   })
   button('closeDesk',()=>special.active?special.close():dlg.close())
   dlg.addEventListener('keydown',e=>{

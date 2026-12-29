@@ -321,11 +321,18 @@
 
 /* 摘录和校友来信共用阅读器，出处放在方格下方，不占正文。 */
 .letterKinds{display:flex;align-items:center;gap:3px;flex-wrap:wrap;padding:3px;width:fit-content;max-width:100%;border-radius:10px;background:#e9eee5}
-#noteKinds{margin:12px 0 7px;scroll-margin-top:94px}
+.memoirNav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px}
+#writing.isBoard .feedHead{scroll-margin-top:12px}
+#writing.isBoard #state{margin-block:-6px 0}
+#writing.isBoard #notes{margin-top:0}
+#noteKinds{scroll-margin-top:94px}
 @media(max-width:540px){
- #noteKinds:has([data-kind=mine]:not([hidden])){display:grid;grid-template-columns:repeat(2,1fr);width:100%}
+ .letterKinds{display:grid;grid-template-columns:repeat(4,auto);width:100%}
+ #noteKinds [data-kind=mine]{grid-column:1/-1}
+ #noteKinds button,#postOffice #shelfKinds button{padding-inline:3px;font-size:13px}
+ #filter::placeholder{font-size:13px}
 }
-#shelfKinds{margin:0 0 14px}
+#letterShelf .memoirNav{margin:0 0 14px}
 .letterKinds button,#postOffice .letterKinds button{
  min-height:34px;padding:5px clamp(8px,2vw,15px);font-size:14px;line-height:1.5;font-weight:600;
  border:0;border-radius:7px;background:transparent;color:#386156;letter-spacing:0;white-space:nowrap
@@ -338,6 +345,10 @@
 .manuscript .memoirCredit{display:flex;align-items:center;justify-content:flex-end;margin:4px 0 -4px;color:#6e5849;font:400 14px/1.6 var(--examSong)}
 .manuscript .memoirCredit a,#postOffice .memoirCredit a{display:inline-flex;align-items:center;min-height:36px;font-weight:600;color:#10594e;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#549487}
 .memoirCredit a:after{content:"↗";font:16px/1 sans-serif}
+#letterIndex button strong,#notes .meta b,#letterSheet .letterSalute{overflow-wrap:anywhere;min-width:0}
+.manuscript .pressCredit{flex-direction:column;align-items:flex-end;text-align:right;margin-top:10px;gap:2px;font-size:13px;line-height:1.55}
+.manuscript .pressCredit a,#postOffice .pressCredit a{display:block;max-width:100%;min-height:32px;text-wrap:balance;overflow-wrap:anywhere;line-height:1.7;text-decoration:underline;text-underline-offset:3px}
+.memoirForum:not([hidden]){display:block;width:fit-content;margin:0 0 0 auto;font-size:13px;line-height:2.4;color:#15574e;text-decoration:underline;text-underline-offset:3px}
 #postOffice:has(#letterRead.excerpt:not([hidden])):not(:has(.campusNote:not([hidden]))){width:min(646px,96vw)}
 #letterRead.excerpt{max-width:536px;margin:0 auto}
 #letterRead.excerpt #readerSalute{padding:8px 8px 4px}
@@ -347,6 +358,6 @@
  #writing.isBoard #notes .entry:has(.memoirCredit){padding-block:15px 5px}
  #notes .entry:has(.memoirCredit) .meta{padding-inline:12px}
 }
-@media(max-width:360px){
- .letterKinds button,#postOffice .letterKinds button{font-size:13px;padding-inline:7px}
+@media(max-width:350px){
+ .letterKinds{grid-template-columns:repeat(2,1fr)}
 }
