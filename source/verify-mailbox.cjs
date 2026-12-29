@@ -12,7 +12,7 @@ const file=target.startsWith('https:')?target:pathToFileURL(path.resolve(target)
 const example={schema:'dayu.mail.1',type:'note',alias:'笔友',body:'花开的时候，记得去看玉兰。',year:'2023 级',allow:true,guess:false,evidence:''}
 assert.throws(()=>readContent({...example,body:'雨'.repeat(1126)}),/答题卡/)
 const fake=(n,msg={})=>publicEntry({...example,body:n+' '+example.body,...msg},n.toString(16).padStart(32,'0'),'2026-12-28')
-const testSet=[fake(1,{site:'old',spot:'east',room:'',body:'东门的红柱子'}),fake(2,{site:'new',spot:'main',room:'',body:'广场的校训石'}),fake(3,{body:'<i>学海无涯</i>'}),...Array.from({length:12},(_,j)=>fake(j+4)),fake(23,{type:'place',site:'new',spot:'main',room:'',body:'不显示这条建模提议'})]
+const testSet=[fake(1,{site:'old',spot:'east',room:'',body:'东门的红柱子'}),fake(2,{site:'new',spot:'main',room:'',body:'广场的校训石'}),fake(3,{body:'<i>学海无涯</i>',writtenOn:'2022-09-01'}),...Array.from({length:12},(_,j)=>fake(j+4)),fake(23,{type:'place',site:'new',spot:'main',room:'',body:'不显示这条建模提议'})]
 fs.mkdirSync('test-images',{recursive:true})
 async function run(browser,mobile){
  const context=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1366,height:800},hasTouch:mobile,isMobile:mobile,reducedMotion:'reduce'})
@@ -26,6 +26,7 @@ async function run(browser,mobile){
   await p.route('**/*',async route=>{
    const r=route.request(),url=r.url()
    if(!url.startsWith('https:')||r.isNavigationRequest())return route.continue()
+   if(r.method()==='GET'&&r.resourceType()==='font'&&url===origin+'fonts/dayu-fang-2d55eb51.woff2')return route.continue()
    network.push([r.method(),url])
    if(url!==origin+'community.json'||mode==='offline')return route.abort()
    const entries=mode==='empty'?[]:mode==='broken'?[...testSet,{...fake(99),evidence:'private'}]:testSet
@@ -73,6 +74,7 @@ async function run(browser,mobile){
   await shot('paper')
   await p.fill('#noteBodyInk','梅国楼的晚自习。');await p.fill('#noteAlias','纸飞机')
   await p.fill('#noteBodyTitle','窗外')
+  await p.fill('#noteBodyDate','2021-06-08')
   await p.fill('#noteContact','test@example.com')
   const issue=require('./community/special.json')
   const paper=get('#deskLetters .campusNote')
@@ -118,6 +120,7 @@ async function run(browser,mobile){
   await tap('.sentPaper summary')
   assert.equal(await p.textContent('#dispatchBody .gridText'),body)
   assert.equal(await p.textContent('#dispatchBody .gridTitle'),'窗外')
+  assert.equal(await p.textContent('#dispatchBody .letterDate'),'2021年6月8日')
   assert(!(await p.innerText('#letterDispatch')).includes('test@example.com'))
   assert.equal(mail.sent.length,1)
   assert.equal(await get('#dispatchBody .extraInk').count(),110)
@@ -125,6 +128,7 @@ async function run(browser,mobile){
   assert(sealed.split('.')[3].length<=5700)
   const saved=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('dayu.letter.draft.v1')))
   assert.equal((await saved()).body,body)
+  assert.equal((await saved()).writtenOn,'2021-06-08')
   await tap('.postBackup summary')
   const [out]=await Promise.all([p.waitForEvent('download'),tap('#saveLetter')])
   assert.equal(readFile(JSON.parse(fs.readFileSync(await out.path()))),sealed)
@@ -132,6 +136,7 @@ async function run(browser,mobile){
    const {content}=await openLetter(sealed,key)
    assert.equal(content.body,body)
    assert.equal(content.title,'窗外')
+   assert.equal(content.writtenOn,'2021-06-08')
    assert.equal(content.contact,'test@example.com')
    for(const k of ['site','spot','room','student','photo','look'])assert(!Object.hasOwn(content,k))
   }
@@ -161,6 +166,7 @@ async function run(browser,mobile){
   await tap('#letterIndex button')
   assert.equal(await p.textContent('#approvedBody .gridText'),'<i>学海无涯</i>')
   assert(!await get('#approvedBody i').count())
+  assert.equal(await p.textContent('#approvedBody .letterDate'),'2022年9月1日')
   for(let i=0;i<5;i++){
    const before=await p.innerText('#approvedBody')
    await tap(i?'#nextLetter':'#drawLetter')

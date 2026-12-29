@@ -1,4 +1,4 @@
-import {readGrid} from './manuscript.js'
+import {readGrid,dateline} from './manuscript.js'
 import edition from './special.json'
 
 // 特别来信随网页排版。只有编入本期的正文会出现在这里，不根据普通来信的署名认领作者。
@@ -113,7 +113,7 @@ function layoutLetter(paper,id,note,back,header){
   top.append(author)
   leaf.append(top,body)
   paper.append(header,leaf)
-  readGrid(body,paragraphs,true,title)
+  readGrid(body,paragraphs,true,title,note)
   return
  }
  paper.className='campusNote chatLetter'
@@ -143,6 +143,7 @@ function layoutLetter(paper,id,note,back,header){
  const plain=[title,...paragraphs,name+'\n'+role].join('\n\n')
  chat.append(el('div','chatQuestion','给余中的校友写一封信吧。'),body,chatTools(plain,title),files)
  paper.append(header,chat)
+ dateline(paper,note)
 }
 
 export function specialLetters(host,{desk=false,letters=edition}={}){

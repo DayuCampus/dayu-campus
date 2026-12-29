@@ -14,6 +14,7 @@
 
 - `docs/index.html` 先显示签收单和校区相册。网页按优先级读取 `docs/mobile/standard-*.bin`，进度只统计已校验的分段。选择轻量版后，人物和校园优先下载，标准版保留已收好的部分，进校后恢复并行下载。
 - `docs/dayu-campus.html` 是可下载的自包含文件，也是离线缓存的完整内容。用这个文件核对发行包的 `dayu-campus.html` 和 `docs/SHA256SUMS.txt`。`docs/sw.js` 会再核对完整文件的 SHA-256，浏览器已存好时无需再次下载。
+- `docs/fonts/dayu-fang-2d55eb51.woff2` 是作文纸按需加载的补充字库。字库更名时同步核对 `source/community/grid-fang.css`、漫游和共建簿的字体加载策略及测试样例。离线页使用内嵌字库和设备字体。
 - `docs/play.html` 与 `docs/mobile/` 的人物、校园、校徽和视点资源同时更新。分段文件名与校验值来自同一次构建。分支冲突时先合并源码，再重新生成整套文件，避免拼接不同版本的分段。
 - 运行 `npm run test:mobile` 验证八秒选择、断线补传、签收单交接、跳跃与原地切换。用 `npm run test:legacy` 检查旧网址。发布后用 `node release/mobile-test.cjs --live` 和 `node release/smoke.cjs --live` 验证轻量版、标准版及离线重开。
 

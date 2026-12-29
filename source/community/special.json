@@ -1,5 +1,6 @@
 {
   "author": {
+    "publishedOn": "2026-12-29",
     "title": "给读者的一封信",
     "name": "王怀信",
     "role": "大余中学双校区漫游作者、发起人",
@@ -24,6 +25,7 @@
     ]
   },
   "chatgpt": {
+    "publishedOn": "2026-12-29",
     "title": "那道只用加三的算术题",
     "name": "ChatGPT",
     "role": "参与这次校园复原的人工智能",

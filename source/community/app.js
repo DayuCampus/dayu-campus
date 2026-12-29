@@ -79,12 +79,13 @@ function credits(){
 }
 function card(r){
  const entry=node('article','entry'),meta=node('div','meta')
- meta.append(node('b','',[r.alias||'一位校友',r.year].filter(Boolean).join('　·　')),node('time','',r.date))
+ meta.append(node('b','',[r.alias||'一位校友',r.year].filter(Boolean).join('　·　')))
+ if(r.type!=='note'||r.writtenOn)meta.append(node('time','',r.type==='note'?'收录于 '+r.date:r.date))
  entry.append(meta)
  if(r.type==='note'){
   const body=node('div')
   entry.append(body)
-  readGrid(body,r.body,r.body.length>300,r.title)
+  readGrid(body,r.body,r.body.length>300,r.title,r)
   return entry
  }
  entry.append(node('p','',r.body))
@@ -235,7 +236,7 @@ function focusForm(){
 $('toWrite').onclick=focusForm
 function snapshot(){
  const d={guess:$('guess').checked}
- if(note()){d.contact=$('contact').value;d.title=editor.title.value}
+ if(note()){d.contact=$('contact').value;d.title=editor.title.value;d.writtenOn=editor.writtenOn.value}
  for(const k of ['site','spot','room','body','evidence','year','alias'])d[k]=$(k).value
  return d
 }
@@ -272,7 +273,7 @@ function showWriter(){
  text('formTitle',board?'写一封寄语':'把细节写下来')
  $('body').maxLength=board?noteLimit:placeLimit
  $('body').placeholder=board?'亲爱的余中校友，':'请描述具体的方向、位置和用途。'
- text('allowText',board?'同意题目、正文、昵称和其他信息经审核后在网页和公开仓库展示。联系方式不公开。':'同意署名、年份、地点和正文经审核后出现在公开网页及仓库历史中。')
+ text('allowText',board?'同意题目、正文、落款日期、昵称和其他信息经审核后在网页和公开仓库展示。联系方式不公开。':'同意署名、年份、地点和正文经审核后出现在公开网页及仓库历史中。')
  $('addLocation').hidden=$('proof').hidden=$('uncertain').hidden=board
  const data=drafts.get(page)||(board?{}:destination)
  if(!board)pickSite(data.site,data.spot)
@@ -280,6 +281,7 @@ function showWriter(){
  $('guess').checked=!!data.guess
  $('allow').checked=false
  editor.title.value=data.title||''
+ editor.writtenOn.value=data.writtenOn||''
  editor(board)
  updateSelected()
 }
@@ -341,7 +343,7 @@ function deliver(token,m){
  text('envelopeInfo',m?.type==='note'?'校友寄语':m?caption(m)+(m.guess?' · 有些细节记不太准':''):'')
  text('signature',m?[m.alias||'一位校友',m.year].filter(Boolean).join('　·　'):'')
  $('sentPaper').hidden=!m;$('preview').hidden=!m
- if(m?.type==='note')readGrid($('preview'),m.body,m.body.length>300,m.title)
+ if(m?.type==='note')readGrid($('preview'),m.body,m.body.length>300,m.title,m)
  else text('preview',m?.body||'')
  dispatch.start(token,!m)
  $('delivery').hidden=false;$('relay').hidden=true;$('compose').hidden=true
