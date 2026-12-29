@@ -49,8 +49,10 @@ function save(rows){
  fs.renameSync(tmp,pathBoard)
  console.log('本地公开留言册共',rows.length,'条。仅 docs/community.json 有改动，尚未提交。')
 }
-function print(ref,letter){
- console.log(JSON.stringify({ref,version:letter.version,id:letter.id,untrusted:letter.content},null,2))
+function print(ref,letter,detail=false){
+ const {contact,...untrusted}=letter.content
+ if(contact)untrusted.contact=detail?contact:'（已留联系方式，单封查看）'
+ console.log(JSON.stringify({ref,version:letter.version,id:letter.id,untrusted},null,2))
 }
 async function run([action,ref,version]){
  const rows=checkBoard(fileOf())
@@ -93,7 +95,7 @@ async function run([action,ref,version]){
   return
  }
  const r=await openLetter(await byRef(ref),key)
- if(action==='show'){print(ref,r);return}
+ if(action==='show'){print(ref,r,true);return}
  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new Date())
  save(accepted(rows,r,version,today))
 }

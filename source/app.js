@@ -1725,6 +1725,7 @@ function bind(){
  decorate()
  footballUI=footballControls(()=>viewer?.football,footballPlayer,markDirty)
  correspondence=letterDesk({
+  campus:()=>c?.id,
   onOpen(){resetInput();releaseMouse();if(guide&&!guide.paused)pause()},
   onClose(){lastTick=performance.now();markDirty()}
  })

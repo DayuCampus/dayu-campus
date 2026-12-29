@@ -22,7 +22,7 @@ for(const id of images){
  if(!fs.existsSync(end)||fs.statSync(end).size<512)throw Error('缺少校园画面 '+id+'，请先生成视点图片')
 }
 const board=checkBoard(JSON.parse(fs.readFileSync(path.join(dest,'community.json'),'utf8')))
-const css=transformSync(read('site.css')+read('reply.css'),{loader:'css',minify:true,charset:'utf8'}).code
+const css=transformSync(['site','reply','grid-latin','manuscript'].map(k=>read(k+'.css')).join('\n'),{loader:'css',minify:true,charset:'utf8'}).code
 const js=buildSync({absWorkingDir:__dirname,entryPoints:['app.js'],minify:true,write:false,bundle:true,format:'iife',platform:'browser',target:'es2022',charset:'utf8',legalComments:'inline'}).outputFiles[0].text.replace(/<\/script/ig,'<\\/script')
 const hash=crypto.createHash('sha256').update(js).digest('base64')
 const html=brand(read('index.html').replace(/\r\n/g,'\n').replace('/*STYLE*/',()=>css).replace('/*APP*/',()=>js).replace('__HASH__',hash))
