@@ -415,12 +415,12 @@ function academic(x,z,w,d,n,id,name,opt={}){
   })
   for(let side of [-1,1])at(w/2*side,0,side*PI/2,()=>{
    box(0,h-H/2,.08,d,H,.35,pearl)
-   box(0,.481,.132,d,.96,.29,'#d5d6d1','block')
+   if(!e)box(0,.481,.132,d,.96,.29,'#d5d6d1','block')
    box(0,h-H,.154,d+.34,.314,.567,white)
    for(let k of [-1,1]){
      box(k*(d/2-.86),h*.498,.13,.45,h,.482,white)
      if(!(side<0&&id==='west'))for(let i=0;i<n-1;i++){
-      if(e&&i===skyFloor&&k===-side)continue
+      if(e&&(i===skyFloor||i===0)&&k===-side)continue
       glass(k*d*.265,2.351+i*H,.036,2.36,2.08,0,false,true)
      }
    }

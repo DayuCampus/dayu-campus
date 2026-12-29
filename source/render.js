@@ -1,6 +1,6 @@
 import {stallDoors} from './stallDoors.js'
 import {petals} from './art/petals.js'
-import {classCard,clockFace,examBoard,offScreen} from './art/newClass.js'
+import {classCard,clockFace,examBoard,gradeBoard,offScreen} from './art/newClass.js'
 import {nationalFlag,display} from './art/teaching.js'
 import {regions} from './regions.js'
 import {ceremony,sportsMeet} from './ceremony.js'
@@ -198,6 +198,7 @@ function* layers(w,group) {
   let scale=Math.min(210,Math.max(65,62*(vertical?t.length/h:t.length/w),65/Math.min(w,h)),1160/w,1190/h)
   if(font==='classCard'||font==='dial'||font==='lectern')scale=420
   if(font==='examBoard')scale=305
+  if(font==='gradeBoard')scale=268
   if(font==='avenue')scale=655
   if(font==='plaque')scale=152
   let pw=Math.max(28,Math.round(w*scale)),ph=Math.max(28,Math.round(h*scale))
@@ -235,6 +236,7 @@ function* layers(w,group) {
     else if(font==='darkLcd')offScreen(g,pw,ph)
     else if(font==='dial')clockFace(g,pw,ph)
     else if(font==='examBoard')examBoard(g,pw,ph)
+    else if(font==='gradeBoard')gradeBoard(g,pw,ph)
     else if(font==='lectern')stamps.push([sx,sy,pw,ph])
     else if(font==='classCard'){
      classCard(g,pw,ph,t)

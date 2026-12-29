@@ -97,6 +97,32 @@ for(let id of ['old','new']){
     const [north,south]=s.branches.map(t=>t.b)
     if(north.mapId!=='emei'){
      const k=s.side,z=north.hall
+     for(const b of [north,south]){
+      const start=[k*(s.edge+3),b.hall,homeY],outside=[s.main,b.hall,.15]
+      for(const offset of [-.85,0,.85]){
+       const t=b.hall+offset
+       check(w,[[start[0],t,homeY],[s.main,t,.15]],b.name+' 一层廊口')
+       if(stepY(w,k*s.edge,t,second)!=null)bad(b.name,'误拆二层墙')
+      }
+      for(const path of [route3(w,start,outside),route3(w,outside,start)]){
+       check(w,path,b.name+' 往返柱廊')
+       if(!path?.every(p=>Math.abs(p[1]-b.hall)<1.5))bad('一层出口绕行',b.name)
+      }
+     }
+     const board=w.signs.find(o=>o.font==='gradeBoard'&&o.p[0]*k>0)
+     if(!board||board.p[2]>=north.front||board.p[2]<=s.office.back)bad('北楼墙面缺成绩单',k)
+     check(w,[[k*(s.edge-1),z,.15],[k*(s.edge-1),s.boardZ-2.5,.15]],'成绩单前无柱')
+     const entrance=[35*k,z,.15],corridor=[k*(s.edge+3),z,homeY]
+     if(stepY(w,...entrance)!==.15||stepY(w,k*33,z,.15)!=null)bad('芷宾楼门厅边界',k)
+     for(const path of [route3(w,corridor,entrance),route3(w,entrance,corridor)]){
+      check(w,path,'北楼经校道直达芷宾楼侧门')
+      if(!path?.every(p=>Math.abs(p[1]-z)<1))bad('侧门未正对北楼',k)
+     }
+     for(const pose of galleryDestinations(w,north,0)){
+      const goal=[pose.vx,pose.vz,floorY(w,pose.vx,pose.vz)]
+      check(w,route3(w,gate,goal),'校门至'+pose.name)
+      check(w,route3(w,goal,corridor),pose.name+'返回北楼')
+     }
      for(const y of [second,third])for(const t of [-95,south.hall])
       if(stepY(w,k*52.7,t,y)!=null)bad('旧廊桥残留',k,t,y)
      for(const x of [56.5,58.3])check(w,[[k*x,z+7,0],[k*x,z-7,0]],'穿过挑空楼厅')

@@ -415,7 +415,7 @@ async function loadSite(id,opening=null){
    else if(b&&b.levels[+f-1]){
     let r=b.levels[f-1].rooms.find(o=>o.index+1===+unit)
     const east=b.id==='ying'&&+f===5&&unit==='east'
-    const gallery=+f===skyFloor+1&&galleryDestinations(w,b).find(p=>p.key===unit)
+    const gallery=galleryDestinations(w,b,f-1).find(p=>p.key===unit)
     const dest=gallery||(r?roomPose(b,f-1,r):hallPose(b,f-1,east?b.stairs[1].x:b.x))
     if(east){
      const x=b.stairs[1].x-.83
@@ -1402,7 +1402,7 @@ function buildLevel(){
  plan.append(row)
  let hall=document.createElement('button');hall.id='walkway';hall._room=null
  hall.innerHTML='<i></i><b>'+(b.interior?'内廊':'外廊')+'</b><i></i>';hall.onclick=()=>selectCell(null);plan.append(hall)
- const extras=f===skyFloor?galleryDestinations(w,b):[]
+ const extras=galleryDestinations(w,b,f)
  if(extras.length){
   const links=document.createElement('div')
   links.className='galleryStops'
@@ -1415,7 +1415,9 @@ function buildLevel(){
   }
   plan.append(links)
  }
- set('levelNote',extras.length?'办公室在环廊楼厅北侧。穿过芷宾楼三层内廊，可在萤竹楼和丽泽楼之间通行。':b.lab?['从南侧雨棚进来，左边上楼，右边从楼梯下穿到北面。','沿外廊可以走到东西两端。实验室暂未开放。','西段到这一层为止。从楼梯口继续向上可到东段四层。','四层仅东段有外廊。从楼梯口向东走。'][f]:b.dining?['西门通宿舍院。往南走到靠窗的转角，可以上楼。','从西南梯上来，右转沿内廊走。库房门里亮着灯。'][f]||'灰色区域暂未开放。可沿走廊到西南角的楼梯。':b.interior?'从南门向北看。打印室和仓库在左手，走廊对面是靠丽泽楼的内梯。灰色区域的具体用途待补充。':old?'三位室号按楼层和从西到东的位置编排，仅用于漫游。“考”对应 2024 年 3 月考场图。'+(b.id==='ying'?' 点“卫”可到走廊两端的卫生间入口。'+(f===5?'六层分间据外观推演。':''):' 灰色区域只展示外观。'):placementNote)
+ const galleryNote=f===skyFloor?'办公室在环廊楼厅北侧。穿过芷宾楼三层内廊，可在萤竹楼和丽泽楼之间通行。':
+  b.id===b.mapId?'一层走廊直通柱廊，沿柱廊向北可到北楼。':'一层走廊通往柱廊，出口旁挂有年级成绩单。穿过校道，正前方是芷宾楼侧门。'
+ set('levelNote',extras.length?galleryNote:b.lab?['从南侧雨棚进来，左边上楼，右边从楼梯下穿到北面。','沿外廊可以走到东西两端。实验室暂未开放。','西段到这一层为止。从楼梯口继续向上可到东段四层。','四层仅东段有外廊。从楼梯口向东走。'][f]:b.dining?['西门通宿舍院。往南走到靠窗的转角，可以上楼。','从西南梯上来，右转沿内廊走。库房门里亮着灯。'][f]||'灰色区域暂未开放。可沿走廊到西南角的楼梯。':b.interior?'从南门向北看。打印室和仓库在左手，走廊对面是靠丽泽楼的内梯。灰色区域的具体用途待补充。':old?'三位室号按楼层和从西到东的位置编排，仅用于漫游。“考”对应 2024 年 3 月考场图。'+(b.id==='ying'?' 点“卫”可到走廊两端的卫生间入口。'+(f===5?'六层分间据外观推演。':''):' 灰色区域只展示外观。'):placementNote)
  selectCell(rPick??null)
 }
 function goUnit(method){

@@ -29,6 +29,7 @@ function plan(south,north){
   s.hall=north.hall
   const door=s.hall-hallHalf
   s.office={x:side*(edge-hallWidth/2),door,back:door-officeDepth}
+  s.boardZ=(s.office.back+1+north.front)/2
   const {x,half}=outerBay(south)
   s.outer={name:name+'庭院',side,main:x,half,parts:[],walls:[],b:south,entry:[x,south.hall,skyY]}
  }
@@ -53,9 +54,20 @@ export function officePassage(w,side=-1){
  const z=w.sky.find(s=>s.office).hall
  return {key:'passage',id:'office',label:'芷宾楼内廊',name:'芷宾楼 · 三层内廊',vx:0,vz:z,tx:-side*officeEdge,tz:z,fy:skyY,pitch:-.04}
 }
-export function galleryDestinations(w,b){
- const s=w.sky?.find(t=>t.office&&t.branches[0].b===b)
+export function galleryDestinations(w,b,f=skyFloor){
+ const s=w.sky?.find(t=>t.office&&t.branches.some(link=>link.b===b))
  if(!s)return []
+ const north=s.branches[0].b===b
+ if(f===0){
+  const k=s.side,z=b.hall
+  const stops=[{key:'exit',label:'柱廊口',name:b.name+' · 一层柱廊口',vx:k*(s.edge+3),vz:z,tx:s.main,tz:z,pitch:0}]
+  if(north)stops.push(
+   {key:'grades',label:'年级成绩单',name:b.name+' · 年级成绩单',vx:k*(s.edge-3.6),vz:s.boardZ,tx:k*s.edge,tz:s.boardZ,pitch:.02},
+   {key:'door',label:'芷宾楼侧门',name:'芷宾楼 · '+(k>0?'东':'西')+'侧门',vx:k*(officeEdge+2.1),vz:z,tx:0,tz:z,pitch:.04}
+  )
+  return stops.map(p=>({...p,id:p.key+'-'+b.id,block:p.key==='door'?'office':b.mapId}))
+ }
+ if(!north||f!==skyFloor)return []
  const {x,door}=s.office
  return [
   {key:'office',id:'gallery-'+b.id,block:b.mapId,label:'环廊办公室',name:b.name+' · 三层办公室',vx:x,vz:door-1.18,tx:x,tz:door-4,fy:skyY,pitch:-.12},
@@ -157,20 +169,19 @@ function lobby(s,north){
  panel(s,a,back,a,c,'hall')
  panel(s,b,back,b,c,'wall')
  furnishOffice(s,skyY,hallWidth)
- for(const u of [a,b])pillar(k*u,back)
  tileStrip(k*(a+b)/2,back,d,hallWidth+1.1)
  panel(s,a,d,b-width,d,'hall')
  panel(s,b,c,b,north.front,'wall')
  panel(s,b,north.F,b,d,'hall')
  panel(s,a,c,a,z-width/2,'hall')
  panel(s,a,z+width/2,a,d,'hall')
- // 四面红砖大拱，拱脚以下只落角墩。一二层之间不设楼板。
+ // 北排角墩退至办公室后沿，侧拱加宽但不抬高，廊口和成绩单前均不再落柱。
  const x=k*(a+b)/2
  for(const dir of [-1,1]){
-  for(const [u,v,angle,span] of [[x,z+dir*hallHalf,0,hallWidth],[x+dir*hallWidth/2,z,PI/2,2*hallHalf]]){
+  for(const [u,v,angle,span] of [[x,dir<0?back:d,0,hallWidth],[x+dir*hallWidth/2,(back+d)/2,PI/2,d-back]]){
    at(u,v,angle,()=>{
     const r=span/2-.97
-    arch(0,0,r,4.14,skyY-.36,.68,red,'brick',.22)
+    arch(0,0,r,4.14,skyY-.36,.68,red,'brick',.22,Math.min(r,3.43))
     for(const j of [-1,1]){
      const t=j*(span/2-.485)
      box(t,(skyY-.36)/2,0,.97,skyY-.36,.68,red,'brick')
@@ -183,6 +194,13 @@ function lobby(s,north){
    })
   }
  }
+ // 成绩单挂在首层廊口以北的实墙上，避开新角墩。
+ at(k*b,s.boardZ,-k*PI/2,()=>{
+  box(0,1.84,.25,5.56,1.9,.14,'#535e61','metal')
+  box(0,1.84,.33,5.46,1.8,.04,'#e2e2d8')
+  sign('年级成绩单',0,1.84,.357,5.38,1.72,'','',0,'gradeBoard')
+  box(0,.87,.27,5.66,.07,.27,pearl)
+ })
  // 地面铺到车道两沿。三层步道继续穿过芷宾楼，两边在中轴相接。
  deck(s,officeEdge,a,z-width/2,z+width/2)
  for(let v of [z-width/2,z+width/2]){

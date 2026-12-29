@@ -1,5 +1,5 @@
 // 楼厅北侧的两间办公室、芷宾楼贯通方向来自现场指认。内部开间和家具为示意。
-import {at,box,cyl,sign,wall,mark} from './world.js'
+import {at,box,cyl,sign,wall,mark,stair} from './world.js'
 import {PI} from './data.js'
 
 const trim='#435761',white='#f5f3e9',oak='#b68b5c',green='#1c5d50'
@@ -53,14 +53,50 @@ export function furnishOffice(s,y,width){
  },y)
 }
 
-// 办公楼原为整块实体，保留首层碰撞和其余楼层，仅掏出三层横廊。
+// 两扇侧门的轴线与北楼一层走廊重合。仅做门内一跨，内门以后的平面待补。
+function sideEntry(width,depth){
+ const half=width/2,jamb=1.16
+ box(0,.075,-depth/2,width,.15,depth,'#c4c4be','floor')
+ stair(0,-depth/2,width,depth,.15,.15)
+ mark(0,-depth/2,width,depth+1,'#d8c6a1',4.1)
+ box(0,3.49,-depth/2,width,.1,depth,white)
+ box(0,3.42,-depth/2,1.32,.04,.32,'#fffce4','light')
+ box(0,3.56,.27,width+.55,.17,1.04,white)
+ box(0,3.22,.09,width,.49,.25,white)
+ sign('芷宾楼',0,3.21,.225,1.28,.36,white,green,0,'sans')
+ box(0,2.76,.02,width,.44,.13,trim)
+ box(0,2.76,.1,width-.14,.32,.05,'#92b1b6','glass')
+ box(0,1.8,-depth,width,3.36,.12,white,'cream')
+ for(const k of [-1,1]){
+  // 门扇向内敞开，中间留足两人通行宽度。
+  const u=k*(half+jamb)/2
+  box(u,1.35,0,half-jamb,2.4,.17,trim)
+  box(u,1.4,.1,half-jamb-.12,2.13,.04,'#a4bcc5','glass')
+  box(k*(half-.08),1.8,.09,.2,3.4,.39,white)
+  box(k*half,1.8,-depth/2,.1,3.32,depth,white,'cream')
+  box(k*half,.63,-depth/2,.14,.96,depth,'#cfceca','block')
+  box(k*jamb,1.34,-.51,.1,2.38,1.12,trim)
+  box(k*(jamb-.05),1.43,-.51,.034,2.04,.97,'#a2b8bf','glass')
+  box(k*(jamb-.125),1.3,-.92,.05,.63,.05,'#dcc791','metal')
+  box(k*.52,1.37,-depth+.09,1.04,2.46,.12,trim)
+  box(k*.52,1.78,-depth+.16,.92,1.47,.04,'#acc5c9','glass')
+  box(k*.52,.61,-depth+.16,.92,.75,.04,'#819092')
+  box(k*.11,1.3,-depth+.22,.05,.53,.06,'#dfc991','metal')
+ }
+}
+
 export function officeShell(w,d,h,col,z,width,y){
  const top=y+3.1,half=width/2
- wall(0,0,w,d,y,col,'brick')
+ const recess=3.45
+ wall(0,z,w-2*recess,width,3.5,col,'brick')
+ box(0,(3.5+y)/2,z,w,y-3.5,width,col,'brick')
+ for(const k of [-1,1])at(k*w/2,z,k*PI/2,()=>sideEntry(width,recess))
  box(0,(top+h)/2,0,w,h-top,d,col,'brick')
  for(const k of [-1,1]){
   const edge=z+k*half,end=k*d/2
-  box(0,(y+top)/2,(edge+end)/2,w,top-y,Math.abs(end-edge),col,'brick')
+  const mid=(edge+end)/2,length=Math.abs(end-edge)
+  wall(0,mid,w,length,top,col,'brick')
+  for(const side of [-1,1])box(side*(w/2+.132),.481,mid,.29,.96,length,'#d5d6d1','block')
   at(0,edge,k===1?PI:0,()=>{
    box(0,1.55,.04,w,3.1,.1,white,'cream')
    box(0,.53,.1,w,1.06,.06,'#c8d1cb','block')

@@ -336,16 +336,16 @@ export function balustrade(x,y,z,w,h=1.03,c=white,style='rail'){
  box(x,y+h,z,w,.077,.236,'#a4a999','metal')
 }
 // 拱腹保持开口，立面和地面通道各自建网。
-export function arch(x,z,r,base,h,d,c=ivory,mat='cream',lip=.12) {
+export function arch(x,z,r,base,h,d,c=ivory,mat='cream',lip=.12,rise=r) {
  const n=20
- if(h<base+r)h=base+r
+ if(h<base+rise)h=base+rise
  for(let i=0;i<n;i++){
   let a=i*PI/n,b=(i+1)*PI/n
-  let u=x+r*Math.cos(a),v=x+r*Math.cos(b),p=base+Math.sin(a)*r,q=base+Math.sin(b)*r
+  let u=x+r*Math.cos(a),v=x+r*Math.cos(b),p=base+Math.sin(a)*rise,q=base+Math.sin(b)*rise
   for(let side of [1,-1]){
    let t=z+side*d/2
    face([[u,p,t],[v,q,t],[v,h,t],[u,h,t]],c,mat,[[u,p],[v,q],[v,h],[u,h]])
-   if(lip)face([[u,p,t+side*.018],[v,q,t+side*.018],[x+(r+lip)*Math.cos(b),base+(r+lip)*Math.sin(b),t+side*.018],[x+(r+lip)*Math.cos(a),base+(r+lip)*Math.sin(a),t+side*.018]],white,'flat')
+   if(lip)face([[u,p,t+side*.018],[v,q,t+side*.018],[x+(r+lip)*Math.cos(b),base+(rise+lip)*Math.sin(b),t+side*.018],[x+(r+lip)*Math.cos(a),base+(rise+lip)*Math.sin(a),t+side*.018]],white,'flat')
   }
   face([[u,p,z+d/2],[v,q,z+d/2],[v,q,z-d/2],[u,p,z-d/2]],c,'flat')
  }

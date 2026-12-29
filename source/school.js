@@ -652,13 +652,16 @@ function build(b){
     wall(b,f,x,(b.N+b.front)/2,.236,depth,tile)
     if(f===0)box(x,y+.546,(b.N+b.front)/2,.259,1.098,depth,gray)
     let joined=f<5&&(k===1&&b.id==='ying'||k===-1&&b.id==='mei')
-    const toHall=b.modern&&f===skyFloor&&k===-Math.sign(b.x)
+    // 只有萤竹、丽泽四个朝中轴的首层廊口通向柱廊。教室山墙保留。
+    const galleryEnd=b.modern&&k===-Math.sign(b.x)
+    const groundExit=galleryEnd&&f===0&&b.mapId!=='emei'
+    const toHall=galleryEnd&&f===skyFloor
     if(!joined&&!toHall&&f>0){
      wall(b,f,x,b.hall,.202,b.F-b.front,b.modern?brick:tile,b.modern?b.H:1.072,b.modern?'brick':'cream')
      if(!b.modern)box(x,y+1.075,b.hall,.26,.083,b.F-b.front,edge)
     }
     if(b.modern){
-     let stop=toHall?b.front:b.F
+     let stop=toHall||groundExit?b.front:b.F
      box(x+k*.049,y+b.H/2,(b.N+stop)*.5,.282,b.H,stop-b.N,f===4?white:brick,'brick')
      if(k===-1&&b.mapId==='westclass'){
       // 从球场望过来，两栋萤竹楼的侧墙各有一条偏向南端的窄竖窗。
@@ -675,8 +678,12 @@ function build(b){
        }
       }
      }else for(let j of [-1,1]){
-      if(toHall&&j>0)continue
+      if(toHall&&j>0||groundExit&&(j>0||b.id!==b.mapId))continue
       glass(x+k*.204,y+2.055,b.z+j*3.365,2.318,2.171,k*PI/2)
+     }
+     if(groundExit){
+      box(x,y+b.H-.205,b.hall,.38,.41,b.F-b.front,white)
+      mark(x,b.hall,1.4,b.F-b.front,'#d8c6a1',4.1)
      }
      if(toHall){
       box(x,y+3.568,b.hall,.285,.927,3.015,white)
