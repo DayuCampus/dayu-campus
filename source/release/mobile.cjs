@@ -54,7 +54,7 @@ function mobile(scene,dir,version){
  const direct='<script>if(window===top&&/^https?:$/.test(location.protocol)){const u=new URL("./",location.href);u.search=location.search;u.hash=location.hash;u.searchParams.set("full","1");location.replace(u.href)}</script>'
  html=html.replace('<meta charset="utf-8">',s=>s+direct)
  html=html.replace('<html ', '<html data-light-campus="'+version+'" ')
-  .replace('img-src data:',"img-src 'self' data:").replace('connect-src ',"connect-src 'self' ")
+  .replace('img-src data:',"img-src 'self' data:").replace('connect-src ',"connect-src 'self' https://raw.githubusercontent.com/DayuCampus/dayu-campus/main/docs/mobile/ ")
   .replace('</body>',()=>'<script>'+boot.replace(/<\/script/gi,'<\\/script')+'</script>\n</body>')
  const bytes=zlib.gzipSync(html).length
  if(bytes>59500||html.includes('__CAMPUS_PHOTO_')||!html.includes('data-light-campus='))throw Error('检查首屏 '+bytes)

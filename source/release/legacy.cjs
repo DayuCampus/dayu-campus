@@ -116,7 +116,8 @@ function makeFiles({config,mode,out,source=publicRoot,sha}){
     fs.writeFileSync(path.join(org,'AGENTS.md'),profile.agent)
   }
   for(const name of tracked){
-    if(['play.html','dayu-campus.html','fonts/dayu-fang-2d55eb51.woff2'].includes(name)||name.startsWith('mobile/'))continue
+    if(['play.html','dayu-campus.html','fonts/dayu-fang-2d55eb51.woff2'].includes(name)||
+       /^fonts\/dayu-ink-[0-9a-f]{8}\.woff2?$/.test(name)||name.startsWith('mobile/'))continue
     ensure(/^(?:\.nojekyll|(?:film\/|print\/|class19\/)?[\w.-]+\.(?:html|csv|js|json|jpg|mp4|pdf|png|txt|webp))$/.test(name),'请核对额外公开文件 '+name)
     const src=path.join(source,name), dst=path.join(website,name)
     ensure(fs.lstatSync(src).isFile()&&fs.realpathSync(src).startsWith(fs.realpathSync(source)+path.sep),'文件目录异常 '+name)

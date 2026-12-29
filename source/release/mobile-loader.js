@@ -1,6 +1,7 @@
+import {readPart} from './part.js'
 import {gunzipSync} from 'fflate'
 
-// 只加载本次构建列出的同源分段。下载中断时保留已核对的分段，重试时不重复请求。
+// 只加载本次构建列出的分段。下载中断时保留已核对的分段，重试时不重复请求。
 const parts=__DAYU_PARTS__
 const album=window.campusAlbum
 const loaded=new Map()
@@ -30,38 +31,12 @@ async function read(item,report){
  for(let attempt=0;attempt<3;attempt++){
   if(sources[current])return
   const ctl=new AbortController();connections.add(ctl)
-  let timer
-  function arm(){
-   clearTimeout(timer)
-   timer=setTimeout(()=>ctl.abort(),25000+attempt*10000)
-  }
-  arm()
   try{
-   const res=await fetch('./mobile/'+file+'?v='+digest.slice(0,16),{
-    signal:ctl.signal,cache:attempt?'reload':'default',redirect:'error',credentials:'omit',referrerPolicy:'no-referrer'
-   })
-   if(!res.ok)throw Error('下载未完成 '+res.status)
-   let data
-   if(res.body?.getReader){
-    const reader=res.body.getReader()
-    data=new Uint8Array(bytes)
-    let pos=0
-    while(true){
-     const {done,value}=await reader.read()
-     if(done)break
-     if(!value.length)continue
-     if(pos+value.length>bytes){ctl.abort();throw Error('分段过大')}
-     arm();data.set(value,pos);pos+=value.length
-     pending.set(file,Math.min(bytes-1,pos));report()
-    }
-    if(pos!==bytes)throw Error('分段不完整')
-   }else data=new Uint8Array(await res.arrayBuffer())
-   if(data.length!==bytes)throw Error('文件大小不符')
-   if(!await matches(data,digest))throw Error('文件版本不一致')
+   const data=await readPart(file,bytes,digest,ctl,attempt,pos=>{pending.set(file,pos);report()})
    loaded.set(file,data)
    return
   }catch(e){last=e}
-  finally{connections.delete(ctl);pending.delete(file);clearTimeout(timer)}
+  finally{connections.delete(ctl);pending.delete(file)}
   if(sources[current])return
   if(!navigator.onLine)break
   if(attempt<2)await new Promise(done=>setTimeout(done,450*(attempt+1)))

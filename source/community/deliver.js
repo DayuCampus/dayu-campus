@@ -39,7 +39,7 @@ async function packet(content,key){
  const digest=await fingerprint(key)
  const saved=await deviceRequest('copies')
  const pending=saved.records?.find(r=>r.packet?.digest===digest)
- if(pending)return pending.packet
+ if(pending)return {...pending.packet,forwarded:pending.state==='forwarded'}
  const {id,envelope}=await sealWithId(content)
  const publicId=await fingerprint('dayu.public.1\n'+envelope,16)
  return {envelope,refs:[id,publicId],digest}
@@ -182,8 +182,9 @@ export function outbox(el,{backId,onBack,onSent,onRecord,desk=false}){
   $('relay').disabled=$('retry').disabled=$('back').disabled=true
   $('relayStatus').textContent='正在转交密封信…'
   let stored=false
-  const accepted=await forwardSeal(value)
+  const accepted=copy?.packet.forwarded||await forwardSeal(value)
   if(accepted){
+   if(copy)copy.packet.forwarded=true
    stored=await keep(copy,'forwarded')
    if(record)onRecord?.(record)
   }
@@ -195,9 +196,10 @@ export function outbox(el,{backId,onBack,onSent,onRecord,desk=false}){
    $('original').hidden=!copy
    $('relay').hidden=$('retry').hidden=true
    $('headline').textContent='备用站已接收密封信'
-   $('summary').textContent='已交由 Formspree 转寄，等待维护者查收和审核。无需重复投递。'+(stored?' 可在「本机信夹」查看副本。':'')
+   $('summary').textContent='已交由 Formspree 转寄，等待维护者查收和审核。无需重复投递。'+(stored?' 可在「本机信夹」查看副本。':copy?' 本机未能保存副本，请另存原文。':'')
    $('relayStatus').textContent=''
    $('quick').hidden=$('share').hidden=$('tip').hidden=true
+   $('back').hidden=false
    $('back').textContent=relay?'返回表单':'查看原稿'
    el.dataset.phase='forwarded'
    const desk=el.closest('#postOffice')
