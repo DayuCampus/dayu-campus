@@ -94,6 +94,9 @@ function release(opts={}){
 }
 if(require.main===module){
  require('./updates.cjs').write()
- console.log(JSON.stringify(release(),null,2))
+ require('./credits.cjs').write(require('../../docs/contributions.json'))
+ const manifest=release()
+ fs.copyFileSync(path.resolve(__dirname,'../../outputs/建桂街·楼距表.csv'),path.resolve(__dirname,'../../docs/building-distances.csv'))
+ console.log(JSON.stringify(manifest,null,2))
 }
 module.exports={sha256,createPackage,readManifest,release,launcher,stage,outputNames,autoName}

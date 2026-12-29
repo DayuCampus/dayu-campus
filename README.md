@@ -10,7 +10,7 @@
 
 **[校园共创 · 打开最新主线或接着改自己的分支](https://dayucampus.github.io/dayu-campus/cooperate.html)**　电脑和手机均可查看。进入或切回页面时会重新查询 GitHub。
 
-**[历次更新](https://dayucampus.github.io/dayu-campus/updates.html)**　·　[仓库文字版](UPDATES.md)　·　**[标准版和离线下载](https://dayucampus.github.io/)**　·　[独立单页](https://dayucampus.github.io/dayu-campus/scene.html?full=1)　·　[静看 151 个视点](https://dayucampus.github.io/dayu-campus/guide.html#look)
+**[历次更新](https://dayucampus.github.io/dayu-campus/updates.html)**　·　[仓库文字版](UPDATES.md)　·　**[GitHub 贡献记录](https://dayucampus.github.io/dayu-campus/contributors.html)**　·　[按提交查阅](CONTRIBUTORS.md)　·　**[标准版和离线下载](https://dayucampus.github.io/)**　·　[独立单页](https://dayucampus.github.io/dayu-campus/scene.html?full=1)　·　[静看 151 个视点](https://dayucampus.github.io/dayu-campus/guide.html#look)
 
 手机和电脑都先打开标准版。准备签收单、人物或校园时，若等了 8 秒还没好，可以继续等待，也可以选「切换轻量版」。已经签收的姓名和年份会留在本机，轻量版分开加载人物、校园和影像。断线时点「重试」即可补齐缺失文件。
 
@@ -294,7 +294,7 @@ npm run build
 
 程序遵循 [MIT](LICENSE)。作者原创的模型、渲染图和影片按 [CC BY 4.0](LICENSE-ASSETS.md) 使用，改编需说明变化。校徽、校名题字、第三方影像、校友文字和个人资料的授权范围各异，使用前请逐项核对。可按实际作品修改下面的署名。
 
-> 场景取自《大余中学 · 双校区漫游》，JelsonWang、HankQuan669 及项目贡献者。[项目原址](https://github.com/DayuCampus/dayu-campus) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.zh-hans)。本作改动了镜头与灯光。
+> 场景取自《大余中学 · 双校区漫游》，JelsonWang、HankQuan669、Simuluv 及项目贡献者。[项目原址](https://github.com/DayuCampus/dayu-campus) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.zh-hans)。本作改动了镜头与灯光。
 
 #### 示例 · 用现有模型拍一张校园明信片
 

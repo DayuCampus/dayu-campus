@@ -133,6 +133,7 @@ const uri=site+'?still=1&v='+id.revision+'#old/view/archway'
   await p.locator('#log').filter({hasText:/已是本机可用的最新版本/}).waitFor()
   await capture('version')
   assert.equal(await p.locator('#historyLink').getAttribute('href'),site+'updates.html')
+  assert.equal(await p.locator('#creditsLink').getAttribute('href'),site+'contributors.html')
   const [record]=await Promise.all([p.waitForEvent('popup'),p.locator('#historyLink').click()])
   try{
    await record.locator('article h3 a').first().waitFor()
