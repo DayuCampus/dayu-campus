@@ -102,14 +102,37 @@ async function check(){
  }
  await toNorth()
  await c('speed');await c('speed')
- await p.waitForFunction(()=>document.querySelector('#locationText').textContent.includes('二层连廊'),null,{timeout:44000})
+ await p.waitForFunction(()=>document.querySelector('#locationText').textContent.includes('三层环廊'),null,{timeout:44000})
  await p.waitForTimeout(1958);await key('Escape')
- assert((await text('locationText')).includes('连廊'))
+ assert((await text('locationText')).includes('三层环廊'))
  await shot('bridge')
  await toNorth()
  await p.waitForSelector('#travel[hidden]',{state:'attached',timeout:80000})
  assert.equal(await text('locationText'),'丽泽楼北楼 · 二层 · 201')
- console.log('PASS cross the bridge, stop and choose a classroom again')
+ console.log('PASS walk via the third floor, stop and choose a classroom again')
+ for(const [id,name] of [['westclassN','萤竹楼'],['eclassN','丽泽楼']]){
+   await c('floors');await menu('[data-block="'+id+'"]');await menu('[data-level="3"]')
+   await c('gallery-office');await c('visitNow')
+   await p.waitForFunction(t=>document.querySelector('#locationText').textContent===t,name+'北楼 · 三层办公室')
+   await c('floors');await menu('[data-block="'+id+'"]');await menu('[data-level="3"]')
+   await c('gallery-passage');await c('visitNow')
+   await p.waitForFunction(()=>document.querySelector('#locationText').textContent==='芷宾楼 · 三层内廊')
+ }
+ console.log('PASS both gallery offices and central passage')
+ for(const [id,name,side] of [['westclass','萤竹楼','西'],['eclass','丽泽楼','东']]){
+   for(const wing of [id,id+'N']){
+    await c('floors');await menu('[data-block="'+wing+'"]');await menu('[data-level="1"]')
+    assert.equal(await p.locator('#gallery-grades').count(),Number(wing!==id))
+    await c('gallery-exit');await c('visitNow')
+    await p.waitForFunction(t=>document.querySelector('#locationText').textContent===t,name+(wing===id?'南':'北')+'楼 · 一层 · 走廊')
+   }
+   for(const [key,label] of [['grades',name+'北楼 · 年级成绩单'],['door','芷宾楼 · '+side+'侧门']]){
+    await c('floors');await menu('[data-block="'+id+'N"]');await menu('[data-level="1"]')
+    await c('gallery-'+key);await c('visitNow')
+    await p.waitForFunction(t=>document.querySelector('#miniName').textContent===t,label)
+   }
+ }
+ console.log('PASS ground exits, grade boards and office side doors')
  await p.close()
  let m=await browser.newPage({offline:true,viewport:{width:375,height:800},deviceScaleFactor:1,hasTouch:true,isMobile:true})
  log(m)

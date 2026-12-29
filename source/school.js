@@ -9,6 +9,7 @@ import {W,at,cyl,box,ell,item,beam,face,sign,zone,floorplan,block,pad,shadow,mar
 import {PI,TAU,mix,clamp,rng} from './data.js'
 import {arch,centreArch,pitched,glass,footing} from './architecture.js'
 import {initDecks,barrier} from './storey.js'
+import {skyFloor,outerBay} from './skyway.js'
 import {classroom,stacks,lampRow} from './interior.js'
 import {cooling,guangRear,liDetails,yingDetail} from './details.js'
 import {floorLabel,firstRise,frogSpot} from './decks.js'
@@ -348,8 +349,10 @@ function frontModule(b,r,f){
  let lip=mei?'#e9e1dc':old
  const across=li&&f<2&&Math.abs(x-b.x)<6
  const balcony=b.terrace&&f>=b.terrace.first&&f<=b.terrace.last&&l<b.terrace.right
+ const bay=m&&f===skyFloor&&outerBay(b)
+ const opening=bay&&bay.x===x
  const start=balcony?Math.min(u,b.terrace.right):l
- if(!across&&u>start)box((start+u)/2,y-.062,z,u-start+.016,.33,.369,li?'#eeede7':lip,li?'flat':'cream')
+ if(!across&&!opening&&u>start)box((start+u)/2,y-.062,z,u-start+.016,.33,.369,li?'#eeede7':lip,li?'flat':'cream')
  if(!m&&!across)box(x,y-.228,z+.139,w,.044,.156,mei?'#b79986':'#b6aca0')
  let type='plaster'
  if(mei)type='wire'
@@ -357,7 +360,10 @@ function frontModule(b,r,f){
  if(m)type='thin'
  if(guang&&f===4&&r.key!=='s'&&r.index>0&&r.index<4)type='plaster'
  if(f){
-   if(!(li&&f===1&&Math.abs(x-b.x)<6))rail(b,f,start,u,z,type)
+   if(opening){
+    rail(b,f,start,x-bay.half,z,type)
+    rail(b,f,x+bay.half,u,z,type)
+   }else if(!(li&&f===1&&Math.abs(x-b.x)<6))rail(b,f,start,u,z,type)
    if(m||ying){
     let n=m?Math.max(1,Math.round(w/3.22)):Math.max(1,Math.round(w/5.25))
     for(let j=0;j<n;j++){
@@ -372,7 +378,7 @@ function frontModule(b,r,f){
     }
     if(m){
      box(x,y+H-.312,z,w,.338,.297,white)
-     box(x,y+.088,z+.126,w,.181,.188,white)
+     if(!opening)box(x,y+.088,z+.126,w,.181,.188,white)
     }else{
      if(f<5){
        box((start+u)/2,y+1.106,z+.092,u-start,.073,.286,tile,'cream')
@@ -439,7 +445,7 @@ function frontModule(b,r,f){
     box(t,y+H-.357,b.hall,.168,.037,1.493,'#e8e5da')
     box(t,y+H-.381,b.hall,.12,.022,1.452,'#fffde8','light')
    }
-   if(f>=1&&r.key==='r'&&(r.index+f)%2===0)windowGarden(b,r,f)
+   if(f>=1&&r.key==='r'&&(r.index+f)%2===0&&!opening)windowGarden(b,r,f)
  }
  if(r.key==='r'){
   if(!m&&!(li&&f===0&&r.index===2))box(r.x,y+H-.372,b.hall,.241,.356,b.F-b.front,edge)
@@ -647,13 +653,16 @@ function build(b){
     wall(b,f,x,(b.N+b.front)/2,.236,depth,tile)
     if(f===0)box(x,y+.546,(b.N+b.front)/2,.259,1.098,depth,gray)
     let joined=f<5&&(k===1&&b.id==='ying'||k===-1&&b.id==='mei')
-    const toHall=b.modern&&f===1&&k===-Math.sign(b.x)
+    // 只有萤竹、丽泽四个朝中轴的首层廊口通向柱廊。教室山墙保留。
+    const galleryEnd=b.modern&&k===-Math.sign(b.x)
+    const groundExit=galleryEnd&&f===0&&b.mapId!=='emei'
+    const toHall=galleryEnd&&f===skyFloor
     if(!joined&&!toHall&&f>0){
      wall(b,f,x,b.hall,.202,b.F-b.front,b.modern?brick:tile,b.modern?b.H:1.072,b.modern?'brick':'cream')
      if(!b.modern)box(x,y+1.075,b.hall,.26,.083,b.F-b.front,edge)
     }
     if(b.modern){
-     let stop=toHall?b.front:b.F
+     let stop=toHall||groundExit?b.front:b.F
      box(x+k*.049,y+b.H/2,(b.N+stop)*.5,.282,b.H,stop-b.N,f===4?white:brick,'brick')
      if(k===-1&&b.mapId==='westclass'){
       // 从球场望过来，两栋萤竹楼的侧墙各有一条偏向南端的窄竖窗。
@@ -670,12 +679,16 @@ function build(b){
        }
       }
      }else for(let j of [-1,1]){
-      if(toHall&&j>0)continue
+      if(toHall&&j>0||groundExit&&(j>0||b.id!==b.mapId))continue
       glass(x+k*.204,y+2.055,b.z+j*3.365,2.318,2.171,k*PI/2)
+     }
+     if(groundExit){
+      box(x,y+b.H-.205,b.hall,.38,.41,b.F-b.front,white)
+      mark(x,b.hall,1.4,b.F-b.front,'#d8c6a1',4.1)
      }
      if(toHall){
       box(x,y+3.568,b.hall,.285,.927,3.015,white)
-      sign('二层连廊',x-k*.154,y+3.41,b.hall,1.377,.315,white,'#1f6553',-k*PI/2,'sans')
+      sign('三层环廊',x-k*.154,y+3.41,b.hall,1.377,.315,white,'#1f6553',-k*PI/2,'sans')
      }
      box(x,y+.137,(b.N+stop)*.5,.734,.268,stop-b.N,white)
     }

@@ -11,6 +11,7 @@ import {campusWalks,trailPath} from './walks.js'
 import {Navigator, guidePath, BODY} from './nav.js'
 import {icon,decorate} from './icons.js'
 import {roleAccess,wrongSide,washSide,washNames,washApproach} from './washroomPlan.js'
+import {galleryDestinations,galleryName,officePassage,skyFloor} from './skyway.js'
 import {route3,inPassage,stepY,floorY,wingAt,inspectFloor,roomRay} from './storey.js'
 import {seatNear,roomPose,hallPose,floorLabel,roomByExam} from './decks.js'
 import {shots} from './viewpoints.js'
@@ -187,7 +188,7 @@ function followCamera(v){
  if(!thirdPerson||viewer?.pass?.visible||viewer?.inStory){boom=null;return v}
  // 角色随步子起伏，跟随镜头保持平稳。
  if(!v.jump)v.y=foot.y-(foot.crouch||0)
- const indoor=wingAt(w,v.x,v.z)
+ const indoor=wingAt(w,v.x,v.z)||inPassage(w,v.x,v.z,v.level)
  // 贴近足球时从肩后看脚下；从点球点瞄准时，镜头仍指向前方约 11 米。
  const ballView=viewer.football?.framing(v)||0
  const pitch=clamp(v.pitch-.16-ballView*clamp(.055+v.pitch*.64,-.23,.055),-1.25,1.15)
@@ -426,10 +427,12 @@ async function loadSite(id,opening=null){
    else if(b?.lab&&f==='entry')jump({...points.get(block),vx:b.x+.57,vz:b.F+2.75,tx:b.x-.24,tz:b.T,pitch:-.042},false)
    else if(block==='view')positionShot(f,false)
    else if(block==='walk'&&id==='old'&&Object.prototype.hasOwnProperty.call(campusWalks,f))startWalk(f,unit)
+   else if(id==='new'&&block==='office'&&+f===skyFloor+1)jump(officePassage(w),false)
    else if(b&&b.levels[+f-1]){
     let r=b.levels[f-1].rooms.find(o=>o.index+1===+unit)
     const east=b.id==='ying'&&+f===5&&unit==='east'
-    const dest=r?roomPose(b,f-1,r):hallPose(b,f-1,east?b.stairs[1].x:b.x)
+    const gallery=galleryDestinations(w,b,f-1).find(p=>p.key===unit)
+    const dest=gallery||(r?roomPose(b,f-1,r):hallPose(b,f-1,east?b.stairs[1].x:b.x))
     if(east){
      const x=b.stairs[1].x-.83
      Object.assign(dest,{vx:x,vz:b.F-.60,tx:x+7.26,tz:b.F+6.27,pitch:.021,fy:b.y(4)})
@@ -1288,7 +1291,7 @@ function syncLevel(){
  }
  if(bench)return ''
  if(link){
-  let label=c.id==='new'?(foot.x>0?'东侧':'西侧')+' · 二层连廊':'萤竹楼 — 梅国楼外廊'
+  let label=c.id==='new'?galleryName(link,foot.x,foot.z):'萤竹楼 — 梅国楼外廊'
   set('locationText',label);el('upOne').disabled=true;el('downOne').disabled=true
   return label
  }
@@ -1358,13 +1361,14 @@ function selectCell(r){
  rPick=r
  for(let e of el('floorPlan').querySelectorAll('button'))pressed(e.id,e._room===r)
  let goal=targetCell(),part=r?.kind==='S'?r.label+'口':r?.unit?r.unit+' '+r.label:r?.label||'走廊'
- const key=codeOf(bPick,fPick,r),use=companions?.usage(key)
+ const key=r?.gallery?'':codeOf(bPick,fPick,r),use=companions?.usage(key)
  set('pickedLevel',bPick.name+'　'+floorLabel(fPick)+'　'+(key?key+' ':'')+(use||(r?.unit?r.label:part)))
  set('pickedExam',r?.exam?'考场 '+r.exam:'')
  set('walkNowLabel',fPick?'从楼下走起':'从楼前走起')
 }
 function targetCell(){
  let b=bPick,r=rPick
+ if(r?.gallery)return r.gallery
  if(r?.kind==='W')return washApproach(w,b,fPick,r)
  if(!r||r.kind==='S'){
   let x=r?.x??b.x
@@ -1429,7 +1433,22 @@ function buildLevel(){
  plan.append(row)
  let hall=document.createElement('button');hall.id='walkway';hall._room=null
  hall.innerHTML='<i></i><b>'+(b.interior?'内廊':'外廊')+'</b><i></i>';hall.onclick=()=>selectCell(null);plan.append(hall)
- set('levelNote',b.lab?['从南侧雨棚进来，左边上楼，右边从楼梯下穿到北面。','沿外廊可以走到东西两端。实验室暂未开放。','西段到这一层为止。从楼梯口继续向上可到东段四层。','四层仅东段有外廊。从楼梯口向东走。'][f]:b.dining?['西门通宿舍院。往南走到靠窗的转角，可以上楼。','从西南梯上来，右转沿内廊走。库房门里亮着灯。'][f]||'灰色区域暂未开放。可沿走廊到西南角的楼梯。':b.interior?'从南门向北看。打印室和仓库在左手，走廊对面是靠丽泽楼的内梯。灰色区域的具体用途待补充。':old?'三位室号按楼层和从西到东的位置编排，仅用于漫游。“考”对应 2024 年 3 月考场图。'+(b.id==='ying'?' 点“卫”可到走廊两端的卫生间入口。'+(f===5?'六层分间据外观推演。':''):' 灰色区域只展示外观。'):placementNote)
+ const extras=galleryDestinations(w,b,f)
+ if(extras.length){
+  const links=document.createElement('div')
+  links.className='galleryStops'
+  for(const gallery of extras){
+   const e=document.createElement('button')
+   e.id='gallery-'+gallery.key;e.textContent=gallery.label
+   e._room={label:gallery.label,gallery}
+   e.onclick=()=>selectCell(e._room)
+   links.append(e)
+  }
+  plan.append(links)
+ }
+ const galleryNote=f===skyFloor?'办公室在环廊楼厅北侧。穿过芷宾楼三层内廊，可在萤竹楼和丽泽楼之间通行。':
+  b.id===b.mapId?'一层走廊直通柱廊，沿柱廊向北可到北楼。':'一层走廊通往柱廊，出口旁挂有年级成绩单。穿过校道，正前方是芷宾楼侧门。'
+ set('levelNote',extras.length?galleryNote:b.lab?['从南侧雨棚进来，左边上楼，右边从楼梯下穿到北面。','沿外廊可以走到东西两端。实验室暂未开放。','西段到这一层为止。从楼梯口继续向上可到东段四层。','四层仅东段有外廊。从楼梯口向东走。'][f]:b.dining?['西门通宿舍院。往南走到靠窗的转角，可以上楼。','从西南梯上来，右转沿内廊走。库房门里亮着灯。'][f]||'灰色区域暂未开放。可沿走廊到西南角的楼梯。':b.interior?'从南门向北看。打印室和仓库在左手，走廊对面是靠丽泽楼的内梯。灰色区域的具体用途待补充。':old?'三位室号按楼层和从西到东的位置编排，仅用于漫游。“考”对应 2024 年 3 月考场图。'+(b.id==='ying'?' 点“卫”可到走廊两端的卫生间入口。'+(f===5?'六层分间据外观推演。':''):' 灰色区域只展示外观。'):placementNote)
  selectCell(rPick??null)
 }
 function goUnit(method){

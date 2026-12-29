@@ -2,7 +2,7 @@ import {diningWing,diningCell,diningStep,diningFlight,inFoodStair} from './dinin
 import {fortSurface,alongFort,stairRay} from './fortPlan.js'
 import {wrongSide} from './washroomPlan.js'
 import {libraryWing,libraryCell} from './libraryPlan.js'
-import {passage,skyY,bend,onLink} from './skyway.js'
+import {skyFloor,skyY,onLink} from './skyway.js'
 import {homeY,allWings,roomPose,firstRise,corridorZ,labWing} from './decks.js'
 import {len,clamp,mix} from './data.js'
 import {Navigator,BODY,GUARD} from './nav.js'
@@ -259,37 +259,63 @@ function stack(w,from,to,b,fa,fd,force=null){
  }
  return null
 }
-function newRoute(w,a,d,A,B){
- // 一旦站上连廊，可在支廊中途停步，接着走到另一栋楼或回到地面。
- let S=onLink(w,...a,.25),T=onLink(w,...d,.25)
- let left=S?.side||(A&&Math.sign(A.b.x)),right=T?.side||(B&&Math.sign(B.b.x))
- const toMain=(p,K,v)=>{
-   if(v)return [p,bend(v,p)]
-   const link=passage(K.b)
-   return join(stack(w,p,link.entry,K.b,K.f,1),[link.entry,link.knee])
+// 只在三层可行面内寻路。两侧北楼经芷宾楼相通，梅国楼仍只在本组内换楼。
+function galleryPath(w,a,b){
+ if(!w.galleryNav){
+  const bounds=w.sky.flatMap(s=>s.parts)
+  const edge=Math.max(...bounds.map(p=>p[1]))+1
+  const walk=(x,z,r)=>!!onLink(w,x,z,skyY,r)
+  const clear=(p,q,r)=>{
+   const n=Math.max(1,Math.ceil(len(p,q)/.09))
+   for(let i=0;i<=n;i++)if(!walk(mix(p[0],q[0],i/n),mix(p[1],q[1],i/n),r))return false
+   return true
+  }
+  w.galleryNav=new Navigator({
+   bounds:[-edge,Math.min(...bounds.map(p=>p[2]))-1,edge,Math.max(...bounds.map(p=>p[3]))+1],
+   data:{id:'gallery'},plan:[],walk,clear
+  },.23)
  }
- if(left&&left===right&&(S||T||(A?.b!==B?.b&&A?.f>0&&B?.f>0))){
-   let first=toMain(a,A,S),last=toMain(d,B,T)
-   if(first&&last)return [...first,...last.reverse()]
+ const u=a.slice(0,2),v=b.slice(0,2)
+ if(w.galleryNav.w.clear(u,v,BODY))return [a,b]
+ return w.galleryNav.route(u,v)?.map(([x,z])=>[x,z,skyY])??null
+}
+function newRoute(w,a,d,A,B){
+ // 庭院外廊只从南楼进入。先回到对应的三层走廊，再决定是否需要换楼。
+ const S=onLink(w,...a,.21),T=onLink(w,...d,.21)
+ if(S?.b&&S===T)return [a,d]
+ if(S?.b)return join([a,[S.main,a[1],skyY],S.entry],openRoute(w,S.entry,d))
+ if(T?.b)return join(openRoute(w,a,T.entry),[T.entry,[T.main,d[1],skyY],d])
+ const network=K=>K&&w.sky.find(s=>s.branches.some(t=>t.b===K.b))
+ const left=S||network(A),right=T||network(B)
+ function access(p,K,v,side){
+   if(v)return [p]
+   const link=side.branches.find(t=>t.b===K.b)
+   return join(stack(w,p,link.entry,K.b,K.f,skyFloor),[link.entry,link.knee])
+ }
+ if(left&&right&&(left===right||left.office&&right.office)&&(S||T||A.b!==B.b&&A.f>0&&B.f>0)){
+   const first=access(a,A,S,left),last=access(d,B,T,right)
+   if(first&&last){
+    const path=galleryPath(w,first.at(-1),last.at(-1))
+    if(path)return join(join(first,path),last.reverse())
+   }
  }
  function leave(p,v){
-   let knee=bend(v,p)
-   let local=v.branches.slice().sort((a,b)=>Math.abs(a.b.hall-p[1])-Math.abs(b.b.hall-p[1]))[0]
-   return [p,knee,local.knee,local.entry]
+   const local=v.branches.slice().sort((a,b)=>Math.abs(a.b.hall-p[1])-Math.abs(b.b.hall-p[1]))[0]
+   return join(galleryPath(w,p,local.knee),[local.knee,local.entry])
  }
  if(S){
-   let section=leave(a,S)
-   return join(section,openRoute(w,section.at(-1),d))
+   const section=leave(a,S)
+   return section&&join(section,openRoute(w,section.at(-1),d))
  }
  if(T){
-   let section=leave(d,T)
-   return join(openRoute(w,a,section.at(-1)),section.reverse())
+   const section=leave(d,T)
+   return section&&join(openRoute(w,a,section.at(-1)),section.reverse())
  }
  return null
 }
 export function inPassage(w,x,z,y){
  if(wingAt(w,x,z))return false
- return !!onLink(w,x,z,y,.25)||bridgeAt(w,x,z,y,.23)
+ return onLink(w,x,z,y,.21)||bridgeAt(w,x,z,y,.23)
 }
 function openRoute(w,a,d){
  let A=inspectFloor(w,...a),B=inspectFloor(w,...d)
