@@ -238,7 +238,7 @@ export function stacks(b,r,f){
    for(let j of [-1,1]){
     const d=j*row
     for(let s of [-1,1]){
-     box(s*1.637,.761,d,2.96,.076,1.52,'#e1c091','wood')
+     box(s*1.637,.761,d,2.96,.076,1.52,'#f1e4c5','wood')
      for(let k of [-1,1])box(s*1.637+k*1.24,.36,d,.12,.731,1.357,'#dbd8cb')
      for(let k of [-1,1])for(let i of [-.793,.0,.793]){
       let u=s*1.637+i
@@ -251,9 +251,9 @@ export function stacks(b,r,f){
     for(let i=0;i<5;i++)box(-2.3+i*1.145,.83,d+random()*.43,.329,.077,.26,pages[i])
    }
    const u=shelf
-   box(u,1.15,0,.45,2.299,shelfLength-.132,'#af794c','wood')
+   box(u,1.15,0,.45,2.299,shelfLength-.132,'#c8a377','wood')
    for(let k=0;k<5;k++){
-    box(u,.14+.42*k,0,.8,.073,shelfLength,'#d4b082','wood')
+    box(u,.14+.42*k,0,.8,.073,shelfLength,'#e4c99a','wood')
     for(let s of [-1,1])for(let i=0;i<38;i++)box(u+s*.29,.33+k*.42,(i-18.5)*shelfLength/38,.209,.219+random()*.127,.125,pages[Math.floor(random()*pages.length)])
     for(let z of [-2.54,-1.27,0,1.27,2.54])box(u,.339+.42*k,z,.811,.429,.066,'#c18e61','wood')
    }

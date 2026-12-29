@@ -133,7 +133,7 @@ export function liDetails(b){
 function westWall(b){
  const x=b.left,z=b.F,N=b.N,F=b.front
  let alabaster='#f0efea',dark='#5e666a',glaze='#97b0b7',metal='#828c90'
- const h=b.H*b.n
+ const h=b.y(b.n)-b.y(0)
  box(x-.13,b.y(0)+h/2,(N+F)/2,.049,h,F-N,alabaster,'cream')
  box(x-.165,.721,(N+F)/2,.061,1.097,F-N,'#696968')
  cyl(x-.266,h*.5,N+.135,.073,h+.297,'#bdbdb2','metal',.074,9)
@@ -185,6 +185,7 @@ export function yingDetail(b){
   for(let f=1;f<5;f++){
     const v=b.y(f)
     for(let i=0;i<5;i++){
+     if(k>0&&i>=3)continue
      const a=x+k*(3.841+i*6.674)
      let t=(i+f)%3===1?.48:0
      box(a,v+1.132,z+.496,3.69-t,.176,1.129,white,'cream')

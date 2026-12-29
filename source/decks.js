@@ -4,7 +4,7 @@ import {homeroom} from './rooms/homerooms.js'
 import {diningPose} from './diningPlan.js'
 import {libraryPose} from './libraryPlan.js'
 import {D} from './data.js'
-import {dimensions,southBlock,liPorch,terrace,oldHalls} from './dimensions.js'
+import {dimensions,eastBridge,southBlock,liPorch,terrace,oldHalls} from './dimensions.js'
 const rows={
  guang:[['X','B','B','B','O'],[70,71,72,73,74],[69,68,67,66,65],[60,61,62,63,64],[59,58,57,56,55]],
  li:[[54,53,'P',52,51],[48,49,'O',50,'O'],[47,46,'O',45,44],[39,40,41,42,43],['-',38,37,36,'-']],
@@ -59,7 +59,9 @@ export function wing(id,name,x,z,width,keys,modern=false){
  if(config.centre)weights.r=(roomSpace-2*outer-config.centre)/(roomCount-3)
  let t=x-width/2
  const b={id,name,x,z,width,n,d,H,F,N,front,hall,B,T,steps,modules,stairs,slots,modern,left:t,right:t+width,group:['mei','ying'].includes(id)?'east':id}
- b.y=f=>homeY+f*H
+ // 高差全部留在首层层高里，二层及以上逐层保持相同的两级差。
+ b.firstExtra=id==='ying'?2*eastBridge.rise:0
+ b.y=f=>homeY+f*H+Math.min(1,Math.max(0,f))*b.firstExtra
  if(id==='li')b.lobby=liEntry(b)
  if(id==='ying')b.terrace=terrace
  for(let key of keys){

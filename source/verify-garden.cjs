@@ -247,7 +247,16 @@ function test(id){
  check(!w.walk(-76,-90,BODY)&&!w.walk(-24,dormFront,BODY),'dorm perimeter')
  assert(w.trees.some(([x,z])=>Math.hypot(x+15,z+82.9)<.1),'宿舍圆池中心保留树干')
  assert(!w.walk(-14,-82.9,BODY),'树池不穿行')
- assert(!w.walk(169,1.01,BODY),'东门青瓦墙实体')
+ for(const [x,z] of [[177.9,.22],[174.55,1.36],[169,1.36],[164.45,.77],[159.14,.77],[156.82,2.55]])
+  assert(!w.walk(x,z,BODY),'东门折墙需连实 '+x)
+ assert(w.walk(169,.64,BODY)&&w.walk(160,1.71,BODY),'折墙两侧退台')
+ for(const part of ['第二实验楼 · 水城古城墙遗段','水城古城墙 · 烽火台砖阶'])
+  assert.equal(w.signs.filter(q=>q.t==='水城古城墙'&&q.part===part).length,1,part)
+ assert(!w.walk(-85.68,63.56,BODY)&&!w.walk(-85.75,62.11,BODY),'实验楼遗段及碑座')
+ const bend=Array.from({length:13},(_,j)=>[-71.6-7.4*Math.cos(j*Math.PI/24),54+7.4*Math.sin(j*Math.PI/24)])
+ traverse([[-79,42],...bend,[-53,61.4]],'第二实验楼东侧弯道')
+ traverse([[-86,53],[-79,54],...bend.slice(1),[-52,61.4]],'第二实验楼南侧转弯')
+ traverse([[-88.44,54],[-88.44,64],[-87.4,65.8]],'遗段和车棚之间')
  assert(!w.walk(-71.93,14.37,BODY),'卵石步道旁的景石')
  const carving=w.signs.filter(s=>s.part==='图书馆西北 · 武漢大學题石').sort((a,b)=>b.p[1]-a.p[1])
  assert.equal(carving.map(s=>s.t).join(''),'武漢大學')
@@ -416,7 +425,17 @@ function test(id){
  check(!w.walk(122.06,-33.34,BODY),'stones at bend')
  assert.equal(yardRoofs.length,18)
  const roofs=w.plan.filter(p=>p.layer===3.25&&p.w)
- assert.equal(roofs.length,26)
+ assert.equal(roofs.length,25)
+  const cars=w.plan.filter(p=>p.layer===3.26&&p.w)
+  assert.equal(cars.length,2)
+  for(const {x:[x,z],w:width,d,r} of cars){
+   const c=Math.cos(r),s=Math.sin(r)
+   for(const u of [-width/2,width/2])for(const v of [-d/2,d/2])
+    check(inside(oldEdge,x+c*u+s*v,z-s*u+c*v),'car roof outside wall',x,z)
+   const front=u=>[x+u*c-(d/2+.44)*s,z-u*s-(d/2+.44)*c]
+   traverse([front(-width/2),front(width/2)],'车位前通行 '+x)
+   check(!w.walk(x-width/2+1.26,z,BODY),'棚下汽车碰撞',x)
+  }
  for(const {x:[x,z],r,w:width,d} of roofs){
   const c=Math.cos(r),s=Math.sin(r)
   const local=(u,v)=>[x+c*u+s*v,z-s*u+c*v]

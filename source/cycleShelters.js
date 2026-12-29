@@ -154,13 +154,13 @@ export function cycleYard(){
 }
 export function sideShelters(){
  W.part='自行车棚'
- // 实验楼南面两条长脊和南侧短棚。沿南墙、河岸的棚随边界转角。
+ // 第二实验楼南面靠里的单车棚。临楼的长棚改在 oldAnnexes 中按汽车位建模。
  for(const [i,[x,z,a,length,width,finish]] of [
-  [-107.6,60.7,.04,34.3,5.46,'blue'],[-106,67.1,.04,32.9,5.46,'blue'],
+  [-106,67.1,.04,32.9,5.46,'blue'],
   [-101.8,75.15,.04,29.3,4.93,'silver'],
   [-15.9,80.28,.143,27.4,4.83,'blue'],[13.1,76.1,.143,30.2,4.83,'blue'],
   [38.3,72.46,.143,18.6,4.83,'blue'],
   [159.5,-36.7,-.174,54.6,4.88,'silver'],[161.3,-41.04,-.165,55.5,2.95,'blue']
- ].entries())shelter(x,z,PI/2+a,length,width,finish,null,i)
- zone('bikes',-109,64,34,13,3.23)
+ ].entries())shelter(x,z,PI/2+a,length,width,finish,null,i+1)
+ zone('bikes',-106,67.1,32.9,5.46,3.23)
 }

@@ -1291,7 +1291,7 @@ function syncLevel(){
  }
  if(bench)return ''
  if(link){
-  let label=c.id==='new'?galleryName(link,foot.x,foot.z):'萤竹楼 — 梅国楼外廊'
+  let label=c.id==='new'?galleryName(link,foot.x,foot.z):'萤竹楼 — 梅国楼小天桥'
   set('locationText',label);el('upOne').disabled=true;el('downOne').disabled=true
   return label
  }

@@ -91,7 +91,7 @@ export function doorParts(s){
 }
 
 export function washroom(b,r,f){
- const y=b.y(f),F=b.front,d=F-b.N,H=b.H
+ const y=b.y(f),F=b.front,d=F-b.N,H=b.y(f+1)-y
  const blocks=[],obstacle=(x,v,w,l)=>blocks.push([r.x+x,F+v,w,l])
  at(r.x,F,0,()=>{
   W.part=b.name+' · '+(f+1)+'楼'+(r.x<b.x?'西':'东')+'端卫生间'

@@ -1,7 +1,7 @@
 // 老校区局部坐标，单位 m。数字是还原模型的取值，并非竣工测量。
 // x 从光华楼指向东门，z 向实验楼。地面金球中心 (140, -10)。
 // 光华楼楼长来自 18 级卫星影像，侧跨与梯间来自航拍和篮球场镜头的窗列透视拟合。
-// 萤竹楼和梅国楼走廊口标高一致。机房、退台和顶层分间不能由工程总面积唯一确定。
+// 两楼首层相平，萤竹楼上层统一比梅国楼高两级。机房、退台和顶层分间不能由工程总面积唯一确定。
 // 建桂街校区纵轴以南门中线为准，依次穿过图书馆、丽泽楼、宿舍院门及各排穿堂。
 export const schoolAxis=-42
 // 书院东厢房南端，木柱与长椅之间。以地砖表面为脚底。
@@ -11,8 +11,17 @@ export const liPorch={depth:3.94,half:11.64,shoulder:7.72,opening:5.16,wall:.34,
 export const dimensions={
  guang:{x:-116.8,z:-15.5,width:61.2,depth:10.38,H:3.9,corridor:2.38,stair:3.9,outer:12.9,run:3.64,steps:13},
  li:{x:schoolAxis,z:-15.15,width:54,depth:10.05,H:3.62,corridor:2.39,stair:3.94,outer:9.72,centre:7.46,run:3.6,steps:12},
- ying:{x:40.09,z:-14.68,width:77,depth:11.48,H:3.78,corridor:2.48,stair:4.38,run:3.6,steps:12},
- mei:{x:103.46,z:-14.01,width:47.88,depth:10.14,H:3.78,corridor:2.48,stair:4.08,run:3.6,steps:12}
+ ying:{x:40.09,z:-14.63,width:77,depth:12.08,H:3.78,corridor:3.18,stair:4.38,run:3.6,steps:12},
+ mei:{x:103.46,z:-14.01,width:47.88,depth:10.14,H:3.78,corridor:2.18,stair:4.08,run:3.6,steps:12}
+}
+// 校友指认及“教室走廊”全景。两楼南檐相近，内墙错开。卫星图只用于校核楼缝。
+const {ying,mei}=dimensions
+const left=ying.x+ying.width/2,right=mei.x-mei.width/2
+const edgeZ=ying.z+ying.depth/2
+export const eastBridge={
+ left,right,near:edgeZ,far:edgeZ-ying.corridor,rise:.15,
+ // 由梅国楼向西上两级，中间踏面和两端平台均有落脚宽度。
+ cuts:[left+(right-left)/3,right-(right-left)/3]
 }
 export const southBlock={depth:14.13,H:4.02,corridor:3.01,stair:4.38,run:3.86,steps:13}
 // 新校区前排和两座转角塔楼，环廊在各自的北墙收口。
