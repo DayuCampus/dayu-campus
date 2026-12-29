@@ -361,3 +361,25 @@
 @media(max-width:350px){
  .letterKinds{grid-template-columns:repeat(2,1fr)}
 }
+
+/* 来信选段占用原有的格宽，标题和正文共用。 */
+.manuscript .foldHint{display:block;text-align:right;color:#665f57;font:500 12px/1.6 var(--examSong);margin:0 0 9px}
+#letterIndex .foldPreview{display:inline-block;vertical-align:middle;border-radius:3px;padding:0 .52em;background:#a5a7a6;color:#fff;font:600 .88em/1.28 sans-serif}
+.manuscript .gridReader button.inkFold,#postOffice .manuscript .gridReader button.inkFold{
+ all:unset;position:relative;display:flex;align-items:center;justify-content:flex-start;flex:0 0 auto;height:var(--gridLine);
+ color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;border-radius:4px
+}
+.manuscript .inkFold:before{
+ content:"";position:absolute;inset:calc((var(--gridLine) - var(--square)) / 2 + 1px) 1px;
+ border-radius:3px;box-shadow:inset 0 0 0 1px #65686740;background:#a7a9a9
+}
+.manuscript .inkFold[aria-expanded=true]:before{background:#7d82821c;box-shadow:inset 0 -1px #82898877}
+.manuscript .gridReader button.inkFold:focus-visible:before{outline:2px solid #196454;outline-offset:1px}
+:is(#postOffice,#notes) .manuscript .gridReader button.inkFold:is(:hover,:focus-visible){z-index:3}
+.manuscript .inkFold[aria-expanded=false]:is(:hover,:focus-visible):before{background:#878c8c}
+.manuscript .inkFold[aria-expanded=false]:is(:hover,:focus-visible):after{
+ content:"点击可查看";position:absolute;pointer-events:none;z-index:2;left:var(--hintX,50%);transform:translateX(-50%);bottom:calc(100% + 3px);padding:5px 9px;
+ white-space:nowrap;border-radius:5px;color:white;background:#373c3d;box-shadow:0 2px 7px #282c2b26;font:500 12px/1.4 sans-serif;letter-spacing:0
+}
+.manuscript .inkFold.hintBelow[aria-expanded=false]:is(:hover,:focus-visible):after{bottom:auto;top:calc(100% + 3px)}
+@media(hover:none){.manuscript .inkFold[aria-expanded=false]:hover:not(:focus-visible):after{display:none}}

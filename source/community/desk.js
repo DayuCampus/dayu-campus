@@ -2,6 +2,7 @@ import {stamp} from './postmark.js'
 import {pictureOf} from '../people/gallery.js'
 import {specialLetters} from './special.js'
 import {readContent,noteLimit} from './mail.cjs'
+import {letterPreview} from './folds.js'
 import {letterFeed,unfold} from './board.js'
 import {letterFilter,isExcerpt,nameOfExcerpt,excerptLabel,showExcerpt} from './memoir.js'
 import {consent} from './guard.cjs'
@@ -173,7 +174,7 @@ export function letterDesk({onOpen,onClose,campus}){
     mark.className='memoirMark'
     top.append(box('strong',nameOfExcerpt(r,true)),mark)
    }else top.append(box('strong',[r.alias||'一位校友',r.year].filter(Boolean).join(' · ')),box('time',r.date))
-   leaf.append(top,box('span',r.title?'《'+r.title+'》　'+r.body:r.body))
+   leaf.append(top,letterPreview(r))
    leaf.onclick=()=>{shelfTop=dlg.scrollTop;openLetter(r)}
    index.append(leaf)
   }

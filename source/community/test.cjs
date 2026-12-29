@@ -16,6 +16,14 @@ const key=owner?require('./key.cjs').openKey():null
 const sample=i=>publicEntry({...example,body:i===1?'<strong>样例文本</strong>':'第 '+i+' 行'},i.toString(16).padStart(32,'0'),stamp)
 const board={schema:'dayu.board.1',entries:Array.from({length:11},(_,i)=>sample(i+1))}
 board.entries.push({...sample(12),type:'place',room:'',spot:'view-kuixing'})
+const folded={...board.entries.splice(10,1)[0],title:'第一场球',body:'草'.repeat(14)+'篮板\n看台还有掌声。',folds:{title:[[1,3]],body:[[14,16],[17,19]]}}
+const companion={schema:board.schema,entries:[folded]}
+assert.deepEqual(checkBoard(companion),[folded])
+for(const folds of [null,{},[],{body:[]},{alias:[[0,2]]},{title:[[0,5]]},{body:[[16,17]]},{body:[[1,1]]},{body:[[1,4],[3,6]]},{body:[[5,9],[1,4]]},{body:[[0,2,4]]},{body:[['2',6]]}]){
+ assert.throws(()=>checkBoard({...board,entries:[{...folded,folds}]}))
+}
+assert.throws(()=>checkBoard({...board,entries:[{...folded,body:'🏀球',folds:{body:[[0,1]]}}]}))
+assert(!Object.hasOwn(readContent({...example,folds:folded.folds}),'folds'))
 checkBoard(board)
 const sampleNote=readContent({...example,writtenOn,title:'记一场雨',body:'雨'.repeat(1000),contact:'alumni@example.com'})
 assert.equal(sampleNote.contact,'alumni@example.com')
@@ -150,9 +158,10 @@ async function run(){
    }
    if(!url.startsWith(host)){failures.push('非预期请求 '+new URL(url).origin);return route.abort()}
    const name=new URL(url).pathname.slice('/dayu-campus/'.length)
+   if(simulated&&name==='community-folded.json')return route.fulfill({json:companion})
    if(simulated&&name==='community.json')return route.fulfill({json:broken?{schema:'bad'}:board})
    if(live)return route.continue()
-   if(!/^(?:join\.html|community\.json|fonts\/dayu-fang-2d55eb51\.woff2|fonts\/dayu-ink-[0-9a-f]{8}\.woff2?|mobile\/(?:school\.webp|school-name\.png|favicon\.png)|film\/[a-zA-Z0-9]+\.webp)$/.test(name)){
+   if(!/^(?:join\.html|community(?:-folded)?\.json|fonts\/dayu-fang-2d55eb51\.woff2|fonts\/dayu-ink-[0-9a-f]{8}\.woff2?|mobile\/(?:school\.webp|school-name\.png|favicon\.png)|film\/[a-zA-Z0-9]+\.webp)$/.test(name)){
     failures.push('非预期资源 '+name);return route.abort()
    }
    return route.fulfill({path:path.join(docs,name)})
@@ -420,6 +429,29 @@ async function run(){
   assert.equal(await page.locator('#notes .memoirCredit').count(),0)
   assert.equal(await page.locator('#notes .entry').count(),8)
   assert.equal(await page.locator('#notes strong').count(),0)
+  const hidden=page.locator('#notes .inkFold')
+  await hidden.first().waitFor()
+  assert.equal(await hidden.count(),4)
+  assert.doesNotMatch(await page.textContent('#notes'),/一场|篮板|看台/)
+  const part=hidden.nth(1)
+  await part.hover()
+  assert.equal(await part.evaluate(b=>getComputedStyle(b,'::after').content),'"点击可查看"')
+  assert.equal(await part.textContent(),'')
+  const before=await part.boundingBox()
+  await part.click()
+  assert.deepEqual(await hidden.allTextContents(),['','篮','板',''])
+  assert.deepEqual(await part.boundingBox(),before)
+  await part.press('Enter')
+  assert.deepEqual(await hidden.allTextContents(),['','','',''])
+  await hidden.first().press('Space')
+  assert.equal(await page.textContent('#notes .gridTitle'),folded.title)
+  await part.click()
+  await hidden.last().click()
+  assert.equal(await page.textContent('#notes .gridText'),folded.body)
+  await page.fill('#filter','篮板')
+  assert.equal(await hidden.first().textContent(),'')
+  await page.fill('#filter','')
+
   assert.equal(await page.locator('#notes .letterDate').first().textContent(),'收录于 2026年12月28日')
   await page.click('#more')
   assert.equal(await page.locator('#notes .entry').count(),11)

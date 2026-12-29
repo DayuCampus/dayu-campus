@@ -116,10 +116,17 @@ run(async({page,call,wait})=>{
  assert.equal((await look()).time,0);assert.equal((await look()).event,true)
  await call('position','fountain');await call('position','gateway')
  assert.equal((await look()).time,0);assert.equal((await look()).event,false)
+ const tablet=()=>page.evaluate(()=>{
+  const {w,viewer}=art.session(),walls=viewer.model.children.filter(o=>o.name==='东大门 · 百年校史墙')
+  return [walls.length,walls[0]?.visible,walls[0]?.children.filter(o=>o.material?.map).length,w.walk(192,-35),w.walk(193.2,-18)]
+ })
+ assert.deepEqual(await tablet(),[1,true,3,false,true])
  await call('position','tablet')
+ assert.deepEqual(await tablet(),[1,true,3,false,false])
  const check=await page.evaluate(()=>{let {w}=art.session();return [w.clear([211,-9],[186,-9]),w.clear([204,-9],[204,-36]),w.walk(193.2,-18),w.walk(192,-35),w.walk(192,-4.6)]})
  assert.deepEqual(check,[true,true,false,false,false])
  await key('c')
+ assert.deepEqual(await tablet(),[1,true,3,false,true])
  await key('g')
  let t=await look()
  await wait(710)
