@@ -44,6 +44,8 @@ npm run test:admission
 npm run test:profile
 npm run test:mailbox
 npm run test:wall
+npm run test:football
+npm run test:lab
 npm run test:dining
 npm run test:fireworks
 npm run test:washroom
@@ -59,6 +61,8 @@ npm run test:pages
 `npm run test:release` 在临时目录验证下载、回退和异常处理。`npm run test:pages` 使用本地静态目录演练正式页面间的切换，包含两种浏览方式、楼距、校庆、角色卡、更新和离线打开。
 
 ## 共建簿与校友留言
+
+特别来信单独存在 `source/community/special.json`。发起人的信定稿并获准公开后，按 `chatgpt` 相同的字段加入 `author`，保留两条记录。两封信会并排展示，文末互相链接。运行 `npm run community` 和 `npm run build` 更新共建簿与校门信箱，分别验证 `npm run test:community`、`npm run test:mailbox`，再按漫游发布流程更新网页。普通投稿仍限 400 字。
 
 `npm run community` 将共建页和缩略图写到 `docs`。留言板读取同站的 `docs/community.json`，更新页面不会清空已收录的记录。共建页与漫游均由浏览器直接把密封信交给[校友信箱](https://dayu-campus-mail.jelsonwang.chatgpt.site)。提交和查看公开页面都不需要账号。只有在确认写入并读回对应记录后才显示回执。收件服务与数据表见 [server](source/community/server/README.md)。
 

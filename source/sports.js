@@ -1,6 +1,6 @@
 import {W,random as R,choose,loc,pos,at,mark,lineMark,block,stair,item,box,ell,cyl,beam,face,sign,seg,strip,arc,rounded,pad,shadow,zone} from './world.js'
 import {rostrum} from './arrival.js'
-import {PI,TAU,D,oldCourt,courtEast,sportsFlag,trackSite} from './data.js'
+import {PI,TAU,D,oldCourt,courtEast,sportsFlag,trackSite,oldGoal} from './data.js'
 import {lamp,smallTree,flag,bench,hedge} from './landscape.js'
 const white='#fff6e1'
 function courtLine(points,w=.093,y=.138,c=white){
@@ -250,12 +250,14 @@ export function stadium(x,z,angle,modern){
      face([[0,.108,L/2],[r*Math.cos(a),.108,L/2+r*Math.sin(a)],[r*Math.cos(b),.108,L/2+r*Math.sin(b)]],'#b24c49','sport')
     }
     face([[-r,.115,L/2],[0,.115,L/2+4.01],[r,.115,L/2]],'#71a955','grass')
+    const {z:line,half,bar,brace,post,spot}=oldGoal
     for(let f of [-1,1]){
-     box(f*3.1,1.293,32,.11,2.41,.113,'#909184')
-     block(f*3.1,32,.12,.12,2.52)
-     beam([f*3.1,2.48,32],[f*3.1,.124,33.56],.041,'#93928a','metal',6)
+     box(f*half,1.293,line,post*2,2.41,.113,'#909184')
+     block(f*half,line,.12,.12,2.52)
+     beam([f*half,bar,line],[f*half,.124,line+brace],.041,'#93928a','metal',6)
     }
-    box(0,2.48,32,6.33,.112,.125,'#93948e')
+    box(0,bar,line,half*2+.13,.112,.125,'#93948e')
+    cyl(0,.098,spot,.148,.009,white,'line',.148,24)
     pad(19.77,54.61,29.738,26.227,.045,'#d1c2ae','paving')
     for(let a=0;a<30;a++)for(let b=0;b<26;b++)if((a+b)%2===0){
        let x=5.373+a*.976,z=42.161+b*.981

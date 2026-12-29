@@ -28,9 +28,16 @@ import {fortEncounter} from './fortEncounter.js'
 import {wallCamera,setupRamparts} from './rampartGuide.js'
 let activeStory=null
 const fortVisit=new FortVisit()
+import {footballControls} from './football.js'
+import {localPlayer,penaltyPose} from './penalty.js'
 import {letterDesk} from './community/desk.js'
 import {mailboxes,approach as mailboxPose} from './community/letterboxes.js'
-let correspondence
+let correspondence,footballUI
+function footballPlayer(){
+ if(!viewer?.football||!walk()||!foot||foot.seat||guide||info||viewer.pass?.visible||busy||modal())return null
+ const p=localPlayer(foot)
+ return Math.abs(p.x)<41&&Math.abs(p.z)<69?p:null
+}
 let companions
 // 仅本地快速检查页跳过校牌，不读取或写入个人档案。
 const usePersonal=!document.documentElement.hasAttribute('data-local-review')
@@ -170,9 +177,10 @@ function followCamera(v){
  // 角色随步子起伏，跟随镜头保持平稳。
  if(!v.jump)v.y=foot.y-(foot.crouch||0)
  const indoor=wingAt(w,v.x,v.z)
- const pitch=clamp(v.pitch-.16,-1.25,1.15)
- // 近距离交谈时从右肩上方看过去。偏转后的镜头仍走同一套避障探测。
- const shoulder=.34*(viewer.neighbors?.shoulder(v)||0)
+ // 贴近足球时从肩后看脚下；从点球点瞄准时，镜头仍指向前方约 11 米。
+ const ballView=viewer.football?.framing(v)||0
+ const pitch=clamp(v.pitch-.16-ballView*clamp(.055+v.pitch*.64,-.23,.055),-1.25,1.15)
+ const shoulder=.34*(viewer.neighbors?.shoulder(v)||0)+.47*ballView
  const dx=Math.sin(v.yaw+shoulder)*Math.cos(pitch),dz=Math.cos(v.yaw+shoulder)*Math.cos(pitch),dy=-Math.sin(pitch)
  const limit=indoor?2.35:3.6
  let distance=0,level=v.level
@@ -213,7 +221,7 @@ function followCamera(v){
  // 室外留出脚下的菜单空间。走近墙面时过渡回眼平视角。
  const framing=.13*clamp((distance-1.5)/2,0,1)
  v.follow={x:v.x+distance*dx,y:v.y+distance*dy,z:v.z+distance*dz,pitch:mix(v.pitch,pitch,blend)-framing,show,
-  yaw:v.yaw+shoulder*.65*blend,
+  yaw:v.yaw+(ballView?Math.atan2(distance*Math.sin(shoulder)*Math.cos(pitch),11+distance*Math.cos(shoulder)*Math.cos(pitch)):shoulder*.65)*blend,
   feet:v.level+(v.jump?.height||0)-(v.jump?.bend||0)-(v.crouch||0),look:(student||userState?.student)?.look,phase:g?.phase||0,
   weight:g?.weight||0,run:g?.run||0,turn:g?.turn||0,flight,
   landing:(g?.landing||0)/.34,bend:v.crouch||0}
@@ -398,6 +406,8 @@ async function loadSite(id,opening=null){
    const code=block==='code'&&byCode(f)
    if(code&&code.building.site===id){tags=false;jump(arrive(w,code),false)}
    else if(block==='post')jump(mailboxPose(c.id,f),false)
+   else if(id==='old'&&opening==='track/penalty')jump({...points.get(block),...penaltyPose()},false)
+   else if(b?.lab&&f==='entry')jump({...points.get(block),vx:b.x+.57,vz:b.F+2.75,tx:b.x-.24,tz:b.T,pitch:-.042},false)
    else if(block==='view')positionShot(f,false)
    else if(block==='walk'&&id==='old'&&Object.prototype.hasOwnProperty.call(campusWalks,f))startWalk(f,unit)
    else if(b&&b.levels[+f-1]){
@@ -1121,8 +1131,10 @@ function step(now){
   tickManual(elapsed/parts,now)
   if(guide)tickTrip(elapsed/parts,now)
   if(thirdPerson)advanceGait(elapsed/parts,owner,x,z)
+  if(viewer.football?.step(elapsed/parts,footballPlayer(),lowMotion))dirty=true
   if(onSummit())return
  }
+ if(viewer.football)footballUI.sync(shown)
  if(dirty&&now-lastRender<13.8)return
  const inRoom=walk()&&wingAt(w,foot.x,foot.z)&&!viewer.software
  const renderCard=viewer.pass?.animate(now/1000)||(!lowMotion&&(viewer.friends?.active(view)||viewer.neighbors?.active(view)))
@@ -1250,7 +1262,7 @@ function syncLevel(){
   return label
  }
  if(!a)return ''
- let room=a.s?'楼梯':a.r?.kind==='W'?washNames[washSide(w,foot.x,foot.z)]||a.r.label:a.r?.unit?a.r.unit:a.r?.kind==='S'?'楼梯口':a.r?.label||(a.b.interior?'内廊':'走廊')
+ let room=a.under&&a.b.lab?'梯下穿廊':a.s?'楼梯':a.r?.kind==='W'?washNames[washSide(w,foot.x,foot.z)]||a.r.label:a.r?.unit?a.r.unit:a.r?.kind==='S'?'楼梯口':a.r?.label||(a.b.interior?'内廊':'走廊')
  let name=a.b.name+' · '+floorLabel(a.f)+(a.s?'至'+floorLabel(a.f+1):'')+' · '+room
  if(el('locationText').textContent!==name)set('locationText',name)
  el('upOne').disabled=a.f>=a.b.n-1
@@ -1356,7 +1368,7 @@ function buildLevel(){
  }
  let row=document.createElement('div');row.className='floorRow'
  let reading=l.rooms[0]?.kind==='R',main=reading?l.rooms[Math.floor(l.rooms.length/2)]:l.rooms[Math.floor((l.rooms.length-1)/2)]
- if(!rPick)rPick=b.dining?l.rooms[0]||b.stairs[0]:b.interior&&f===0?l.rooms.find(r=>r.slot===3):main
+ if(!rPick)rPick=b.lab?b.stairs[0]:b.dining?l.rooms[0]||b.stairs[0]:b.interior&&f===0?l.rooms.find(r=>r.slot===3):main
  if(rPick?.kind==='R')rPick=main
  for(let [i,r] of l.cells.entries()){
   if(r.kind==='R'&&r!==main)continue
@@ -1365,7 +1377,7 @@ function buildLevel(){
   e.className='unit kind'+r.kind.replace('-','Void')
   e.style.flexGrow=(r.kind==='R'?l.rooms.length:1)*(r.w<6?.62:1)
   e.id='unit'+i;e.dataset.unit=r.unit;e._room=r
-  let label=r.kind==='R'?'公共阅览室':r.kind==='W'?'卫':r.kind==='-'?'退台':r.kind==='X'?'—':r.short
+  let label=b.lab&&r.kind==='X'?r.label:r.kind==='R'?'公共阅览室':r.kind==='W'?'卫':r.kind==='-'?'退台':r.kind==='X'?'—':r.short
   e.innerHTML=(stair?icon('stairs'):'')+'<b>'+label+'</b>'+(r.exam?'<small>考 '+r.exam+'</small>':r.unit?'<small>'+(r.kind==='B'?'备用':'教室')+'</small>':'')
   e.title=stair?r.label+'口':r.unit?r.unit+' '+r.label+(r.exam?' · 2024 年考场 '+r.exam:''):r.label
   const roomId=codeOf(b,f,r),name=companions?.usage(roomId)
@@ -1386,7 +1398,7 @@ function buildLevel(){
  plan.append(row)
  let hall=document.createElement('button');hall.id='walkway';hall._room=null
  hall.innerHTML='<i></i><b>'+(b.interior?'内廊':'外廊')+'</b><i></i>';hall.onclick=()=>selectCell(null);plan.append(hall)
- set('levelNote',b.dining?['西门通宿舍院。往南走到靠窗的转角，可以上楼。','从西南梯上来，右转沿内廊走。库房门里亮着灯。'][f]||'灰色区域暂未开放。可沿走廊到西南角的楼梯。':b.interior?'从南门向北看。打印室和仓库在左手，走廊对面是靠丽泽楼的内梯。灰色区域的具体用途待补充。':old?'三位室号按楼层和从西到东的位置编排，仅用于漫游。“考”对应 2024 年 3 月考场图。'+(b.id==='ying'?' 点“卫”可到走廊两端的卫生间入口。'+(f===5?'六层分间据外观推演。':''):' 灰色区域只展示外观。'):placementNote)
+ set('levelNote',b.lab?['从南侧雨棚进来，左边上楼，右边从楼梯下穿到北面。','沿外廊可以走到东西两端。实验室暂未开放。','西段到这一层为止。从楼梯口继续向上可到东段四层。','四层仅东段有外廊。从楼梯口向东走。'][f]:b.dining?['西门通宿舍院。往南走到靠窗的转角，可以上楼。','从西南梯上来，右转沿内廊走。库房门里亮着灯。'][f]||'灰色区域暂未开放。可沿走廊到西南角的楼梯。':b.interior?'从南门向北看。打印室和仓库在左手，走廊对面是靠丽泽楼的内梯。灰色区域的具体用途待补充。':old?'三位室号按楼层和从西到东的位置编排，仅用于漫游。“考”对应 2024 年 3 月考场图。'+(b.id==='ying'?' 点“卫”可到走廊两端的卫生间入口。'+(f===5?'六层分间据外观推演。':''):' 灰色区域只展示外观。'):placementNote)
  selectCell(rPick??null)
 }
 function goUnit(method){
@@ -1501,6 +1513,7 @@ function mapTap(e){
 }
 
 function resetInput(){
+ footballUI?.clear()
  keys.clear();pointers.clear();gesture=null;stepped=false;turnStamp=-1;turnX=turnY=0
  stopJump()
  joy.x=joy.z=0;stickId=null
@@ -1675,6 +1688,7 @@ function keydown(e){
   keys.add(code);e.preventDefault();return
  }
  if(e.repeat){if(code==='Space'&&keys.has(code))e.preventDefault();return}
+ if((code==='KeyF'||code==='KeyE')&&footballUI.down(code)){e.preventDefault();return}
  const funcs={
   KeyQ:()=>inputUI.freeWalk(),KeyE:()=>{const b=nearbyBox();if(b)openMail();else if(climbAvailable())climb();else sit()},KeyJ:()=>showHelp(2),KeyB:()=>openLevels(),KeyC:toggleFestival,KeyV:toggle,KeyG:()=>guide?endTrip():makeTour(),KeyR:overviewReset,
   KeyN:()=>companions?.show(),KeyK:()=>readyForStory()?playStory():viewer?.friends?.talk(),
@@ -1692,6 +1706,7 @@ function keydown(e){
 }
 function bind(){
  decorate()
+ footballUI=footballControls(()=>viewer?.football,footballPlayer,markDirty)
  correspondence=letterDesk({
   onOpen(){resetInput();releaseMouse();if(guide&&!guide.paused)pause()},
   onClose(){lastTick=performance.now();markDirty()}
@@ -1760,7 +1775,7 @@ function bind(){
  el('stick').addEventListener('pointermove',stickMove)
  for(let event of ['pointerup','pointercancel','lostpointercapture'])el('stick').addEventListener(event,stopStick)
  window.addEventListener('keydown',keydown)
- window.addEventListener('keyup',e=>keys.delete(e.code))
+ window.addEventListener('keyup',e=>{keys.delete(e.code);footballUI.up(e.code)})
  window.addEventListener('blur',resetInput)
  document.addEventListener('visibilitychange',()=>{activeStory?.pause(document.hidden);resetInput();lastTick=performance.now()})
  window.addEventListener('resize',()=>{

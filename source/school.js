@@ -199,7 +199,7 @@ function flight(b,s,f){
  sign('靠 右 通 行',x,mid+.682,b.N+.149,1.386,.285,'#e7eee9','#34726a',0,'sans')
  lampRow(x,mid+b.H-.359,b.T-1.565)
 }
-function landing(b,s,f){
+export function landing(b,s,f){
  let z=b.B,x=s.x,y=b.y(f),l=s.l,r=s.r
  if(s.entry&&f===1){
   const {top}=b.lobby,{split}=s.entry
@@ -698,7 +698,7 @@ function build(b){
 }
 export function schoolBlocks(){
  initDecks()
- for(let b of W.buildings)if(!b.interior)build(b)
+ for(let b of W.buildings)if(!b.interior&&!b.lab)build(b)
  if(W.data.id==='old'){
    let b=W.buildings[2],l=b.right,r=W.buildings[3].left
    W.part='萤竹楼与梅国楼之间的外廊'

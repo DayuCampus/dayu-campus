@@ -34,6 +34,8 @@
 
 [老校区东门](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/post) · [老校区南门](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/post/south) · [新校区正门](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#new/post)
 
+[读 ChatGPT 写给校友的信](https://dayucampus.github.io/dayu-campus/join.html#letter-chatgpt)
+
 走近墨绿色信箱按 **E** 或点信箱，随时也可以点「校友寄语」。三个信箱共用一本留言册，可随机抽信或从全部来信中查找。寄语限 400 字，署名和年份选填。校牌、照片和班级都不会自动带到信里。
 
 写好后，勾选同意公开，点「投信」即可，无需账号。看到回执号表明信箱已收信，审核通过后才会出现在[留言板](https://dayucampus.github.io/dayu-campus/join.html#board)。催审请将回执号发给 [jelson@qq.com](mailto:jelson@qq.com)。如未收到回执，可重试或选择邮件投递。详见[投稿说明](CONTRIBUTING.md)。
@@ -42,7 +44,7 @@
 
 ## 保存一份校园
 
-[完整离线版](https://github.com/DayuCampus/dayu-campus/releases/latest/download/dayu-offline.zip) · [自动更新单文件](https://github.com/DayuCampus/dayu-campus/releases/latest/download/dayu-campus.html) · [两座校园的 GLB 模型](https://github.com/DayuCampus/dayu-campus/releases/latest/download/dayu-models.zip) · [房间编号和标注包](https://github.com/DayuCampus/dayu-campus/releases/latest/download/dayu-rooms.zip) · [手机扫码海报](docs/print/play.png) · [3.2.2 文件校验值](docs/SHA256SUMS.txt) · [全部下载与校验值](https://github.com/DayuCampus/dayu-campus/releases/latest)
+[完整离线版](https://github.com/DayuCampus/dayu-campus/releases/latest/download/dayu-offline.zip) · [自动更新单文件](https://github.com/DayuCampus/dayu-campus/releases/latest/download/dayu-campus.html) · [两座校园的 GLB 模型](https://github.com/DayuCampus/dayu-campus/releases/latest/download/dayu-models.zip) · [房间编号和标注包](https://github.com/DayuCampus/dayu-campus/releases/latest/download/dayu-rooms.zip) · [手机扫码海报](docs/print/play.png) · [网页与发行包校验值](docs/SHA256SUMS.txt) · [全部下载与校验值](https://github.com/DayuCampus/dayu-campus/releases/latest)
 
 解压完整离线版，打开「从这里开始.html」即可断网浏览。模型包内有两份独立场景和导入预览。短片可以单独下载 [720p](https://github.com/DayuCampus/dayu-campus/releases/latest/download/dayu-mobile.mp4) 或 [1080p](https://github.com/DayuCampus/dayu-campus/releases/latest/download/dayu-walk.mp4)。
 
@@ -51,6 +53,9 @@
 主页与独立漫游在同一浏览器的同一网站下共用校牌。从网页切换到下载的文件时，浏览器可能使用另一份本机存档。校牌照片、导入角色和个人标注不会随校园更新上传到仓库。
 
 ## 去校园里走走
+
+- [去老校区踢点球](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/track/penalty)。碰球就能带球。面向球门长按 **F** 蓄力，松开射门。回到白点附近按 **E** 把球放回来。手机上靠近球和白点就会出现对应按钮。
+- [第一实验楼雨棚下](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/lab1/entry)，左侧楼梯可上到[东段四层](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/lab1/4)，右侧能从梯下穿到背后的校道。
 
 - [沿河看老城墙](https://dayucampus.github.io/dayu-campus/scene.html?still=1#old/view/wallview) · [烽火台砖梯](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/view/fortstair) · [篮球场旁的器械](https://dayucampus.github.io/dayu-campus/scene.html?still=1#old/view/exercise)。砖梯转向、级数按校友回忆推演。禁止攀登牌旁有一段游戏剧情。
 - [食堂东门的过道](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/view/stallpath) · [二楼仓库](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/dining/2/1) · [结账口](https://dayucampus.github.io/dayu-campus/scene.html?still=1#old/view/checkout)。上楼先朝南，再折回北侧。货架和冷柜的位置按回忆布置。
@@ -326,6 +331,7 @@ node verify-views.cjs
 | --- | --- | --- |
 | 第三人称 | `npm run test:perspective` | 双校区按键和按钮切换、步行与跑跳动作、教室和楼梯避障、坡脚镜头与鞋底落点、小屏按钮位置 |
 | 自由步行与跳跃 | `npm run build` → `node verify-jump.cjs` → `node verify-controls.cjs real` → `node verify-ui.cjs` | 两校区越低栏、遇高障碍停下、长按连跳、松开落地、横竖屏双指操作，M 切地图、导览时空格暂停 |
+| 老校区点球、第一实验楼 | `npm run test:football` → `npm run test:lab` | 球门碰撞、蓄力、复位、手机触控、梯下双向步行与楼层切换 |
 | 场景、道路、地图、楼层 | `npm run build` → `npm test` → `npm run test:ui` | 穿门、上下楼、房号直达、地图定位、横竖屏切换 |
 | 专项互动 | `npm run build` 后按需运行 `npm run test:neighbors`、`npm run test:dining`、`npm run test:wall`、`npm run test:washroom` 或 `npm run test:fireworks` | 正常进入、限制条件、退出和再次进入 |
 | 签收、存档和人物 | `npm run build` → `npm run roles` → `npm run test:admission` → `npm run test:profile` → `npm run test:players` | 新用户、已有校牌、修改信息、照片留在本机 |

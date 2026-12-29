@@ -5,6 +5,7 @@ import {nationalFlag,display} from './art/teaching.js'
 import {regions} from './regions.js'
 import {ceremony,sportsMeet} from './ceremony.js'
 import {birthday} from './festival.js'
+import {football} from './football.js'
 import {neighbors} from './people/neighbors.js'
 import {figure} from './people/figure.js'
 import {shoeFloor} from './people/footing.js'
@@ -446,6 +447,7 @@ export class Viewer{
   await this.context.assetsReady
   this.scene.add(this.model)
   this.neighbors=neighbors(w,this.model)
+  this.football=w.data.id==='old'?football(this.model):null
   this.festival=null
   this.meet=w.data.id==='new'?sportsMeet():null
   if(this.meet)this.model.add(this.meet)

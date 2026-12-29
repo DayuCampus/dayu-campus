@@ -183,6 +183,12 @@ span.unit b,.kindS b{font-size:12px;font-weight:500}
 @media(max-width:470px){#wings:has(button:nth-child(5)) button{font-size:12px}}
 @media(max-height:540px) and (orientation:landscape){#wings:has(button:nth-child(5)){grid-template-columns:repeat(6,1fr)}#wings:has(button:nth-child(5)) button{height:26px;font-size:11px}}
 
+#wings:has(button[data-block=lab1]){grid-template-columns:repeat(4,minmax(0,1fr))}
+#wings [data-block=lab1]{grid-column:span 2}
+@media(max-height:540px) and (orientation:landscape) and (min-width:610px){
+ #wings:has(button[data-block=lab1]){grid-template-columns:repeat(6,minmax(0,1fr)) 1.35fr}
+ #wings [data-block=lab1]{grid-column:auto}
+}
 #localFloor #sit{min-width:54px;color:#f7fff6;background:#276b55;margin-left:2px;letter-spacing:.1em}
 #localFloor #sit[aria-pressed=true]{background:#8c5e36;color:#fff9e6}
 @media(max-width:401px){#localFloor button{padding-inline:8px}#localFloor #sit{min-width:45px}}

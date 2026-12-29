@@ -3,7 +3,7 @@ import {fortSurface,alongFort,stairRay} from './fortPlan.js'
 import {wrongSide} from './washroomPlan.js'
 import {libraryWing,libraryCell} from './libraryPlan.js'
 import {passage,skyY,bend,onLink} from './skyway.js'
-import {homeY,allWings,roomPose,firstRise,corridorZ} from './decks.js'
+import {homeY,allWings,roomPose,firstRise,corridorZ,labWing} from './decks.js'
 import {len,clamp,mix} from './data.js'
 import {Navigator,BODY,GUARD} from './nav.js'
 import {W,block} from './world.js'
@@ -16,7 +16,7 @@ const check=(o,x,z,r)=>{
 }
 export function initDecks(){
  const campus=W.data.id
- W.buildings=campus==='old'?[...allWings.old,libraryWing(homeY),diningWing(homeY)]:allWings[campus]
+ W.buildings=campus==='old'?[...allWings.old,libraryWing(homeY),diningWing(homeY),labWing()]:allWings[campus]
  W.washWing=W.buildings.find(b=>b.id==='ying')
  W.decks=W.buildings.map(b=>({b,levels:b.levels.map(l=>({...l,obs:[],spatial:{}}))}))
  if(campus==='old')for(let [point,wing,slot] of [['class','guang',3],['study','ying',2]]){

@@ -254,7 +254,7 @@ function test(id){
    traverse([[s.x-1.06,under],[s.x+1.06,under]],b.id+' under the landing')
    check(stepY(w,s.x+s.dir,b.T+.49,homeY,BODY)==null,b.id,'low stair soffit')
  }
- assert.equal(count,6)
+ assert.equal(count,7)
  let li=w.buildings.find(b=>b.id==='li')
  for(const key of ['south','library','li'])assert.equal(w.zones.find(a=>a.id===key).p[0],dormAxis)
  assert(Math.abs(li.levels[0].rooms.find(r=>r.kind==='P').x-dormAxis)<1e-6)

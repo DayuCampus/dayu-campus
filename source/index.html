@@ -95,6 +95,11 @@
   <button id="sit" hidden aria-pressed="false" title="在长椅或课桌前坐下或起身  E">坐下</button>
  </div>
  <div id="dock">
+  <div id="penalty" hidden role="group" aria-label="老校区点球">
+   <strong id="shotGoal" hidden role="status">好球！</strong>
+   <button id="shootBall" hidden aria-keyshortcuts="F" title="朝向球门，按住蓄力，松开射门"><kbd>F</kbd><span>长按射门</span><progress id="shotCharge" hidden aria-label="射门力度" max="100" value="0"></progress><span id="shotPercent" hidden>0%</span></button>
+   <button id="returnBall" hidden aria-keyshortcuts="E" title="在点球点把球放回原处"><kbd>E</kbd>放回球</button>
+  </div>
   <nav id="wallBar" class="glass" hidden aria-label="老城墙取景">
    <button data-rampart="wallview">沿河全景</button>
    <button data-rampart="fieldwall">宿舍后墙</button>
@@ -249,6 +254,7 @@
   <div id="mouseGuide">
    <div class="moveLine"><b>按 Q 自由步行</b><span>结束导览或定点看景，从原地跟随鼠标。按 Esc 放开鼠标，再点画面继续。</span></div>
    <div class="moveLine"><b>WASD 或 ↑↓←→</b><span>前后左右移动。按住 Shift 加速，Z / X 左右转身。</span></div>
+   <div class="moveLine"><b>射门</b><span>老校区田径场靠城墙的球门前，碰到足球就能带球。靠近球，朝想踢的方向长按 F 或「长按射门」，松开踢出。在点球点按 E 或点「放回球」复位。离开足球后，F 仍可切换全屏。</span></div>
    <div class="moveLine"><b>按 Y 切换视角</b><span>步行时在第一、第三人称之间切换。镜头靠近墙壁时自动收近。</span></div>
    <div class="moveLine"><b>跟随鼠标</b><span>步行时单击画面，移动鼠标就能看四周。按 Esc 或点右键可放开鼠标，重新操作菜单。</span></div>
    <div class="moveLine"><b>走到指定位置</b><span>放开鼠标后，按住 Alt 点地面。也可以在上方切换为按住拖动，再直接点地面。</span></div>
