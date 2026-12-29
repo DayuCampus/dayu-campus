@@ -1,7 +1,7 @@
 'use strict'
 // 表单和收件箱只共享这些字段。校牌、照片、同学录和浏览器存档均不参加提交。
 const kinds={note:'校友留言',place:'共建提议'}
-const {noteLimit,measure}=require('./grid.cjs')
+const {noteLimit,measure,letters}=require('./grid.cjs')
 const {validDay}=require('./day.cjs')
 const placeLimit=400,titleLimit=32
 const accepts=(v,k)=>v!=null&&Object.prototype.hasOwnProperty.call(v,k)
@@ -55,12 +55,32 @@ function publicEntry(m,id,date){
  if(typeof id!=='string'||typeof date!=='string'||!/^[0-9a-f]{32}$/.test(id)||!/^20\d\d-\d\d-\d\d$/.test(date))throw Error('收件编号或日期格式错误')
  return {id,date,type,...(site?{site,spot,room}:{}),alias,year,...(title?{title}:{}),...(writtenOn?{writtenOn}:{}),body,guess}
 }
+// 灰框是读信时的显示选项。只标注已可公开的原文，按 DOM 的 UTF-16 位置记录左闭右开区间。
+const boardAccept='application/vnd.dayu.board+json'
+function validatedFolds(row,folds){
+ const invalid=()=>{throw Error('请在题目或正文中选取完整、互不重叠的文字。')}
+ if(row.type!=='note'||!folds||typeof folds!=='object'||Array.isArray(folds)||!Object.keys(folds).length)invalid()
+ for(const [field,ranges] of Object.entries(folds)){
+  if(!['body','title'].includes(field)||!row[field]||!Array.isArray(ranges)||!ranges.length||ranges.length>32)invalid()
+  const text=row[field],edges=new Set([0])
+  let offset=0,last=0
+  for(const unit of letters(text))edges.add(offset+=unit.length)
+  for(const range of ranges){
+   if(!Array.isArray(range)||range.length!==2)invalid()
+   const [a,b]=range
+   if(!edges.has(a)||!edges.has(b)||a<last||a>=b||!text.slice(a,b).trim())invalid()
+   last=b
+  }
+ }
+ return folds
+}
 function readBoard(value){
  if(value?.schema!=='dayu.board.1'||Object.keys(value).some(k=>k!=='schema'&&k!=='entries')||!Array.isArray(value.entries)||value.entries.length>5000)throw Error('留言册格式不正确')
  const ids=new Set()
  return value.entries.map(r=>{
   if(!r||typeof r.guess!=='boolean')throw Error('留言字段有误')
   const row=publicEntry({...r,schema:'dayu.mail.1',allow:true,evidence:''},r.id,r.date)
+  if(accepts(r,'folds'))row.folds=validatedFolds(row,r.folds)
   if(ids.has(row.id)||Object.keys(r).some(k=>!accepts(row,k)||r[k]!==row[k]))throw Error('重复的留言或多余字段')
   ids.add(row.id)
   return row
@@ -90,4 +110,4 @@ function parseIssue(text){
  if(!matches)throw Error('无有效密封投递')
  return checkSeal(matches[1])
 }
-module.exports={readContent,readBoard,publicEntry,issueText,issueURL,parseIssue,readFile,checkSeal,kinds,noteLimit,placeLimit,titleLimit}
+module.exports={boardAccept,validatedFolds,readContent,readBoard,publicEntry,issueText,issueURL,parseIssue,readFile,checkSeal,kinds,noteLimit,placeLimit,titleLimit}

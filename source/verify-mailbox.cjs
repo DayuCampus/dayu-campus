@@ -13,6 +13,7 @@ const example={schema:'dayu.mail.1',type:'note',alias:'笔友',body:'花开的�
 assert.throws(()=>readContent({...example,body:'雨'.repeat(1126)}),/答题卡/)
 const fake=(n,msg={})=>publicEntry({...example,body:n+' '+example.body,...msg},n.toString(16).padStart(32,'0'),'2026-12-28')
 const testSet=[fake(1,{site:'old',spot:'east',room:'',body:'东门的红柱子'}),fake(2,{site:'new',spot:'main',room:'',body:'广场的校训石'}),fake(3,{body:'<i>学海无涯</i>',writtenOn:'2022-09-01'}),...Array.from({length:12},(_,j)=>fake(j+4)),fake(23,{type:'place',site:'new',spot:'main',room:'',body:'不显示这条建模提议'})]
+const folded={...testSet.splice(14,1)[0],title:'星空回信',body:'一'.repeat(14)+'篮板\n月亮与星光。'+'回'.repeat(374),folds:{title:[[0,2]],body:[[14,16],[17,19]]}}
 fs.mkdirSync('test-images',{recursive:true})
 async function run(browser,mobile){
  const context=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1366,height:800},hasTouch:mobile,isMobile:mobile,reducedMotion:'reduce'})
@@ -27,6 +28,7 @@ async function run(browser,mobile){
    const r=route.request(),url=r.url()
    if(!url.startsWith('https:')||r.isNavigationRequest())return route.continue()
    if(r.method()==='GET'&&r.resourceType()==='font'&&url===origin+'fonts/dayu-fang-2d55eb51.woff2')return route.continue()
+   if(url===origin+'community-folded.json'&&r.method()==='GET')return mode==='offline'?route.abort():route.fulfill({json:{schema:'dayu.board.1',entries:mode==='empty'?[]:[folded]},headers:{'Access-Control-Allow-Origin':'*'}})
    network.push([r.method(),url])
    if(url!==origin+'community.json'||mode==='offline')return route.abort()
    const entries=mode==='empty'?[]:mode==='broken'?[...testSet,{...fake(99),evidence:'private'}]:testSet
@@ -216,6 +218,18 @@ async function run(browser,mobile){
   await tap('#toMailbox');await p.fill('#findLetter','')
   await tap('#shelfKinds [data-kind=letters]')
   await tap('#moreLetters');assert.equal(await get('#letterIndex button').count(),15)
+  await p.fill('#findLetter','篮板')
+  assert.equal(await get('#letterIndex button').count(),1)
+  assert.doesNotMatch(await p.textContent('#letterIndex'),/星空|篮板|月亮/)
+  await tap('#letterIndex button')
+  await show('#approvedBody .inkFold >> nth=0')
+  const folds=get('#approvedBody .inkFold')
+  assert.deepEqual(await folds.allTextContents(),['','','',''])
+  await tap('#approvedBody .inkRow .inkFold >> nth=0')
+  assert.deepEqual(await folds.allTextContents(),['','篮','板',''])
+  await tap('#approvedBody .inkRow .inkFold >> nth=1')
+  assert.deepEqual(await folds.allTextContents(),['','','',''])
+  await tap('#toMailbox')
   await p.fill('#findLetter','学海无涯');assert.equal(await get('#letterIndex button').count(),1)
   await tap('#letterIndex button')
   assert.equal(await p.textContent('#approvedBody .gridText'),'<i>学海无涯</i>')

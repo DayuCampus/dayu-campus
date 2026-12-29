@@ -32,6 +32,8 @@
 
 ## 校友信箱
 
+在[全部来信](https://dayucampus.github.io/dayu-campus/join.html#board)里，个别玩笑或粗口会用灰框遮住。把鼠标停在灰框上会看到「点击可查看」。电脑和手机都可以点开读原话，再点一次收起。
+
 [《余中回忆录》摘选](https://dayucampus.github.io/dayu-campus/join.html?from=memoir#board)保留原话，有署名的摘录会显示昵称。[校园剪报](https://dayucampus.github.io/dayu-campus/join.html?from=press#board)收录校友日记、老照片和校园报道，点击每条下方的篇名即可读原文。两栏都可以按关键词检索，也能在漫游信箱的「全部来信」里选取。
 
 [老校区东门](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/post) · [老校区南门](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/post/south) · [新校区正门](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#new/post)
@@ -59,6 +61,8 @@
 主页与独立漫游在同一浏览器的同一网站下共用校牌。从网页切换到下载的文件时，浏览器可能使用另一份本机存档。校牌照片、导入角色和个人标注不会随校园更新上传到仓库。
 
 ## 去校园里走走
+
+老校区东大门旁的青瓦纪念墙平日就能看到，入夜会亮起上下两道灯带。切换百年校庆时，门架、迎宾牌和树上的灯笼才会出现。
 
 - [去老校区踢点球](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/track/penalty)。碰球就能带球。按住 **F** 蓄力，用鼠标或方向键左右瞄准、上下调仰角，松开踢球。手机上按住踢球键直接滑动。短虚线只提示出脚方向。回到白点附近按 **E** 或点「放回球」复位。
 - 老校区梅国楼后，靠近垃圾桶，按 **E** 或点开盖按钮。打开小桶后，转动视角瞄准，长按 **F** 或按住蓄力按钮，松开投出。手边的虚线只提示起手方向，每局五投。按 **E** 或点退出可提前离开。
@@ -393,7 +397,7 @@ gh pr create --repo DayuCampus/dayu-campus --base main --head feat/old-magnolia-
 交付位置　　　　本地成品或补丁路径、基线提交号、工作分支、PR 链接
 ```
 
-公开前检查暂存区和附图。保留贡献者署名，移除私聊、未授权照片、真实校牌、私人标注、来信和凭据。日常创作无需维护者的私钥。发布清单、收件配置、`docs/community.json` 和已签名的页面由维护者按各自流程更新。
+公开前检查暂存区和附图。保留贡献者署名，移除私聊、未授权照片、真实校牌、私人标注、来信和凭据。日常创作无需维护者的私钥。发布清单、收件配置、`docs/community.json`、`docs/community-folded.json` 和已签名的页面由维护者按各自流程更新。
 
 [回到共创指南开头](#agent-sop) · [阅读投稿规则](CONTRIBUTING.md) · [查看现有 PR](https://github.com/DayuCampus/dayu-campus/pulls)
 

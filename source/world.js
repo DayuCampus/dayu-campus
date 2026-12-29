@@ -209,7 +209,6 @@ class World {
   if(this.celebration&&this.data.id==='old'&&x>=189){
     if(x>=191.78-r&&x<=192.47+r&&Math.abs(Math.abs(z+9)-4.58)<.83+r)return true
     if(x>=193.11-r&&x<=194.068+r&&Math.abs(z+18)<3.56+r)return true
-    if(x>=191.635-r&&x<=192.57+r&&Math.abs(z+35.377)<11.399+r)return true
   }
   let list=this.spatial[Math.floor(x/8)*4096+Math.floor(z/8)]
   if(!list)return false

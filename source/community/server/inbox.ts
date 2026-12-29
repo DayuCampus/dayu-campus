@@ -1,7 +1,7 @@
 import { reader, kid } from './public-keys.json'
 import { editor } from '../editor.json'
 import { classify, flat, restore } from '../guard.cjs'
-import { publicEntry } from '../mail.cjs'
+import { publicEntry, validatedFolds, boardAccept } from '../mail.cjs'
 
 // 旧版和疑难稿仅收密文。自动审核只取新寄语允许公开的字段，不采纳客户端的审核结果。
 const headers = { 'Cache-Control':'private, no-store', 'X-Content-Type-Options':'nosniff',
@@ -51,12 +51,13 @@ async function hash(value:string){
   return Array.from(bytesOfHash,n=>n.toString(16).padStart(2,'0')).join('')
 }
 const dateAt=(time:number)=>new Date(time+28800000).toISOString().slice(0,10)
-async function prepareNote(note:unknown,envelope:string,now:number,automatic:boolean){
+async function prepareNote(note:unknown,envelope:string,now:number,automatic:boolean,folds?:unknown){
   const m=restore(note)
   if(automatic && classify(m)!=='auto')return null
   const id=(await hash('dayu.public.1\n'+envelope)).slice(0,32)
   const entry=publicEntry(m,id,dateAt(now))
-  return {json:JSON.stringify(entry),dedup:await hash(flat(m.body)||m.body)}
+  const publication=folds===undefined?entry:{...entry,folds:validatedFolds(entry,folds)}
+  return {json:JSON.stringify(publication),dedup:await hash(flat(m.body)||m.body)}
 }
 async function deliver(request:Request,db:D1Database,automatic=false){
   if(request.method==='OPTIONS')return new Response(null,{status:204,headers:cors})
@@ -118,7 +119,9 @@ async function board(request:Request,db:D1Database,url:URL){
   if(url.search&&!/^\?offset=\d{1,4}$/.test(url.search))return answer({error:'query'},400)
   const offset=Number(url.searchParams.get('offset')||0)
   if(offset>=5000)return answer({error:'query'},400)
-  const rows=await db.prepare("SELECT publication FROM letters WHERE publication IS NOT NULL AND decision IN ('auto','manual') ORDER BY changed DESC,seq DESC LIMIT 101 OFFSET ?1")
+  // 旧版页面不支持折叠。分页前先筛掉这些信，保证每一页的条数和游标一致。
+  const visible=request.headers.get('accept')===boardAccept?'':" AND json_type(publication,'$.folds') IS NULL"
+  const rows=await db.prepare("SELECT publication FROM letters WHERE publication IS NOT NULL AND decision IN ('auto','manual')"+visible+" ORDER BY changed DESC,seq DESC LIMIT 101 OFFSET ?1")
     .bind(offset).all<{publication:string}>()
   return answer({schema:'dayu.board.1',entries:rows.results.slice(0,100).map(r=>JSON.parse(r.publication)),more:rows.results.length>100&&offset<4900})
 }
@@ -133,7 +136,9 @@ async function edit(request:Request,db:D1Database){
   let p
   try{p=JSON.parse(raw)}catch{return deny('format',400)}
   if(!p||!/^DY-[0-9A-F]{16}$/.test(p.receipt)||typeof p.receipt!=='string'||!Number.isSafeInteger(p.revision)||
-    !['manual','withdrawn','blocked','sealed'].includes(p.action))return deny('request',400)
+    !['manual','manual-folded','withdrawn','blocked','sealed'].includes(p.action))return deny('request',400)
+  if((p.action==='manual-folded')!==(p.folds!==undefined))return deny('fields',400)
+  if(p.action==='manual-folded')p.action='manual'
   const item=await db.prepare('SELECT envelope,revision,decision FROM letters WHERE receipt=?1').bind(p.receipt)
     .first<{envelope:string,revision:number,decision:string}>()
   if(!item||item.revision!==p.revision||await hash(item.envelope)!==p.version)return deny('conflict',409)
@@ -142,7 +147,7 @@ async function edit(request:Request,db:D1Database){
   const now=Date.now()
   let draft=null
   if(p.action==='manual'){
-    try{draft=await prepareNote(p.note,item.envelope,now,false)}catch{return deny('fields',400)}
+    try{draft=await prepareNote(p.note,item.envelope,now,false,p.folds)}catch{return deny('fields',400)}
   }
   const result=await db.prepare(
     "UPDATE letters SET decision=?1,revision=revision+1,changed=?2,publication=?3,dedup=COALESCE(?4,dedup) "+

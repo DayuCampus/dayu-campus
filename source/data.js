@@ -1,6 +1,8 @@
 import {roadSection} from './academyRoad.js'
 import {schoolAxis,courtFront} from './dimensions.js'
 export const PI=Math.PI, TAU=2*PI, D=PI/180, clamp=(a,x,y)=>Math.max(x,Math.min(y,a)), mix=(a,b,t)=>a+(b-a)*t, smooth=t=>(t=clamp(t,0,1),t*t*(3-2*t))
+// 东大门局部坐标。青瓦纪念墙、碰撞和校庆树灯共用一个位置。
+export const eastTablet={x:26.377,z:1.972,width:22.71}
 export function rng(n){return ()=>{ n=(n+0x6D2B79F5)|0; let t=Math.imul(n^n>>>15,1|n);t=(t+Math.imul(t^t>>>7,61|t))^t;return ((t^t>>>14)>>>0)/4294967296 }}
 export const len=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])
 export function inside(p,x,z) {let ok=false;for(let i=0,j=p.length-1;i<p.length;j=i++){

@@ -1,5 +1,5 @@
 import {W,at,loc,block,box,ell,cyl,beam,face,sign,seg,mark,pad,shadow,wall,zone} from './world.js'
-import {PI} from './data.js'
+import {PI,eastTablet} from './data.js'
 import {glass} from './architecture.js'
 import {nameWall} from './gateDetails.js'
 
@@ -172,6 +172,8 @@ export function eastGate(){
   const c='#9d3d36',brick='#853735'
   W.part='东大门'
   zone('east',0,0,24,4,13)
+  block(eastTablet.x,eastTablet.z+.13,eastTablet.width+.36,.94,3)
+  mark(eastTablet.x,eastTablet.z,eastTablet.width,.94,'#877968',4)
   forecourt()
   nameWall()
   wall(-6.38,0,2.17,2.21,10.91,c,'brick')

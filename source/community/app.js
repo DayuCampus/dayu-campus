@@ -115,6 +115,7 @@ const inbox=feed.data
 let shown=8,addedCount=6,issueTime=0,syncing=false,openedAll=false
 const cards=new WeakMap()
 function readyCard(row){
+ if(row.folds)return card(row)
  if(!cards.has(row))cards.set(row,card(row))
  return cards.get(row)
 }

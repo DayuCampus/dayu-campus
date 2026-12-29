@@ -1,3 +1,4 @@
+import {foldPassages} from './folds.js'
 import {titleLimit} from './mail.cjs'
 import {columns,perLine,baseRows,warning,measure,letters} from './grid.cjs'
 import {localDay,validDay,chineseDay} from './day.cjs'
@@ -265,6 +266,7 @@ export function readNote(host,note){
  // 包含题目、段首空格和换行。只有真正占满第一栏才使用三栏整卷。
  const full=measure(note.body,note.title).left<=(columns-1)*baseRows*perLine
  readGrid(host,note.body,full,note.title,note)
+ foldPassages(host,note.folds)
  return full
 }
 export function readGrid(host,text,full=false,title='',letter={},postscript=null){

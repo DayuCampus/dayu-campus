@@ -142,7 +142,7 @@ async function main(){
   ensure(repo.owner.type===(mode==='--redirect'?'Organization':'User'),'请先核对实际的仓库所有者')
   ensure(gh('/commits/main').sha===sha && build.commit===sha && build.status==='built','主线或 Pages 未同步到本地版本')
   ensure(pagesInfo.html_url===site&&pagesInfo.source?.path==='/docs'&&pagesInfo.source?.branch==='main','Pages 地址或来源不符')
-  for (const name of ['channel.json','cooperate.html','community.json','index.html']){
+  for (const name of ['channel.json','cooperate.html','community.json','community-folded.json','index.html']){
     const res=await fetch(site+name+'?verify='+sha,{redirect:'error',credentials:'omit',signal:AbortSignal.timeout(45000)})
     ensure(res.ok&&sha256(Buffer.from(await res.arrayBuffer()))===sha256(fs.readFileSync(path.join(publicRoot,name))),'新版网页尚未验证 '+name)
   }

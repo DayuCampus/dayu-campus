@@ -4,6 +4,7 @@ import {classCard,clockFace,examBoard,gradeBoard,offScreen} from './art/newClass
 import {nationalFlag,display} from './art/teaching.js'
 import {regions} from './regions.js'
 import {ceremony,sportsMeet} from './ceremony.js'
+import {historyWall} from './centenary.js'
 import {birthday} from './festival.js'
 import {football} from './football.js'
 import {paperScene} from './paperScene.js'
@@ -484,6 +485,8 @@ export class Viewer{
   this.neighbors=neighbors(w,this.model)
   this.football=w.data.id==='old'?football(this.model):null
   this.paper=w.data.id==='old'?paperScene(this.model,w):null
+  this.historyWall=w.data.id==='old'?historyWall():null
+  if(this.historyWall)this.model.add(this.historyWall)
   this.festival=null
   this.meet=w.data.id==='new'?sportsMeet():null
   if(this.meet)this.model.add(this.meet)
@@ -543,6 +546,7 @@ export class Viewer{
   this.context.field.dark.value=(1-a.day)**1.7
   this.context.glowMat.opacity=1-a.day
   this.context.glowMat.visible=t!==0
+  this.historyWall?.userData.lighting(1-a.day)
   this.partyLight()
  }
  frame(view,t,steady=false){
