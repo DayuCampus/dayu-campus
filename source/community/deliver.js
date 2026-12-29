@@ -154,9 +154,9 @@ export function outbox(el,{backId,onBack,onSent,onRecord,desk=false}){
   $('quick').href=long?mail('余中校友来信'):email
   $('quick').textContent=long?'下载密封信并打开邮件 ↗':'用邮件寄出 ↗'
   $('quick').onclick=()=>{if(long&&token)saveSeal(token)}
-  $('tip').textContent=(canForward?'备用投递只把密文交给 Formspree 转寄，等待人工查收。':'')+
-   (long?'长信请将下载的 .sealed.json 附到邮件里，发给 '+contact+'，不要粘贴长密文。':
-    '邮件只带密文。请在邮件应用里点发送，若未打开请用下方的密封文件寄到 '+contact+'。')
+  $('tip').textContent=(canForward?'「备用投递」通过 Formspree 转寄密文，成功后不用再发邮件。':'')+
+   (long?'若改用邮件，请将下载的 .sealed.json 作为附件寄给 '+contact+'。':
+    '若改用邮件，请在邮件应用里点发送，或把密封文件寄给 '+contact+'。')
  }
  $('share').onclick=async()=>{
   if(!token||sending)return
@@ -174,9 +174,10 @@ export function outbox(el,{backId,onBack,onSent,onRecord,desk=false}){
   sending=true
   $('relay').disabled=$('retry').disabled=$('back').disabled=true
   $('relayStatus').textContent='正在转交密封信…'
+  let stored=false
   const accepted=await forwardSeal(value)
   if(accepted){
-   await keep(copy,'forwarded')
+   stored=await keep(copy,'forwarded')
    if(record)onRecord?.(record)
   }
   if(n!==number)return
@@ -185,10 +186,14 @@ export function outbox(el,{backId,onBack,onSent,onRecord,desk=false}){
   if(accepted){
    $('relay').hidden=$('retry').hidden=true
    $('headline').textContent='备用站已接收密封信'
-   $('summary').textContent='等待维护者从邮箱查收和审核。这里不会生成主站回执，请勿重复寄送。'
+   $('summary').textContent='已交由 Formspree 转寄，等待维护者查收和审核。无需重复投递。'+(stored?' 可在「本机信夹」查看副本。':'')
    $('relayStatus').textContent=''
    $('quick').hidden=$('share').hidden=$('tip').hidden=true
+   $('back').textContent=relay?'返回表单':'查看原稿'
    el.dataset.phase='forwarded'
+   const desk=el.closest('#postOffice')
+   if(desk)desk.scrollTop=0
+   else el.closest('#composer')?.scrollIntoView({block:'start',behavior:'instant'})
   }else{
    $('relay').disabled=false
    $('relayStatus').textContent='备用站也没有确认。请保存密封文件，通过邮件寄出。'
