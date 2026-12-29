@@ -410,8 +410,9 @@ function test(id){
    assert.equal(Math.sign(pose.tx-pose.vx),dir)
   }
  }
- const plaques=w.signs.filter(s=>s.part==='丽泽楼 · 南穿堂与圆窗办公室'&&s.font==='plaque').sort((a,b)=>a.p[0]-b.p[0])
+ const plaques=w.signs.filter(s=>s.part==='丽泽楼 · 南穿堂与圆窗办公室'&&s.font==='lizeInk').sort((a,b)=>a.p[0]-b.p[0])
  assert.equal(plaques.map(s=>s.t).join(''),'麗澤樓','丽泽楼正面三块繁体字牌')
+ for(let i=1;i<3;i++)assert(Math.abs(plaques[i].p[0]-plaques[i-1].p[0]-3.3)<1e-5,'字牌中心距与圆窗一致')
  const yingBlock=w.buildings.find(b=>b.id==='ying')
  {
   const {terrace:t}=yingBlock,x=(t.left+t.right)/2
