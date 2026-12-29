@@ -17,6 +17,8 @@
     "test:rooms": "node rooms/test.cjs && node rooms/cohort.cjs",
     "test": "node check.cjs all && node probe.cjs all && node verify-levels.cjs all && node volume.cjs && node verify-garden.cjs && node verify-walks.cjs",
     "test:football": "node verify-football.cjs",
+    "test:paper": "node verify-paper.cjs",
+    "preview:bin": "node preview-bin.cjs",
     "test:lab": "node verify-lab.cjs",
     "test:wall": "node verify-wall.cjs",
     "test:neighbors": "node verify-neighbors.cjs",

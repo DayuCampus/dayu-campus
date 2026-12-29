@@ -263,20 +263,21 @@ body:has(#npcLine:not([hidden])) #aim{visibility:hidden}
 #penalty button,#shotGoal{min-height:40px;padding:7px 13px;border-radius:22px;border:1px solid #fff8;background:#0a332ded;box-shadow:0 2px 9px #09281c33}
 #penalty kbd{font:600 13px/1.3 var(--ui);padding:1px 5px;border:1px solid #fff8;border-radius:5px}
 #penalty #shootBall{width:146px;background:#0b564af5;touch-action:none;-webkit-touch-callout:none}
-#penalty #shootBall[aria-pressed=true]{background:#112d29}
+#penalty #shootBall[aria-pressed=true]{display:grid;grid-template-columns:1fr auto;grid-template-rows:16px 5px;align-content:center;gap:3px 0;padding:5px 16px;background:#112d29}
+#shotAngle{font:600 13px/1 var(--ui);font-variant-numeric:tabular-nums;white-space:nowrap;color:#ffe298;text-align:left;justify-self:start}
 #shootBall[aria-pressed=true]>:is(kbd,span:first-of-type),.onTouch #penalty kbd{display:none}
-#shotCharge{width:74px;height:10px;appearance:none;border:0;border-radius:8px;overflow:hidden;background:#f0faed47}
+#shotCharge{grid-column:1/-1;grid-row:2;width:100%;height:5px;appearance:none;border:0;border-radius:8px;overflow:hidden;background:#f0faed47}
 #shotCharge::-webkit-progress-bar{background:transparent}
 #shotCharge::-webkit-progress-value{background:linear-gradient(90deg,#9de6b5,#ffe06f,#ff9957)}
 #shotCharge::-moz-progress-bar{background:#ffe06f}
 #shotPercent{font:600 13px/1.3 var(--ui);font-variant-numeric:tabular-nums;width:38px;text-align:right}
 #shotGoal{background:#fff8db;border-color:#fcedaf;color:#80480c;display:flex;align-items:center}
-#penalty:not([hidden])~#hint{display:none}
+#penalty:not([hidden])~#hint,body.walking:has(#penalty:not([hidden]) #shootBall[aria-pressed=true]) #scene #aim{display:none!important}
 .onTouch #penalty button{min-height:44px}
 @media(max-width:715px){
  #penalty button,#shotGoal{padding:6px 10px;font-size:13px}
  #penalty #shootBall{width:122px}
- #shotCharge{width:54px}
+ #penalty #shootBall[aria-pressed=true]{padding-inline:12px}
  .walking #ui:has(#penalty:not([hidden])) #rail{display:none}
 }
 /* 横屏时脚下的球位于底栏上方，两个动作分列两侧，避免蓄力条盖住球。 */
@@ -291,4 +292,54 @@ body:has(#npcLine:not([hidden])) #aim{visibility:hidden}
  #dock:has(#penalty:not([hidden])){left:50%}
  #penalty #shootBall{width:116px}
  .onTouch.walking #ui:has(#penalty:not([hidden])) #jumpBtn{right:calc(var(--right) + 8px)}
+}
+
+/* 梅国楼后。开盖只在近前可用，投掷时整片画布留给转向。 */
+#binAction,#paperHUD button,#paperScore,#paperNote,#paperGuide{color:white;background:#122f29e8;border:1px solid #ffffff52;border-radius:99px;box-shadow:0 3px 14px #13221926}
+#binAction{pointer-events:auto;min-height:44px;padding:0 19px;background:#0b574cf7;font-size:15px}
+#binAction kbd,#paperHUD kbd{border:1px solid #fff8;border-radius:5px;font:600 13px/1.4 var(--ui);padding:0 5px}
+.onTouch :is(#paperHUD,#binAction) kbd,#binAction:not([hidden])~#hint{display:none}
+body.throwing #ui>:not(#paperHUD),body.throwing #pins,body.throwing #wallLayer,body.throwing.walking #scene #aim{display:none!important}
+#ui #paperHUD{inset:0;pointer-events:none;color:white;font-weight:600;--h:clamp(42px,6.2vh,50px)}
+#paperHUD button{pointer-events:auto;touch-action:none;-webkit-touch-callout:none;min-height:var(--h)}
+#paperHUD>:not([hidden]){position:absolute}
+#paperScore,#paperExit{top:var(--top);display:flex;align-items:center;height:var(--h);gap:12px;font-size:15px;white-space:nowrap}
+#paperScore{left:var(--left);padding:0 18px}
+#paperCount{font-size:13px;color:#fae8c0;font-variant-numeric:tabular-nums}
+#paperTries{display:flex;gap:5px}
+#paperTries i{display:grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1.5px solid #e5f1e977;font:700 13px/1 var(--ui)}
+#paperTries .next{border-color:white;box-shadow:inset 0 0 0 3px #15332e;background:#fff}
+#paperTries .hit{color:#123228;border-color:#ffdb81;background:#ffdb81}
+#paperTries .miss{color:white;background:#ffffff26;border-color:transparent}
+#paperExit{right:var(--right);padding:0 16px;gap:7px}
+#paperNote,#paperGuide,#paperEnd{left:50%;transform:translateX(-50%);text-align:center;width:max-content;max-width:90vw}
+#paperNote{top:var(--top);min-height:var(--h);padding:6px 21px;display:flex;align-items:center;justify-content:center;font-size:16px}
+#paperNote:empty,#paperGuide:empty{display:none}
+#paperGuide{bottom:calc(var(--bottom) + 9px);padding:9px 16px;font-size:14px;font-weight:500}
+#paperHUD #paperHold{--power:0%;right:calc(var(--right) + 4vw);bottom:calc(var(--bottom) + 4vh);width:clamp(90px,14vh,112px);aspect-ratio:1;display:flex;flex-direction:column;gap:5px;background:radial-gradient(closest-side,#10594e 84%,#163e36 85%,#163e36 88%,transparent 89%),conic-gradient(#ffcf65 var(--power),#e1efe8ad var(--power));box-shadow:0 5px 20px #102c2354;font-size:17px;font-variant-numeric:tabular-nums}
+#paperHUD #paperHold[aria-pressed=true]{color:#ffdf91}
+#paperHold[aria-pressed=true] svg{display:none}
+#paperHold[aria-pressed=true] strong{font-size:23px}
+#paperEnd{top:50%;transform:translate(-50%,-50%);border-radius:24px;box-shadow:var(--lift);backdrop-filter:blur(14px);background:#fffcf2f2;color:var(--ink);padding:28px 48px}
+#paperFinal{font-size:16px;color:#37675b}
+#paperVerdict{display:block;font:700 33px/1.5 var(--ui);margin:4px 0 18px}
+#paperHUD #paperDone{background:var(--green);padding:0 28px;font-size:16px}
+@media(max-width:940px){#paperNote{top:calc(var(--top) + var(--h) + 12px);min-height:36px;font-size:14px}}
+@media(max-width:660px){
+ #paperScore{padding:0 12px;gap:8px;font-size:14px}
+ #paperTries{gap:3px}
+ #paperTries i{width:14px;height:14px;font-size:11px}
+ #paperExit{padding:0 12px;gap:4px;font-size:14px}
+ #paperGuide{font-size:13px;bottom:var(--bottom);padding:8px 13px}
+ #paperHUD #paperHold{bottom:calc(var(--bottom) + 60px);left:calc(var(--left) + 6vw);right:auto;width:94px}
+ .onTouch.walking #ui:has(#binAction:not([hidden])) #jumpBtn{right:calc(var(--right) + 2px)}
+ #binAction{padding:0 14px;font-size:14px}
+}
+@media(max-width:364px){#paperScore strong,#paperExit svg{display:none}}
+@media(max-height:500px) and (orientation:landscape){
+ #paperHUD #paperHold{right:var(--right);bottom:var(--bottom);width:84px}
+ #paperScore strong{display:none}
+ #paperNote{font-size:13px;min-height:var(--h);padding:5px 13px}
+ @media(min-width:560px){#paperNote{top:var(--top)}}
+ #paperGuide{font-size:13px;bottom:var(--bottom)}
 }

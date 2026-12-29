@@ -11,7 +11,7 @@ import {arch,centreArch,pitched,glass,footing} from './architecture.js'
 import {initDecks,barrier} from './storey.js'
 import {classroom,stacks,lampRow} from './interior.js'
 import {cooling,guangRear,liDetails,yingDetail} from './details.js'
-import {floorLabel,firstRise} from './decks.js'
+import {floorLabel,firstRise,frogSpot} from './decks.js'
 const tile='#f3f3f0',old='#eeefea',white='#fffdf6',edge='#d1cfca',gray='#7b7e7f',metal='#6f7979',blue='#5f7d80',red='#9c4036',brick='#ac5142',ink='#553b3d'
 function slab(a,b,c,d,y,h=.201,col='#dddcd6',m='floor'){
  if(b-a>.025&&d-c>.025)box((a+b)/2,y-h/2,(c+d)/2,b-a,h,d-c,col,m)
@@ -471,6 +471,7 @@ function cabinet(b,f){
   if(f===0){
    porchGalleries(b)
    porch(b)
+   barrier(b,1,frogSpot.x,frogSpot.z,.712,.757)
    W.part='丽泽楼 · 一层'
    for(let side of [-1,1]){
     const t=x+side*1.683

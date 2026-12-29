@@ -6,6 +6,7 @@ import {regions} from './regions.js'
 import {ceremony,sportsMeet} from './ceremony.js'
 import {birthday} from './festival.js'
 import {football} from './football.js'
+import {paperScene} from './paperScene.js'
 import {neighbors} from './people/neighbors.js'
 import {figure} from './people/figure.js'
 import {shoeFloor} from './people/footing.js'
@@ -448,6 +449,7 @@ export class Viewer{
   this.scene.add(this.model)
   this.neighbors=neighbors(w,this.model)
   this.football=w.data.id==='old'?football(this.model):null
+  this.paper=w.data.id==='old'?paperScene(this.model,w):null
   this.festival=null
   this.meet=w.data.id==='new'?sportsMeet():null
   if(this.meet)this.model.add(this.meet)
@@ -555,6 +557,7 @@ export class Viewer{
   if(this.festival?.visible)this.festival.userData.tick?.(steady?0:t)
   this.friends?.frame(view,t,!this.pass?.visible&&!this.inStory)
   this.neighbors?.frame(view,t,!this.pass?.visible&&!this.inStory,steady||this.stillFans)
+  this.paper?.frame(cam)
   this.r.render(this.scene,cam)
   this.pass?.draw(this.r,t,this.time,steady)
  }

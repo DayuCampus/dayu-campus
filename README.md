@@ -56,7 +56,8 @@
 
 ## 去校园里走走
 
-- [去老校区踢点球](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/track/penalty)。碰球就能带球。面向球门长按 **F** 蓄力，松开射门。回到白点附近按 **E** 把球放回来。手机上靠近球和白点就会出现对应按钮。
+- [去老校区踢点球](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/track/penalty)。碰球就能带球。按住 **F** 蓄力，用鼠标或方向键左右瞄准、上下调仰角，松开踢球。手机上按住踢球键直接滑动。短虚线只提示出脚方向。回到白点附近按 **E** 或点「放回球」复位。
+- 老校区梅国楼后，靠近垃圾桶，按 **E** 或点开盖按钮。打开小桶后，转动视角瞄准，长按 **F** 或按住蓄力按钮，松开投出。手边的虚线只提示起手方向，每局五投。按 **E** 或点退出可提前离开。
 - [第一实验楼雨棚下](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/lab1/entry)，左侧楼梯可上到[东段四层](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/lab1/4)，右侧能从梯下穿到背后的校道。
 
 - [沿河看老城墙](https://dayucampus.github.io/dayu-campus/scene.html?still=1#old/view/wallview) · [烽火台砖梯](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/view/fortstair) · [篮球场旁的器械](https://dayucampus.github.io/dayu-campus/scene.html?still=1#old/view/exercise)。砖梯转向、级数按校友回忆推演。禁止攀登牌旁有一段游戏剧情。
@@ -333,7 +334,8 @@ node verify-views.cjs
 | --- | --- | --- |
 | 第三人称 | `npm run test:perspective` | 双校区按键和按钮切换、步行与跑跳动作、教室和楼梯避障、坡脚镜头与鞋底落点、小屏按钮位置 |
 | 自由步行与跳跃 | `npm run build` → `node verify-jump.cjs` → `node verify-controls.cjs real` → `node verify-ui.cjs` | 两校区越低栏、遇高障碍停下、长按连跳、松开落地、横竖屏双指操作，M 切地图、导览时空格暂停 |
-| 老校区点球、第一实验楼 | `npm run test:football` → `npm run test:lab` | 球门碰撞、蓄力、复位、手机触控、梯下双向步行与楼层切换 |
+| 开盖与投纸团、独立班级桶 | `npm run test:paper` → `npm run preview:bin` | 桶盖与桶沿碰撞、手边轨迹、五投计分、手机瞄准与独立红桶模型预览 |
+| 老校区点球、第一实验楼 | `npm run test:football` → `npm run test:lab` | 球门碰撞、蓄力与仰角、短轨迹、复位、手机触控、梯下双向步行与楼层切换 |
 | 场景、道路、地图、楼层 | `npm run build` → `npm test` → `npm run test:ui` | 穿门、上下楼、房号直达、地图定位、横竖屏切换 |
 | 专项互动 | `npm run build` 后按需运行 `npm run test:neighbors`、`npm run test:dining`、`npm run test:wall`、`npm run test:washroom` 或 `npm run test:fireworks` | 正常进入、限制条件、退出和再次进入 |
 | 签收、存档和人物 | `npm run build` → `npm run roles` → `npm run test:admission` → `npm run test:profile` → `npm run test:players` | 新用户、已有校牌、修改信息、照片留在本机 |

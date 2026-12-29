@@ -1,6 +1,6 @@
 import * as T from 'three'
-import {trackSite,oldCourt,oldGoal} from './data.js'
-import {advanceBall,atSpot,canKick,kick,kickoff,localPlayer,powerFor,radius,turf} from './penalty.js'
+import {trackSite,oldCourt,oldGoal,clamp,mix,smooth} from './data.js'
+import {advanceBall,atSpot,canKick,kick,kickoff,localPlayer,powerFor,radius,turf,kickAngle,kickGuide,guideCount,maxLoft,spotPitch,fieldPoint} from './penalty.js'
 
 // 截角二十面体。把每条边三等分，每个顶点成为一个黑五边形，原来的三角面成为白六边形。
 function makeBall(){
@@ -91,6 +91,28 @@ function confetti(group){
 }
 
 
+// 只在蓄力时展示脚边几米，跟随球的实际位置，不吸附球门。
+function makeGuide(root){
+ const dots=new T.InstancedMesh(new T.SphereGeometry(1,10,7),new T.MeshBasicMaterial({toneMapped:false}),guideCount)
+ dots.name='足球 · 出脚方向'
+ dots.visible=false;dots.frustumCulled=false
+ const dot=new T.Object3D()
+ for(let i=0;i<guideCount;i++)dots.setColorAt(i,new T.Color('#fffde3').lerp(new T.Color('#ffaf28'),i/(guideCount-1)))
+ root.add(dots)
+ return points=>{
+  dots.visible=!!points?.length
+  if(!dots.visible)return
+  dots.count=points.length
+  points.forEach((p,i)=>{
+   dot.position.set(...p)
+   dot.scale.setScalar(.034-.00085*i)
+   dot.updateMatrix()
+   dots.setMatrixAt(i,dot.matrix)
+  })
+  dots.instanceMatrix.needsUpdate=true
+ }
+}
+
 export function football(parent){
  const root=new T.Group(),shell=makeBall(),axis=new T.Vector3()
  const shadow=new T.Mesh(new T.CircleGeometry(1,28),new T.MeshBasicMaterial({
@@ -102,8 +124,10 @@ export function football(parent){
  shadow.rotation.x=-Math.PI/2
  root.add(shell,shadow)
  parent.add(root)
- const ball=kickoff()
+ const ball=kickoff(),guide=makeGuide(root)
  let previous=null,charge=null,flash=-1,hit=0,burst=null
+ let focus=0,anchor=null
+ function cancel(){charge=null;guide(null)}
  function paint(dx=0,dz=0){
   const {x,y,z}=ball,ground=turf(x,z),lift=Math.max(0,y-ground-radius)
   if(dx||dz)shell.rotateOnWorldAxis(axis.set(dz,0,-dx).normalize(),Math.hypot(dx,dz)/radius)
@@ -114,7 +138,7 @@ export function football(parent){
  }
  function reset(){
   Object.assign(ball,kickoff())
-  charge=null;flash=-1;previous=null
+  cancel();focus=0;anchor=null;flash=-1;previous=null
   shell.rotation.set(.26,.43,.09)
   burst?.(-1)
   paint()
@@ -128,29 +152,63 @@ export function football(parent){
    const p=localPlayer(foot),d=Math.min(Math.hypot(ball.x-p.x,ball.z-p.z),Math.hypot(p.x,p.z-oldGoal.spot))
    return T.MathUtils.smoothstep(5.8-d,0,4)
   },
-  power(){return charge==null?0:powerFor((performance.now()-charge)/1000)},
+  // 脚下的球也要看得见。第一人称取景短暂退到球后，第三人称保留原来的越肩镜头。
+  // 只移动取景位置，松开后平滑返回，球和人物都不被重置。
+  frameKick(v,third){
+   if(!anchor||!focus)return v
+   const t=smooth(focus)
+   if(!third){
+    v.x=mix(v.x,anchor.x,t);v.z=mix(v.z,anchor.z,t)
+    v.yaw-=anchor.offset*t
+    v.fov=mix(v.fov,innerWidth/innerHeight<.84?78:68,t)
+   }
+   v.pitch=mix(v.pitch,spotPitch,t)
+   return v
+  },
+  power(){return charge?powerFor((performance.now()-charge.start)/1000):0},
+  get angle(){return charge?.angle??0},
+  tilt(delta){
+   if(charge)charge.angle=clamp(charge.angle+delta,0,maxLoft)
+  },
   begin(p){
    if(!canKick(ball,p))return false
-   charge??=performance.now()
+   charge??={start:performance.now(),angle:kickAngle(p.pitch),heading:p.yaw}
    return true
   },
-  cancel(){charge=null},
+  cancel,
   release(p){
-   if(charge==null)return
-   if(canKick(ball,p))kick(ball,p.yaw,this.power())
-   charge=null
+   if(!charge)return
+   if(canKick(ball,p))kick(ball,p.yaw,this.power(),charge.angle)
+   cancel()
   },
   reset(p){if(!atSpot(p))return false;reset();return true},
   step(dt,p,reduced){
    const x=ball.x,y=ball.y,z=ball.z
-   if(!p&&!ball.vx&&!ball.vy&&!ball.vz&&flash<0&&charge==null){previous=null;return false}
+   if(!p){focus=0;anchor=null}
+   if(!p&&!ball.vx&&!ball.vy&&!ball.vz&&flash<0&&!charge){previous=null;return false}
    if(advanceBall(ball,dt,p,previous)){
     flash=0;hit=ball.x
     if(!reduced)burst??=confetti(root)
    }
    previous=p
-   if(!canKick(ball,p))charge=null
+   if(charge&&!canKick(ball,p))cancel()
+   const last=focus
    const moved=x!==ball.x||z!==ball.z||y!==ball.y
+   let changed=false
+   if(charge){
+    focus=reduced?1:Math.min(1,focus+dt/.17)
+    const power=this.power(),lastAim=charge.last
+    // 小幅瞄准时让虚线在画面上转动，大幅转身才跟随镜头。
+    if(moved||!lastAim||power!==lastAim.power||p.yaw!==lastAim.yaw||charge.angle!==lastAim.angle){
+     const offset=clamp(p.yaw-charge.heading,-.32,.32)
+     charge.heading=p.yaw-offset
+     anchor=fieldPoint(ball.x+1.94*Math.sin(charge.heading),ball.z+1.94*Math.cos(charge.heading))
+     anchor.offset=offset
+     guide(kickGuide(ball,p.yaw,power,charge.angle))
+     charge.last={power,yaw:p.yaw,angle:charge.angle}
+     changed=true
+    }
+   }else if(focus)focus=reduced?0:Math.max(0,focus-dt/.2)
    if(moved)paint(ball.x-x,ball.z-z)
    if(flash>=0){
     flash+=dt
@@ -158,17 +216,18 @@ export function football(parent){
     burst?.(reduced?-1:flash,hit)
     return true
    }
-   return moved
+   return moved||changed||focus!==last
   }
  }
 }
 
 // 控件只绑定一次，切校区后从当前场景取得足球，按下和释放必须属于同一次交互。
-export function footballControls(getGame,player,redraw){
+export function footballControls(getGame,player,redraw,rotate){
  const el=id=>document.getElementById(id)
  const tray=el('penalty'),shoot=el('shootBall'),reset=el('returnBall')
  const meter=el('shotCharge'),amount=el('shotPercent'),goal=el('shotGoal')
- let pointer=null,key=false
+ const angle=el('shotAngle')
+ let pointer=null,key=false,x=0,y=0
  function start(){
   return !!getGame()?.begin(player())
  }
@@ -188,8 +247,14 @@ export function footballControls(getGame,player,redraw){
  shoot.addEventListener('pointerdown',e=>{
   if(e.button!==0||key||pointer!=null||!start())return
   e.preventDefault()
-  pointer=e.pointerId
+  pointer=e.pointerId;x=e.clientX;y=e.clientY
   shoot.setPointerCapture(pointer)
+ })
+ // 一根手指按住按钮直接滑动，或用另一根手指在场景里调整。
+ shoot.addEventListener('pointermove',e=>{
+  if(e.pointerId!==pointer||!getGame()?.charging)return
+  rotate(e.clientX-x,e.clientY-y)
+  x=e.clientX;y=e.clientY
  })
  shoot.addEventListener('pointerup',e=>{if(e.pointerId===pointer)finish()})
  for(const type of ['pointercancel','lostpointercapture'])shoot.addEventListener(type,e=>{if(e.pointerId===pointer)cancel()})
@@ -221,11 +286,12 @@ export function footballControls(getGame,player,redraw){
    if(reset.hidden===spot)reset.hidden=!spot
    if(goal.hidden===celebrating)goal.hidden=!celebrating
    if(meter.hidden===game.charging){
-    amount.hidden=meter.hidden=!game.charging
+    angle.hidden=amount.hidden=meter.hidden=!game.charging
     shoot.setAttribute('aria-pressed',String(game.charging))
    }
    if(game.charging){
-    const percent=Math.round(100*game.power())
+    const percent=Math.round(100*game.power()),label='仰角 '+Math.round(game.angle*180/Math.PI+1e-8)+'°'
+    if(angle.textContent!==label)angle.textContent=label
     if(meter.value!==percent)meter.value=percent
     if(amount.textContent!==percent+'%')amount.textContent=percent+'%'
    }

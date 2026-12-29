@@ -160,6 +160,10 @@ function windowSeat(){
  return {x,y:b.y(r.f),z,b,r,dir:-r.axis*Math.PI/2}
 }
 export const coralDesk=windowSeat()
+
+// 丽泽二楼 B202 门外，斜披与外廊交界的西侧。给楼下仰望的人留出视线。
+const lize=oldBlocks.find(b=>b.id==='li')
+export const frogSpot={b:lize,x:lize.x-lize.lobby.porch.half-1.44,z:lize.F-.605,y:lize.y(1),dir:-1.396,balcony:true}
 export function seatNear(b,r,x,z){
  const {n,columns,first,last,taken}=deskRows(b,r)
  let best=null,min=Infinity
