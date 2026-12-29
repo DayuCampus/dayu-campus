@@ -34,7 +34,7 @@
 
 [老校区东门](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/post) · [老校区南门](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/post/south) · [新校区正门](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#new/post)
 
-[读 ChatGPT 写给校友的信](https://dayucampus.github.io/dayu-campus/join.html#letter-chatgpt)
+[王怀信《给读者的一封信》](https://dayucampus.github.io/dayu-campus/join.html#letter-author) · [ChatGPT《那道只用加三的算术题》](https://dayucampus.github.io/dayu-campus/join.html#letter-chatgpt) · [补拍用的 A4 正北标尺](https://dayucampus.github.io/dayu-campus/print/north-a4.pdf)
 
 走近墨绿色信箱按 **E** 或点信箱，随时也可以点「校友寄语」。三个信箱共用一本留言册，可随机抽信或从全部来信中查找。寄语限 400 字，署名和年份选填。校牌、照片和班级都不会自动带到信里。
 

@@ -62,7 +62,7 @@ npm run test:pages
 
 ## 共建簿与校友留言
 
-特别来信单独存在 `source/community/special.json`。发起人的信定稿并获准公开后，按 `chatgpt` 相同的字段加入 `author`，保留两条记录。两封信会并排展示，文末互相链接。运行 `npm run community` 和 `npm run build` 更新共建簿与校门信箱，分别验证 `npm run test:community`、`npm run test:mailbox`，再按漫游发布流程更新网页。普通投稿仍限 400 字。
+特别来信保存在 `source/community/special.json`。共建簿与校门信箱按王怀信、ChatGPT 的顺序展示两封信，文末互相链接。保留 `author` 和 `chatgpt` 两个键，确保 `join.html#letter-author` 和 `join.html#letter-chatgpt` 的分享地址长期有效。改稿时依次运行 `npm run build`、`npm run community`、`npm run test:mailbox` 和 `npm run test:community`，再按漫游发布流程更新网页。普通投稿仍限 400 字。
 
 `npm run community` 将共建页和缩略图写到 `docs`。留言板读取同站的 `docs/community.json`，更新页面不会清空已收录的记录。共建页与漫游均由浏览器直接把密封信交给[校友信箱](https://dayu-campus-mail.jelsonwang.chatgpt.site)。提交和查看公开页面都不需要账号。只有在确认写入并读回对应记录后才显示回执。收件服务与数据表见 [server](source/community/server/README.md)。
 

@@ -349,7 +349,11 @@ const special=specialLetters($('boardLetters'))
 function navigate(){
  const letter=special.match(location.hash)
  const value=letter?'board':location.hash.slice(1),next=['board','add','progress'].includes(value)?value:'home'
- if(page===next){special.show(letter,true);return}
+ function showLetter(){
+  const title=special.show(letter,true)
+  document.title=(title||document.querySelector('nav [aria-current]').textContent)+' · 余中共建簿'
+ }
+ if(page===next){showLetter();return}
  if(page==='board'||page==='add'){drafts.set(page,snapshot());resetDelivery()}
  page=next
  document.querySelectorAll('[data-page]').forEach(s=>s.hidden=s.dataset.page!==page)
@@ -361,9 +365,8 @@ function navigate(){
  if(!$('writing').hidden)showWriter()
  if(page==='home')showGallery(galleryName||'axis',frame)
  if(page==='progress')credits()
- document.title=document.querySelector('nav [aria-current]').textContent+' · 余中共建簿'
  window.scrollTo(0,0)
- special.show(letter,true)
+ showLetter()
  refresh()
 }
 window.addEventListener('hashchange',navigate)

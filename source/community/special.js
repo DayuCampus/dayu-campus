@@ -10,6 +10,21 @@ function el(tag,cl,txt){
  if(txt)a.textContent=txt
  return a
 }
+function photoList(guide){
+ const list=el('details','photoList')
+ list.append(el('summary','',guide.title))
+ const ruler=el('a','northSheet','打开 A4 正北标尺（PDF）↗')
+ ruler.href='https://dayucampus.github.io/dayu-campus/print/north-a4.pdf'
+ ruler.target='_blank'
+ ruler.rel='noopener noreferrer'
+ list.append(el('div','photoTip','指南针读数不稳，就换个远离车辆和金属护栏的地方。要让纸边贴着砖缝量尺寸，先拍好指北的照片，再翻到空白面另拍一张。'),ruler)
+ for(const {title,shots} of guide.sections){
+  const group=el('dl')
+  for(const [place,direction] of shots)group.append(el('dt','',place),el('dd','',direction))
+  list.append(el('h3','',title),group)
+ }
+ return list
+}
 export function specialLetters(host,{desk=false,letters=edition}={}){
  const ids=order.filter(id=>letters[id]?.paragraphs?.length)
  const links=new Map()
@@ -48,7 +63,7 @@ export function specialLetters(host,{desk=false,letters=edition}={}){
   paper.replaceChildren()
   for(const [key,a] of links)a.setAttribute('aria-expanded',String(id===key))
   if(!id)return
-  const {title,name,role,paragraphs}=letters[id]
+  const {title,name,role,paragraphs,photoGuide}=letters[id]
   const header=el('div','specialHead')
   const back=el('a','returnToBoard','收起信纸 ↑')
   back.href='#board'
@@ -57,7 +72,16 @@ export function specialLetters(host,{desk=false,letters=edition}={}){
   header.append(el('span','','致余中校友'),back)
   paper.setAttribute('aria-label',title)
   paper.append(header,el('h2','',title))
-  for(const text of paragraphs)paper.append(el('p','',text))
+  for(const text of paragraphs){
+   if(!photoGuide?.qq||!text.includes(photoGuide.qq)){
+    paper.append(el('p','',text))
+    continue
+   }
+   const [before,after]=text.split(photoGuide.qq)
+   const invitation=el('p')
+   invitation.append(before,el('strong','groupNumber',photoGuide.qq),after)
+   paper.append(invitation,photoList(photoGuide))
+  }
   const author=el('div','specialBy')
   author.append(el('b','',name),el('small','',role))
   paper.append(author)
@@ -65,7 +89,7 @@ export function specialLetters(host,{desk=false,letters=edition}={}){
   again.textContent='收起信纸 ↑'
   again.onclick=back.onclick
   if(id==='author'&&links.has('chatgpt')){
-   end.append(link('chatgpt','postscript','这行是 ChatGPT 私自加的，点这里读我的信。'))
+   end.append(link('chatgpt','postscript','你好人类，点我看看呗'))
   }else if(id==='chatgpt'&&links.has('author')){
    end.append(link('author','postscript','回到王怀信的信'))
   }
@@ -75,6 +99,7 @@ export function specialLetters(host,{desk=false,letters=edition}={}){
    paper.focus({preventScroll:true})
    host.scrollIntoView({block:'start'})
   }
+  return title
  }
  for(const id of ids){
   const note=letters[id]
