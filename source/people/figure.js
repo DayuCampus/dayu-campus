@@ -2,6 +2,7 @@ import {sampleMotion} from './motion.js'
 import * as T from 'three'
 const pi=Math.PI,TAU=pi*2,V=T.Vector3
 import {appearance} from './profile.js'
+import {poloCollar,navy,collarColors} from './polo.js'
 export {choices,appearance} from './profile.js'
 export function loft(profile,num=28){
  const p=[],i=[]
@@ -42,8 +43,9 @@ export function figure(input={},animatedLegs=false){
  const root=new T.Group(),skin=['#f4cfb0','#edb38a','#cd8e63','#9f6847'][q.skin],rosy=['#e4a688','#d68a6a','#b26d4d','#88503b'][q.skin]
  let mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.79,metalness:0}),variants={},segments=[]
  const ink='#252332',hair='#28232b',shine='#362e34',dark='#181826',blue='#265983',trim='#f9fbf5'
- const old=q.kit===1,navy='#172d51',slate='#698996'
- const color=old?'#e4eaf3':'#77bfbc', collar=old?navy:'#789ba2',pants='#27384d'
+ const old=q.kit===1,raglan=q.kit===2,slate='#698996'
+ const color=raglan?'#f7f5ed':old?'#e4eaf3':'#77bfbc', pants='#27384d'
+ const sleeve=raglan?collarColors[q.kit]:color
  const broad=(q.build-50)/50,feminine=q.style===1,factor=1+broad*.185
  function group(p,x=0,y=0,z=0){let g=new T.Group();g.position.set(x,y,z);p.add(g);segments.push(g);return g}
  function place(p,g,c,x=0,y=0,z=0,a=0,b=0,r=0){
@@ -164,22 +166,50 @@ export function figure(input={},animatedLegs=false){
  const wide=(1+broad*.114)*.184
  // 脖子在下颌内收口，衣领与翻领沿领座的同一条曲线缝合。
  H(clothes,skin,[[.49,.086,.083],[.537,.078,.074],[.563,.073,.071],[.603,.072,.068],[.645,.083,.077],[.65,.002,.002]],32)
- H(clothes,color,[[-.018,wide*1.08,.144],[.018,wide*1.07,.143],[.054,wide*1.08,.141],[.105,wide*1.04,.133],[.18,wide,.134],[.28,.162*factor,.121],[.397,.184,.139],[.453,.208,.127],[.502,.206,.101],[.529,.161,.092],[.546,.103,.078],[.55,.077,.066]],28)
- H(clothes,color,[[-.017,wide*1.094,.146],[.004,wide*1.09,.146]])
- // 短袖翻领。领座包围颈部，每侧领片顺着肩缝下垂，前门襟按胸廓收缩。
- H(clothes,collar,[[.51,.112,.094],[.54,.103,.087],[.562,.089,.08],[.566,.071,.067]],40)
- for(let s of [-1,1]){
-  const t=(x,y,z)=>[s*x,y,z]
-  const p=t(.002,.523,.103),q0=t(.058,.563,.067),r=t(.112,.526,.087),d=t(.089,.469,.121),e=t(.041,.486,.12)
-  const edge=t(.087,.562,.004),back=t(.09,.532,-.084),n=t(.048,.563,-.069)
-  const mid=t(.049,.521,.108),crease=t(.067,.546,.092)
-  for(const pair of [[p,q0,crease],[p,crease,mid],[mid,crease,r],[q0,r,crease],[p,mid,e],[mid,r,d],[mid,d,e]])face(clothes,collar,pair)
-  face(clothes,collar,[q0,edge,r])
-  face(clothes,collar,[edge,n,back,r])
-  face(clothes,collar,[n,t(0,.563,-.079),t(0,.526,-.103),back])
-  for(let [l,h]of [[r,d],[d,e],[e,p]])line(clothes,old?'#20365b':'#577d89',.0018,l,h)
-  if(!old){
-   curve(clothes,'#edf7ee',.0032,[t(.083,.558,.006),t(.104,.527,.093),t(.096,.504,.106),t(.084,.474,.122)],14)
+ // 前领窝在两片领尖之间收成 V 形，避免领座横穿脖子。
+ function neckline(g){
+  const v=g.attributes.position
+  for(let j=0;j<v.count;j++){
+   if(v.getZ(j)<=0)continue
+   const limit=.522+.54*Math.abs(v.getX(j))
+   if(v.getY(j)>limit)v.setY(j,limit+(v.getY(j)-limit)*.08)
+  }
+  g.computeVertexNormals()
+  return g
+ }
+ if(raglan){
+  // 以同一条插肩缝分裁衣身和袖片，前后各一根细红滚边。
+  const hem=.209+.011*broad
+  const lower=[[-.035,hem,.155],[.038,hem-.004,.147],[.18,wide*1.04,.138],[.28,.18*factor,.132]]
+  H(clothes,'#edece5',[[-.036,hem+.0015,.156],[-.027,hem+.0015,.156]])
+  const rows=[[.35,.184,.137,pi/2],[.397,.191,.139,1.11],[.453,.208,.127,.81],[.502,.206,.101,.60],
+   [.529,.161,.092,.565],[.546,.103,.078,.715],[.55,.077,.066,.78]]
+  const point=([y,w,d],a)=>[w*Math.sin(a),y,d*Math.cos(a)]
+  for(let half=0;half<4;half++){
+   const side=half%2,offset=half*pi/2,steps=side?8:14
+   const xyz=[],idx=[]
+   for(const [row,ring] of (side?rows:lower.concat(rows)).entries()){
+    const angle=ring[3]??pi/2,span=side?pi/2-angle:angle
+    for(let k=0;k<=steps;k++){
+     xyz.push(...point(ring,offset+span*(2*k/steps-1)))
+     if(!row||!k)continue
+     const j=row*(steps+1)+k
+     idx.push(j-steps-2,j-steps-1,j,j-steps-2,j,j-1)
+    }
+   }
+   const g=new T.BufferGeometry()
+   g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.setIndex(idx)
+   place(clothes,neckline(g),side?sleeve:color)
+  }
+  for(const s of [-1,1])for(const f of [-1,1]){
+   const seam=rows.map(r=>point(r,f===1?s*r[3]:pi-s*r[3]))
+   for(let j=1;j<seam.length;j++)line(clothes,'#bd3444',.0023,seam[j-1],seam[j])
+  }
+ }else{
+  place(clothes,neckline(loft([[-.018,wide*1.08,.144],[.018,wide*1.07,.143],[.054,wide*1.08,.141],[.105,wide*1.04,.133],[.18,wide,.134],[.28,.162*factor,.121],[.397,.184,.139],[.453,.208,.127],[.502,.206,.101],[.529,.161,.092],[.546,.103,.078],[.55,.077,.066]],28)),color)
+  H(clothes,color,[[-.017,wide*1.094,.146],[.004,wide*1.09,.146]])
+  if(!old)for(let s of [-1,1]){
+   const t=(x,y,z)=>[s*x,y,z]
    for(let f of [-1,1]){
     const a=[t(.092,.542,.041*f),t(.122,.532,.064*f),t(.152,.516,.082*f),t(.175,.483,.077*f),t(.187,.458,.065*f),t(.187,.405,.045*f)]
     const b=[t(.108,.54,.009*f),t(.15,.532,.037*f),t(.184,.516,.057*f),t(.208,.485,.054*f),t(.205,.462,.053*f),t(.189,.405,.044*f)]
@@ -187,16 +217,20 @@ export function figure(input={},animatedLegs=false){
    }
   }
  }
- let placket=old?navy:'#6bb6b3'
- const strip=[ [.524,.098],[.502,.104],[.468,.122],[.453,.13],[.397,.142],[.346,.134],[.325,.131] ]
+ // 三款均为 Polo 翻领，领座藏在翻折线内，纽扣沿胸廓落在半开襟上。
+ place(clothes,neckline(loft([[.519,.089,.082],[.54,.089,.081],[.564,.079,.074],[.566,.071,.067]],40)),collarColors[q.kit])
+ poloCollar(clothes,place,q.kit)
+ const placket=raglan?'#edece6':old?navy:'#6bb6b3'
+ const strip=raglan?[[.526,.098],[.502,.104],[.453,.13],[.397,.142],[.35,.14],[.325,.138]]:
+  [[.524,.098],[.502,.104],[.468,.122],[.453,.13],[.397,.142],[.346,.134],[.325,.131]]
  for(let j=1;j<strip.length;j++){
   const [y,z]=strip[j-1],[u,v]=strip[j],w=old?.0145:.0155
   face(clothes,placket,[[-w,y,z],[w,y,z],[w,u,v],[-w,u,v]])
  }
- if(!old)curve(clothes,'#5aa8a7',.0019,strip.map(([y,z])=>[-.0155,y,z+.001]))
- for(let [y,z]of [[.487,.112],[.382,.14]]){
-  ball(clothes,old?'#d5e1ea':'#8ccac7',0,y,z+.002,.007,.007,.0027,0,0,0,12)
-  for(let s of [-1,1])ball(clothes,old?'#6f8098':'#71b1b1',s*.002,y,z+.0043,.0011,.0012,.0009,0,0,0,6)
+ if(!old)curve(clothes,raglan?'#dbd9d1':'#5aa8a7',raglan?.0012:.0019,strip.map(([y,z])=>[-.0155,y,z+.001]))
+ for(let [y,z]of raglan?[[.504,.104],[.435,.134],[.366,.141]]:[[.504,.104],[.435,.134],[.366,.137]]){
+  ball(clothes,raglan?'#fffefa':old?'#d5e1ea':'#8ccac7',0,y,z+.002,.007,.007,.0027,0,0,0,12)
+  for(let s of [-1,1])ball(clothes,raglan?'#bfbeb6':old?'#6f8098':'#71b1b1',s*.002,y,z+.0043,.0011,.0012,.0009,0,0,0,6)
  }
  if(q.bag===1){
   ball(clothes,'#344354',0,.279,-.185,.184,.235,.095)
@@ -213,12 +247,14 @@ export function figure(input={},animatedLegs=false){
   const leg=knee?group(knee,0,-.43,-.018):group(base,.094*s*tw,0,s*.021)
   const ankle=hip&&group(leg,0,.09,0)
   const shoe=ankle?group(ankle,0,-.09,0):leg
-  if(hip)legs.push({hip,knee,ankle,s})
+  if(hip)legs.push({hip,knee,leg,ankle,s})
   leg.rotation.z=-s*.03;leg.rotation.y=s*.085
   const seam=[[.087,.055,.056],[.107,.066,.063],[.15,.072,.068],[.174,.063,.064],[.376,.072,.079,.012],[.443,.079,.074,.032],[.511,.076,.089,.014],[.68,.085*factor,.095],[.79,.097*tw,.113],[.81,.072*tw,.09]]
+  if(raglan)seam.splice(-2,2,[.755,.09*tw,.102],[.79,.069*tw,.078],[.81,.06*tw,.068])
   if(hip){
    const thigh=group(hip,0,-.8,0)
-   H(thigh,pants,seam.slice(4));H(leg,pants,seam.slice(0,6))
+   H(thigh,pants,[[.346,.006,.009,.021],[.359,.049,.051,.018],[.385,.071,.077,.016],...seam.slice(5)])
+   H(leg,pants,seam.slice(0,6))
    ball(knee,pants,0,.006,.007,.078,.083,.078)
    for(let i of [-1,1]){
     curve(leg,trim,.0046,[[s*.067,.137,.012*i],[s*.072,.30,.012*i],[s*.077,.438,.028+.012*i]])
@@ -232,25 +268,46 @@ export function figure(input={},animatedLegs=false){
   H(shoe,'#9ea59f',[[0,.063,.135,.052],[.02,.075,.144,.052],[.031,.075,.14,.052]])
   for(let i=0;i<3;i++)line(shoe,blue,.0043,[-.043,.093-i*.008,.052+.019*i],[.043,.093-i*.008,.053+.019*i])
  }
- H(base,pants,[[.724,.091*tw,.09],[.75,.152*tw,.111],[.78,.178*tw,.127],[.814,.181*tw,.121],[.849,.16*tw,.099]])
+ H(base,pants,[[.724,.091*tw,.09],[.75,.152*tw,.111],[.78,.178*tw,.127],[.814,.181*tw,.121],[.849,.16*tw,.099],[.87,0,0]])
+ const seatedShirt=animatedLegs&&group(base)
+ if(seatedShirt){
+  seatedShirt.visible=false
+  // 前襟自然堆在腿上，向上收进视野下沿。坐下时不画颈口、头部和背包。
+  const folds=loft([[.836,.176,.109],[.888,.19,.137],[.901,.195,.149],[.906,.194,.15],
+   [.915,.19,.137],[.926,.194,.144],[.937,.194,.146],[.954,.19,.132],[.979,.184,.127],
+   [1,.184,.128],[1.035,.184,.129],[1.13,.191,.128,-.02],[1.24,.194,.105,-.049],
+   [1.286,.21,.094,-.059],[1.307,.18,.086,-.058],[1.326,.131,.075,-.057],[1.344,.053,.035,-.06],[1.347,0,0,-.06]],48)
+  const vs=folds.attributes.position
+  for(let i=0;i<vs.count;i++){
+   const x=vs.getX(i),y=vs.getY(i),z=vs.getZ(i)
+   vs.setXYZ(i,x*tw,y+.006*Math.cos(28*x)+.018*x,
+    z+.005*Math.sin(50*x+5*y)+.003*Math.sin(93*x-12*y))
+  }
+  folds.computeVertexNormals()
+  place(seatedShirt,folds,color)
+ }
  const arms=[]
  for(let s of [-1,1]){
   const upper=group(chest),fore=group(chest),hand=group(chest)
   const w=.064*(1+broad*.29)
-  H(upper,color,[[0,w*.65,.049],[.046,w*1.16,.074],[.12,w*1.15,.073],[.19,w*1.15,.074],[.202,w*1.15,.073]],24)
-  ball(upper,color,0,.029,0,w*1.12,.071,.071)
-  H(upper,old?color:slate,[[.183,w*1.164,.075],[.204,w*1.17,.075],[.206,w*.83,.054]],24)
-  if(!old)H(upper,'#d9ebe5',[[.187,w*1.176,.0758],[.191,w*1.176,.0758]],24)
+  H(upper,sleeve,[[0,w*.65,.049],[.046,w*1.16,.074],[.12,w*1.15,.073],[.19,w*1.15,.074],[.202,w*1.15,.073]],24)
+  ball(upper,sleeve,0,.029,0,w*1.12,.071,.071)
+  H(upper,raglan?trim:old?color:slate,[[.183,w*1.164,.075],[.204,w*1.17,.075],[.206,w*.83,.054]],24)
+  if(q.kit===0)H(upper,'#d9ebe5',[[.187,w*1.176,.0758],[.191,w*1.176,.0758]],24)
   H(upper,skin,[[.189,w*.87,.055],[.24,w*.81,.052],[.295,w*.73,.048]],20)
   ball(fore,skin,0,0,0,w*.76,.051,.049)
   H(fore,skin,[[0,w*.75,.048],[.065,w*.79,.049],[.136,w*.68,.043],[.218,w*.54,.034],[.258,w*.50,.032]],18)
   // 局部 +Y 指向指尖，+Z 为掌心，拇指与食指同侧。指尖向掌心微弯。
-  ball(hand,skin,0,.039,.001,.044,.058,.028,0,0,0,18)
+  if(animatedLegs){
+   H(hand,skin,[[-.012,.029,.027],[0,.033,.029],[.021,.038,.027],[.062,.044,.022],[.083,.042,.016],[.092,.034,.012,.004]],22)
+   ball(hand,skin,0,0,0,.032,.03,.029)
+  }else ball(hand,skin,0,.039,.001,.044,.058,.028,0,0,0,18)
   ball(hand,skin,-s*.02,.041,.014,.024,.036,.019,0,0,-s*.24)
   for(let j=0;j<4;j++){
-   const x=s*(j-1.5)*.0213,y=[.135,.145,.139,.126][j],w=[.012,.0125,.012,.011][j]
+   const x=s*(j-1.5)*.0213,y=[.135,.145,.139,.126][j],w=[.012,.0125,.012,.011][j]*(animatedLegs?.88:1)
    ball(hand,skin,x,.089,.003,w,.027,.013,.12,0,s*(1.5-j)*.042,12)
    ball(hand,skin,x*1.048,(y+.096)*.5,.012,w*.89,(y-.09)*.51,.011,.39,0,s*(1.5-j)*.031,12)
+   if(animatedLegs)ball(hand,['#f9c9ac','#f4b795','#df9f78','#bb805e'][q.skin],x*1.048,y-.012,.004,.005,.007,.0015,.37,0,0,9)
   }
   ball(hand,skin,-s*.04,.044,.02,.016,.036,.016,.25,0,s*.495,14)
   ball(hand,skin,-s*.052,.069,.03,.0125,.023,.013,.47,0,s*.22,14)
@@ -270,6 +327,14 @@ export function figure(input={},animatedLegs=false){
  for(let i=0;i<3;i++)place(basketball,new T.TorusGeometry(.119,.0028,5,34),'#482c23',0,0,0,i===1?pi/2:0,i===2?pi/2:0)
  for(let p of [base,...segments])if(p!==base||segments[0]!==base)consolidate(p,mat)
  consolidate(base,mat)
+ // 手背和指缝在室内散射光下也要能分清。
+ if(animatedLegs)for(const {hand} of arms){
+  const {normal,color}=hand.children[0].geometry.attributes
+  for(let i=0;i<normal.count;i++){
+   const shade=.77+.23*Math.max(0,-normal.getZ(i))
+   color.setXYZ(i,color.getX(i)*shade,color.getY(i)*shade,color.getZ(i)*shade)
+  }
+ }
  root.traverse(o=>{if(o.isMesh){o.receiveShadow=true;o.castShadow=false}})
  const up=new V(0,1,0)
  function bone(g,a,b){g.position.copy(a);g.quaternion.setFromUnitVectors(up,b.clone().sub(a).normalize())}
@@ -313,7 +378,37 @@ export function figure(input={},animatedLegs=false){
  pose(0,0,true)
  // 玩家和跑向栏杆的同学使用活动髋膝，常驻同学保留合批模型。
  const frame=animatedLegs?new Float32Array(31):null
+ function sit(bench){
+  if(seatedShirt.visible&&seatedShirt.userData.bench===bench)return
+  head.visible=clothes.visible=book.visible=basketball.visible=false
+  chest.rotation.set(0,0,0)
+  seatedShirt.visible=true
+  seatedShirt.userData.bench=bench
+  seatedShirt.position.z=bench?0:-.032
+  // 长椅面高 63.75 cm，双脚向前伸。教室座面较低，收膝避开课桌横档，鞋底落地。
+  const hipY=(bench?.6375:.472)/root.scale.y+.101
+  base.position.set(0,hipY-.8,0)
+  for(const {s,hip,knee,leg,ankle} of legs){
+   const k=bench?-.69+s*.048:.23+s*.04
+   const kneeY=bench?hipY-.028:.34*Math.cos(k)-.018*Math.sin(k)+.09
+   const h=Math.atan2(.018,.37)-Math.acos((hipY-kneeY)/Math.hypot(.37,.018))
+   hip.rotation.set(h,bench?s*.133:0,0,'YXZ')
+   knee.rotation.set(k-h,0,0)
+   leg.rotation.set(0,0,0)
+   ankle.rotation.set((bench?-.26:0)-k,s*.085,0)
+  }
+  for(const arm of arms){
+   const s=arm.s
+   // 书本的位置随课桌改变，双手沿桌沿朝内放，给书堆留出空间。
+   const wrist=bench?new V(s*(.109*tw+.044),.083,.174+s*.012):
+    new V(s*.177,.82/root.scale.y-hipY-.035,.168+s*.004)
+   const elbow=bench?new V(s*.47,-.38,-.86):new V(s*.87,-.18,-.55)
+   solve(arm,wrist,elbow,[bench?1.66:1.55,-s*(bench?.165:1.32),s*.05])
+  }
+ }
  function locomotion(t,state){
+  head.visible=clothes.visible=true
+  seatedShirt.visible=false
   sampleMotion(frame,t,state)
   const {flight,bend}=state
   const air=Math.sin(pi*flight)
@@ -324,7 +419,9 @@ export function figure(input={},animatedLegs=false){
   const inverse=chest.quaternion.clone().invert()
   const direction=i=>new V().fromArray(frame,i).normalize()
   let support=0
-  for(const {s,hip,knee,ankle} of legs){
+  for(const {s,hip,knee,leg,ankle} of legs){
+   leg.rotation.set(0,s*.085,-s*.03)
+   ankle.rotation.y=0
    const i=s<0?4:17
    const thigh=direction(i),calf=direction(i+3)
    const h=Math.atan2(-thigh.z,-thigh.y),k=Math.atan2(-calf.z,-calf.y)
@@ -377,5 +474,5 @@ export function figure(input={},animatedLegs=false){
    solve(arm,new V(x*.237*tw,-.045+strength*(.231+.139*drive),.05+strength*(.16+.192*drive)),new V(.098*x,-.26,-.69),[2.31,x*1.45,x*.21])
   }
  }
- return {root,pose,run,locomotion,head,dispose(){root.traverse(o=>o.geometry?.dispose());mat.dispose();for(let c of Object.values(variants))c.dispose()}}
+ return {root,pose,run,sit,locomotion,head,dispose(){root.traverse(o=>o.geometry?.dispose());mat.dispose();for(let c of Object.values(variants))c.dispose()}}
 }

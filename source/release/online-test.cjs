@@ -62,19 +62,25 @@ async function check(b,slow){
    return
   }
   await key('Enter');await key('Tab');await key('Enter');await key('Tab');await key('Tab');await key('Enter')
-  async function photo(id,caption,shot){
-   await page.waitForFunction(title=>window.receiptUnderTest?.querySelector('#waitAlbum figcaption b')?.textContent===title,caption)
-   const image=await page.evaluate(()=>{
-    const img=window.receiptUnderTest.querySelector('#waitAlbum img')
-    return img.complete&&img.naturalWidth>0&&img.currentSrc
-   })
+  const labels={eastfront:'城上路 · 东门',rosewalk:'校道边的茶花',libraryfront:'图书馆',magnolia:'白玉兰',reunion:'校庆之夜'}
+  async function photo(previous,shot){
+   const handle=await page.waitForFunction(prev=>{
+    const album=window.receiptUnderTest?.querySelector('#waitAlbum'),img=album?.querySelector('img')
+    if(!img?.naturalWidth||!img.complete||prev===img.currentSrc)return false
+    return [img.currentSrc,album.querySelector('figcaption b').textContent,album.querySelector('.snapTip').textContent]
+   },previous)
+   const [image,caption,tip]=await handle.jsonValue()
+   const id=Object.keys(labels).find(k=>labels[k]===caption)
+   assert(id&&tip)
+   if(!previous)assert.match(tip,/刷新/)
    assert.equal(image,site+'mobile/album/'+id+'.webp')
    assert(fs.readFileSync(path.join(root,'mobile/album',id+'.webp')).equals(fs.readFileSync(path.join(__dirname,'../art/album',id+'.webp'))))
    await snap(shot)
+   return image
   }
-  await photo('eastfront','城上路 · 东门','before')
+  const first=await photo(null,'before')
   await pick.waitFor()
-  await photo('rosewalk','校道边的茶花','after')
+  await photo(first,'after')
   assert.equal(await pick.textContent(),'切换轻量版')
   assert.equal(hits.get('play.html'),undefined)
   await pick.tap()
