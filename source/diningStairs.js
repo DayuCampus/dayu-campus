@@ -93,7 +93,8 @@ export function diningInterior(b){
   at(R-.026,(T+B)/2,-PI/2,()=>{
    sign((f+1)+' F',0,y+2.594,0,.618,.54,'#a23d2c','#fffcef',0,'sans')
   })
-  // 每层均有一个开敞的西向窗洞，护栏不横切楼梯。
+  // 西门退到梯后，首层直接由院子进入。栏杆仅沿西侧临空边。
+  if(!f)railAt(L+.04,y+h,B,L+.04,y+h/2,T,14)
   if(f){
    box(left+.016,y+.922,(B+F)/2,.082,.054,F-B,steel,'metal')
    for(let k=0;k<4;k++)box(left+.016,y+.8,B+k*1.76,.061,.261,.061,steel,'metal')

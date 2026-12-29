@@ -71,11 +71,11 @@ export function eastFrontage(){
  }
 }
 
-// 利用“校园校训”和“校门（东门）”两个方向可见的同一组四列凸窗定位长楼。
+// 利用“校园校训”和“校门（东门）”两个方向可见的凸窗定位长楼。西端按校友指认与主体同高连砌。
 // 估计五层，底层部分被红墙遮住。仅搭建外立面，保留墙后的院子。
 export function eastBlock(){
  W.part='东门南侧 · 凸窗楼'
- const w=29.12,d=9.42,h=3.012,top=h*5,paint='#ddd7c9',trim='#aaa79d'
+ const w=36.85,d=9.42,h=3.012,top=h*5,paint='#ddd7c9',trim='#aaa79d'
  const rand=rng(772)
  const panel=(x,y,z,width,height,tone,grille=false)=>{
   const c=grille?'#b5b1ab':'#504f4b'
@@ -90,21 +90,21 @@ export function eastBlock(){
    for(const v of [-.411,0,.411])box(x,y+v*height,z+.168,width+.076,.027,.061,'#bbbdb7','metal')
   }
  }
- at(169.43,16.31,-.15,()=>{
+ at(165.65,10.18,-.092,()=>{
   wall(0,0,w,d,top,paint,'cream')
   mark(0,0,w,d,'#996f65',4)
   shadow(0,0,w+4,d+4,.76,.135)
   box(0,.46,0,w+.049,.889,d+.049,'#8b8b82','stone')
   box(0,top+.06,0,w+.14,.145,d+.127,'#797671','tar')
-  at(-.08,0,0,()=>pitched(15.26,d,top+.19,1.026,'#994d39',.29))
-  box(9.03,top+1.162,1.2,2.112,2.295,3.86,paint,'cream')
-  box(9.03,top+2.359,1.2,2.345,.152,4.072,'#8e8a83','stone')
+  at(-.08,0,0,()=>pitched(22.98,d,top+.19,1.026,'#994d39',.29))
+  box(12.75,top+1.162,1.2,2.112,2.295,3.86,paint,'cream')
+  box(12.75,top+2.359,1.2,2.345,.152,4.072,'#8e8a83','stone')
   for(let side of [0,PI])at(0,0,side,()=>{
    const z=d/2
    box(0,top+.163,z,w+.41,.542,.284,'#d1ccc0','cream')
    box(0,top+.468,z,w+.48,.081,.383,'#847971','stone')
-   for(let k=0;k<4;k++){
-    const x=[-10.28,-4.91,3.36,9.41][k],span=[4.02,4.12,4.74,4.21][k]
+   for(let k=0;k<5;k++){
+    const x=[-13.66,-6.82,-1.39,6.97,13.14][k],span=[4.32,4.02,4.12,4.74,4.21][k]
     const out=k%2 ? .97 : 1.22
     box(x,top/2+1.36,z+out/2,span,top-2.58,out,paint,'cream')
     box(x,top+.364,z+out/2,span+.19,.583,out+.126,paint,'cream')
@@ -121,9 +121,9 @@ export function eastBlock(){
      }
     }
    }
-   for(const x of [-13.51,-1.72,6.44,12.831]){
+   for(const x of [-17.1,-10.16,2.11,10.2,16.64]){
     box(x-.843,top/2,z+.086,.068,top,.072,'#8b8780','metal')
-    for(let f=0;f<5;f++)panel(x,h*f+1.71,z+.035,1.029,1.44,'#82949c',f<3||x===-1.72)
+    for(let f=0;f<5;f++)panel(x,h*f+1.71,z+.035,1.029,1.44,'#82949c',f<3||x===2.11)
    }
   })
   // 街角端面只露山墙、屋檐和下水管。
@@ -132,9 +132,9 @@ export function eastBlock(){
    for(const v of [-1,1])cyl(s*(w/2+.049),top/2,v*(d/2-.18),.058,top,'#837e75','metal')
   }
   // 屋顶局部可见轻型遮棚，西侧略高于女儿墙。
-  for(const s of [-1,1])for(let i=0;i<3;i++)box(-14.23+i*3,top+.777,s*4.31,.067,1.54,.067,'#646464','metal')
-  box(-11.27,top+1.594,0,6.83,.101,9.637,'#8eb3c5','metal')
-  for(let j=0;j<18;j++)box(-14.52+j*.384,top+1.653,0,.049,.04,9.621,'#bfd1d5','metal')
+  for(const s of [-1,1])for(let i=0;i<3;i++)box(-17.84+i*3,top+.777,s*4.31,.067,1.54,.067,'#646464','metal')
+  box(-14.88,top+1.594,0,6.83,.101,9.637,'#8eb3c5','metal')
+  for(let j=0;j<18;j++)box(-18.13+j*.384,top+1.653,0,.049,.04,9.621,'#bfd1d5','metal')
  })
 }
 

@@ -1388,7 +1388,7 @@ function targetCell(){
   if(r){
    q.name=b.name+' · '+floorLabel(fPick)+r.label+'口'
    if(r.entry&&fPick===0){
-    q.vx=q.tx=r.entry.inner;q.vz=b.lobby.aisle;q.tz=b.lobby.knee;q.pitch=.12
+    q.vx=r.entry.approach;q.tx=r.entry.knee;q.vz=q.tz=b.lobby.aisle;q.pitch=.12
    }else{
     q.tx=r.x+r.dir*(fPick===b.n-1?-1.06:1.06);q.tz=b.B;q.vx=q.tx;q.pitch=fPick===b.n-1?-.32:.12
    }

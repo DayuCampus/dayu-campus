@@ -12,17 +12,20 @@ const rows={
  mei:[['X',15,14,'X'],['O',12,13,'O'],['O',11,10,9],[5,6,7,8],[4,3,2,1]]
 }
 export const firstRise=(b,s,f)=>s.rear&&f===0?2.39:b.H*.5
-// 丽泽楼首层由内侧往北起步，外侧回到圆窗办公室，向两端各转四级。
+export const flightWidth=stair=>stair/2-.213
+// 楼梯类比.SLDPRT 只取两跑折返和转向关系。靠走廊起步、外端折回、四步向北接横廊。
 function liEntry(b){
- const {B,H}=b,steps=8,finish=4,unit=H/(steps*2+finish)
- return {porch:{...liPorch,front:b.F+liPorch.depth},start:B+2.72,knee:B+1.097,turn:B+.377,back:B-.285,aisle:B+3.47,
-  join:B+3.47,top:B+1.004,exit:B+.503,office:B-.92,steps,finish,rise:steps*unit,merge:2*steps*unit}
+ const {B,H,F}=b,steps=8,finish=4,unit=H/(steps*2+finish)
+ // 首跑北缘、二楼短梯顶沿都与走廊南沿 F 重合。梯间完全在门廊两翼。
+ const width=flightWidth(dimensions.li.stair),join=F+width+.064
+ return {porch:{...liPorch,front:F+liPorch.depth},width,join,top:F,back:F,officeHalf:5.5,
+  aisle:F+width/2,frontRun:join+width/2,exit:b.hall,office:B-.92,
+  steps,finish,rise:steps*unit,merge:2*steps*unit}
 }
 export function corridorZ(b,f,x){
  if(b.id==='li'&&f===1&&Math.abs(x-frogSpot.x)<.9)return frogSpot.z-.89
  if(b.lobby&&Math.abs(x-b.x)<=b.stairs[1].x-b.x+.48){
   if(f===1)return b.lobby.exit
-  if(f===0)return b.lobby.aisle
  }
  return b.hall
 }
@@ -72,10 +75,9 @@ export function wing(id,name,x,z,width,keys,modern=false){
    o.rear=!modern&&id!=='li'
    o.dir=(id==='mei'||id==='ying'||id==='li'&&o.index===0)?1:-1
    if(b.lobby){
-    // 两跑之间为扶手。后门和玻璃凸窗在同一片开敞过厅。
-    const split=o.x+o.dir*.4,inner=split+o.dir*.68,outer=split-o.dir*.68
-    const width=1.26,extent=.68+width/2,edge=split-o.dir*extent
-    o.entry={outer,inner,split,width,extent,edge,end:edge-o.dir*1.06,exit:edge-o.dir*1.79,pass:o.x+o.dir*1.35}
+    const {width,officeHalf}=b.lobby,wall=x-o.dir*officeHalf,knee=wall-o.dir*(width+2.14)
+    o.entry={wall,approach:wall+o.dir*.62,start:wall-o.dir*.48,knee,cut:knee-o.dir*.24,turn:knee-o.dir*width/2,
+     far:knee-o.dir*width,end:wall-o.dir*width,mid:wall-o.dir*width/2,pass:o.x+o.dir*1.35}
    }
    stairs.push(o)
   }
@@ -104,7 +106,7 @@ export function wing(id,name,x,z,width,keys,modern=false){
   })
   // 三圆窗后为穿堂上方的办公室，和走廊北侧原有的 B203 分开，不占用原有房号。
   if(id==='li'&&f===1){
-   const w=b.lobby.porch.shoulder*2,cz=(F+b.lobby.porch.front-.42)/2
+   const w=b.lobby.officeHalf*2,cz=(F+b.lobby.porch.front-.42)/2
    b.roundOffice={kind:'O',key:'round',round:true,open:true,short:'圆窗办公室',label:'圆窗办公室',
     x,cx:x,cz,w,l:x-w/2,r:x+w/2,f,axis:1,boardX:x-w/2+.31,wing:id,index:-1}
    cells.push(b.roundOffice)
@@ -146,7 +148,9 @@ export function roomPose(b,f,r){
 }
 export function hallPose(b,f,x=b.x,dir=1){
  if(b.dining)return diningPose(b,f,null,x)
- let z=corridorZ(b,f,x)
+ const entry=b.lobby&&!f&&b.stairs.find(s=>Math.abs(x-s.x)<.01)?.entry
+ if(entry)x=entry.approach
+ const z=entry?b.lobby.aisle:corridorZ(b,f,x)
  return {id:'hall_'+b.id+'_'+f,name:b.name+' · '+floorLabel(f)+'走廊',rank:4,x,z,h:b.y(f)+2,fy:b.y(f),vx:x,vz:z,tx:x+dir*10,tz:z,pitch:-4.5*D,block:b.id,f}
 }
 export const roomByExam=num=>{

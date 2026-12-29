@@ -141,7 +141,7 @@ function lozenge(x,y,z){
 export function office(b,r,f,front){
  const x=r.x,y=b.y(f),z=r.cz,d=front-(r.round?b.F:b.N)
  const compact=d<6.4,span=compact?1.46:2.19
- const desks=r.round?[-3.88,3.88]:r.w>8.65?[-1.07,1.21]:[.18]
+ const desks=r.round?[-2.55,3.12]:r.w>8.65?[-1.07,1.21]:[.18]
  at(x,z,0,()=>{
   if(!compact)boardAndLight({...b,front},r,0,rng(781))
   else{

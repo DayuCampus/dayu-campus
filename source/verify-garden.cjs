@@ -17,7 +17,7 @@ import {brickHouse,oldHalls,diningWestZ,diningFront,gateHouse,dimensions} from '
 import {labWallLine} from './wallRelics.js'
 import {fortLine,bankLine,parapet} from './historicWall.js'
 import {fortPoint,fortSurface,atSummit,flight,stairBase,summit} from './fortPlan.js'
-import {frames} from './exerciseYard.js'
+import {frames,southFrames} from './exerciseYard.js'
 import {desk} from './brushDesk.js'
 import {riverDeck,historicBank} from './riverWalls.js'
 import {arrive,groupNames} from './rooms/doors.js'
@@ -49,6 +49,7 @@ function test(id){
  console.log(id,'plant bounds tested',tested,'adjusted',w.trimCount,'overlaps',overlaps)
  check(!overlaps,'trees',id,overlaps)
  const views=[...shots,...reviewShots].filter(s=>s.site===id)
+ assert.equal(new Set(views.map(q=>q.id)).size,views.length,'检查机位不可与正式相册重名')
  for(const q of views){
   w.celebration=!!(q.ceremony||q.party)
   for(const [x,z] of [q.walk,q.portrait].filter(Boolean)){
@@ -242,7 +243,12 @@ function test(id){
  traverse([[-73,-57.32],[8,-57.32]],'outside dorm wall')
  const side=diningFront-gateHouse.depth/2
  traverse([[-16.64,-57.32],[-16.64,side+.76],[-10,side+.76],[-4,side]],'gate house side door')
- traverse([[-16.64,-63.6],[-13,-79],[-6,diningWestZ],[6,diningWestZ],[6,-86.62],[41.98,-86.62]],'courtyard to dining west door and north aisle')
+ traverse([[-16.64,-63.6],[-13,-79],[-6,diningWestZ],[8.13,diningWestZ],[8.13,-86.62],[41.98,-86.62]],'courtyard to dining west door and north aisle')
+ const eat=w.buildings.find(q=>q.dining),outdoor=stairFlight(eat,eat.stairs[0],0)
+ const byYard=[[-2,-70.2],[5.39,-70.2],...outdoor]
+ traverse(byYard,'从宿舍院直上食堂二楼')
+ traverse(byYard.slice().reverse(),'室外梯下到宿舍院')
+ assert(w.walk(2.18,-71.32,BODY)&&!w.walk(6.55,-71.32,BODY),'西门外敞开、楼梯内墙封闭')
  check(!w.walk(2.18,-86.95,BODY),'former west entrance closed by facade')
  for(const s of [-1,1])assert(!w.walk(.05,diningWestZ+s*3.147,BODY),'食堂西门圆柱')
  for(const dz of [-1.45,0,1.45])traverse([[-4,diningWestZ+dz],[7,diningWestZ+dz]],'west entrance clearance')
@@ -254,9 +260,17 @@ function test(id){
  check(!w.walk(-76,-90,BODY)&&!w.walk(-24,dormFront,BODY),'dorm perimeter')
  assert(w.trees.some(([x,z])=>Math.hypot(x+15,z+82.9)<.1),'宿舍圆池中心保留树干')
  assert(!w.walk(-14,-82.9,BODY),'树池不穿行')
- for(const [x,z] of [[177.9,.22],[174.55,1.36],[169,1.36],[164.45,.77],[159.14,.77],[156.82,2.55]])
+ for(const [x,z] of [[185,.22],[184.16,5.92],[175.8,5.49],[163.3,4.36],[159.4,3.91],[148.52,2.96]])
   assert(!w.walk(x,z,BODY),'东门折墙需连实 '+x)
- assert(w.walk(169,.64,BODY)&&w.walk(160,1.71,BODY),'折墙两侧退台')
+ for(let z=3;z<5;z+=.08)assert(!w.walk(148.47,z,BODY),'青瓦墙接到楼角')
+ for(let x=148.5;x<183.4;x+=.2)assert(!w.walk(x,10,BODY),'西端与主楼一体')
+ assert(w.walk(169,3.49,BODY)&&w.walk(151,1.77,BODY),'青瓦墙前通行')
+ for(const {x,z,id} of southFrames){
+  const u=id==='monkey'?2.05:id==='parallel'?.86:id==='pair'?1.78:.87,v=id==='monkey'?.551:id==='parallel'?.3:0
+  assert(!w.walk(x+u*Math.cos(.204)+v*Math.sin(.204),z-u*Math.sin(.204)+v*Math.cos(.204),BODY),'榕树下器材立柱')
+ }
+ traverse([[74,65.1],[112,57.69]],'榕树下沿墙走')
+ traverse([[74,55.63],[112,46.61]],'器材外原柏油路')
  for(const part of ['第二实验楼 · 水城古城墙遗段','水城古城墙 · 烽火台砖阶'])
   assert.equal(w.signs.filter(q=>q.t==='水城古城墙'&&q.part===part).length,1,part)
  assert(!w.walk(-85.68,63.56,BODY)&&!w.walk(-85.75,62.11,BODY),'实验楼遗段及碑座')
@@ -285,7 +299,7 @@ function test(id){
   for(let i=0;i<=50;i++)assert(!w.walk(x+(u-x)*i/50,z+(v-z)*i/50,BODY),'东门临街折墙接缝')
  }
  assert(w.walk(191.8,12.7,BODY)&&w.walk(194.15,13.45,BODY),'折角两侧净空')
- assert(!w.walk(170,16,BODY)&&!w.walk(195.57,2.52,BODY),'凸窗楼及石球')
+ assert(!w.walk(170,12,BODY)&&!w.walk(195.57,2.52,BODY),'凸窗楼及石球')
  traverse([[198,-9],[198,15],[198,23],[198,37]],'城上路石球外侧')
  for(const off of [-2,0,2]){
   const z=parkingGate.z+off,path=[[201,z],[190,z],[153,z],[142,z]]
@@ -324,7 +338,12 @@ function test(id){
  const {porch,merge}=li.lobby,roundY=li.y(0)+merge
  assert(porch.front-li.F>3.5&&porch.front<-5.6,'南穿堂伸出外廊，止于主路边线以内')
  for(let d of [0,-2.694,2.694])pass(li.x+d,li.N-2,porch.front+1,'B103')
- traverse([[li.x-10.61,li.F+.98],[li.x+10.61,li.F+.98]],'三拱门后侧横穿')
+ assert(Math.abs(li.lobby.aisle-li.lobby.width/2-li.F)<1e-8&&li.lobby.top===li.F,'首跑北侧和四级顶端都与走廊南沿重合')
+ for(const z of [li.hall,li.F-.49]){
+  const line=[[li.left+.9,z],[li.right-.9,z]]
+  traverse(line,'一层外廊直通东端')
+  traverse(line.reverse(),'一层外廊直通西端')
+ }
  traverse([[li.x-4.65,porch.front-.9],[li.x+4.65,porch.front-.9]],'平口内侧横穿')
  for(const side of [-1,1])for(const offset of [1.71,4.36])assert.equal(stepY(w,li.x+side*offset,porch.front-porch.recess,homeY,BODY),null,'穿堂拱柱阻挡')
  const round=li.roundOffice,insideOffice=[li.x,round.cz,li.y(1)]
@@ -332,31 +351,41 @@ function test(id){
  assert.equal(stepY(w,li.x,porch.front-.433,li.y(1),BODY),null,'圆窗前止步')
  assert.equal(stepY(w,li.x,porch.front-1,roundY,BODY),null,'撤去圆窗前的半层平台')
  for(const side of [-1,1])assert.equal(stepY(w,li.x+side*(porch.half-.14),li.F+1.92,homeY,BODY),null,'门厅侧墙封闭')
- for(const z of [li.N+.75,li.N+2.56,li.lobby.back-.55]){
+ for(const z of [li.N+.75,li.N+2.56,li.B-.55]){
   traverse([[li.x-6.84,z],[li.x+6.84,z]],'open B103 rear hall')
  }
  for(const k of [-1,1]){
-  for(const dz of [.78,1.73,li.lobby.back-li.N-1.28])traverse([[li.x+k*2.7,li.N+dz],[li.x+k*4.35,li.N+dz+.79]],'no partition in B103')
+  for(const dz of [.78,1.73,li.B-li.N-1.28])traverse([[li.x+k*2.7,li.N+dz],[li.x+k*4.35,li.N+dz+.79]],'no partition in B103')
  }
  for(const s of li.stairs){
   check(!w.clear([s.x,porch.front+1],[s.x,li.hall],BODY),'solid wall in front of stair',s.x)
   const first=stairFlight(li,s,0),upper=stairFlight(li,s,1)
   assert.equal(first.filter((p,i)=>i&&p[2]>first[i-1][2]).length,3)
   const {aisle,exit,join}=li.lobby
-  assert(Math.abs(first[1][0]-li.x)<Math.abs(s.x-li.x),'靠穿堂起步')
-  assert(Math.abs(first[5][0]-li.x)>Math.abs(s.x-li.x),'外侧折回')
-  assert(first[2][1]<first[1][1]&&first[6][1]>first[5][1],'turn at rear')
+  assert((first[2][0]-first[1][0])*s.dir<0&&first[1][1]===aisle,'穿堂临一楼走廊，向外上楼')
+  assert((first[6][0]-first[5][0])*s.dir>0&&first[6][1]>aisle,'靠门一跑折回')
   assert(upper[1][0]===upper[2][0]&&upper[2][1]<upper[1][1])
   assert.equal(li.lobby.finish,4)
+  const runWidth=s.w/2-.213
+  for(const span of [li.lobby.width,s.entry.end-s.entry.wall,s.entry.far-s.entry.knee])
+   assert(Math.abs(Math.abs(span)-runWidth)<1e-6,'首层各跑、平台、末四级与标准层等宽')
   assert.equal(first[9][2],li.y(1))
   assert.equal(first[8][1],join)
-  assert((first[9][0]-first[8][0])*s.dir<0,'向外横转四级')
+  assert(first[9][1]<first[8][1]&&first[9][0]===first[8][0],'四级朝北平接横廊')
   const other=stairFlight(li,li.stairs[1-s.index],0)
   first.forEach(([x,z,y],i)=>assert(Math.abs(x+other[i][0]-li.x*2)<1e-6&&z===other[i][1]&&y===other[i][2],'两侧镜像'))
-  traverse([[s.l,aisle],[s.r,aisle]],'clear outside stair')
-  traverse([[li.x,porch.front+2],[li.x,aisle],...first],'两跑与四级短梯')
+  traverse([[s.l,li.hall],[s.r,li.hall]],'clear outside stair')
+  traverse([[li.x,porch.front+2],[li.x,li.hall],[s.entry.approach,li.hall],...first],'两跑与四级短梯')
   traverse(first.slice().reverse(),'四级短梯反向下楼')
-  traverse([[s.entry.pass,li.N-2],[s.entry.pass,li.lobby.back-.72],[li.x,li.lobby.back-.72],[li.x,aisle],[li.x,porch.front+2]],'through side door')
+  for(const i of [1,3,5,7,8]){
+   const pivot=first[i].map((a,j)=>(a+first[i+1][j])/2)
+   for(const dest of [first[0],first.at(-1)]){
+    const path=route3(w,pivot,dest)
+    assert(path,'两侧楼梯中途续走')
+    traverse(path,'转台与踏步中途改向')
+   }
+  }
+  traverse([[s.entry.pass,li.N-2],[s.entry.pass,li.B-.72],[li.x,li.B-.72],[li.x,aisle],[li.x,porch.front+2]],'through side door')
   check(route3(w,first.at(-1),insideOffice),'从梯口走进圆窗办公室')
   traverse([[li.x,exit,li.y(1)],[s.x,exit,li.y(1)],[s.x-s.dir*.98,exit,li.y(1)]],'second floor cross aisle')
   const x=s.x-s.dir*.98,y=li.y(1),z=li.B-1.85
@@ -381,7 +410,7 @@ function test(id){
    assert.equal(Math.sign(pose.tx-pose.vx),dir)
   }
  }
- const plaques=w.signs.filter(s=>s.part==='丽泽楼 · 南穿堂与圆窗平台'&&s.font==='plaque').sort((a,b)=>a.p[0]-b.p[0])
+ const plaques=w.signs.filter(s=>s.part==='丽泽楼 · 南穿堂与圆窗办公室'&&s.font==='plaque').sort((a,b)=>a.p[0]-b.p[0])
  assert.equal(plaques.map(s=>s.t).join(''),'麗澤樓','丽泽楼正面三块繁体字牌')
  const yingBlock=w.buildings.find(b=>b.id==='ying')
  {

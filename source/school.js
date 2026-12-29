@@ -13,7 +13,7 @@ import {initDecks,barrier} from './storey.js'
 import {skyFloor} from './skyway.js'
 import {classroom,stacks,lampRow,office} from './interior.js'
 import {cooling,guangRear,liDetails,yingDetail} from './details.js'
-import {floorLabel,firstRise,frogSpot} from './decks.js'
+import {floorLabel,flightWidth,firstRise,frogSpot} from './decks.js'
 const tile='#f3f3f0',old='#eeefea',white='#fffdf6',edge='#d1cfca',gray='#7b7e7f',metal='#6f7979',blue='#5f7d80',red='#9c4036',brick='#ac5142',ink='#553b3d'
 function slab(a,b,c,d,y,h=.201,col='#dddcd6',m='floor'){
  if(b-a>.025&&d-c>.025)box((a+b)/2,y-h/2,(c+d)/2,b-a,h,d-c,col,m)
@@ -111,7 +111,7 @@ function rail(b,f,l,r,z,style='plaster'){
  }
  barrier(b,f,x,z,w,.227)
 }
-// 首层沿穿堂朝北上，折返面向三圆窗办公室，各向外横转四级。
+// 丽泽首层按示意件左右镜像。第一跑临走廊只设扶手，外侧转台连接回梯。
 function lobbyRail(x1,z1,h1,x2,z2,h2,n){
  const c='#525754'
  for(let i=0;i<=n;i++){
@@ -133,30 +133,32 @@ function lobbySteps(x,w,z1,z2,y1,y2,n){
  for(const u of [l,r])face([[u,y1-.109,z1],[u,y1,z1],[u,y2,z2],[u,y2-.263,z2]],edge)
 }
 function sideFlight(b,s,y){
- const {outer,inner,split,width:w,extent,edge:a,end}=s.entry
- const {start,knee,back,top,rise,merge,steps,finish}=b.lobby
- const m=y+rise,h=y+merge,u=b.y(1),k=s.dir,side=split+k*(extent-.035)
- lobbySteps(inner,w,start,knee,y,m,steps)
- slab(split-extent,split+extent,back,knee,m,.16,'#dbd7cc')
- lobbySteps(outer,w,knee,start,m,h,steps)
- for(const x of [split+k*.052,side])lobbyRail(x,start,y,x,knee,m,steps)
- for(const x of [split-k*.052,a+k*.034])lobbyRail(x,knee,m,x,start,h,steps)
- lobbyRail(side,knee,m,side,back,m,6)
- lobbyRail(a+k*.034,knee,m,a+k*.034,back,m,6)
- lobbyRail(side,back,m,a+k*.034,back,m,11)
- for(const j of [-1,1])box(split+j*(extent-.126),y+(rise-.16)/2,back+.134,.239,rise-.16,.241,tile,'cream')
- // 短跑沿横廊方向，第四步正好落在二层楼板。栏杆留出转入短跑的位置。
- slab(Math.min(split,a),Math.max(split,a),start,b.F,h,.16)
- lobbyRail(split,start,h,split,b.F-.055,h,6)
- const depth=b.F-start
- at(a,start+depth/2,-k*PI/2,()=>lobbySteps(0,depth,0,Math.abs(a-end),h,u,finish))
- for(const z of [start+.033,b.F-.04])lobbyRail(a,z,h,end,z,u,finish)
- lobbyRail(split,top,u,split,start,u,6)
- lobbyRail(a,top,u,a,start,u,6)
- lobbyRail(split,top,u,a,top,u,6)
+ const {start,knee,cut,far,wall:a,end,mid}=s.entry,k=-s.dir
+ const {aisle,frontRun,join,top,back,width:w,rise,merge,steps,finish}=b.lobby
+ const m=y+rise,h=y+merge,u=b.y(1),south=join+w
+ const deck=(l,r,from,to,height)=>slab(Math.min(l,r),Math.max(l,r),from,to,height,.145,'#dbd7cc')
+ const run=(x1,x2,z,h1,h2)=>{
+  at(x1,z,k*PI/2,()=>lobbySteps(0,w,0,(x2-x1)*k,h1,h2,steps))
+  for(const v of [z-w/2+.03,z+w/2-.03])lobbyRail(x1,v,h1,x2,v,h2,steps)
+ }
+ run(start,knee,aisle,y,m)
+ deck(knee,far,back,south,m)
+ run(knee,end,frontRun,m,h)
+ for(const v of [back+.03,south-.03])lobbyRail(knee,v,m,far,v,m,5)
+ lobbyRail(far,back+.03,m,far,south-.03,m,9)
+ for(const v of [back+.11,south-.11])box(far-k*.112,y+(rise-.145)/2,v,.22,rise-.145,.22,tile,'cream')
+ // 上层小平台在起步处的上方，短梯与二层板共用顶边。
+ deck(a,end,join,south,h)
+ lobbyRail(end,south-.03,h,a,south-.03,h,5)
+ lobbySteps(mid,Math.abs(end-a),join,top,h,u,finish)
+ for(const x of [a+k*.03,end-k*.03])lobbyRail(x,join,h,x,top,u,finish)
+ lobbyRail(a+k*.03,join,h,a+k*.03,south-.03,h,5)
+ lobbyRail(end,top,u,cut,top,u,6)
+ lobbyRail(cut,top,u,cut,south,u,9)
+ lobbyRail(cut,south,u,a,south,u,13)
 }
 function flight(b,s,f){
- const x=s.x,y=b.y(f),ny=b.y(f+1),rise=firstRise(b,s,f),d=s.w/2-.213
+ const x=s.x,y=b.y(f),ny=b.y(f+1),rise=firstRise(b,s,f),d=flightWidth(s.w)
  let gray='#c3beb1',cap='#595a57'
  const sideways=s.entry&&f===0
  if(sideways)sideFlight(b,s,y)
@@ -191,15 +193,8 @@ function flight(b,s,f){
 export function landing(b,s,f){
  let z=b.B,x=s.x,y=b.y(f),l=s.l,r=s.r,H=b.y(f+1)-y
  if(s.entry&&f===1){
-  const {top,start}=b.lobby,{split,edge:a,end}=s.entry
-  const spans=(p,q,z1,z2)=>slab(Math.min(p,q),Math.max(p,q),z1,z2,y,.145)
-  const inside=x+s.dir*s.w/2,outside=x-s.dir*s.w/2
-  spans(l,r,b.N,top)
-  spans(inside,split,top,b.F)
-  spans(a,outside,top,start)
-  spans(end,outside,start,b.F)
-  barrier(b,f,(split+a)/2,(top+start)/2,Math.abs(a-split),start-top)
-  barrier(b,f,(split+end)/2,(b.F+start)/2,Math.abs(end-split)-.006,b.F-start)
+  // 楼梯只占突出门廊。二层从后窗经回梯下方直至走廊南沿连续铺板。
+  slab(l,r,b.N,b.F,y,.145)
  }else if(!b.interior)slab(l,r,z,b.F,y)
  if(f===0&&s.rear){
   // 首层穿廊和梯后相通。楼梯下方只在净高不足的第一跑保留碰撞，平台下可横穿。
@@ -209,14 +204,16 @@ export function landing(b,s,f){
   box(x,y+2.113,b.N+.74,1.27,.068,.152,'#fffae3','light')
   for(let j of [.29,.62])box(x,y-.054-(j>.4?.056:0),b.N-j,s.w-.227,.093,.38,'#c4c5bd','stone')
  }else if(f===0&&s.entry){
-  const {start,back}=b.lobby,{pass,split,extent}=s.entry
-  const outer=x-s.dir*(s.w/2-.1),rear=b.N-1.08
+  const {back,join,width}=b.lobby,{pass,start,far}=s.entry
   slab(l,r,b.N,z,y,.177,'#c8cac7','floor')
-  // 只让真实的梯脚挡住地面导航，转台后方留出横穿两座梯间的过厅。
-  block(split,(back+start-.4)/2,extent*2,start-.4-back,b.H)
-  slab(pass-.533,pass+.533,rear,b.N,y,.161)
-  box(x,y+b.H-.262,back-.076,s.w,.223,.248,tile,'cream')
-  sign(s.index?'东 梯':'西 梯',outer+s.dir*.09,y+1.922,start-.41,.77,.296,white,'#327769',s.dir*PI/2,'sans')
+  // 平面寻路停在第一级前，允许步进检测跨过梯脚与地面的接缝。
+  const foot=start-s.dir*.34
+  block((foot+far)/2,(back+join+width)/2,Math.abs(far-foot),join+width-back,b.H)
+  slab(pass-.533,pass+.533,b.N-1.08,b.N,y,.161)
+  const labelX=(start+far)/2
+  sign(s.index?'东 梯':'西 梯',labelX,y+2.95,back-.077,.77,.296,white,'#327769',PI,'sans')
+  box(labelX,y+2.95,back-.05,.903,.372,.044,'#39786a','metal')
+  for(const k of [-1,1])box(labelX+k*.34,y+3.261,back-.05,.023,.26,.021,metal)
  }else if(f===0){
   // 平面导航不穿过梯间。楼梯的坡面与平台在三维移动中单独计算。
   block(x,(b.N+z-.34)/2,s.w,z-b.N-.34,b.H)

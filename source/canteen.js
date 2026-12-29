@@ -3,6 +3,7 @@ import {PI,TAU} from './data.js'
 import {oldHalls,diningWestZ} from './dimensions.js'
 import {glass,windowRow} from './architecture.js'
 import {counterX,counterDepth,counterShell,serviceWindow} from './counterBay.js'
+import {foodBay} from './diningPlan.js'
 import {diningInterior} from './diningStairs.js'
 import {cooling} from './details.js'
 import {repeat} from './interior.js'
@@ -138,7 +139,7 @@ export function canteen(){
  diningInterior(W.buildings.find(b=>b.dining))
 }
 function westPorch(){
- // 局部 +x 朝北，-z 朝院子。门内侧折开的玻璃不侵入主通道。
+ // 局部 +x 朝北，+z 朝餐厅。只内收一楼门墙，上层挑廊与外柱保留原位。
  const white='#e7e3db',frame='#a8adab',base='#676864',front=-2.13
  const south=-(diningWestZ+65.68),north=91.92+diningWestZ
  const panel=(x,y,z,w,h)=>{
@@ -148,22 +149,28 @@ function westPorch(){
    box(x,y+s*h/2,z,w+.023,.074,.099,frame,'metal')
   }
  }
- for(const s of [-1,1]){
-  const extent=s>0?north:south,span=extent-2.09,u=s*(extent-span/2)
-  wall(u,0,span,.364,4.438,white)
-  box(u,.354,-.198,span,.49,.056,base,'stone')
-  box(s*2.065,1.883,0,.094,3.48,.287,frame,'metal')
-  at(s*1.972,.887,PI/2,()=>{
-   panel(0,1.457,0,1.698,2.54)
-   box(-.651,1.49,0,.048,.626,.225,'#e4dfcc','metal')
-   box(0,1.859,0,.83,.442,.068,'#a44029')
-   for(let j=0;j<3;j++)box(.043,1.96-.093*j,0,.632,.042,.074,'#f4c783')
-   block(0,0,1.719,.133,2.85)
-  })
-  for(const h of [1.761,1.909])box(s*2.521,h,-.197,.511,.054,.043,'#508773')
- }
- for(let j=-1.5;j<=1.5;j++)panel(j*1.016,3.237,0,1.013,.958)
- box(0,4.064,0,4.242,.735,.391,white)
+ const inset=foodBay.east+.078-foodBay.west,corner=7.39
+ wall(corner,inset/2,.328,inset+.28,4.438,white)
+ wall((north+corner)/2,0,north-corner,.364,4.438,white)
+ pad((corner-south)/2,inset/2,corner+south,inset,.161,'#aaa9a1','stone')
+ at(0,inset,0,()=>{
+  for(const s of [-1,1]){
+   const extent=s>0?corner:-diningWestZ+foodBay.start,span=extent-2.09,u=s*(extent-span/2)
+   wall(u,0,span,.364,4.438,white)
+   box(u,.354,-.198,span,.49,.056,base,'stone')
+   box(s*2.065,1.883,0,.094,3.48,.287,frame,'metal')
+   at(s*1.972,-.887,PI/2,()=>{
+    panel(0,1.457,0,1.698,2.54)
+    box(-.651,1.49,0,.048,.626,.225,'#e4dfcc','metal')
+    box(0,1.859,0,.83,.442,.068,'#a44029')
+    for(let j=0;j<3;j++)box(.043,1.96-.093*j,0,.632,.042,.074,'#f4c783')
+    block(0,0,1.719,.133,2.85)
+   })
+   for(const h of [1.761,1.909])box(s*2.521,h,-.197,.511,.054,.043,'#508773')
+  }
+  for(let j=-1.5;j<=1.5;j++)panel(j*1.016,3.237,0,1.013,.958)
+  box(0,4.064,0,4.242,.735,.391,white)
+ })
  const span=north+south,c=(north-south)/2
  pad(c,-1.029,span,2.446,.164,'#95958e','stone')
  pad(0,-2.262,5.998,.821,.139,'#b7b5af','stone')
@@ -222,7 +229,7 @@ function groundHall(westZ){
  }
  // 黄线处是售卖窗，档口后厨一直延伸到院墙。
  at(counterX-6.5,-76.4,-PI/2,eastCounters)
- // 宿舍楼 2 的院内视角。整跨柱廊落在外墙前，西南梯贴墙，门两侧是实墙。
+ // 宿舍楼 2 的院内视角。西门退至楼梯内缘，走廊与梯脚共用院内的檐下空地。
  at(-4.32,westZ,PI/2,westPorch)
  at(18,-61.644,0,southFront)
  for(let i=0;i<4;i++){
@@ -356,14 +363,7 @@ function upperHall(w,d,H,n){
  W.part='食堂 · 上部楼层'
  for(let s of [-1,1]){
   if(s>0)for(let a of [-1,1])wall(s*(x-1),z-1.61+a*1.38,1.95,.245,y0,cream)
-  glass(s*(x+.028),2.35,z-1.83,1.735,1.938,s*PI/2,false,s>0,s<0)
-  if(s<0){
-   box(-x+.051,.66,z-1.81,.186,1.342,3.543,cream,'cream')
-   box(-x+.051,3.852,z-1.81,.186,1.161,3.543,cream,'cream')
-   for(let v of [-1,1])box(-x+.051,2.35,z-1.83+v*1.373,.186,2.055,1.011,cream,'cream')
-   for(let v of [-1,0,1])box(-x-.043,2.35,z-1.83+v*.853,.077,2.006,.049,metal,'metal')
-   for(let h of [1.362,2.934,3.328])box(-x-.043,h,z-1.83,.077,.052,1.766,metal,'metal')
-  }
+  if(s>0)glass(s*(x+.028),2.35,z-1.83,1.735,1.938,s*PI/2,false,true,false)
   box(s*(x-(s<0?.061:.495)),h*.5,z-3.55,s<0?.208:.978,h,.643,cream,'cream')
   box(s*(x-3.24),h*.5,z+.31,1.39,h+.035,1.25,pearl,'cream')
   box(s*(x-5.185),(h-3.22)/2,z+.168,1.473,h-3.22,.843,cream,'cream')

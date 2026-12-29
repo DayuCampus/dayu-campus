@@ -171,17 +171,17 @@ export function porch(b){
  shadow(b.x,mid,half*2+4.2,depth+4.5,.74,.119)
  box(b.x,y-.107,mid,2*half,.214,depth,'#d0cfc9','floor')
  box(b.x,y-.042,front+.021,2*opening,.091,.19,'#aeada6','stone')
- // 二楼整间落在突出门廊上，北侧中央开门，两侧短梯正对其外墙。
- const room=b.roundOffice
+ // 三圆窗办公室在中央，折返梯占用两翼，最后四步由南往北接走廊。
+ const room=b.roundOffice,inner=room.w/2
  box(b.x,u-.095,mid,room.w,.19,depth,'#dad8ce','floor')
  barrier(b,1,b.x,front-.236,room.w,.47)
  for(const s of [-1,1]){
-  const x=b.x+s*(shoulder-.085),a=b.x+s*(shoulder+.86)/2
+  const x=b.x+s*(inner-.085),a=b.x+s*(inner+.86)/2
   box(x,(top+u)/2,mid,.17,b.H,depth,white,'cream')
   barrier(b,1,x,mid,.17,depth)
-  box(a,(top+u)/2,b.F+.091,shoulder-.86,b.H,.182,white,'cream')
-  barrier(b,1,a,b.F+.091,shoulder-.86,.182)
-  box(a,u+.56,b.F-.015,shoulder-.86,1.12,.045,'#aeb9b3')
+  box(a,(top+u)/2,b.F+.091,inner-.86,b.H,.182,white,'cream')
+  barrier(b,1,a,b.F+.091,inner-.86,.182)
+  box(a,u+.56,b.F-.015,inner-.86,1.12,.045,'#aeb9b3')
   box(b.x+s*.835,u+1.26,b.F,.088,2.52,.203,'#4d645e','metal')
  }
  box(b.x,u+3.05,b.F,1.746,1.15,.186,white)
@@ -195,9 +195,13 @@ export function porch(b){
   sideWindow(b,s,low)
   roofWing(b,s,low,top)
   box(b.x+s*2.421,h-.215,mid,.118,.076,1.245,'#fcf5d4','light')
-  box(b.x+s*(shoulder+half)/2,u-.074,mid,half-shoulder,.146,depth,white)
-  barrier(b,1,b.x+s*(shoulder+half)/2,b.F,half-shoulder,.21)
-  box(b.x+s*(shoulder+half)/2,u+.501,b.F,half-shoulder,1.003,.21,white)
+  const stair=b.stairs[+(s>0)].entry,cut=Math.abs(stair.cut-b.x)
+  const finish=b.lobby.join+b.lobby.width
+  // 半层平台处留足净高，楼板在回梯与四级短梯上方留洞。
+  box(b.x+s*(cut+half)/2,u-.074,mid,half-cut,.146,depth,white)
+  box(b.x+s*(inner+cut)/2,u-.074,(finish+front)/2,cut-inner,.146,front-finish,white)
+  barrier(b,1,(stair.end+b.x+s*half)/2,b.F,half-inner-b.lobby.width,.093)
+  box(b.x+s*(cut+half)/2,u+.501,b.F,half-cut,1.003,.21,white)
  }
  innerArches(b,h-.178)
  box(b.x,(h+u-.18)/2,front-.232,2*opening,u-h+.18,.464,white)

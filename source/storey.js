@@ -42,10 +42,10 @@ export function stairFlight(b,s,f){
  if(b.dining)return diningFlight(b,s,f)
  let left=s.x+s.dir*pitch,right=s.x-s.dir*pitch,a=b.B,t=b.T,y=b.y(f),up=b.y(f+1),h=y+firstRise(b,s,f)
  if(s.entry&&f===0){
-  const {inner,outer,edge,end,exit}=s.entry,{aisle,start,knee,turn,rise,merge,join}=b.lobby
-  return [[inner,aisle,y],[inner,start,y],[inner,knee,y+rise],[inner,turn,y+rise],
-   [outer,turn,y+rise],[outer,knee,y+rise],[outer,start,y+merge],[outer,join,y+merge],
-   [edge,join,y+merge],[end,join,up],[exit,join,up]]
+  const {approach,start,knee,turn,end,mid}=s.entry,{aisle,frontRun,rise,merge,join,top,exit}=b.lobby
+  return [[approach,aisle,y],[start,aisle,y],[knee,aisle,y+rise],[turn,aisle,y+rise],
+   [turn,frontRun,y+rise],[knee,frontRun,y+rise],[end,frontRun,y+merge],[mid,frontRun,y+merge],
+   [mid,join,y+merge],[mid,top,up],[mid,exit,up]]
  }
  return [[left,corridorZ(b,f,left),y],[left,a,y],[left,t,h],[left,t-1.14,h],[right,t-1.14,h],[right,t,h],[right,a,up],[right,b.hall,up]]
 }
@@ -57,26 +57,36 @@ export function wingAt(w,x,z,r=0){
 const onYingBay=(b,x,z)=>b.id==='ying'&&Math.abs(x-b.stairs[1].x)<b.stairs[1].w/2&&z<=b.F+1.24
 const onTerrace=(b,f,x,z,r=0)=>b.terrace&&f>=b.terrace.first&&f<=b.terrace.last&&
  x>=b.terrace.left-r&&x<=b.terrace.right+r&&z<=b.terrace.front+r
-// 首层两跑及朝外横转的短梯。段号对应 stairFlight，途中改变目的地可原路折返。
+// 以左右镜像的局部横坐标量取梯程。末段跨在起步上方，按脚底高度分层。
+// segment 与 stairFlight 的线段一一对应，支持在转角临时改变目的地。
 function entrySurface(b,x,z,y,r=0){
  const e=b.lobby
- if(!e||z<e.back+r||z>b.F-.038-r||y>b.y(1)+.25)return null
- const s=b.stairs[+(x>b.x)],{split,extent,edge,end}=s.entry,u=(x-split)*s.dir
- const at=(h,segment)=>({s,high:homeY+h,segment})
- if(z>=e.start-.00001){
-  const t=(edge-x)*s.dir
-  if(y<homeY+e.merge-.37||t< -extent+r+.055||t>Math.abs(end-edge)+r+.003)return null
-  if(t>=0)return z<e.start+r+.04?null:at(mix(e.merge,b.H,Math.min(1,t/Math.abs(end-edge))),8)
-  return at(e.merge,z<e.join?6:7)
+ if(!e||z<Math.min(e.back,e.top-r)-.001||z>e.join+e.width-r-.026||y>b.y(1)+.25)return null
+ const s=b.stairs[+(x>b.x)],{wall,start,end,knee,far,mid}=s.entry
+ const u=(wall-x)*s.dir,lim=p=>(wall-p)*s.dir,at=(h,segment)=>({s,high:homeY+h,segment})
+ if(u<0||u>lim(far)-r-.03)return null
+ if(u<lim(end)&&y>=homeY+e.merge-.35){
+  if(u<r+.03)return null
+  if(z<e.join){
+   if(u>lim(end)-r-.03)return null
+   return at(mix(e.merge,b.H,clamp((e.join-z)/(e.join-e.top),0,1)),8)
+  }
+  return at(e.merge,z<e.frontRun&&u<=lim(mid)+.001?7:6)
  }
- if(Math.abs(u)>extent-r-.03)return null
- if(z<e.knee-r-.065)return at(e.rise,3)
- if(Math.abs(u)<r+.066)return null
- const t=clamp((e.start-z)/(e.start-e.knee),0,1)
- return u>0?at(t*e.rise,z<e.knee?2:1):at(e.merge-t*e.rise,z<e.knee?4:5)
+ if(z<e.back+r+.026)return null
+ if(u>lim(knee)+r+.04)return at(e.rise,3)
+ if(z<e.join-.064-r-.025&&u>=lim(start)-.0001){
+  const t=clamp((u-lim(start))/(lim(knee)-lim(start)),0,1)
+  return at(t*e.rise,u>lim(knee)?2:1)
+ }
+ if(z>e.join+r+.025&&u>=lim(end)-.0001){
+  const t=clamp((u-lim(end))/(lim(knee)-lim(end)),0,1)
+  return at(e.merge-t*e.rise,u>lim(knee)?4:5)
+ }
+ return null
 }
 function inRoundOffice(b,f,x,z){
- return f===1&&b.roundOffice&&Math.abs(x-b.x)<b.lobby.porch.shoulder&&z>b.F&&z<b.lobby.porch.front
+ return f===1&&b.roundOffice&&Math.abs(x-b.x)<b.roundOffice.w/2&&z>b.F&&z<b.lobby.porch.front
 }
 function floorIndex(b,y){
  const h=y-homeY

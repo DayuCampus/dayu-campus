@@ -24,7 +24,8 @@ const casts={
 function reachable(w,p,v,d){
  if(p.balcony){
   const {b}=p,t=b.terrace
-  if(t)return v.z>b.front&&v.z<t.front&&v.x>t.left&&v.x<t.right
+  // 连廊加宽后，合影阳台的触发范围仍只限于阳台本身。
+  if(t)return v.z>t.back&&v.z<t.front&&v.x>t.left&&v.x<t.right
   return v.z>b.front&&v.z<b.F&&v.x<b.x-b.lobby.porch.shoulder
  }
  if(p.r)return v.x>p.r.l&&v.x<p.r.r&&v.z>p.b.N&&v.z<p.b.front

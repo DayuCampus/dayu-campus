@@ -121,9 +121,6 @@ export function annexes(){
  W.part='东门南侧 · 附房与院墙'
  pad(167,25.2,44,37,.088,'#cebfaa','paving')
  eastBlock()
- W.part='东门南侧 · 附房与院墙'
- wing(150.55,13.82,-.15,7.08,8.63,4.01,'#dedccc')
- boundary([[146.52,10.36],[145.91,14.34],[145.91,22.1]])
  southBlock()
 
  riverCourt()
