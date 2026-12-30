@@ -15,12 +15,13 @@ function alignment(x,z){
  return {points,add,bend}
 }
 const low=alignment(-132,-132)
-low.add(-132,-246,0)
-low.bend(-109,-246,23,0)
-low.add(-47,-269,Math.PI/2)
-const high=alignment(-102,-132)
-for(let d=136;d<=220;d+=4)high.add(-102,-d,0)
-high.bend(-69,-220,33,0)
+low.add(-132,-232,0)
+low.bend(-82,-232,50,0)
+low.add(-47,-282,Math.PI/2)
+const high=alignment(-97,-132)
+for(let d=136;d<=224;d+=4)high.add(-97,-d,0)
+high.add(-97,-225,0)
+high.bend(-69,-225,28,0)
 high.bend(-38,-225,28,1)
 high.bend(-30,-213.75,20,2)
 // 出弯后向西接平台，沿用弯末法线，左右路缘保持平行于前进方向。

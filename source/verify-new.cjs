@@ -8,6 +8,7 @@ import {stepY,route3} from './storey.js'
 import {washApproach,wrongSide} from './washroomPlan.js'
 import {codeOf,cellInfo} from './rooms/doors.js'
 import {byCode} from './rooms/catalog.js'
+import {lanes} from './newPlan.js'
 import {newSite} from './new.js'
 const c=campuses.new,w=use(c)
 groundBase(c);newSite()
@@ -42,6 +43,25 @@ function follow(path,desc){
  console.log(desc,count,Math.round(max*100)+'cm')
 }
 const test=(path,desc)=>{follow(path,desc);follow([...path].reverse(),desc+' 回程')}
+// 蓝线与可走区域逐段核对，路心和两侧都不能被树、花坛或楼角截断。
+for(const [id,path] of lanes.entries()){
+ test(path,'蓝线 '+id)
+ assert(w.plan.some(p=>p.w===5.6&&JSON.stringify(p.pts)===JSON.stringify(path)), '地图道路 '+id)
+ for(let j=1;j<path.length;j++){
+  const [x,z]=path[j-1],[u,v]=path[j],d=Math.hypot(u-x,v-z)
+  for(const s of [-1.5,0,1.5]){
+   const dx=(v-z)*s/d,dz=(x-u)*s/d
+   assert(w.clear([x+dx,z+dz],[u+dx,v+dz],BODY),'蓝线 '+id+' 段 '+j+' 偏移 '+s)
+  }
+ }
+}
+// 西坡脚距环路中心约 14 米，东坡在折梯外收平，院基仍保持原高。
+for(const z of [-165,-190,-215]){
+ assert(Math.abs(w.height(-112,z))<.01)
+ assert(w.height(-101,z)>w.height(-109,z))
+ assert(Math.abs(w.height(9,z))<.01)
+}
+assert(Math.abs(w.height(-53,-221)-9.62)<.01)
 const courtFlags=w.flags.filter(q=>Math.abs(q[0][0])<6)
 assert.deepEqual(courtFlags.map(q=>q[4]),['school','national','school'])
 assert.deepEqual(courtFlags.map(q=>q[5]),[true,false,false])

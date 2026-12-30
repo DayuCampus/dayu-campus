@@ -133,7 +133,7 @@ function publicBoard(){
 
 export function noticeCourt(){
  const rand=rng(1980)
- at(95,-98,0,()=>{
+ at(95,-99,0,()=>{
   W.part='教学区与连廊'
   at(0,0,0,lightwell,.087)
   at(.247,2.754,0,publicBoard,.081)
@@ -147,10 +147,10 @@ export function noticeCourt(){
   }
   const a='#edb444'
   for(let s of [-1,1]){
-   box(0,.072,6.638+s*1.362,4.51,.008,.067,a,'line')
-   box(2.231*s,.072,6.638,.066,.008,2.763,a,'line')
+   box(0,.123,6.638+s*1.362,4.51,.008,.067,a,'line')
+   box(2.231*s,.123,6.638,.066,.008,2.763,a,'line')
   }
-  for(let [t,z]of [['消防通道',6.079],['禁止占用',7.213]])sign(t,0,.081,z,3.77,.855,a,'',0,'sans',false,true)
+  for(let [t,z]of [['消防通道',6.079],['禁止占用',7.213]])sign(t,0,.13,z,3.77,.855,a,'',0,'sans',false,true)
  })
 }
 

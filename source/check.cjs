@@ -1,5 +1,6 @@
 const esbuild=require('esbuild'),fs=require('node:fs')
 const src=`import {campuses,len,ground,pingSite} from './data.js'
+import {lanes} from './newPlan.js'
 import {courtRoad,academyRoad} from './academyRoad.js'
 import {use} from './world.js'
 import {Navigator,guidePath,BODY} from './nav.js'
@@ -60,9 +61,9 @@ for(let id of ['old','new']){
    check(w.walk(...p)&&Math.abs(w.height(...p)-Math.max(ground(...p,id),h*Math.min(1,1-(v-d/2)/ramp)))<.001,'乒乓区草坡',p)
   }
   check(w.plan.filter(p=>p.w===7.8&&p.d===17).length===2,'网球场数量')
-  // 泳馆前、食堂侧面及后方的路口必须能连续步行。
-  for(const road of [[[-223,-244],[-158,-244],[-144,-246],[-132,-249]],[[-144,-246],[-149,-258],[-166,-283],[-188,-314],[-164,-329],[-116,-358],[-103,-363],[-89,-362],[-74,-358]]]){
-   for(let i=1;i<road.length;i++)check(w.clear(road[i-1],road[i],BODY),'食堂和泳馆道路',road[i])
+  // 按当前蓝线核对，包含泳馆、食堂与各排宿舍。
+  for(const road of lanes){
+   for(let i=1;i<road.length;i++)check(w.clear(road[i-1],road[i],BODY),'蓝线道路',road[i])
   }
   const apron=w.plan.find(p=>p.w===18.64)
   check(apron&&Math.abs(apron.x[1]+apron.d/2+170.55)<1e-6&&w.solid(-223,-169.36)&&w.walk(-223,-166.1),'球场南沿齐平')

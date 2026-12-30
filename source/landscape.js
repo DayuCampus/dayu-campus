@@ -6,7 +6,7 @@ const bark=['#7b6448','#604f3b','#84705c','#80654a','#594531']
 const pale='#e7dfc9', verge='#94af75',tile='#e6ded1',edge='#c6c5b4'
 import {distantPagoda} from './kuixing.js'
 import {forest,oppositeBank} from './backdrop.js'
-import {yardBanks,yardKnots,outsideParking} from './fitnessPlan.js'
+import {yardBanks,yardKnots,splitRoadBanks} from './fitnessPlan.js'
 export function groundBase(c){
  // 郊野起伏和城镇远景由程序生成，保持校园本身的主轴和河岸轮廓。
  const modern=c.id==='new',cx=modern?-32:0,cz=modern?-202:-90
@@ -25,7 +25,7 @@ export function groundBase(c){
    for(let i=1;i<columns.length;i++){
     const l=columns[i-1],r=columns[i]
     const cell=[[l,zs[j-1]],[l,zs[j]],[r,zs[j]],[r,zs[j-1]]]
-    for(const poly of outsideParking(cell))face(poly.map(([x,z])=>[x,ground(x,z,c.id)-.049,z]),'#94b867','grass')
+    for(const poly of splitRoadBanks(cell))face(poly.map(([x,z])=>[x,ground(x,z,c.id)-.049,z]),'#94b867','grass')
    }
   }
   box(0,-9.45,0,1800,1.15,1800,'#819f55','grass')

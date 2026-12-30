@@ -148,14 +148,14 @@ export const oldBlocks=[
  oldWing('mei','梅国楼',['r','s','r','r','s','r'])
 ]
 const modern=(id,name,x,z,north=false)=>{
- const b=wing(id+(north?'N':''),name+(north?'北楼':'南楼'),x,z,56,x<0?modernRow:[...modernRow].reverse(),true)
+ const b=wing(id+(north?'N':''),name+(north?'北楼':'南楼'),x,z,64,x<0?modernRow:[...modernRow].reverse(),true)
  b.mapId=id
  return b
 }
 export const newBlocks=[
- modern('westclass','萤竹楼',-90,-78),modern('westclass','萤竹楼',-90,-117,true),
- modern('eclass','丽泽楼',90,-78),modern('eclass','丽泽楼',90,-117,true),
- modern('emei','梅国楼',83,-174),modern('emei','梅国楼',83,-218,true)
+ modern('westclass','萤竹楼',-94,-78),modern('westclass','萤竹楼',-94,-117,true),
+ modern('eclass','丽泽楼',94,-78),modern('eclass','丽泽楼',94,-117,true),
+ modern('emei','梅国楼',87,-174),modern('emei','梅国楼',87,-218,true)
 ]
 export const allWings={old:oldBlocks,new:newBlocks}
 export function roomPose(b,f,r){
