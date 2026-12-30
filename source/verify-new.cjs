@@ -8,7 +8,8 @@ import {stepY,route3} from './storey.js'
 import {washApproach,wrongSide} from './washroomPlan.js'
 import {codeOf,cellInfo} from './rooms/doors.js'
 import {byCode} from './rooms/catalog.js'
-import {lanes} from './newPlan.js'
+import {lanes,academyStairs} from './newPlan.js'
+import {roadAxes} from './fitnessPlan.js'
 import {newSite} from './new.js'
 const c=campuses.new,w=use(c)
 groundBase(c);newSite()
@@ -55,7 +56,7 @@ for(const [id,path] of lanes.entries()){
   }
  }
 }
-// 西坡脚距环路中心约 14 米，东坡在折梯外收平，院基仍保持原高。
+// 西坡脚距环路中心约 14 米，东坡在环路外收平，院基仍保持原高。
 for(const z of [-165,-190,-215]){
  assert(Math.abs(w.height(-112,z))<.01)
  assert(w.height(-101,z)>w.height(-109,z))
@@ -80,17 +81,18 @@ for(const side of [-1,1]){
 }
 test([[-53,-206],[-30,-206],[-24,-211],[-22,-218],[-23,-229],[-28,-239]],'书院东园')
 assert.equal(w.walk(-20,-219,BODY),false)
-const eastFoot=[42,-226],court=[-53,-221]
-const folds=[eastFoot,[6.5,-226],[6.5,-236],[-27,-236],[-23,-229],[-22,-218],[-24,-211],[-30,-206],[-53,-206],court]
-test(folds,'东北山脚经折梯到内庭')
-const eastRoute=route3(w,eastFoot,court)
-for(const d of [-1,1]){
- test([[40,-226+d],[6.5+d,-226+d],[6.5+d,-236+d],[-26,-236+d]],'东北梯靠边 '+d)
- assert(!w.walk(15,-226+1.5*d,BODY)&&!w.walk(-21,-236+1.5*d,BODY),'扶栏碰撞')
+assert(!w.walk(-25,-236,BODY),'旧梯院墙缺口已封闭')
+for(const {name,path,runs} of academyStairs){
+ const axes=roadAxes(path)
+ for(const shift of [0,-.89,.89]){
+  const track=path.map(([x,z],j)=>[x+shift*axes[j][0],z+shift*axes[j][1]])
+  test(track,name+' 偏移 '+shift)
+ }
+ for(const r of runs)for(const side of [-1,1]){
+  assert(!w.walk(...r.point((r.start+r.end)/2,side*1.5),BODY),name+'侧栏碰撞')
+ }
+ test(route3(w,path[0],path.at(-1)),name+'自动路线')
 }
-assert(eastRoute.some(([x,z])=>Math.abs(x-6.5)<1.5&&z<-227.5&&z>-234.5),'自动路线经过折梯')
-test(eastRoute,'东北山脚自动进院')
-follow(route3(w,court,eastFoot),'内庭自动下山东行')
 assert.equal(w.walk(-53,-183,BODY),false)
 test(route3(w,[-53,-137],[-53,-221]),'书院自动路线')
 test(route3(w,[0,45],[0,-74]),'校门到办公楼')

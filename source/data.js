@@ -90,6 +90,7 @@ export function courtHeight(x,z){
 const ridge=[[149,0],[153,.324],[158,1.087],[174,3.743],[177,3.743],[192,6.942],[195.5,6.942],[203,9.571],[211,9.571]]
 export const terraceKnots=[-249,-247,-245,...ridge.map(p=>-p[0]).reverse()].concat(Array.from({length:76},(_,i)=>-134-i*2))
 export const terraceBanks=[-86,-81,-77,-70,-53,-38,-37,-36,-29,-25,-20].concat(Array.from({length:76},(_,i)=>-144+i*2))
+import {stairCut} from './newPlan.js'
 import {roadCut} from './fitnessPlan.js'
 // 跑道外沿、旗台和西看台共用低坪。东侧坡道和草坡共用同一断面。
 export const fieldBank={drop:.5,toe:-148.74,run:1.5,stairs:-98,ramp:-34,width:9}
@@ -106,7 +107,7 @@ export function ground(x,z,which) {
   if(x>=labCourt.west&&x<113&&z>=labCourt.north&&z<58&&inside(labCourt.outline,x,z))return labCourt.rise
   return courtHeight(x,z)
  }
- return campusLevel(x,z)-roadCut(x,z)
+ return stairCut(x,z,campusLevel(x,z))-roadCut(x,z)
 }
 function campusLevel(x,z){
  const edge=smooth((-x-137.7)/13), center=1-smooth((Math.abs(x)-16)/14)

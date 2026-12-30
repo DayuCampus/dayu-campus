@@ -18,9 +18,6 @@ export const lanes=[
  [[-169,-315],[-160,-297],[-145,-264],[-133,-254],[-126,-256]],
  [[-169,-315],[-157,-324],[-119,-348],[-86,-363],[-76,-347],[-68,-322],[-66,-303],[-72,-282]],
  [[-68,-322],[-58,-318],[-41,-282]],
- // 书院环路的两条短接线和东北分岔
- [[-46,-253],[-46,-266],[-57,-268],[-53,-282]],
- [[-17,-244],[-9,-254],[3,-248],[16,-258]],
  [[-17,-279],[1,-272],[16,-258],[28,-247],[36,-233]],
  // 宿舍西界、北端、东界及各排之间的横路
  [[-151,-558],[-146,-530],[-144,-503],[-135,-482],[-115,-443],[-96,-405],[-86,-363],[-64,-332]],
@@ -37,3 +34,30 @@ export const dormRows=[
  [-8,-303,48],[-12,-342,84],[-21,-383,96],[-43,-422,96],
  [-64,-463,84],[-67,-501,52],[-117,-515,48],[-89,-536,48]
 ]
+
+// 由环路走向山脚。折点为平台中心，首尾分别接两条道路。
+export const stairHalf=1.5
+export const academyStairs=[
+ {name:'北梯',path:[[-46,-253],[-46,-266],[-57,-268],[-53,-282]],levels:[4.71,2.98,1.55,.11]},
+ {name:'东北梯',path:[[-17,-244],[-9,-254],[3,-248],[16,-258]],levels:[5.81,4.44,2.22,.11]}
+]
+for(const plan of academyStairs){
+ plan.runs=plan.path.slice(1).map(([u,v],i)=>{
+  const [x,z]=plan.path[i],length=Math.hypot(u-x,v-z),dx=(u-x)/length,dz=(v-z)/length
+  const start=i?2.25:5.25,end=length-(i===2?5.5:2.25)
+  const point=(s,t=0)=>[x+s*dx-t*dz,z+s*dz+t*dx]
+  return {x,z,dx,dz,length,start,end,point,top:plan.levels[i],base:plan.levels[i+1]}
+ })
+}
+// 踏步下方局部削坡，保留环路标高。
+export function stairCut(x,z,h){
+ if(x< -61||x>8||z> -245||z< -267||h<=0)return h
+ for(const {runs} of academyStairs)for(const r of runs){
+  const u=x-r.x,v=z-r.z,s=u*r.dx+v*r.dz,t=Math.abs(v*r.dx-u*r.dz)
+  if(t>3||s<(r===runs[0]?4.8:-2)||s>r.length+2)continue
+  const k=Math.max(0,Math.min(1,(s-r.start)/(r.end-r.start)))
+  const target=r.top+(r.base-r.top)*k-.09
+  h-=Math.max(0,h-target)*Math.min(1,3-t)
+ }
+ return h
+}

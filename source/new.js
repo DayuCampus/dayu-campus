@@ -1,4 +1,4 @@
-import {lanes,dormRows} from './newPlan.js'
+import {lanes,dormRows,academyStairs} from './newPlan.js'
 import {noticeCourt,readingPorches} from './campusDetails.js'
 import {courtRoad,academyRoad,roadSection} from './academyRoad.js'
 import {W,random as R,choose,loc,pos,at,mark,polyMark,lineMark,block,curb,item,box,ell,cyl,beam,face,sign,seg,strip,arc,rounded,pad,shadow,wall,zone,floorplan,stair,dial} from './world.js'
@@ -10,7 +10,7 @@ import {gate,flagIsland} from './newGate.js'
 import {inscription as script} from './art/inscription.js'
 import {officeLetters} from './art/office.js'
 import {tree,smallTree,planter,hedge,bench,flowerbed,lamp,flag,fence,rowTrees,parking} from './landscape.js'
-import {terrace,northEastStairs,eastGate} from './terrace.js'
+import {terrace,academySteps} from './terrace.js'
 import {links,officeCore,skyFloor} from './skyway.js'
 import {schoolBlocks} from './school.js'
 import {classroom,utilWing,steps,balustrade,glass,windowRow,paneDoor,pitched,arch,ivory,white,blue,tile,gold,roof,iron,footing} from './architecture.js'
@@ -30,7 +30,7 @@ function pillar(x,z,w,d,h,b=0){
 const westExit=[[-137,-6],[-138,30],[-136,53],[-135,59]]
 // 路口留净空，路缘石不能拦腰穿过另一条路。
 const academyLines=new Map([courtRoad,academyRoad].map(path=>[path,path.map(p=>[p.x,p.z])]))
-const roadEdges=[...lanes,...Object.values(yardRoads),westExit,...academyLines.values()].flatMap(path=>
+const roadEdges=[...lanes,...academyStairs.map(s=>s.path),...Object.values(yardRoads),westExit,...academyLines.values()].flatMap(path=>
  path.slice(1).map(([u,v],i)=>{
   const [x,z]=path[i],dx=u-x,dz=v-z
   return {path,x,z,dx,dz,inv:1/(dx*dx+dz*dz)}
@@ -206,7 +206,7 @@ function backCampus(){
    let x=R(-164,17),z=R(-256,-142),h=gh(x,z)
    if(Math.abs(x+53)<32.48||(x<-132&&z>-230)||roadSection(x,z,0).distance<6||roadSection(x,z,1).distance<6||x>15)continue
    if(x<-137&&z<-237){x=-159+(x+150)*.4;z=-254}
-   // 把原来落在折梯上的树移到坡边，保持后续植被的随机序列。
+   // 东坡低处的树留在坡边。
    if(x>-22&&z>-241&&z<-221){
     z=x<0||z>-231?-218:-244
     h=gh(x,z)
@@ -461,7 +461,7 @@ function academy(){
    })
    sign('道源书院',0,4.37,15.446,3.65,.84,'#e7c884','#462e28')
    // 东园外缘按东侧航拍拟合。弧段由同一条折线生成挡土墙、护栏和地图。
-   const rim=[[23.5,-21],[26,-17],...eastGate,[31,-7],[32.5,-1],[33,5],[32.5,10],[31,14],[28,18],[23.5,21]]
+   const rim=[[23.5,-21],[26,-17],[28,-12],[31,-7],[32.5,-1],[33,5],[32.5,10],[31,14],[28,18],[23.5,21]]
    polyMark([[21,-20],...rim,[21,21]],'#a2b772',3)
    lineMark(rim,1.6,'#706e68',3)
    for(let i=1;i<rim.length;i++){
@@ -471,8 +471,8 @@ function academy(){
      face([bed(a,l,y),bed(a,r,y),bed(b,r,y),bed(b,l,y)],color,mat)
     }
     face([[21,.092,a[1]],bed(a,2.1,.092),bed(b,2.1,.092),[21,.092,b[1]]],'#91a961','grass')
-    // 楼梯接平台处不封墙，栏杆止于两边门柱。
-    if(a!==eastGate[0])seg(a,b,l=>{
+    // 原东梯已拆，东园挡墙与护栏沿弧线连续收口。
+    seg(a,b,l=>{
      box(0,-1.84,0,l+.12,3.89,.24,'#9c7866','block')
      box(0,.213,0,l+.09,.21,.32,stone,'stone')
      for(let y of [.44,1.06])box(0,y,0,l+.09,.08,.1,timber,'wood')
@@ -521,7 +521,7 @@ function academy(){
  })
  block(orangeSpot.x,orangeSpot.z,.602,.615,orangeSpot.y+1.407,orangeSpot.y)
  terrace()
- northEastStairs(B)
+ academySteps()
 }
 function quadrangle(){
  pad(2.5,-62,289,144,.032,'#b7c38c','grass',6)
