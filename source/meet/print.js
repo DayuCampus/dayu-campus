@@ -132,7 +132,8 @@ async function blobPhoto(blob){
 export function souvenir(root){
  const $=k=>root.querySelector('#pn'+k),canvas=$('Large'),pick=$('Art'),mode=$('Border')
  let data,choices,photo,stamp,remote,uploaded,request=0
- const info=msg=>$('Info').textContent=msg
+ let captionRevision=0
+ const info=msg=>{$('Info').textContent=msg;return ++captionRevision}
  function update(){
   if(!data)return
   const custom=pick.value==='mine',full=mode.value!=='simple'
@@ -192,15 +193,16 @@ export function souvenir(root){
  $('More').onclick=async()=>{
   if(remote)return
   $('More').disabled=true
-  info('正在翻开余中画笺…')
+  // 画册只补全选项。等候时若已改选本机图片或打开另一张纸条，保留新的落款。
+  const message=info('正在翻开余中画笺…')
   try{
    const response=await fetch(site+'catalog.json',{credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'})
    if(!response.ok)throw Error()
    const records=(await response.json()).art
    if(!Array.isArray(records)||records.length>600)throw Error()
    remote=records.filter(r=>/^[NO]\d{2,3}$/.test(r?.id)&&typeof r.title==='string').map(r=>({id:r.id,title:r.title.slice(0,42)}))
-   if(data){extra();info('打开选画列表，按编号挑一张。')}
-  }catch{if(data)info('暂时没能连上画廊，仍可用本机画笺或自己的照片。')}
+   if(data){extra();if(message===captionRevision)info('打开选画列表，按编号挑一张。')}
+  }catch{if(data&&message===captionRevision)info('暂时没能连上画廊，仍可用本机画笺或自己的照片。')}
   finally{$('More').disabled=false}
  }
  pick.onchange=mode.onchange=load
@@ -228,7 +230,11 @@ export function souvenir(root){
   const key=data
   readyPrint().then(()=>{
    if(key!==data)return
-   withFooter(canvas).toBlob(b=>{if(b)download(b,file);else info('存图失败，请换浏览器重试。')},'image/png')
+   withFooter(canvas).toBlob(b=>{
+    if(key!==data)return
+    if(b)download(b,file)
+    else info('存图失败，请换浏览器重试。')
+   },'image/png')
   })
  }
  const close=()=>{

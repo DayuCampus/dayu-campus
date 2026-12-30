@@ -1,5 +1,6 @@
 import source from './memoir.json'
 import clippings from './clippings.json'
+import chapters from './chapters.cjs'
 import {showSlip} from './leaflet.js'
 import {readGrid} from './manuscript.js'
 import {deviceDraft} from './draft.js'
@@ -8,6 +9,12 @@ import {deviceDraft} from './draft.js'
 const excerpts=source.map(r=>({...r,id:'memoir-'+r.key}))
 const press=clippings.map(r=>({...r,id:'press-'+r.key}))
 const pressSet=new Set(press)
+// 老书签和署名随原文保留。只建立一次校友文选目录，无需等待信箱请求。
+const shelves=new Map([['all',excerpts],['new',excerpts.slice(excerpts.findIndex(r=>r.key==='snow-rush'))]])
+for(const {id,keys} of chapters){
+ const set=new Set(keys)
+ shelves.set(id,excerpts.filter(r=>set.has(r.key)))
+}
 // 两类摘选交错编排，校友投来的信仍然排在前面。
 const anthology=excerpts.slice()
 const stride=Math.ceil(excerpts.length/Math.max(1,press.length))+1
@@ -53,7 +60,15 @@ export function letterFilter(host,search,onChange,initial='all',shortcut=null){
  const nav=document.createElement('div')
  nav.className='memoirNav'
  host.before(nav)
- nav.append(host,forum)
+ const chapter=document.createElement('select')
+ chapter.className='memoirChapter'
+ chapter.setAttribute('aria-label','按篇章读《余中回忆录》')
+ for(const {id,title} of [{id:'all',title:'全部篇目'},{id:'new',title:'新选篇目'},...chapters])
+  chapter.add(new Option(title+' · '+shelves.get(id).length,id))
+ const start=initial==='memoir'&&new URLSearchParams(location.search).get('chapter')
+ if(shelves.has(start))chapter.value=start
+ chapter.onchange=()=>{search.value='';onChange()}
+ nav.append(host,chapter,forum)
  const access=deviceDraft(),mine=new Set()
  let kind,opened=false
  const buttons=kinds.map(([id,label])=>{
@@ -73,6 +88,7 @@ export function letterFilter(host,search,onChange,initial='all',shortcut=null){
  function choose(value){
   kind=value
   forum.hidden=kind!=='press'
+  chapter.hidden=kind!=='memoir'
   for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.kind===value))
  }
  function update(result){
@@ -95,7 +111,7 @@ export function letterFilter(host,search,onChange,initial='all',shortcut=null){
  function items(rows){
   const letters=rows.filter(r=>r.type==='note')
   if(kind==='mine')return letters.filter(r=>mine.has(r.id))
-  if(kind==='memoir')return excerpts
+  if(kind==='memoir')return shelves.get(chapter.value)||excerpts
   if(kind==='press')return press
   return kind==='letters'?letters:[...letters,...anthology]
  }

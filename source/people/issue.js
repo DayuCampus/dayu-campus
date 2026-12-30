@@ -53,7 +53,7 @@ export async function prepareCard(q){
 export const admissionEdition=1
 export function signed(student){return student?.admission===admissionEdition}
 // 回访只读校牌。点修改才进入签收表单，取消修改回到本页。
-function returnVisit(card,ready,receipt){
+function returnVisit(card,ready,receipt,resume){
  const dlg=el('issue')
  dlg.innerHTML=mailArt()
  dlg.classList.add('mailOpen');dlg.dataset.page='return'
@@ -67,6 +67,7 @@ function returnVisit(card,ready,receipt){
  el('receipt').onsubmit=e=>e.preventDefault()
  notify(true)
  const next=el('continueMail'),edit=el('modifyMail')
+ if(resume)next.firstChild.textContent='回到上次位置 '
  return new Promise(done=>{
   let closed=false
   function close(reason){
@@ -99,7 +100,7 @@ function returnVisit(card,ready,receipt){
   if(receipt?.action==='modify')edit.click()
  })
 }
-export async function startVisit(site,state,replay,ready,receipt){
+export async function startVisit(site,state,replay,ready,receipt,resume){
  const {student,mode}=state
  if(!signed(student))return issueCard(site,mode,student,true,true,receipt)
  if(replay||receipt?.mode==='register'){
@@ -107,7 +108,7 @@ export async function startVisit(site,state,replay,ready,receipt){
   return entry?{...entry,fresh:true}:prepareCard(student)
  }
  while(true){
-  const choice=await returnVisit(student,ready||studioReady,receipt)
+  const choice=await returnVisit(student,ready||studioReady,receipt,resume)
   receipt=null
   if(choice==='quit')return null
   if(choice==='enter')return prepareCard(student)

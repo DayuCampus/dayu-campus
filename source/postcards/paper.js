@@ -68,9 +68,4 @@ export async function asPng(svg){
   return await new Promise((resolve,reject)=>panel.toBlob(b=>b?resolve(b):reject(Error('画笺未能保存')),'image/png'))
  }finally{URL.revokeObjectURL(url)}
 }
-export function download(file,name){
- const a=document.createElement('a')
- a.href=URL.createObjectURL(file);a.download=name
- document.body.append(a);a.click();a.remove()
- setTimeout(()=>URL.revokeObjectURL(a.href),60000)
-}
+export {saveMedia as download} from '../save-media.js'

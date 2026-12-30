@@ -391,6 +391,20 @@ async function run(){
   assert.equal(await page.locator('#notes .memoirCredit a').count(),8)
   assert.equal(await page.locator('#notes .letterDate').count(),0)
   const stories=require('./memoir.json'),press=require('./clippings.json')
+  const chapters=require('./chapters.cjs'),chapter=page.locator('#feed .memoirChapter')
+  assert.deepEqual(chapters.flatMap(c=>c.keys).sort(),stories.map(r=>r.key).sort())
+  assert.equal(new Set(chapters.map(c=>c.id)).size,chapters.length)
+  assert.equal(stories[60].key,'snow-rush')
+  await chapter.selectOption('new')
+  assert.equal(await page.locator('#notes .slipWords').first().textContent(),stories[60].body)
+  for(const c of chapters){
+   await chapter.selectOption(c.id)
+   const ordered=stories.filter(s=>c.keys.includes(s.key))
+   assert.deepEqual(await page.locator('#notes .slipWords').allTextContents(),ordered.slice(0,8).map(s=>s.body))
+   await page.click('#randomNote')
+   assert(ordered.map(r=>r.body).includes(await page.locator('#notes .slipWords').textContent()))
+  }
+  await chapter.selectOption('all')
   for(const rows of [stories,press]){
    assert.equal(new Set(rows.map(r=>r.key)).size,rows.length)
    for(const row of rows)assert(row.topic.trim()&&row.body.trim())
@@ -411,6 +425,7 @@ async function run(){
   await page.fill('#filter','')
   await page.click('#noteKinds [data-kind=press]')
   assert(await page.isVisible('#feed .memoirForum'))
+  assert(!await chapter.isVisible())
   for(let i=8;i<press.length;i+=8)await page.click('#more')
   assert.deepEqual(await page.locator('#notes .gridText').allTextContents(),press.map(r=>r.body))
   const credits=await page.locator('#notes .pressCredit').evaluateAll(lines=>lines.map(line=>{

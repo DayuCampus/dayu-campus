@@ -71,12 +71,24 @@ async function run(){
   await right.locator('#meetInbox .pnYes').tap()
   await right.locator('#pnText').fill('好啊。')
   await right.locator('#pnGift').tap()
+  // 标准版内置 N110。故意让远处的目录晚到，核对落款不会被提示盖掉。
+  let release
+  if(!live&&!lite){
+   const wait=new Promise(resolve=>release=resolve)
+   await guest.p.route('**/postcards/catalog.json',async route=>{await wait;await route.fallback()})
+  }
   await right.locator('#pnMore').tap()
   await right.locator('#pnArt option[value="N110"]').waitFor({state:'attached',timeout:20000})
   await right.locator('#pnArt').selectOption('N110')
   await right.locator('#pnInfo').filter({hasText:'晴天'}).waitFor({timeout:20000})
+  if(release){
+   release()
+   await right.locator('#pnMore').waitFor({state:'hidden'})
+   assert.match(await right.locator('#pnInfo').textContent(),/晴天/)
+  }
   const stamp=guest.p.waitForEvent('download',{timeout:25000})
   await right.locator('#pnSave').tap()
+  await require('../check-media.cjs')(guest.p,false,lite?right:guest.p)
   const card=await stamp
   assert.match(card.suggestedFilename(),/纪念版/)
   const png=fs.readFileSync(await card.path())

@@ -1,3 +1,4 @@
+import {handheld} from '../save-media.js'
 const svg=shapes=>'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+shapes+'</svg>'
 const icons={
  back:svg('<path d="M20 12H4m7-7-7 7 7 7"/>'),
@@ -26,10 +27,11 @@ export const panel=`<section id="meetLens" aria-label="校园相机" hidden>
   <span id="mlStatus" aria-live="off"></span>
  </div>
  <div id="mlCount" hidden></div>
+ <div id="mlWait" hidden role="status" aria-live="polite"><i class="littlePrint" aria-hidden="true"></i><span id="mlWaitText"></span></div>
  <div id="mlStick" hidden aria-label="移动人物"><i></i></div>
  <div id="mlBottom">
   <div id="mlHint" role="status"></div>
-  <div id="mlSaved" hidden><span id="mlSavedText"></span><button id="mlDownload">下载</button></div>
+  <div id="mlSaved" hidden><span id="mlSavedText"></span><button id="mlDownload">${handheld()?'保存':'下载'}</button></div>
   <div id="mlLine">
    <select id="mlMode" aria-label="镜头位置"><option value="front">正面合影</option><option value="behind">第三人称</option><option value="peer">同伴视角</option><option value="walk">眼前风景</option></select>
    <select id="mlPeer" aria-label="从谁的视角看" hidden></select>
@@ -72,10 +74,10 @@ export const panel=`<section id="meetLens" aria-label="校园相机" hidden>
   ${tab('Setup','取景设置')}
   <label>画幅<select id="mlRatio"><option value="auto">随屏幕</option><option value="1.3333333">4 ∶ 3</option><option value="1.5">3 ∶ 2</option><option value="1.7777778">16 ∶ 9</option><option value="1">正方形</option><option value=".75">3 ∶ 4</option><option value=".5625">9 ∶ 16</option></select></label>
   <label>九宫格<input id="mlThirds" type="checkbox"></label>
-  <label>同时下载照片<input id="mlDirect" type="checkbox"></label>
+  <label>${handheld()?'拍完打开保存页':'同时下载照片'}<input id="mlDirect" type="checkbox"></label>
   <button id="mlCenter" hidden>对准自己</button>
   <p id="mlSpec"></p>
-  <p>照片和无声录像只存在当前浏览器。换设备或清除网站数据前，请先下载。</p>
+  <p>照片和无声录像只存入当前浏览器的网页图库。换设备或清除数据前，请先保存到手机或电脑。</p>
  </section>
  <section id="mlGroup" class="fcPanel" hidden aria-label="邀请同学合影">
   ${tab('Group','请同学入镜')}

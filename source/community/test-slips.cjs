@@ -194,8 +194,9 @@ async function run(browser,width,height,desk=false){
   await $(desk?'#letterAmend':'#edit').click()
   if(!desk){
    await $('#noteKinds [data-kind=memoir]').click()
-   for(let i=1;i<8;i++)await $('#more').click()
-   assert.equal(await $('#notes .slipWords').count(),60)
+   const count=require('./memoir.json').length
+   for(let i=8;i<count;i+=8)await $('#more').click()
+   assert.equal(await $('#notes .slipWords').count(),count)
    const overflow=await $('#notes .slipWords').evaluateAll(els=>els.filter(el=>{
     const r=el.getBoundingClientRect(),b=el.parentElement.getBoundingClientRect()
     return r.height>b.height-10||r.top<b.top||r.bottom>b.bottom||el.scrollWidth>el.clientWidth+2

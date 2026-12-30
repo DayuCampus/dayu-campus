@@ -106,9 +106,4 @@ export function miniature(canvas){
  g.drawImage(canvas,0,0,reduced.width,reduced.height)
  return asBlob(reduced,'image/jpeg',.86)
 }
-export function downloadBlob(blob,name){
- const a=document.createElement('a')
- const url=URL.createObjectURL(blob)
- a.download=name;a.href=url;document.body.append(a);a.click();a.remove()
- setTimeout(()=>URL.revokeObjectURL(url),60000)
-}
+export {saveMedia as downloadBlob} from '../save-media.js'

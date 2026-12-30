@@ -1,3 +1,4 @@
+import {tracker} from './returnPoint.js'
 import {campuses, PI, TAU, D, len, mix, clamp, smooth, inside, ground} from './data.js'
 import {use} from './world.js'
 import {groundBase} from './landscape.js'
@@ -383,7 +384,7 @@ async function beginAdmission(){
  if(admission)userState=admission.state
  return admission
 }
-async function identity(opening,admission){
+async function identity(opening,admission,resumed=false){
  waiting=true
  try{
   if(!admission)userState=await personal()
@@ -408,7 +409,7 @@ async function identity(opening,admission){
   el('meetHelp').hidden=false
   waiting=false
   if(entry.fresh){
-   if(!opening){jump(points.get(c.id==='old'?'east':'main'),false);if(c.id==='old')viewer.pass.swap()}
+   if(!opening&&!resumed){jump(points.get(c.id==='old'?'east':'main'),false);if(c.id==='old')viewer.pass.swap()}
    liftCard()
   }
   canvas.focus({preventScroll:true})
@@ -472,7 +473,35 @@ function start(path=location.hash.slice(1)||document.querySelector('meta[name="c
  let hash=path.split('/'),site=['old','new'].includes(hash[0])?hash[0]:'old'
  loadSite(site,hash.slice(1).join('/'))
 }
-async function loadSite(id,opening=null){
+const record=tracker()
+function remember(now){
+ if(!usePersonal||!loaded||busy||waiting||!viewer||!student||temporaryVisitor||activeStory||throwing()||focusMotion)return
+ if(walk()&&(airborne()||foot.jump||washSide(w,foot.x,foot.z,foot.level)!==-1))return
+ record(student,c.id,mode,walk()?foot:air,thirdPerson,now)
+}
+function resumePosition(p){
+ const [left,top,right,bottom]=w.bounds
+ if(p.x<left||p.x>right||p.z<top||p.z>bottom)return false
+ const {x,z,yaw,pitch,fov}=p
+ if(p.mode==='air'){
+  air={x,z,yaw,pitch,d:p.d,pivot:p.pivot,fov}
+  refresh()
+  return true
+ }
+ // 复用实际走路的地面、楼梯与碰撞判定。旧位置若已被家具占住，只在同一高度就近落脚。
+ for(const radius of [0,.32,.68,1.06])for(let i=0;i<(radius?12:1);i++){
+  const u=x+Math.sin(i*PI/6)*radius,v=z+Math.cos(i*PI/6)*radius
+  const level=stepY(w,u,v,p.level,BODY)
+  if(level==null||!Number.isFinite(level)||Math.abs(level-p.level)>.32||washSide(w,u,v,level)!==-1)continue
+  mode='walk'
+  foot={x:u,z:v,level,y:level+eye,yaw,pitch,fov,ground:true}
+  if(thirdPerson!==p.third)togglePerspective()
+  syncLevel();refresh()
+  return true
+ }
+ return false
+}
+async function loadSite(id,opening=null,resume=null){
  leaveStory()
  flightInput.reset()
  if(busy||!['old','new'].includes(id))return
@@ -546,7 +575,8 @@ async function loadSite(id,opening=null){
   document.title='江西省大余中学 · '+c.name+'漫游'
   el('mini').classList.toggle('folded',innerHeight<490||innerWidth<390)
   buildPins();buildList();refresh()
-  if(!opening&&admission?.first&&viewer)jump(points.get(c.id==='old'?'east':'main'),false)
+  const resumed=!!(resume&&viewer&&resumePosition(resume))
+  if(viewer&&!opening&&(admission?.first||resume&&!resumed))jump(points.get(c.id==='old'?'east':'main'),false)
   if(opening&&viewer){
    let [block,f,unit,arrival]=opening.split('/'),b=w.buildings.find(k=>k.id===block)
    const exam=id==='old'&&block==='exam'?roomByExam(+f):null
@@ -592,7 +622,11 @@ async function loadSite(id,opening=null){
   if(window!==parent&&document.querySelector('meta[name="dayu-host"]'))parent.postMessage({type:'dy:entered'},'*')
   window.campusAlbum?.finish()
   setTimeout(()=>{if(!busy)loader.hidden=true},420)
-  if(viewer&&usePersonal&&!student&&!waiting)await identity(opening,admission)
+  if(viewer&&usePersonal&&!student&&!waiting)await identity(opening,admission,resumed)
+  if(viewer&&student){
+   if(resume&&!resumed)toast('上次的位置已不能落脚，回到了'+c.name+'校门。',4100)
+   remember()
+  }
   if(viewer&&meeting&&inviteRoute.test(id+'/'+opening))meeting.open(id+'/'+opening)
   else if(viewer&&meeting&&opening==='meet')meeting.open()
   else if(viewer&&meeting&&opening?.startsWith('camera/')){
@@ -964,7 +998,7 @@ function jump(p,flash=true){
   foot.yaw+=.426;foot.pitch=.012
  }
  // 显示楼层和落脚点一同切换，首帧较慢时也不残留上次的房号。
- resetInput();syncLevel();refresh()
+ resetInput();syncLevel();refresh();remember()
 }
 function land(pos){
  if(pos&&wrongSide(w,pos[0],pos[1])){wrongWashNotice();return}
@@ -974,7 +1008,7 @@ function land(pos){
  transition();guide=null;info=null;current=null;mode='walk';focusMotion=null
  const level=floorY(w,...safe)
  foot={x:safe[0],z:safe[1],level,yaw,pitch:0,y:level+eye,fov:68,ground:true}
- resetInput();refresh()
+ resetInput();refresh();remember()
 }
 function animateAir(target){
  if(!target.shot)delete air.shot
@@ -996,7 +1030,7 @@ function overhead(p=null){
   target={x:p.x,z:p.z,yaw:p.id==='east'?1.35:p.id==='library'?-2.83:.22,pitch:.8,d:d*(narrow()?1.22:1)}
  }
  if(fromFoot)air=target;else animateAir(target)
- resetInput();refresh()
+ resetInput();refresh();remember()
 }
 function toggle(){
  if(!viewer)return
@@ -1326,12 +1360,20 @@ function step(now){
   return
  }
  if(!loaded||!viewer||busy||document.hidden||modal())return
+ remember(now)
  if(meeting?.actors.moving(now))dirty=true
  if(meeting?.framing()){
-  meeting.step(dt,now)
+  if(meeting.step(dt,now)===false)return
   if(now-lastRender>(dirty?14:viewer.software?420:80)){
-   viewer.frame(camera(),now/1000)
-   meeting.painted()
+   try{
+    viewer.frame(camera(),now/1000)
+    meeting.painted()
+   }catch(e){
+    console.warn('取景器画面',e)
+    meeting.cancelPhoto()
+    toast('取景中断，已回到漫游。点拍照可以重试。',4000)
+    return
+   }
    dirty=false;lastRender=now
   }
   return
@@ -2221,8 +2263,9 @@ function bind(){
   keys.delete(e.code);footballUI.up(e.code)
   if(['KeyF','Enter','Space'].includes(e.code))paperUI.release(e.code)
  })
- window.addEventListener('blur',()=>{flightInput.reset();activeStory?.pause(true);resetInput()})
- document.addEventListener('visibilitychange',()=>{flightInput.reset();activeStory?.pause(document.hidden);resetInput();lastTick=performance.now()})
+ window.addEventListener('blur',()=>{remember();flightInput.reset();activeStory?.pause(true);resetInput()})
+ window.addEventListener('pagehide',()=>remember())
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)remember();flightInput.reset();activeStory?.pause(document.hidden);resetInput();lastTick=performance.now()})
  window.addEventListener('resize',()=>{
   // 校牌出现后模型可能还在构建。转屏时及时更新取景比例和照片画布。
   if(viewer)viewer.resize()
@@ -2300,7 +2343,14 @@ function bind(){
  on('routeMap',()=>{let p=chosen;el('atlas').close();routeTo(null,p)})
 }
 bind()
-start()
+// 只在自然回访时读取落脚点。直达门牌、风景、合影与联机邀请沿原来的路线进入。
+if(usePersonal&&firstVisit)firstVisit.then(a=>{
+ if(!busy&&!loaded){
+  if(a?.resume)loadSite(a.resume.site,'',a.resume)
+  else start()
+ }
+})
+else start()
 if(document.querySelector('meta[name="dayu-host"]')?.content==='launcher'&&parent!==window){
  window.addEventListener('message',e=>{
   if(e.source!==parent||e.data?.type!=='dy:visit')return

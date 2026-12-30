@@ -18,9 +18,10 @@ const samples=[note('那一扇窗〔青色便签〕','窗户开着，风一来�
  note('','每'.repeat(1124)+'终',2),
  {...note('课间的十分钟','铃响之后，我听到远处传来了钢琴声。',3),folds:{title:[[0,2]],body:[[3,5],[7,9]]}},
  note('沿路','花\n'.repeat(8)+'星',4),
- note('',photoTitle,5,code)]
+ note('',photoTitle,5,code),
+ {...note('山风6〔黄色便签〕','又走到了那棵树下。',6),alias:'欧阳小满'}]
 const board={schema:'dayu.board.1',entries:samples}
-assert.equal(readBoard(board).length,5)
+assert.equal(readBoard(board).length,6)
 const notAllowed=['',{},'javascript:void(0)',code+'.0',code+'<',code+'\n','c1.'+'1'.repeat(145),code.replace('c1.0.','c1.00.')]
 for(const v of notAllowed){
  assert.equal(decode(v),null)
@@ -56,6 +57,11 @@ async function check(browser,mobile){
  // 在实际画布上核对内容，包含标题、折叠位置、末字和品牌地址。
  await p.addInitScript(()=>{
   window.paints=[]
+  const rect=CanvasRenderingContext2D.prototype.fillRect
+  CanvasRenderingContext2D.prototype.fillRect=function(...args){
+   if(this.canvas.width>=1200&&this.fillStyle==='#989b98')window.paints.push('▧')
+   return rect.apply(this,args)
+  }
   const draw=CanvasRenderingContext2D.prototype.fillText
   CanvasRenderingContext2D.prototype.fillText=function(s,...args){
    if(this.canvas.width>=1200)window.paints.push(String(s))
@@ -66,6 +72,7 @@ async function check(browser,mobile){
   await p.evaluate(()=>{window.paints=[]})
   const save=p.waitForEvent('download')
   await button.click()
+  if(mobile&&!zip)await require('../check-media.cjs')(p)
   const d=await save
   const dest=path.join(out,'read-'+name+'-'+kind+(zip?'.zip':'.png'))
   await d.saveAs(dest)
@@ -92,11 +99,23 @@ async function check(browser,mobile){
   async function select(row){
    if(!mobile){
     if(await $('#toMailbox').isVisible())await $('#toMailbox').click()
-    await $('#letterIndex button').filter({hasText:'山风'+row}).first().click()
+    await $('#letterIndex button').filter({hasText:row===6?'又走到了':'山风'+row}).first().click()
     return $('#letterRead')
    }
    return $('#notes article').filter({hasText:'山风'+row}).first()
   }
+  const slip=mobile?$('#notes article').filter({hasText:'又走到了'}):await select(6)
+  const mask=slip.locator('button.nameMask')
+  assert.equal(await mask.locator('i').count(),2)
+  assert(await $(mobile?'#composer .signatureHint':'#letterSheet .signatureHint').isVisible())
+  if(mobile)assert(await $('#feed .signatureHint').isVisible())
+  assert.equal(await mask.getAttribute('aria-expanded'),'false')
+  const folded=await keep(slip.locator('.savePublic'),'surname')
+  assert(folded.includes('欧阳▧▧')&&!folded.includes('小满'))
+  await mask.click()
+  const revealed=await keep(slip.locator('.savePublic'),'given')
+  assert(revealed.includes('欧阳小满')&&!revealed.includes('▧'))
+  await mask.click();assert(!await mask.textContent())
   const slot=await select(1)
   const save=slot.locator('.savePublic')
   await save.scrollIntoViewIfNeeded()
@@ -147,7 +166,7 @@ async function check(browser,mobile){
    await $('#boxTap').click()
    await $('#allLetters').click()
    await $('#findLetter').fill('')
-   await $('#letterIndex button:not(.pinnedLetter)').first().click()
+   await $('#letterIndex button:not(.pinnedLetter,.nameMask)').first().click()
    await $('#nextLetter').click()
    await keep($('#keepLetter .savePublic'),'random')
   }

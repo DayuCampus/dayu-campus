@@ -24,11 +24,7 @@ function place(key){
   ' '+room+(side==='front'?'':side==='left'?' · 左板':' · 右板')
 }
 const day=time=>new Date(time).toLocaleString('zh-CN',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit',year:'numeric',hour12:false})
-function save(blob,name){
- if(!blob)return
- const a=document.createElement('a')
- a.download=name;a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
-}
+import {saveMedia as save} from '../save-media.js'
 const freshId=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(16).padStart(2,'0')).join('')
 
 export function collectionsUI(personal,find,dirty){
@@ -135,10 +131,12 @@ export function collectionsUI(personal,find,dirty){
   if(!dialog.open)dialog.showModal()
   $('h2').textContent=bring?'带进同游房间':'同游板书'
   $('[data-view]').hidden=true
+  dialog.setAttribute('aria-busy','true')
   $('[data-about]').textContent='正在读本机笔迹…'
   reset()
   const [data]=await Promise.all([bring?[]:read(),personal.refresh()])
   if(run!==n)return
+  dialog.removeAttribute('aria-busy')
   rows=data
   const empty=!bring&&!rows.length
   $('[data-about]').textContent=bring?'确认后，同房同学都会看到这块黑板上的本机笔迹，并能留存。其他黑板不会分享。':
@@ -164,8 +162,8 @@ export function collectionsUI(personal,find,dirty){
  }
  async function locked(fn){
   if(working)return
-  working=true;dialog.inert=true
-  try{await fn()}finally{working=false;dialog.inert=false}
+  working=true;dialog.inert=true;dialog.setAttribute('aria-busy','true')
+  try{await fn()}finally{working=false;dialog.inert=false;dialog.removeAttribute('aria-busy')}
  }
  btn('keep').onclick=()=>locked(async()=>{reset();note(await keep()?'已单独保留。你的本机板书没有改动。':'保存失败，请下载备份。')})
  btn('drop').onclick=async()=>{

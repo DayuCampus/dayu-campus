@@ -107,4 +107,4 @@ function restore(note){
  if(fields.some(k=>note[k]!==m[k]))throw Error('寄语格式有变化')
  return m
 }
-module.exports={classify,extract,restore,flat,consent}
+module.exports={classify,extract,restore,flat,consent,isNickname:value=>nick.test(value)}
