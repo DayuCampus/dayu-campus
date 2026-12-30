@@ -36,6 +36,11 @@ for(let id of ['old','new']){
  check(Object.values(w.faces).every(f=>ok(f.p)&&ok(f.u)),id,'faces')
  check(w.plan.every(t=>!t.x||ok([...t.x,t.w,t.d,t.r])&&t.w>0&&t.d>0),id,'plan')
  if(id==='new'){
+  check(w.solid(-199,-4)&&w.clear([-203,-7],[-195,-7],BODY),'南侧器材室与球网间通道')
+  for(const s of [-1,1]){
+   const from=[-199+s*24.4,-117.6],to=[-199+s*10,-120]
+   check(w.clear(from,to,BODY)&&w.height(...from)===w.height(...to),'北侧铅球平台与沙地齐平',s)
+  }
   const {x,z,a,d,ramp,h}=pingSite
   const local=(u,v)=>[x+u*Math.cos(a)+v*Math.sin(a),z-u*Math.sin(a)+v*Math.cos(a)]
   const tables=w.plan.filter(p=>p.w===2.74&&p.d===1.525)
