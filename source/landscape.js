@@ -17,9 +17,16 @@ export function groundBase(c){
   let zs=[-675,-340,-302,-294,-287,-280,-269,-258,-246,-235,-224,-213,-202,-191,-180,-169,-158,-147,-134,-124,-96,-40,-17,0,2.4,3.8,5,6.5,8,10,11.8,13,16,19,22,25,28,30,34,42,51,72,112]
   xs=[...new Set(xs.concat(terraceBanks,yardBanks))].sort((a,b)=>a-b)
   zs=[...new Set(zs.concat(terraceKnots,yardKnots))].sort((a,b)=>a-b)
-  for(let i=1;i<xs.length;i++)for(let j=1;j<zs.length;j++){
-   const cell=[[xs[i-1],zs[j-1]],[xs[i-1],zs[j]],[xs[i],zs[j]],[xs[i],zs[j-1]]]
-   for(const poly of outsideParking(cell))face(poly.map(([x,z])=>[x,ground(x,z,c.id)-.049,z]),'#94b867','grass')
+  // 只加密操场周边，避免稀疏地形穿过两端弯道。
+  const fieldX=[...new Set(xs.concat(Array.from({length:65},(_,i)=>-268+2*i)))].sort((a,b)=>a-b)
+  zs=[...new Set(zs.concat(Array.from({length:101},(_,i)=>-162+2*i)))].sort((a,b)=>a-b)
+  for(let j=1;j<zs.length;j++){
+   const columns=zs[j]>=-162&&zs[j]<=38?fieldX:xs
+   for(let i=1;i<columns.length;i++){
+    const l=columns[i-1],r=columns[i]
+    const cell=[[l,zs[j-1]],[l,zs[j]],[r,zs[j]],[r,zs[j-1]]]
+    for(const poly of outsideParking(cell))face(poly.map(([x,z])=>[x,ground(x,z,c.id)-.049,z]),'#94b867','grass')
+   }
   }
   box(0,-4.45,0,1800,1.15,1800,'#819f55','grass')
  }else {

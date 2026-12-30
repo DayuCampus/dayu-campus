@@ -1,7 +1,8 @@
+import {steps} from './architecture.js'
 import {pingPong} from './tableTennis.js'
 import {W,random as R,choose,loc,pos,at,mark,polyMark,lineMark,block,stair,item,box,ell,cyl,beam,face,sign,seg,strip,arc,rounded,pad,shadow,zone} from './world.js'
 import {rostrum} from './arrival.js'
-import {PI,TAU,rng,D,pingSite,oldCourt,courtEast,sportsFlag,trackSite,oldGoal} from './data.js'
+import {PI,TAU,rng,D,fieldBank,pingSite,oldCourt,courtEast,sportsFlag,trackSite,oldGoal} from './data.js'
 import {lamp,smallTree,flag,bench,hedge} from './landscape.js'
 const white='#fff6e1'
 function courtLine(points,w=.093,y=.138,c=white){
@@ -341,7 +342,21 @@ export function stadium(x,z,angle,modern){
    })
   }
   zone(modern?'sports':'track',0,0,outer,L+outer,.25)
- },modern?0:-oldCourt.drop)
+ },modern?-fieldBank.drop:-oldCourt.drop)
+ if(modern){
+  const {toe,run,width,stairs,ramp,drop}=fieldBank
+  const mid=toe+run/2
+  at(mid,stairs,-PI/2,()=>steps(0,0,width,run,drop,4,.07-drop,'#b9b9b3'))
+  // 上端接斜向校道，下端一直铺到跑道外侧灰色环带。
+  for(const [z,c,m] of [[stairs,'#b9b9b3','stone'],[ramp,'#c2594b','sport']]){
+   pad(toe-1.5,z,3,width,.07-drop,c,m)
+   pad(toe+run+1,z,2,width,.07,c,m)
+   mark(mid-.5,z,run+5,width,c,3.1)
+  }
+  const a=ramp-width/2,b=ramp+width/2
+  for(const z of [a,b])face([[toe,.07-drop,z],[toe+run,.07,z],[toe+run,-.05,z],[toe,-.05-drop,z]],'#ae493d','sport')
+  face([[toe,.07-drop,a],[toe,.07-drop,b],[toe+run,.07,b],[toe+run,.07,a]],'#c2594b','sport')
+ }
 }
 
 export function ballFence(points){
@@ -364,9 +379,9 @@ export function pingYard(){
   mark(0,0,w,d,red,3.2)
   for(let i=0;i<4;i++)at(0,0,i*PI/2,()=>{
    const u=(i%2?d:w)/2,v=(i%2?w:d)/2
-   // 延伸到草地网格以下，坡脚在 ramp 处与步行零高度重合。
-   const toe=ramp*(1+.05/h)
-   face([[-u,h,v],[-u-toe,-.05,v+toe],[u+toe,-.05,v+toe],[u,h,v]],'#86b955','grass')
+   // 沿原坡度延长到低坪以下，由周围草地截出实际坡脚。
+   const bottom=-fieldBank.drop-.05,toe=ramp*(1-bottom/h)
+   face([[-u,h,v],[-u-toe,bottom,v+toe],[u+toe,bottom,v+toe],[u,h,v]],'#86b955','grass')
   })
   at(0,0,0,()=>{
    for(const u of [-5,0,5])for(const v of [-1.75,1.75]){

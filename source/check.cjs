@@ -36,6 +36,12 @@ for(let id of ['old','new']){
  check(Object.values(w.faces).every(f=>ok(f.p)&&ok(f.u)),id,'faces')
  check(w.plan.every(t=>!t.x||ok([...t.x,t.w,t.d,t.r])&&t.w>0&&t.d>0),id,'plan')
  if(id==='new'){
+  for(const p of [[-199,-62],[-199,-152],[-199,28],[-247,-62],[-147,-62]])
+   check(w.height(...p)===-.5,'操场与看台底标高',p)
+  for(const z of [-98,-34,-75]){
+   check(w.clear([-149,z],[-139,z],BODY),'台阶、塑胶坡和草坡通行',z)
+   for(let i=0;i<=16;i++)check(Math.abs(w.height(-146+i/4,z)-(-.5+i/32))<.08,'东侧坡面高度',z,i)
+  }
   check(w.solid(-199,-4)&&w.clear([-203,-7],[-195,-7],BODY),'南侧器材室与球网间通道')
   for(const s of [-1,1]){
    const from=[-199+s*23.6,-117.95],to=[-199+s*10,-120]
@@ -47,8 +53,8 @@ for(let id of ['old','new']){
   const tables=w.plan.filter(p=>p.w===2.74&&p.d===1.525)
   check(tables.length===6&&tables.every(p=>w.solid(...p.x)),'六张乒乓球桌')
   for(let i=0;i<=80;i++){
-   const v=i*(d/2+ramp+1)/80,p=local(2.5,v)
-   check(w.walk(...p)&&Math.abs(w.height(...p)-h*Math.min(1,Math.max(0,1-(v-d/2)/ramp)))<.001,'乒乓区草坡',p)
+   const v=i*(d/2+ramp+2)/80,p=local(2.5,v)
+   check(w.walk(...p)&&Math.abs(w.height(...p)-Math.max(ground(...p,id),h*Math.min(1,1-(v-d/2)/ramp)))<.001,'乒乓区草坡',p)
   }
   check(w.plan.filter(p=>p.w===7.8&&p.d===17).length===2,'网球场数量')
   // 泳馆前、食堂侧面及后方的路口必须能连续步行。
@@ -59,8 +65,8 @@ for(let id of ['old','new']){
   check(apron&&Math.abs(apron.x[1]+apron.d/2+170.55)<1e-6&&w.solid(-223,-169.36)&&w.walk(-223,-166.1),'球场南沿齐平')
   for(const z of [-212.5,-182.5])check(w.solid(-222.92,z)&&w.walk(-222.92,z+2)&&w.walk(-222.92,z-2),'网球网',z)
   const level=(x,z)=>ground(x,z,id)
-  for(const [x,z] of [[-187,-207],[-199,-62],[91,-189],[-117,-320],[-14,-303],[-115,-532],[30,-290],[-53,-269],[-29,-269],[-22,-262.22],[-16,-259.22],[42,-220]]){
-   check(level(x,z)===0,'山脚外场地应与球场同高',x,z)
+  for(const [x,z] of [[-187,-207],[91,-189],[-117,-320],[-14,-303],[-115,-532],[30,-290],[-53,-269],[-29,-269],[-22,-262.22],[-16,-259.22],[42,-220]]){
+   check(level(x,z)===0,'山脚外场地应与篮球场同高',x,z)
   }
   for(const x of [-76,-53,-30]){
    check(level(x,-245)>7,'书院北墙下方缺土',x)

@@ -198,6 +198,9 @@ function edges(){
    smallTree(x,z,R(5,11),gh(x,z))
  }
  for(let i=0;i<37;i++){let z=R(-193,20);smallTree((z>-121?-272.6:-268)+R(-2,5),z,R(5,9),gh(-268,z))}
+ // 西围墙与南围墙在草坡处露出砖基。
+ box(-260,-.29,-62,.4,.62,112,'#ab603f','brick')
+ box(-199,-.29,33,46,.62,.4,'#ab603f','brick')
  fence([[-260,-156],[-260,33],[-151,33],[-145,14]],2.2,'#496153','#ab603f')
 }
 import {letterboxes} from './community/letterboxes.js'
@@ -206,7 +209,7 @@ export function newSite(){
  W.part='教学区与连廊'
  quadrangle();W.part='正大门';gate();letterboxes('new');W.part='场地'
  stadium(-199,-62,0,true)
- street([[-138,1],[-140,-148],[-147,-153],[-195,-157],[-219,-157],[-229,-154],[-236,-149],[-242,-143],[-246.8,-135.2]],5.2,.092)
+ street([[-138,1],[-140,-148],[-147,-153],[-190,-162],[-215,-162],[-229,-156],[-236,-150],[-242,-143],[-246.8,-135.2]],5.2,.092)
  street([[-132,-153],[-147,-153]],4.68,.094)
  pingYard()
  W.part='篮球场'
@@ -228,7 +231,7 @@ export function newSite(){
  }
  zone('court',-186,-204,92,64,.4)
  for(let i=0;i<6;i++)lamp(-232+18.442*i,-202.95,7.737)
- for(let i=0;i<3;i++)tree(-212+i*26,-161,6.28)
+ for(let i=0;i<3;i++)tree(-212+i*26,i<2?-165.5:-161,6.28)
  swimmingHall()
  academy();backCampus();edges();academyFlowers();noticeCourt();observationPlot('new');eastWalk();W.seal()
 }
@@ -467,7 +470,7 @@ function academy(){
  northEastStairs(B)
 }
 function quadrangle(){
- pad(0,-62,294,144,.032,'#b7c38c','grass',6)
+ pad(2.5,-62,289,144,.032,'#b7c38c','grass',6)
  pad(0,-66,115,132,.054,pave,'paving',4)
  mark(0,-63,110,127,'#f4ebdb',1,2)
  for(let i of [-1,1]){
