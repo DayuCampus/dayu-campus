@@ -4,6 +4,8 @@ import {letters} from './grid.cjs'
 import {sceneryLink} from '../camera/print.js'
 import {decode,types} from '../camera/negative.cjs'
 
+import {foldedName} from './surname.cjs'
+
 // 只从已经展示的信件取文字。灰框按当前的展开状态保留，联系栏和投递回执不入画。
 function visible(r,host,key,selector){
  const text=r[key]||''
@@ -25,7 +27,8 @@ function printPublic(r,host,series){
  const {title,body,tone}=data
  const credit=series==='校园剪报'?[r.source,'《'+r.article+'》'].filter(Boolean).join(' · '):
   series?'摘自《余中回忆录》':''
- const row={title,body,alias:r.alias||(series?'':'一位校友'),year:r.year,writtenOn:r.writtenOn,
+ const hiddenName=!series&&host.closest('article')?.querySelector('.nameMask[aria-expanded=false]')?foldedName(r.alias):null
+ const row={title,body,hiddenName,alias:r.alias||(series?'':'一位校友'),year:r.year,writtenOn:r.writtenOn,
   date:r.date,credit,series,publicShot:r.shot,dense:!fit(body).fits}
  return saveLetter(row,slip?(shades[tone]||'#fff8d7'):null)
 }
@@ -37,7 +40,7 @@ export function readTools(r,host,series='',special=false){
  detail.setAttribute('role','status')
  const save=document.createElement('button')
  save.className='savePublic';save.type='button';save.textContent='保存图片'
- if(r.folds)detail.textContent='图片按当前展开状态保存。'
+ if(r.folds||(!series&&!special&&foldedName(r.alias)))detail.textContent='图片按当前展开状态保存。'
  else if(special&&r.paragraphs.join('').length>1125)detail.textContent='长信将按页打包为一组图片。'
  save.onclick=async()=>{
   if(save.disabled)return
@@ -45,9 +48,8 @@ export function readTools(r,host,series='',special=false){
   const status=t=>{detail.textContent=t}
   status('正在排版…')
   try{
-   if(special)await saveEdition(r,status)
-   else await printPublic(r,host,series)
-   status('图片已生成，见浏览器下载。')
+   const preview=special?await saveEdition(r,status):await printPublic(r,host,series)
+   status(preview?'已生成图片，可再次打开保存。':'已请求下载，请查看浏览器下载记录。')
   }catch(e){status(e.message||'图片暂时没能保存。')}
   finally{save.disabled=false}
  }

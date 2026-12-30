@@ -146,7 +146,10 @@ async function browserTest(chrome,mode,folder){
    await ui('words').fill('下次一起回去看看。\n那时可以再带一架相机。')
    assert(await ui('single').isEnabled())
    await ui('words').blur();await edges();await shot('back')
-   const [letter]=await Promise.all([p.waitForEvent('download'),press('saveFace')])
+   const exportFace=p.waitForEvent('download')
+   await press('saveFace')
+   if(phone)await require('../check-media.cjs')(p)
+   const letter=await exportFace
    assert(letter.suggestedFilename().includes('N110'))
    const png=fs.readFileSync(await letter.path())
    assert.equal(png.readUInt32BE(16),1400);assert.equal(png.readUInt32BE(20),960)

@@ -54,7 +54,9 @@ async function check(){
   await $('#holding').waitFor()
   await p.waitForTimeout(1040)
   await shot('gate')
-  const snap=p.waitForEvent('download');await click('#captureID');const q=await snap
+  const snap=p.waitForEvent('download');await click('#captureID')
+  if(mobile)await require('../check-media.cjs')(p)
+  const q=await snap
   assert(q.suggestedFilename().includes('校牌合影'));await q.saveAs(root+'card-photo-'+w+'.png')
   const data=fs.readFileSync(root+'card-photo-'+w+'.png')
   const aspect=await p.evaluate(()=>innerWidth/innerHeight)

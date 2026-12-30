@@ -98,6 +98,7 @@ async function test(){
   await $('#saveView').click()
   const pic=page.waitForEvent('download')
   await $('#savePic').click()
+  if(width<600)await require('../check-media.cjs')(page)
   await (await pic).saveAs('../test-images/新校标注-'+width+'.png')
   await $('#picture .close').click()
   await $('#mine .record').first().click();await $('#remove').click();await $('#remove').click()

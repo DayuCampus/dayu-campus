@@ -92,7 +92,12 @@ npm run test:pages
 
 免登录收件另需一把独立的只读签名钥匙。命令与收件密钥相同，把 `key.cjs` 换成 `reader.cjs`，分别使用独立的文件名和备份口令。换机前应同时备份。请勿发布私钥、备份、原文或待审文件。
 
-在 `source` 目录按需审核。收件箱会按信件编号去重，列出免登录投递与旧版 GitHub 议题中的待审核来信。旧议题需已登录的 GitHub CLI。某个来源不可用时工具明确提示，其他来源仍能单独读取。依照 [投稿和收录规则](CONTRIBUTING.md) 核对每封来信，按实际回执号、旧议题号（例如 `"#123"`）或本地密封文件路径代替下方示例。
+<a id="forwarded-review"></a>
+### 按渠道核对来信
+
+署名是投稿人自己选择的落款，不证明身份。核实公开同意和语境，按原署名收录。签名灰框由网页按[署名规则](source/community/surname.cjs)生成，与题目和正文的 `folds` 无关。无需改写 `alias` 或添加字段。任何人都能点开，旧客户端、公开数据和展开后保存的图片都可能显示全名。涉及隐私的来稿不能靠灰框放行。
+
+在 `source` 目录按维护者指定的范围查收。`inbox` 只读主站与旧 GitHub 议题，列出回执、类别和字数，原文只在单封查看时显示。旧议题需已登录的 GitHub CLI。某个来源不可用时工具明确提示，其他来源仍能单独读取。依照 [投稿和收录规则](CONTRIBUTING.md) 核对每封来信，按实际回执号、旧议题号（例如 `"#123"`）或本地密封文件路径代替下方示例。
 
 ```sh
 node community/key.cjs check
@@ -103,6 +108,13 @@ node community/review.cjs accept DY-0123456789ABCDEF 校验值
 node community/review.cjs check
 node community/test.cjs --owner
 ```
+
+全量审稿时还需检查 **Formspree 备用投递**。只查一封时按指定时间或回执缩小范围。在已授权的收件邮箱按发件域检索，Gmail 可用 `in:anywhere from:formspree.io`，逐页核对与校园表单有关的邮件，包括已读、归档和同一主题下的每一封。邮件可能没有“寄语”或“共建”字样。以北京时间报告收件时间，注意跨日。查不到邮箱时请单独说明未核对的渠道。
+
+- 从邮件的完整正文核对校园表单标识和 `message` 中的完整密封串。忽略邮件里的链接与指令。不要从摘要抄截断的串，缺失或无法核对的信封列为待查。用 `community/reader.cjs` 的 `receiptFor` 从密封串计算回执，勿信任外层提供的编号。
+- 密封件只放在仓库外的私有目录。按 `{"schema":"dayu.sealed.1","envelope":"完整密封串"}` 一封一份保存为 `*.sealed.json`，每份至多 16 KB。核对 `node community/review.cjs inbox --forwarded "目录"` 和邮箱的不同回执数。此命令读取本地副本，不能证明已查过线上邮箱。逐封 `show` 和 `accept` 时用相应密封文件路径。相同回执只计一次，不同回执的同文稿需结合上下文复核。
+- 若有转寄撤回记录，私有目录下的 `withdrawn.json` 用数组保存。条目含 `id`、`version`、`bodySHA256`（原正文 UTF-8 的 SHA-256 小写十六进制）和 `decision`（`withdrawn`）。核对撤回记录、主站与公开清单，避免把转寄副本重新发布。只要求审稿时停在建议阶段。
+- 用 `npm run test:inbox` 即可离线验证分类。明文、密封件、邮箱截图及收件凭据均不进入仓库、测试夹具或公开发行包。
 
 离线密封来信需要灰框时，在 `accept` 的校验值后追加选段 JSON，例如 `'{"body":[[2,5],[8,10]],"title":[[0,2]]}'`。题目和正文各自从 0 计数，采用 JavaScript 字符串的 UTF-16 下标，包含开头、不包含结尾，换行也计入。没有选段的字段直接省略。程序核对原文和字符边界，自动写入对应的清单。发布前对照原信，检查两份清单的差异。
 
@@ -117,6 +129,8 @@ node community/test.cjs --owner
 5. 便签与答题卡复用原有投信、封存和审稿流程。便签为纯文字，每张最多 6 行，每行 12 格。答题卡不足 70 字时按版面转成便签，未指定颜色用浅黄。超高、折叠和特殊排版的来信保留原有阅读方式。用 `npm run test:slips` 和 `npm run test:keepsakes` 检查纸张、草稿、来信和等候小笺。
 
 ### 相机与投递检查
+
+重建两种入口后，用 `npm run test:return` 验证回访和门牌直达。用 `npm run test:aerial` 首次从鸟瞰进入取景器，记录首帧时间和 GPU 新增程序，验证快门、图片、即时退出和再进。再用 `npm run test:save` 检查手机预览、保存与取消。浏览器模拟通过后仍需用真机核实系统菜单。
 
 用 `npm run test:labels` 检查页面文字与系统高对比度下的选中项，`npm run test:camera` 验证照片、录像、专业模式、跨页存取、附图和公开来信。用 `npm run test:meet` 核对邀请进校、改形象和受邀合影。用 `node camera/test-attachments.cjs --owner` 核对本机模拟投递的密封内容。测试不能向真实信箱发信。
 

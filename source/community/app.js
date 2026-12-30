@@ -7,6 +7,8 @@ import records from './records.json'
 import {locations,locate,caption} from './catalog.js'
 import {readFile,readContent,kinds,noteLimit,placeLimit} from './mail.cjs'
 import {consent} from './guard.cjs'
+import {signatureHint,byline} from './byline.js'
+import {foldedName} from './surname.cjs'
 import {letterFeed,unfold} from './board.js'
 import {letterFilter,isExcerpt,nameOfExcerpt,excerptLabel,showExcerpt} from './memoir.js'
 import {readNote,writingGrid} from './manuscript.js'
@@ -82,6 +84,8 @@ function credits(){
   $('records').append(article)
  }
 }
+$('formTitle').insertAdjacentHTML('afterend',signatureHint)
+$('noteKinds').insertAdjacentHTML('beforebegin',signatureHint)
 function card(r){
  const entry=node('article','entry'),meta=node('div','meta')
  if(isExcerpt(r)){
@@ -92,7 +96,7 @@ function card(r){
   entry.append(readTools(r,paper,excerptLabel(r)))
   return entry
  }
- meta.append(node('b','',[r.alias||'一位校友',r.year].filter(Boolean).join('　·　')))
+ meta.append(byline(node('b',''),r))
  if(r.type!=='note'||r.writtenOn)meta.append(node('time','',r.type==='note'?'收录于 '+r.date:r.date))
  entry.append(meta)
  if(r.type==='note'){
@@ -119,7 +123,7 @@ const inbox=feed.data
 let shown=8,addedCount=6,issueTime=0,syncing=false,openedAll=false
 const cards=new WeakMap()
 function readyCard(row){
- if(row.folds)return card(row)
+ if(row.folds||foldedName(row.alias))return card(row)
  if(!cards.has(row))cards.set(row,card(row))
  return cards.get(row)
 }

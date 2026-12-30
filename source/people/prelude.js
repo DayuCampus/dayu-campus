@@ -1,3 +1,4 @@
+import {readPoint} from '../returnPoint.js'
 import {access} from './vault.js'
 import {mailFlow} from './mailFlow.js'
 import {prepareAlbum} from './album.js'
@@ -36,6 +37,11 @@ if(host&&host.attachShadow&&!window.dayuLoading?.chosen&&!/^#(guide|atlas|role|(
    $('returnName').textContent=card.name+'同学'
    $('returnGroup').textContent=card.year+' 级　·　'+card.grade+' 班'
    $('mailFaceYear').textContent=card.year+'年新生录取通知书'
+   const resume=readPoint(card,location.hash.slice(1))
+   if(resume){
+    album.select(resume.site)
+    $('continueMail').firstChild.textContent='回到上次位置 '
+   }
    $('continueMail').onclick=()=>{
     if(action)return
     $('continueMail').disabled=$('modifyMail').disabled=true

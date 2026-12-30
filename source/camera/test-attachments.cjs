@@ -40,6 +40,7 @@ async function check(browser,mobile){
   await snap(k)
   const get=p.waitForEvent('download')
   await $('.savePaper').click()
+  if(mobile)await require('../check-media.cjs')(p)
   const dl=await get
   assert(dl.suggestedFilename().endsWith('.png'))
   const png=path.join(out,'attach-'+tag+'-'+k+'.png')

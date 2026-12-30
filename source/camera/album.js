@@ -1,8 +1,9 @@
+import {handheld} from '../save-media.js'
 import {types,decode} from './negative.cjs'
 import {dateText,video,takeFiles,listPhotos,fileOf,dropFiles} from './media.js'
 
-const markup=`<dialog id="photoAlbum" aria-label="本机图库">
- <header><div><small>江西省大余中学　 /　校园相机</small><h2>本机图库</h2></div><button id="paExit" aria-label="合上图库">×</button></header>
+const markup=`<dialog id="photoAlbum" aria-label="网页图库">
+ <header><div><small>江西省大余中学　 /　校园相机</small><h2>网页图库</h2></div><button id="paExit" aria-label="合上图库">×</button></header>
  <p id="paAbout"></p>
  <div id="paBar"><button data-list="all">全部</button><button data-list="picture">照片</button><button data-list="video">录像</button>
  <button id="paMulti">多选</button></div>
@@ -29,17 +30,17 @@ export function album(){
  function release(){
   ++ticket
   if(current){URL.revokeObjectURL(current);current=null}
-  $('Media').replaceChildren()
+  $('Media').replaceChildren();$('Media').removeAttribute('aria-busy')
  }
  function close(){
   if(!box.open||locked)return
-  box.close();release()
+  box.close();box.removeAttribute('aria-busy');release()
   for(const url of thumbs.values())URL.revokeObjectURL(url)
   thumbs.clear();$('List').replaceChildren();$('Message').textContent=''
   options?.finish?.();options=null;items=[];focus=null
  }
- const size=n=>n<1048576?Math.max(1,Math.ceil(n/1024))+' KB':(n/1048576).toFixed(1)+' MB'
- const title=p=>[p.site==='old'?'老校区':'新校区',types[p.model],dateText(p.at),p.w+' × '+p.h,size(p.size)].join('　')
+ const size=n=>n<1048576?Math.max(1,Math.ceil(n/1024))+'\u00a0KB':(n/1048576).toFixed(1)+'\u00a0MB'
+ const title=p=>[p.site==='old'?'老校区':'新校区',types[p.model],dateText(p.at),p.w+'\u00a0×\u00a0'+p.h,size(p.size)].join('　')
  function tools(){
   const count=batch().length
   $('Buttons').hidden=(!focus&&!many)||!$('Check').hidden
@@ -53,7 +54,7 @@ export function album(){
   $('Submit').disabled=sent.has(focus?.id)
   $('Submit').textContent=$('Submit').disabled?'已投稿':'投稿风景照'
   $('Submit').hidden=!focus||!options.post||video(focus)||!decode(focus.code)
-  $('Take').textContent=options.pick?'选这张':focus?'下载':('下载所选'+(count?' · '+count:''))
+  $('Take').textContent=options.pick?'选这张':focus?(handheld()?'保存':'下载'):('下载所选'+(count?' · '+count:''))
   $('Take').disabled=!count||!!options.pick&&!decode(focus?.code)
   for(const tile of $('List').children)if(tile.dataset.id){
    tile.setAttribute('aria-pressed',String(picks.has(tile.dataset.id)))
@@ -98,6 +99,7 @@ export function album(){
   release()
   const id=ticket
   focus=p
+  $('Media').setAttribute('aria-busy','true')
   $('Bar').hidden=$('List').hidden=true;$('Detail').hidden=false
   $('Label').textContent=title(p)
   info((p.temporary?'未能写入本机，请在关网页前下载。':'')+(video(p)?'':decode(p.code)?(options.pick?'选这张会附上':'投稿只寄出')+'机位和相机参数。公开画面由漫游重绘，不附人物、昵称、手写内容或原图。':'此照片只供本机保存。'))
@@ -108,9 +110,12 @@ export function album(){
    const media=document.createElement(video(p)?'video':'img')
    if(video(p)){media.controls=true;media.playsInline=true}
    else media.alt=title(p)
+   const complete=()=>{if(id===ticket)$('Media').removeAttribute('aria-busy')}
+   media.onload=media.onloadedmetadata=complete
+   media.onerror=()=>{if(id===ticket){complete();info('预览没有打开，可以保存原件后查看。')}}
    media.src=current=URL.createObjectURL(b)
    $('Media').append(media)
-  }catch(e){if(id===ticket)info(e.message)}
+  }catch(e){if(id===ticket){$('Media').removeAttribute('aria-busy');info(e.message)}}
  }
 
  async function action(run){
@@ -150,11 +155,15 @@ export function album(){
  })
  $('Take').onclick=()=>{
   if(options.pick){choose(options.pick);return}
-  action(async()=>{await takeFiles(batch(),info);info('已生成下载文件。')})
+  action(async()=>{
+   info('正在取出原件…')
+   const list=batch(),preview=await takeFiles(list,info)
+   info(preview?(list[0].temporary?'这份原件只临时保留，关闭网页前请先另存。':'原件仍在网页图库。'):list.length>1?'已打包为 ZIP，请在浏览器下载记录中查看，解压后再存入相册。':'已请求下载，请查看浏览器下载记录。')
+  })
  }
  $('Delete').onclick=()=>{
   if(locked)return
-  $('Check').querySelector('span').textContent='删除本机的 '+batch().length+' 份原件？删除后不能恢复。'
+  $('Check').querySelector('span').textContent='删除网页图库中的 '+batch().length+' 份原件？删除后不能恢复。'
   $('Check').hidden=false;tools();$('Keep').focus()
  }
  $('Keep').onclick=()=>{$('Check').hidden=true;tools()}
@@ -163,7 +172,7 @@ export function album(){
   await dropFiles([...ids])
   for(const id of ids)if(thumbs.has(id)){URL.revokeObjectURL(thumbs.get(id));thumbs.delete(id)}
   items=items.filter(p=>!ids.has(p.id))
-  picks.clear();many=false;cards();info('已从本机图库删除。')
+  picks.clear();many=false;cards();info('已从网页图库删除。')
   options.change?.(items[0])
  })
  $('Back').onclick=()=>{if(!locked){cards();info('')}}
@@ -178,15 +187,18 @@ export function album(){
  return previous={open(opts={}){
   if(box.open)return
   options=opts;tab=opts.pick?'picture':'all';picks=new Set();many=false
-  $('About').textContent=opts.pick?'选一张漫游照片附上。只寄出机位、光线和相机参数。':'只存在这个浏览器。重要的照片和录像，记得下载一份。'
+  $('About').textContent=opts.pick?'选一张漫游照片附上。只寄出机位、光线和相机参数。':handheld()?'作品保存在当前浏览器。点开一张，点“保存”后长按图片或下载文件。多张一起下载会打包成 ZIP。':'原件只保存在这个浏览器。多选后可下载 ZIP。'
   $('Detail').hidden=$('Check').hidden=$('Buttons').hidden=true
+  box.setAttribute('aria-busy','true')
+  $('List').hidden=$('Bar').hidden=true
   info('正在翻开相册…')
   box.showModal()
   const id=++ticket
   listPhotos().then(list=>{
    if(ticket!==id)return
+   box.removeAttribute('aria-busy')
    items=opts.pick?list.filter(p=>!video(p)&&decode(p.code)):list
    info('');cards()
-  }).catch(()=>{if(id===ticket){cards();info('暂时无法读取本机图库。')}})
+  }).catch(()=>{if(id===ticket){box.removeAttribute('aria-busy');cards();info('暂时无法读取网页图库，关闭后可重试。')}})
  },close,get visible(){return box.open}}
 }

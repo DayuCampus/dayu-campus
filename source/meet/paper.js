@@ -37,7 +37,7 @@ const template=`<dialog id="pnDesk" aria-labelledby="pnTitle">
  <section id="pnStudio" hidden>
   <div class="pnStrip"><button id="pnReturn">‹ 回到纸条</button>
    <select id="pnBorder" aria-label="存图样式"><option value="simple">只存纸条</option><option value="card">纪念 · 明信片</option><option value="instant">纪念 · 拍立得</option></select>
-   <button id="pnSave">下载图片</button></div>
+   <button id="pnSave">保存图片</button></div>
   <canvas id="pnLarge" aria-label="下载预览"></canvas>
   <div id="pnDesign">
    <label id="pnHandOver">选择交接<select id="pnStamp"></select></label>

@@ -5,6 +5,7 @@ import {pictureOf} from '../people/gallery.js'
 import {readTools} from './reader-art.js'
 import {specialLetters} from './special.js'
 import {readContent,noteLimit} from './mail.cjs'
+import {signatureHint,byline} from './byline.js'
 import {letterPreview} from './folds.js'
 import {letterFeed,unfold} from './board.js'
 import {letterFilter,isExcerpt,nameOfExcerpt,excerptLabel,showExcerpt} from './memoir.js'
@@ -37,6 +38,7 @@ function template(){
     <div><em class="schoolInk">江西省大余中学</em><b id="letterWhere"></b></div>
     ${stamp}
   </header>
+  ${signatureHint}
   <section id="deskLetters" aria-label="给校友的信"></section>
   <section id="letterWrite">
    <form id="letterForm" autocomplete="off" novalidate>
@@ -190,10 +192,19 @@ export function letterDesk({onOpen,onClose,campus}){
     const mark=box('small',excerptLabel(r))
     mark.className='memoirMark'
     top.append(box('strong',nameOfExcerpt(r,true)),mark)
-   }else top.append(box('strong',[r.alias||'一位校友',r.year].filter(Boolean).join(' · ')),box('time',r.date))
-   leaf.append(top,letterPreview(r))
+   }else top.append(byline(box('strong',''),r,' · '),box('time',r.date))
+   const preview=letterPreview(r)
    leaf.onclick=()=>{shelfTop=dlg.scrollTop;openLetter(r)}
-   index.append(leaf)
+   // 展开署名和读信是两个独立操作，触屏的短按会转交给离触点最近的按钮。
+   if(top.querySelector('.nameMask')){
+    const row=document.createElement('div')
+    row.className='namedLeaf'
+    leaf.className='openLeaf'
+    leaf.append(preview);row.append(top,leaf);index.append(row)
+   }else{
+    leaf.append(top,preview)
+    index.append(leaf)
+   }
   }
   if(!total&&!waiting){
    const page=box('p',filter?'没有找到这样的寄语，换个关键词试试。':collection.kind==='mine'?'公开列表里还没找到这台设备投递的信。未收到回执或尚在审核的信，请到「写寄语」的本机信夹查看。':inbox.time?'第一封寄语还在等人落笔。':'还没有收到来信，联网后可刷新。')
@@ -213,7 +224,7 @@ export function letterDesk({onOpen,onClose,campus}){
   else{
    const full=readNote($('approvedBody'),r)
    $('letterRead').classList.toggle('excerpt',!full)
-   txt('approvedBy',signature(r))
+   byline($('approvedBy'),r)
   }
   $('keepLetter').replaceChildren(readTools(r,$('approvedBody'),excerpt?excerptLabel(r):''))
   unfold($('approvedBody'))

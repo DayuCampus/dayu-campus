@@ -1,4 +1,5 @@
 // 先启动信纸。只把场景需要的入口交给稍后到达的三维脚本。
+import {readPoint} from '../returnPoint.js'
 import {personal} from './vault.js'
 import {startVisit,issueCard,mountStudio,signed,prepareCard} from './issue.js'
 import {prepareAlbum} from './album.js'
@@ -14,10 +15,12 @@ let gate
 if(light&&parent!==window)try{gate=parent.dayuLoading}catch{}
 const opening=enabled?personal().then(async state=>{
  if(gate)state.receipt=await gate.resume(window)
+ const resume=readPoint(state.student,route)
+ if(resume)album.select(resume.site)
  const invited=!replay&&/^(?:old|new)\/meet(?:\/[a-f0-9]{48})?$/.test(route)
  const guest=()=>({person:{name:'',look:{}},guest:true})
  const ticket=invited?(signed(state.student)?prepareCard(state.student).catch(guest):Promise.resolve(guest())):
-  startVisit(site,state,replay,undefined,state.receipt)
+  startVisit(resume?.site||site,state,replay,undefined,state.receipt,resume)
  ticket.then(()=>{
   performance.mark('admission-issued')
   if(!performance.getEntriesByName('campus').length)album.step('正在打开校园')
@@ -25,7 +28,7 @@ const opening=enabled?personal().then(async state=>{
  delete state.receipt
  gate?.visible(window)
  performance.mark('admission')
- return {state,ticket,first:!signed(state.student)}
+ return {state,ticket,first:!signed(state.student),resume}
 }).catch(e=>{
  console.warn('稍后重试校牌',e.message)
  return null

@@ -22,6 +22,13 @@ export function lens(app,actors,room){
  const adjust=controls(app,current)
  const group=groups(app,room,players,current,lock,adopt,inform,sync)
  const permitted=()=>app.canPose()&&me().site===app.site()
+ function progress(message){
+  const line=$('WaitText')
+  if(line.textContent===message&&stage.hasAttribute('aria-busy'))return
+  line.textContent=message
+  $('Wait').hidden=!message
+  $('Stage').setAttribute('aria-busy',String(!!message))
+ }
  function info(){
   if(!s)return
   const list=players().filter(p=>p.site===app.site()&&p.mode!==3)
@@ -53,10 +60,13 @@ export function lens(app,actors,room){
   $('Status').classList.toggle('fcRec',!!r)
   $('Movie').setAttribute('aria-pressed',String(!!r))
   $('Movie').querySelector('span').textContent=r?'停止':'录像'
-  $('Ratio').disabled=!!r||!!s.guest
-  for(const b of $('Cameras').children)b.disabled=!!r
-  $('Snap').disabled=!!r
-  $('Shelf').disabled=!!r
+  const working=s.opening||s.film.busy
+  progress(s.opening?'正在取景':r?.ending?'正在保存录像':s.film.busy&&!r?s.processing||'正在准备录像':'')
+  $('Ratio').disabled=working||!!s.guest
+  for(const b of $('Cameras').children)b.disabled=working
+  $('Snap').disabled=$('Shelf').disabled=working
+  $('Movie').disabled=!s.film.available||working&&(!r||r.ending)
+  $('Tripod').disabled=!!s.opening
   if(t>=toastUntil)$('Saved').hidden=true
  }
  function inform(msg){
@@ -81,7 +91,7 @@ export function lens(app,actors,room){
   $('Center').hidden=!fixed||guest||!s.trip
   $('Break').hidden=!guest
   $('Stick').hidden=!fixed||!s.trip
-  $('Ratio').disabled=!!s.motion||guest
+  $('Ratio').disabled=s.opening||s.film.busy||guest
   const ratio=$('Ratio')
   ratio.querySelector('[data-scene]')?.remove()
   const preset=Array.from(ratio.options).find(o=>Math.abs(+o.value-s.ratio)<.0001)
@@ -108,9 +118,9 @@ export function lens(app,actors,room){
   $('Shelf').classList.toggle('hasPhoto',!!thumb)
  }
  function saved(p,session){
-  if(!s||session!==s){app.toast(p.temporary?'保存空间不足，关网页前请从图库下载。':'已存进本机图库');return}
+  if(!s||session!==s){app.toast(p.temporary?'保存空间不足，关网页前请从图库下载。':'已存进网页图库');return}
   image(p)
-  const text=p.temporary?'空间不足，请先下载':(video(p)?'录像':'照片')+'已存入图库'
+  const text=p.temporary?'空间不足，请先下载':(video(p)?'录像':'照片')+'已存入网页图库'
   $('SavedText').textContent=text
   $('Saved').hidden=false
   toastUntil=performance.now()+(p.temporary?90000:6500)
@@ -158,14 +168,26 @@ export function lens(app,actors,room){
  }
  function start(){
   if(s||!app.viewer())return
+  try{open()}catch(e){
+   console.warn('打开取景器',e)
+   if(s?.film)end()
+   else{s=null;app.finish()}
+   app.toast('未能打开取景器，请再点一次拍照。')
+  }
+ }
+ function open(){
   const viewer=app.viewer()
   app.prepare(true)
   const trip=permitted(),origin=app.sky(),optics=glass(viewer),active=room.active()
   const state=s={mode:trip&&active?'front':'walk',me,trip,model:'phone',names:active?room.names():'none',
    origin,sky:{...origin},pro:false,locked:false,edit:neutral(),glass:optics,dirty:app.dirty,
-   motion:false,ended:false,ratio:0,ring:0,clock:0,sent:0,count:0,code:()=>code(state),
+   opening:true,motion:false,ended:false,ratio:0,ring:0,clock:0,sent:0,count:0,code:()=>code(state),
    get aspect(){return this.motion?this.frozen:limit(this.ratio||innerWidth/innerHeight,.2,5)}}
-  state.film=film(app,optics,inform,p=>saved(p,state))
+  state.film=film(app,optics,inform,p=>saved(p,state),text=>{
+   if(s!==state)return
+   state.processing=text
+   info()
+  })
   if(!active&&trip)actors.update(new Map([[0,room.sample()]]),0)
   viewer.finder={
    get aspect(){return state.aspect},
@@ -187,8 +209,9 @@ export function lens(app,actors,room){
   box().hidden=false;document.body.classList.add('meetFraming')
   reset();drawer();adjust.tune();adjust.sky();info()
   readyPrint()
-  listPhotos().then(list=>{if(s===state&&!latest)image(list[0])}).catch(()=>{})
-  $('Snap').focus({preventScroll:true})
+  $('Exit').focus({preventScroll:true})
+  // 先让浏览器画出取景提示和返回按钮。下一帧才准备画面，不用固定秒数拦住快设备。
+  requestAnimationFrame(()=>{if(s===state){state.first=true;app.dirty()}})
  }
  function adopt(q,guest){
   if(!s)start()
@@ -209,6 +232,7 @@ export function lens(app,actors,room){
  function end(){
   if(!s)return
   s.film.stop()
+  progress('')
   s.ended=true
   relax();group.clear(s);pointer=null
   const viewer=app.viewer()
@@ -322,8 +346,19 @@ export function lens(app,actors,room){
  $('Stick').onlostpointercapture=relax
  addEventListener('blur',relax)
  addEventListener('resize',()=>{if(s){bounds();app.dirty()}})
+ function painted(){
+  if(!s)return
+  if(s.opening){
+   const state=s
+   state.opening=false
+   info()
+   // 先显示取景画面。翻过一次的相册已有封面，不必为每次按相机重新读全本缩略图。
+   if(!latest)listPhotos().then(list=>{if(s===state&&!latest)image(list[0])}).catch(()=>{})
+  }
+  s.film.paint()
+ }
  function step(dt,now){
-  if(gallery.visible)return
+  if(gallery.visible||!s.first)return false
   if(s.count){
    const n=Math.ceil((s.count-now)/1000)
    if(n<=0){s.count=0;$('Count').hidden=true;s.film.snap(s)}
@@ -368,6 +403,6 @@ export function lens(app,actors,room){
   if(s||!app.allowed()||q.site!==app.site())return
   if(adopt(q,null))inform('已重绘随信风景。按快门可保存到本机。')
  }
- return {start,end,key,scenery,active:()=>!!s,view,step,painted:()=>s?.film.paint(),gallery,
+ return {start,end,key,scenery,active:()=>!!s,view,step,painted,gallery,
   receive:group.receive,clear:()=>{end();group.cancel()},notice:inform}
 }
