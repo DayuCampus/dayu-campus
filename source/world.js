@@ -205,7 +205,7 @@ class World {
  }
  height(x,z) {
   let h=ground(x,z,this.data.id)
-  if(this.data.id==='new'&&x< -235&&z< -107&&z> -152)h=pingHeight(x,z,h)
+  if(this.data.id==='new'&&x< -229&&z< -107&&z> -152)h=pingHeight(x,z,h)
   for(let s of this.steps){
    let dx=x-s.p[0],dz=z-s.p[1],u=dx*s.c-dz*s.s,v=dx*s.s+dz*s.c
    if(Math.abs(u)<=s.w/2&&Math.abs(v)<=s.d/2)h=Math.max(h,s.low+(s.high-s.low)*(.5-(s.axis?u/s.w:v/s.d)))

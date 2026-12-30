@@ -45,6 +45,10 @@ function follow(path,desc){
 }
 const test=(path,desc)=>{follow(path,desc);follow([...path].reverse(),desc+' 回程')}
 // 蓝线与可走区域逐段核对，路心和两侧都不能被树、花坛或楼角截断。
+for(const z of [-98,-34])for(const side of [-4,0,4]){
+ const v=z+side
+ test([[-144,v],[-134,v]],'field exit '+v)
+}
 for(const [id,path] of lanes.entries()){
  test(path,'蓝线 '+id)
  assert(w.plan.some(p=>p.w===5.6&&JSON.stringify(p.pts)===JSON.stringify(path)), '地图道路 '+id)
@@ -67,7 +71,7 @@ const courtFlags=w.flags.filter(q=>Math.abs(q[0][0])<6)
 assert.deepEqual(courtFlags.map(q=>q[4]),['school','national','school'])
 assert.deepEqual(courtFlags.map(q=>q[5]),[true,false,false])
 assert(courtFlags[1][0][1]>courtFlags[0][0][1])
-assert(w.flags.some(q=>q[4]==='national'&&Math.abs(q[0][0]+147.28)<.01))
+assert(w.flags.some(q=>q[4]==='national'&&Math.abs(q[0][0]+139.48)<.01))
 assert(w.badges.some(b=>b.p[2]<-65&&b.gilt))
 assert(w.signs.some(o=>o.t==='大余县第二中学'))
 for(const x of [-7.62,0,7.62])test([[x,44],[x,13],[x,0],[x,-12]],'大门 '+x)

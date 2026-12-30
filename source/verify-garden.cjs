@@ -139,7 +139,7 @@ function test(id){
   const total=desk=>ceremonySeats.filter(q=>q.desk===desk).reduce((n,t)=>n+t.rows*t.cols,0)
   assert.deepEqual([total(false),total(true)],[3426,16])
   w.celebration=true
-  for(let i=0;i<1760;i++)check(w.walk(-236.79+i*.05,fieldZ,GUARD),'central aisle',i)
+  for(let i=0;i<1760;i++)check(w.walk(-228.99+i*.05,fieldZ,GUARD),'central aisle',i)
   for(const s of ceremonySeats)check(!w.walk(s.x,s.z,BODY),'seating block',s.x,s.z)
   w.celebration=false
   for(const s of ceremonySeats)check(w.walk(s.x,s.z,BODY),'stale seating block',s.x,s.z)

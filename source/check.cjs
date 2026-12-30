@@ -37,18 +37,18 @@ for(let id of ['old','new']){
  check(Object.values(w.faces).every(f=>ok(f.p)&&ok(f.u)),id,'faces')
  check(w.plan.every(t=>!t.x||ok([...t.x,t.w,t.d,t.r])&&t.w>0&&t.d>0),id,'plan')
  if(id==='new'){
-  for(const p of [[-199,-62],[-199,-152],[-199,28],[-247,-62],[-149.8,-62]])
+  for(const p of [[-191.2,-62],[-191.2,-152],[-191.2,28],[-239.2,-62],[-142,-62]])
    check(w.height(...p)===-.5,'操场与看台底标高',p)
   for(const z of [-98,-34,-75]){
-   check(w.clear([-149,z],[-139,z],BODY),'台阶、塑胶坡和草坡通行',z)
-   for(let i=0;i<=16;i++)check(Math.abs(w.height(-148.74+1.5*i/16,z)-(-.5+i/32))<.08,'东侧坡面高度',z,i)
+   check(w.clear([-141.2,z],[-135,z],BODY),'台阶、塑胶坡和草坡通行',z)
+   for(let i=0;i<=16;i++)check(Math.abs(w.height(-140.94+1.5*i/16,z)-(-.5+i/32))<.08,'东侧坡面高度',z,i)
   }
   for(const s of [-1,1]){
-   check(w.solid(-199+3.66,-62+s*49.6)&&!w.solid(-199+3.66,-62+s*52),'球门内收',s)
+   check(w.solid(-191.2+3.66,-62+s*49.6)&&!w.solid(-191.2+3.66,-62+s*52),'球门内收',s)
   }
-  check(w.solid(-199,-4)&&w.clear([-203,-7],[-195,-7],BODY),'南侧器材室与球网间通道')
+  check(w.solid(-191.2,-4)&&w.clear([-195.2,-7],[-187.2,-7],BODY),'南侧器材室与球网间通道')
   for(const s of [-1,1]){
-   const from=[-199+s*23.6,-117.95],to=[-199+s*10,-120]
+   const from=[-191.2+s*23.6,-117.95],to=[-191.2+s*10,-120]
    check(w.plan.some(p=>p.round>0&&p.w===2*p.round&&p.d===p.w&&len(p.x,from)<.01),'铅球圆形水泥地',s)
    check(w.clear(from,to,BODY)&&w.height(...from)===w.height(...to),'北侧铅球平台与沙地齐平',s)
   }

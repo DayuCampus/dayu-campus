@@ -28,7 +28,7 @@ export const oldEdge=[...oldWalls.river,...oldWalls.bank.slice(1),...oldWalls.so
 export const oldWalkEdge=[[-81,-337],[-74.7,-341],[-60.1,-310],[-38.5,-265.9],[-5.55,-200.4],[34.6,-133.1],[46.2,-116.4],[57.3,-102.5],[76.4,-89.9],[90,-81.1],[119,-72.1],[139,-61.7],[156,-56.5],[184,-50.9],[195,-49.6],[210.24,-48.9],[210.24,-21],[216,-21],[216,2],[210.24,2],[210.24,43],[195,44.86],
  ...oldWalls.south.slice(eastReturn.length-2),[-35,86],[-35,101],[-50,101],[-50,86],...oldWalls.west,...oldWalls.bend.slice(1,-1)]
 // 看台北端，长边顺着跑道弯道。尺寸与坡长按卫星图估算。
-export const pingSite={x:-256.8,z:-129.4,a:1.22,w:20,d:18,ramp:2.6,h:1}
+export const pingSite={x:-249,z:-129.4,a:1.22,w:20,d:18,ramp:2.6,h:1}
 export function pingHeight(x,z,base){
  const {x:cx,z:cz,a,w,d,ramp,h}=pingSite,c=Math.cos(a),s=Math.sin(a)
  const u=(x-cx)*c-(z-cz)*s,v=(x-cx)*s+(z-cz)*c
@@ -98,13 +98,13 @@ export const terraceBanks=[-86,-81,-77,-70,-53,-38,-37,-36,-29,-25,-20].concat(A
 import {stairCut} from './newPlan.js'
 import {yardHeight,roadCut} from './fitnessPlan.js'
 // 跑道外沿、旗台和西看台共用低坪。东侧坡道和草坡共用同一断面。
-export const fieldBank={drop:.5,toe:-148.74,run:1.5,stairs:-98,ramp:-34,width:9}
+export const fieldBank={drop:.5,toe:-140.94,run:1.5,stairs:-98,ramp:-34,width:9}
 function fieldHeight(x,z){
- const {drop,toe,run}=fieldBank,u=x+199,v=Math.abs(z+62)
+ const {drop,toe,run}=fieldBank,u=x+191.2,v=Math.abs(z+62)
  const oval=Math.hypot(u,Math.max(0,v-42.7))-50.6
- const stand=Math.max(-262-x,x+245,v-51)
+ const stand=Math.max(-254.2-x,x+237.2,v-51)
  // 东直道收坡至教学区路边，其余弯道保留四米草坡。
- const bank=Math.min(oval,stand,Math.max(x-toe,-160-x,v-45))/4
+ const bank=Math.min(oval,stand,Math.max(x-toe,-152.2-x,v-45))/4
  return -drop*clamp(1-Math.max(bank,(x-toe)/run),0,1)
 }
 export function ground(x,z,which) {
@@ -119,7 +119,7 @@ function campusLevel(x,z){
  const top=mix(2.4+10.6*center,34,edge),bottom=mix(10+20*center,51,edge)
  const entry=-3.6*clamp((z-top)/(bottom-top),0,1)
  const d=-z
- if(x>=-266&&x<=-142&&z>=-160&&z<=36)return entry+fieldHeight(x,z)
+ if(x>=-266&&x<=-139&&z>=-160&&z<=36)return entry+fieldHeight(x,z)
  if(x>147&&x<202&&d>17&&d<147){
   const bank=clamp((x-147)/6,0,1)*clamp((202-x)/20,0,1)*clamp((d-17)/23,0,1)*clamp((147-d)/23,0,1)
   return entry-2.114*bank
@@ -222,8 +222,8 @@ export const campuses={
    p('eclass','丽泽楼',94,-92,20,66,-61,94,-79,13,'三层环廊经过北楼办公室，向西通芷宾楼。去梅国楼要先下到地面。',1),
    p('emei','梅国楼',87,-189,20,63,-149,87,-172,13,'南北两栋梅国楼之间有独立的三层环廊。从这里往西看，可以望见坡上的道源书院。',2),
    p('academy','道源书院',-53,-222,13,-53,-193.6,-53,-220,11,'沿台阶走到白色斜墙前，从左、右任一侧上行。回到中间再上最后一段石阶，门廊后就是内庭。',0),
-   p('sports','田径场',-199,-62,3,-194,-60,-252,-62,5,'田径场位于校区西侧，跑道内是条纹草坪。西侧看台中部有四个白色膜顶，两侧台阶可以走上去。',0),
-   p('stand','西看台',-253,-62,9,-237,-31,-252,-59,10,'从砖红色主席台两侧的台阶登上平台，头顶是白色桁架和四个膜顶。',3),
+   p('sports','田径场',-191.2,-62,3,-186.2,-60,-244.2,-62,5,'田径场位于校区西侧，跑道内是条纹草坪。西侧看台中部有四个白色膜顶，两侧台阶可以走上去。',0),
+   p('stand','西看台',-245.2,-62,9,-229.2,-31,-244.2,-59,10,'从砖红色主席台两侧的台阶登上平台，头顶是白色桁架和四个膜顶。',3),
    p('court','篮球场',-187,-207,3,-142,-181,-192,-215,0,'田径场北面有八个篮球场，最西侧是两个网球场。沿弯道往看台走，矩形塑胶场上有两排乒乓球桌，每排三张。',2),
    p('food','食堂',-124,-312,14,-67,-317,-99,-332,7,'食堂在书院后方偏西，沿弯道靠近就能看见圆弧形的外墙和连续的窗带。',2),
    p('res','生活区',-40,-398,23,54,-309,-28,-374,10,'宿舍沿山谷向北依次错开。东侧校道旁的大台阶通往荣兴路，沿银色护栏可看到下沉停车场。',1),
