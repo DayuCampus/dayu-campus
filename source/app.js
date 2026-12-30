@@ -1,3 +1,5 @@
+import {mountPocket} from './pocket/phone.js'
+import {postPhoto} from './community/deliver.js'
 import {tracker} from './returnPoint.js'
 import {campuses, PI, TAU, D, len, mix, clamp, smooth, inside, ground} from './data.js'
 import {use} from './world.js'
@@ -73,7 +75,7 @@ const el=id=>document.getElementById(id), body=document.body, canvas=el('view')
 const on=(id,f)=>el(id).addEventListener('click',f), set=(id,s)=>el(id).textContent=s
 const pressed=(id,b)=>el(id).setAttribute('aria-pressed',b?'true':'false')
 const raf=()=>new Promise(ok=>requestAnimationFrame(ok))
-let inputUI=null
+let inputUI=null,pocket=null
 const narrow=()=>innerWidth<716
 const lowMotion=matchMedia('(prefers-reduced-motion: reduce)').matches
 const delta=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a))
@@ -178,7 +180,7 @@ function wallHUD(){
  }
  ramparts.update(id,tags)
 }
-const modal=()=>!!activeStory||meeting?.modal()||pen?.active()||coverUI?.active()||waiting||el('issue').open||el('levels').open||el('atlas').open||el('about').open||el('club').open||el('postOffice').open
+const modal=()=>pocket?.active()||meeting?.gallery?.visible||!!activeStory||meeting?.modal()||pen?.active()||coverUI?.active()||waiting||el('issue').open||el('levels').open||el('atlas').open||el('about').open||el('club').open||el('postOffice').open
 function toast(msg,delay=2450){
  if(meeting?.framing()){meeting.notice(msg);return}
  clearTimeout(toastTimer)
@@ -418,12 +420,13 @@ async function identity(opening,admission,resumed=false){
   toast('校牌未能读取，已保留原来的存档',6000)
  }finally{waiting=false;lastTick=performance.now();markDirty()}
 }
-async function editProfile(replay=false){
- if(!student||!viewer||busy||waiting||!el('about').open)return
+async function editProfile(replay=false,fromPhone=false){
+ if(!student||!viewer||busy||waiting||(!fromPhone&&!el('about').open))return
+ let restorePhone=false
  waiting=true;resetInput();releaseMouse()
  try{
   const entry=await issueCard(c.id,userState.mode,userState.student,replay)
-  if(!entry)return
+  if(!entry){restorePhone=fromPhone;return}
   const old=viewer.pass,holder=makeHolder(entry.person,entry.paper)
   if(old?.right)holder.swap()
   if(old?.big)holder.zoom()
@@ -451,10 +454,12 @@ async function editProfile(replay=false){
  }finally{
   waiting=false;lastTick=performance.now();markDirty()
   if(nextVisit){const path=nextVisit;nextVisit='';visitFromMenu(path)}
+  else if(restorePhone)pocket?.settings()
  }
 }
 let nextVisit=''
 function visitFromMenu(path){
+ pocket?.dismiss()
  leaveStory()
  if(busy||waiting){nextVisit=path;return}
  if(viewer?.pass?.visible)liftCard()
@@ -506,6 +511,7 @@ async function loadSite(id,opening=null,resume=null){
  flightInput.reset()
  if(busy||!['old','new'].includes(id))return
  if(loaded&&c?.id===id&&!opening)return
+ pocket?.dismiss()
  coverUI?.exit()
  paperUI?.exit(false)
  meeting?.cancelPhoto();meeting?.close()
@@ -919,10 +925,10 @@ function mailHUD(){
  }
  tag.style.transform='translate3d('+Math.round(x)+'px,'+bottom+'px,0) translate(-50%,-100%)'
 }
-function openMail(print){
+function openMail(print,action){
  if(!loaded||busy||waiting||modal()||!shown)return
  if(viewer?.pass?.visible)liftCard()
- correspondence(print)
+ correspondence(print,action)
 }
 function drawHUD(){
  pen?.hud()
@@ -1990,6 +1996,7 @@ async function fullscreen(){
 }
 function photo(){meeting?.shoot(!!viewer?.pass?.visible)}
 function keydown(e){
+ if(pocket?.active()||meeting?.gallery?.visible)return
  if(pen?.active()||meeting?.modal()||meeting?.key(e))return
  if(coverUI?.key(e))return
  const writing=e.isComposing||e.target.isContentEditable||e.target.matches?.('input,textarea,select')
@@ -2343,6 +2350,25 @@ function bind(){
  on('routeMap',()=>{let p=chosen;el('atlas').close();routeTo(null,p)})
 }
 bind()
+// 手机与原工具栏共用同一张地图和游戏状态。任何跨校到达都经过正常的校门落脚与资源清理。
+pocket=mountPocket({
+ ready:()=>!!viewer&&loaded&&!busy&&!waiting&&(!usePersonal||!!student),
+ blocked:()=>!shown||modal()||!!meeting?.framing()||!!viewer?.pass?.visible||!!guide||!!info||throwing()||!!viewer?.football?.charging,
+ site:()=>c?.id,walk,touch:isTouch,moment:()=>clock.snapshot(),locked,still,toast,
+ name:()=>student?.name,review:!usePersonal,
+ begin(){releaseMouse();resetInput();clock.close()},
+ finish(lock){
+  resetInput();lastTick=performance.now();markDirty()
+  canvas.focus({preventScroll:true})
+  if(lock&&walk()&&!modal()&&!meeting?.framing()&&document.hasFocus())inputUI.capture()
+ },
+ map:node=>plan?.draw(node,mapState()),
+ travel:target=>loadSite(target,target==='old'?'east':'main'),
+ mail:action=>openMail(null,action),
+ gallery:()=>meeting?.gallery.open({post:postPhoto}),
+ help:page=>showHelp(page),meet:()=>meeting?.open(),friends:()=>companions?.show(),
+ revise:replay=>editProfile(replay,true)
+})
 // 只在自然回访时读取落脚点。直达门牌、风景、合影与联机邀请沿原来的路线进入。
 if(usePersonal&&firstVisit)firstVisit.then(a=>{
  if(!busy&&!loaded){
@@ -2363,8 +2389,9 @@ window.addEventListener('hashchange',()=>{
  leaveStory()
  let [id,kind,key,unit]=location.hash.slice(1).split('/')
  if(busy||waiting)return
- if(byCode(id)){start();return}
+ if(byCode(id)){pocket?.dismiss();start();return}
  if(!campuses[id])return
+ pocket?.dismiss()
  if(id===c.id&&kind==='view'&&viewer){
   for(let k of ['about','levels','atlas','club','postOffice'])el(k).close()
   positionShot(key)

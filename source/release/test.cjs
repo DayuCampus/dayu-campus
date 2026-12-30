@@ -123,6 +123,36 @@ async function main(){
   await a('[name=nickname]').fill('小林试用')
   await a('[name=entry]').fill('2022');await a('[name=group]').fill('6')
   await a('#idNext').tap();await a('#idNext').tap();await a('#putAway').tap()
+  // 新旧壳兼容。漫游里由手机接手，切到资料页仍可通过页签回原教室。
+  await a('#pkPhone').waitFor()
+  await m.locator('body.phoneCampus').waitFor()
+  assert(!await m.locator('#bar').isVisible())
+  const books=async id=>{
+   await a('#pkPhone').tap()
+   await a('#pkShelf').tap()
+   await a('#pkScreen [data-run=page-'+id+']').tap()
+  }
+  await books('version')
+  await m.locator('#settings[open]').waitFor();await m.tap('#back')
+  await books('guide')
+  await m.locator('#standby #return').waitFor()
+  assert.match(await m.locator('#message').innerText(),/联网重试/)
+  await m.tap('#return');await a('#pkPhone').waitFor()
+  // 只让影像册从模拟站点取得测试资源，其他请求不出浏览器。
+  await fake(mobile,()=>({pack:real}))
+  await mobile.setOffline(false)
+  for(const k of ['atlas','guide','role']){
+   await books(k)
+   await m.locator('#frame-'+k).waitFor()
+   assert(await m.locator('#bar').isVisible())
+   await m.tap('[data-page=scene]');await a('#pkPhone').waitFor()
+   assert(!await m.locator('#bar').isVisible())
+  }
+  await mobile.setOffline(true)
+  await a('#pkPhone').tap();await a('#pkApps [data-run=help]').tap()
+  await a('#pkScreen [data-link=pocketScheme]').selectOption('classic')
+  await a('#pkScreen .pxClose:visible').tap()
+  await m.locator('#bar').waitFor()
   await a('#friendsBtn').tap();await a('#openRole').tap()
   await m.frameLocator('#frame-role').locator('#readBtn').waitFor()
   await m.tap('[data-page=scene]');await a('#clubClose').tap()

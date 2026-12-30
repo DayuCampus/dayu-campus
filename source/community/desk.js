@@ -338,7 +338,7 @@ export function letterDesk({onOpen,onClose,campus}){
    notify(false);onClose()
   }
  }
- return print=>{
+ return (print,action)=>{
   if(dlg.open)return
   if(!dlg.childElementCount)init()
   const view=campus?.()==='new'?'newlesson':'lesson'
@@ -351,6 +351,15 @@ export function letterDesk({onOpen,onClose,campus}){
   updateLength();switchView('opening','校友信箱')
   dlg.showModal();dlg.focus({preventScroll:true})
   if(print){openCards(print);collection.load(false);return}
+  // 手机里的四个入口使用同一份草稿、筛选器与来信，保留实体信箱的首次开信流程。
+  if(action==='write'){write();return}
+  if(action==='cards'){openCards();return}
+  if(action==='read'||action==='random'){
+   collection.choose('all');$('findLetter').value='';shelfTop=0;amount=12
+   collection.load(false)
+   read({random:action==='random'})
+   return
+  }
   const seq=++request
   collection.load(true,first=>{
    if(!dlg.open||seq!==request)return

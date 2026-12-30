@@ -9,7 +9,7 @@ const tips=[
  '试试先不看地图，凭记忆走回自己的教室。',
  '路过长椅，坐下来看看以前每天走过的路。',
  '打开校友信箱，随机抽一封，看看别人的余中。',
- '想把眼前的风景留下来？点一下右上角的相机。'
+ '想把眼前的风景留下来？点「拍照」，或打开手机里的相机。'
 ]
 const lite=document.documentElement.hasAttribute('data-light-campus')
 export function localSlides(){

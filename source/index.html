@@ -30,7 +30,7 @@
 </dialog>
 <canvas id="coverHeld" hidden role="img"></canvas>
 <main id="scene" aria-label="校园三维地图">
- <canvas id="view" tabindex="0" aria-label="三维校园。可拖动或用方向键操作，按问号查看说明"></canvas>
+ <canvas id="view" tabindex="0" aria-label="三维校园。可拖动或用方向键操作，按 O 打开校园手机，按问号查看说明"></canvas>
  <div id="wallLayer" hidden>
   <svg aria-hidden="true" width="100%" height="100%"><path id="bankStroke"/><path id="fortStroke"/></svg>
  </div>
@@ -308,6 +308,12 @@
    <div><strong>人物与校牌</strong><span>昵称、班级、形象和照片</span></div>
    <div class="personActions"><button id="reopenLetter">重看录取通知书</button><button id="editProfile" class="primary">修改个人信息</button></div>
   </section>
+  <section id="pocketSettings" aria-label="校园手机">
+   <h3>校园手机 <kbd>O</kbd></h3>
+   <div><label>漫游界面<select id="pocketScheme"><option value="quick">手机和常用功能</option><option value="full">只留手机</option><option value="classic">原界面</option></select></label>
+   <label><input type="checkbox" id="pocketMotion" checked>手机与骑行动画</label></div>
+   <p>点「手机」或按 O 打开，再按 O 收起。Esc 逐层返回。去另一座校园时，打开「地图出行」，点「收藏地点」里的另一校区，再点「开始骑行」。</p>
+  </section>
   <div id="device">
    <div><strong id="inputName">自动识别</strong><select id="inputScheme" aria-label="操作方式"><option value="auto">自动识别</option><option value="touch">触屏摇杆</option><option value="mouse">键盘和鼠标</option></select></div>
    <label class="motionPick">漫游方式<select id="motion"><option value="stable">舒适步行</option><option value="still">定点看景</option><option value="classic">经典步行</option></select></label>
@@ -322,14 +328,14 @@
   </div>
   <div id="touchGuide">
    <div class="moveLine"><b>左下角摇杆</b><span id="stickGuide"></span></div>
-   <div class="moveLine"><b>切换视角</b><span>步行时点右上角「第三人称」看自己的角色，点「第一人称」切回。小屏上点「视角」切换。</span></div>
+   <div class="moveLine"><b>切换视角</b><span>步行时打开手机，点底部「第三人称」看自己的角色，再点「第一人称」切回。原界面在右上角切换。</span></div>
    <div class="moveLine"><b>右下角跳跃</b><span>点按跳一次，长按落地连跳。可同时推左侧摇杆控制方向。</span></div>
    <div class="moveLine"><b>右手滑动画面</b><span>左右转身，上下抬头低头。两只手可以同时操作。</span></div>
    <div class="moveLine"><b>点地面</b><span>让人物自己走过去，推摇杆就能接手。</span></div>
    <div class="moveLine"><b>进教学楼</b><span>选楼层和房间，可以直接到达，也能从楼下走上去。图书馆和食堂也在这里。</span></div>
    <div class="moveLine"><b>坐下和起身</b><span>靠近长椅或进入教室后点「坐下」，推摇杆也能起身。</span></div>
    <div class="moveLine"><b>校牌和合影</b><span>点校牌图标，换边或拉近，再点「合影」。</span></div>
-   <div class="moveLine"><b>联机与合影</b><span>点「同学 → 联机」发邀请，或同一 Wi-Fi 下互传配对卡。点「合影」可选镜头和昵称。</span></div>
+   <div class="moveLine"><b>联机与合影</b><span>打开手机点「联机」发邀请，也可以在同一 Wi-Fi 下互传配对卡。点「合影」可选镜头和昵称。</span></div>
    <div class="moveLine"><b>校园同学录</b><span>点双人图标，可导入同学、读入门牌。走近同学，点对话框聊一聊。</span></div>
    <div class="moveLine"><b>返回鸟瞰</b><span>单指旋转，双指缩放和平移，双击空地落到地面。</span></div>
   </div>
@@ -344,7 +350,7 @@
   </div>
   <details id="keyboardGuide"><summary>键盘快捷键</summary>
   <div id="keyGrid">
-   <b><kbd>?</kbd> 查看操作</b><b><kbd>Esc</kbd> 释放鼠标或返回</b>
+   <b><kbd>O</kbd> 校园手机</b><b><kbd>?</kbd> 查看操作</b><b><kbd>Esc</kbd> 释放鼠标或返回</b>
    <b><kbd>V</kbd> 鸟瞰与步行</b><b><kbd>M</kbd> 开关地图</b>
    <b><kbd>Y</kbd> 第一、第三人称</b><b><kbd>Shift</kbd> 按住加速</b>
    <b><kbd>B</kbd> 楼层和教室</b><b><kbd>E</kbd> 场景互动、坐下或起身</b>
@@ -357,7 +363,7 @@
    <b><kbd>R</kbd> 初始视角</b><b><kbd>F</kbd> 全屏</b>
   </div>
   </details>
-  <p>点右上角的时间，切换四季、天气或星空。选「恢复自动」回到设备当前的日期和时间。按 H 可以隐藏或恢复界面，手机上点「显示界面」即可回来。</p>
+  <p>点手机桌面上的时间，切换四季、天气或星空。选「恢复自动」回到设备当前的日期和时间。按 H 可以隐藏或恢复界面，手机上点「显示界面」即可回来。</p>
   <p>留意路上的圆形井盖。走近后按 <kbd>E</kbd> 或点「搜索井盖」，等搜索完成后点物品方框或右上角的 ×，看看手里多了什么。</p>
   <details id="basicMore"><summary>楼梯、导览与拍照的更多操作</summary>
   <h3>把这一刻带回去</h3>
@@ -380,7 +386,7 @@
   <p>老校区萤竹楼和梅国楼一至五层的外廊相接。新校区可沿二层连廊在同侧教学楼之间走动。连廊接入层位按总图与外观推演。</p>
   <h3>和校牌一起拍张照</h3>
   <p>按 <kbd>I</kbd> 或点「校牌」随时举牌、收起。举牌时可换边和拉近，按 <kbd>P</kbd> 或点「合影」就能存一张带校牌的校园照片。照片上会显示你填的昵称、班级和头像。发给别人前请看一下内容。</p>
-  <p>打开「操作」里的「修改个人信息」可随时更新纪念校牌和人物。校牌只保存在本机当前浏览器，清除本地数据会丢失。证件照只在本机裁剪，原图不会上传。</p>
+  <p>在手机「设置 → 人物与校牌」中可以更新校牌和形象。原界面请点「操作 → 修改个人信息」。校牌只保存在本机当前浏览器，清除本地数据会丢失。证件照只在本机裁剪，原图不会上传。</p>
   <h3>跟着照片和航拍回到校园</h3>
   <p>点「影像视点」或按 <kbd>J</kbd>，选取画面即可回到模型里的相近位置。地面视点能接着走。标注会自动收起，按 <kbd>L</kbd> 即可恢复。</p>
   <h3>回到百年校庆</h3>

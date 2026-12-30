@@ -2,7 +2,7 @@
 const {chromium}=require('playwright-core')
 const assert=require('node:assert/strict')
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path')
-const dir=path.resolve(__dirname,'../../docs')
+const dir=path.resolve(__dirname,process.env.DAYU_TEST_DOCS||'../../docs')
 const pageBytes=fs.readFileSync(path.join(dir,'dayu-campus.html'))
 const links=[],errors=[]
 // 版本参数是静态分片的摘要，可能恰好含有入学年份。只豁免与文件逐字核对过的摘要。
@@ -133,7 +133,9 @@ async function run(){
     assert.equal(await pick.textContent(),'启用标准版')
     await shot('ready')
     await pick.tap()
-    await p.locator('#bar').waitFor()
+    await p.waitForFunction(()=>window.dayuLoading.enabled)
+    if(await active.locator('#pkPhone').isVisible())await p.locator('body.phoneCampus').waitFor()
+    else await p.locator('#bar').waitFor()
     assert(!await prompt.isVisible())
     assert(await canvas.evaluate(c=>c.isConnected))
     assert.equal(await p.locator('#frame-scene').count(),1)

@@ -2,7 +2,7 @@
 'use strict'
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path')
 const {chromium}=require('playwright-core')
-const folder=path.resolve(__dirname,'../docs'),site='https://dayucampus.github.io/dayu-campus/',key='dayu.return.v1'
+const folder=path.resolve(__dirname,'release',process.env.DAYU_TEST_DOCS||'../../docs'),site='https://dayucampus.github.io/dayu-campus/',key='dayu.return.v1'
 async function check(b){
  const ctx=await b.newContext({serviceWorkers:'block',viewport:{width:1164,height:752}})
  const p=await ctx.newPage(),errors=[]
@@ -54,7 +54,11 @@ async function check(b){
   console.log('PASS 从正式首页回到光华楼三层 303 教室')
   await show('?full=1&walk=1#old/code/C507')
   const room=await at()
-  await q('#perspective').click()
+  if(await q('#pkPhone').isVisible()){
+   await q('#pkPhone').click()
+   await q('.pkShort [data-run=views]').click()
+   await q('#pkViews [data-run=perspective]').click()
+  }else await q('#perspective').click()
   await p.waitForFunction(k=>JSON.parse(localStorage.getItem(k))?.third,key)
   const last=await read()
   assert(last.level>10&&last.mode==='walk')
@@ -89,7 +93,7 @@ async function check(b){
   assert.equal(await q('body.walking').count(),1)
   assert.deepEqual(await read(),gate)
   console.log('PASS 新校区直达优先，离线外壳回到同一机位')
-  await q('#mode').click()
+  await q(await q('#pkMode').isVisible()?'#pkMode':'#mode').click()
   await p.waitForFunction(k=>JSON.parse(localStorage.getItem(k))?.mode==='air',key)
   const air=await read()
   await show('?lite=1',true)

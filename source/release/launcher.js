@@ -26,6 +26,16 @@ const labels={scene:'双校区漫游',atlas:'老校区楼距图',role:'校园角
 const decoder=new TextDecoder()
 const controlsKey='dayu.control.v1'
 let view='scene',pageToken=0,frames={},lastCheck=0,ready=false,pending=false
+// 只有当前漫游页确认能从资料馆打开这些入口，才收起站点页签。老版本仍用原导航。
+let phoneActive=false
+function usePhone(on){
+ phoneActive=on
+ document.body.classList.toggle('phoneCampus',on&&view==='scene')
+}
+function sendBooks(){
+ if(!ready||!phoneActive||!frames.scene)return
+ frames.scene.contentWindow.postMessage({type:'dy:books',version:'v'+pkg.current.m.version,newer:$('versions').classList.contains('ready')},'*')
+}
 function routeOf(raw){
  return typeof raw==='string'&&(/^[\w/-]{1,98}$/.test(raw)||/^(?:old|new)\/camera\/c1(?:\.-?[0-9a-z]{1,6}){20}$/.test(raw))?raw:''
 }
@@ -37,7 +47,7 @@ function at(k){return Object.prototype.hasOwnProperty.call(labels,k)}
 function dataOf(v){
  const scheme=['touch','mouse','auto'].includes(v?.scheme)?v.scheme:'auto'
  const sensitivity=+v?.sensitivity,moveSpeed=+v?.moveSpeed
- return {...(v?.ambient===false?{ambient:false}:{}),scheme,moveSpeed:moveSpeed>=.5&&moveSpeed<=2.5?moveSpeed:1,viewMode:['still','classic'].includes(v?.viewMode)?v.viewMode:'stable',dragOnly:v?.dragOnly===true,sensitivity:sensitivity>=35&&sensitivity<=180?sensitivity:100}
+ return {...(['classic','full'].includes(v?.pocket)?{pocket:v.pocket}:{}),...(v?.pocketMotion===false?{pocketMotion:false}:{}),...(v?.ambient===false?{ambient:false}:{}),scheme,moveSpeed:moveSpeed>=.5&&moveSpeed<=2.5?moveSpeed:1,viewMode:['still','classic'].includes(v?.viewMode)?v.viewMode:'stable',dragOnly:v?.dragOnly===true,sensitivity:sensitivity>=35&&sensitivity<=180?sensitivity:100}
 }
 function attributes(r){
  let controls
@@ -107,6 +117,7 @@ async function openPage(k,r=''){
  document.body.classList.remove('hudHidden')
  if(k!=='scene')uncover()
  view=k
+ usePhone(phoneActive)
  const seq=++pageToken
  for(const btn of document.querySelectorAll('[data-page]'))btn.setAttribute('aria-pressed',String(btn.dataset.page===k))
  document.title='江西省大余中学 · '+labels[k]
@@ -134,9 +145,21 @@ async function openPage(k,r=''){
 function receive(e){
  const k=Object.keys(frames).find(k=>frames[k]?.contentWindow===e.source)
  if(!k)return
- if(k==='scene'&&view==='scene'&&e.data?.type==='dy:hud'&&(e.origin==='null'||gate?.frame===frames.scene&&e.origin===location.origin)){
-  document.body.classList.toggle('hudHidden',e.data.hidden===true)
-  return
+ if(k==='scene'&&(e.origin==='null'||gate?.frame===frames.scene&&e.origin===location.origin)){
+  if(e.data?.type==='dy:pocket'&&typeof e.data.on==='boolean'){
+   usePhone(e.data.on);sendBooks()
+   return
+  }
+  if(view==='scene'&&e.data?.type==='dy:book'&&phoneActive&&!$('settings').open){
+   const page=e.data.page
+   if(['atlas','role','guide'].includes(page))openPage(page)
+   else if(page==='version')$('versions').click()
+   return
+  }
+  if(view==='scene'&&e.data?.type==='dy:hud'){
+   document.body.classList.toggle('hudHidden',e.data.hidden===true)
+   return
+  }
  }
  if(k==='scene'&&gate?.frame===frames.scene&&e.origin===location.origin){
   if(e.data?.type==='dy:story'&&view==='scene'&&gate.enabled)storyMode(e.data.active===true)
@@ -154,6 +177,7 @@ function receive(e){
   storyMode(data.active===true);uncover()
  }else if(k==='scene'&&view==='scene'&&data?.type==='dy:request-light'&&gate&&!gate.chosen){
   const draft=data.draft
+  usePhone(false)
   frames.scene.remove()
   delete frames.scene
   storyMode(false);hidden('bar',true);hidden('expand',true)
@@ -193,6 +217,7 @@ function report(s){
  const day=new Date(now.date).toLocaleDateString('zh-CN')
  txt('banner',newer?'v'+next.version+' 可用':pkg.pin?'已保留旧版':'')
  for(const id of ['versions','expand'])$(id).classList.toggle('ready',newer)
+ sendBooks()
  $('versions').setAttribute('aria-label',newer?'发现新版 '+next.version+'，查看更新与下载':'版本、自动更新与下载')
  $('expand').setAttribute('aria-label',newer?'显示导航栏和新版简介':'显示导航栏')
  txt('version',newer?'新版':'v'+now.version)
@@ -234,6 +259,7 @@ async function change(back){
  downloads.changed()
  for(let f of Object.values(frames))f.remove()
  frames={}
+ usePhone(false)
  report(back?'已切回上一版。恢复自动切换后可继续更新。':'已启用本机最新版本。')
  $('settings').close()
  await openPage(view)
@@ -279,6 +305,7 @@ function enableStandard(){
 }
 async function restoreStandard(){
  const draft=await gate.resume(gate.frame.contentWindow)
+ usePhone(false)
  gate.frame.remove()
  delete frames.scene
  const desk=$('firstDesk')
@@ -341,6 +368,7 @@ async function boot(){
  gate?.complete(enableStandard,restoreStandard,i=>segment(decoder.decode(pkg.baked.files.scene),i))
  if(gate?.chosen){
   frames.scene=gate.frame
+  frames.scene.contentWindow.postMessage({type:'dy:pocket-query'},'*')
   hidden('standby',true)
  }else{
   hidden('bar',false)
