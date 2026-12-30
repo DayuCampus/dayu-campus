@@ -34,7 +34,7 @@ function template(){
  '<div class="idGroup"><b>外壳</b><div id="shellSet" class="swatch"></div></div>'+
  '<div id="photoBlock" class="idGroup"><b>照片</b><div id="pictureSet"><button type="button" id="illustrate">捏脸头像</button><button type="button" id="choosePic">选证件照</button></div><input id="passport" type="file" hidden accept="image/png,image/jpeg,image/webp,image/avif,image/heic,image/heif"></div>'+
  '<div id="crop" hidden><div class="idPair"><label>缩放<input type="range" id="magnify" min="100" max="360" value="100"></label><label>左右<input type="range" id="horiz" min="-100" max="100" value="0"></label><label>上下<input type="range" id="vert" min="-100" max="100" value="0"></label></div><div class="idPair"><button type="button" id="rePick">重选照片</button><button type="button" id="forget">移除照片</button></div></div></div>'+
- '<div id="checkPass" hidden><div id="readBack"></div><p>以后可以随时打开「操作」里的「修改个人信息」，更新人物和校牌。</p><p>校牌仅留在本机当前浏览器。换设备或清除网站数据后不会自动找回。</p></div>'+
+ '<div id="checkPass" hidden><div id="readBack"></div><p>以后可在手机「设置 → 人物与校牌」里修改。原界面点「操作 → 修改个人信息」。</p><p>校牌仅留在本机当前浏览器。换设备或清除网站数据后不会自动找回。</p></div>'+
  '<p id="privatenote"></p><p id="idError" role="alert"></p><div id="confirmBar"><button type="button" id="idBack">上一步</button><button id="idNext" type="submit" class="primary"></button></div></form></section>'
 }
 export async function prepareCard(q){

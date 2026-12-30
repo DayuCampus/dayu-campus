@@ -23,7 +23,7 @@ async function realCards(browser){
      await p.click('#idNext')
      await p.click('#putAway')
     }else await p.click('#continueMail')
-    await p.locator('#idBtn').waitFor()
+    await p.locator('#idBtn:not([hidden])').waitFor({state:'attached'})
     await p.locator('#loading[hidden]').waitFor({state:'attached'})
     await p.keyboard.down('w')
     try{await p.waitForFunction(s=>document.querySelector('#locationText').innerText.includes(s),side,{timeout:5200})}

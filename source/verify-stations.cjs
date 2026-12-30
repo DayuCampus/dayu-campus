@@ -80,7 +80,20 @@ for(const site of ['old','new']){
  monitor.frame(near,1.4,a,false)
  assert(root.visible&&scene.children.length===1)
  const labels=new Group(),setTime=clocks(w,labels),dial=labels.getObjectByName('校园时钟')
- assert(dial.count>=(site==='new'?368:188))
+ if(site==='new'){
+  // 六栋教学楼各五层。按房间查找钟面，避免两只挂在同一间也通过总数检查。
+  const rooms=w.buildings.flatMap(b=>b.levels.flatMap(l=>l.rooms.filter(r=>r.open&&r.kind==='C').map(r=>({b,l,r}))))
+  assert.equal(rooms.length,6*5*3)
+  const faces=w.dials.filter(d=>d.r<1).flatMap(d=>{
+   const group=w.repeats[d.asset]
+   return group?group.copies.map(({p})=>d.p.map((v,i)=>v+p[i]-group.o[i])):[d.p]
+  })
+  for(const {b,l,r} of rooms){
+   const clocks=faces.filter(([x,y,z])=>x>r.l&&x<r.r&&y>l.y&&y<l.y+b.H&&z>b.N&&z<b.front)
+   assert.equal(clocks.length,1,b.id+' '+r.unit)
+  }
+  assert.equal(dial.count,2*(rooms.length+4))
+ }else assert(dial.count>=188)
  assert.equal(w.dials.filter(d=>d.r>1).length,site==='new'?4:0)
  const pose=new Matrix4()
  for(const minute of [0,15,495,610,744,1065,1210,1439]){

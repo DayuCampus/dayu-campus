@@ -64,7 +64,10 @@ async function run(){
   await guest.scene('Room').waitFor({state:'hidden'})
   console.log('手机预先捏脸、保留昵称与电脑端同步造型通过')
   const left=host.p.frameLocator('#frame-scene'),right=guest.p.frameLocator('#frame-scene')
-  await right.locator('#friendsBtn.meetOn').tap()
+  if(await right.locator('body[data-pk=quick]').count()){
+   await right.locator('#pkPhone[data-count="2"]').tap()
+   await right.locator('#pkApps [data-run=meet]').tap()
+  }else await right.locator('#friendsBtn.meetOn').tap()
   await host.scene('Roster').locator('.passTo').click()
   await left.locator('#pnText').fill('晚自习后，校门口见。')
   await left.locator('#pnSend').click()

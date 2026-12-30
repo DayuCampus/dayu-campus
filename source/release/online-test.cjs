@@ -2,7 +2,7 @@
 'use strict'
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path')
 const {chromium}=require('playwright-core')
-const root=path.resolve(__dirname,'../../docs')
+const root=path.resolve(__dirname,process.env.DAYU_TEST_DOCS||'../../docs')
 const site='https://dayucampus.github.io/dayu-campus/'
 async function check(b,slow){
  const ctx=await b.newContext({hasTouch:true,isMobile:true,viewport:{width:390,height:844},reducedMotion:'reduce',serviceWorkers:'block'})
@@ -100,7 +100,16 @@ async function check(b,slow){
   await pick.waitFor()
   assert.equal(await pick.textContent(),'启用标准版')
   await pick.tap()
-  await page.locator('#bar').waitFor()
+  await page.waitForFunction(()=>window.dayuLoading.enabled)
+  if(await $('#pkPhone').isVisible()){
+   await page.locator('body.phoneCampus').waitFor()
+   assert(!await page.locator('#bar').isVisible())
+   await $('#pkPhone').tap()
+   await $('#pkApps [data-run=places]').tap()
+   await $('#pxFavorite').tap()
+   await $('#pxStart').waitFor()
+   await $('#pkScreen .pxClose:visible').tap()
+  }else await page.locator('#bar').waitFor()
   assert(await canvas.evaluate(c=>c.isConnected))
   assert.equal(await page.locator('#frame-scene').count(),1)
   assert.deepEqual(errors,[])

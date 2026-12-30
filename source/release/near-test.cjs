@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict')
 const path=require('node:path'),fs=require('node:fs'),zlib=require('node:zlib')
 const {chromium}=require('playwright-core')
-const folder=path.resolve(__dirname,'../../docs'),site='https://dayucampus.github.io/dayu-campus/'
+const folder=path.resolve(__dirname,process.env.DAYU_TEST_DOCS||'../../docs'),site='https://dayucampus.github.io/dayu-campus/'
 const file=name=>fs.readFileSync(path.join(folder,name))
 const pageName='dayu-campus.html',portable=file(pageName)
 const scene=file('scene.html')
@@ -63,6 +63,17 @@ async function run(b,width,height,touch){
  assert.equal(photos(),0)
  assert(!requests.has('guide.html'))
  if(touch)assert(await q('#stick').isVisible()&&!(await q('#hint').innerText()).includes('WASD'))
+ const phone=await q('#pkPhone').isVisible()
+ const press=selector=>q(selector)[touch?'tap':'click']()
+ async function views(){
+  if(!phone)return press('#openViews')
+  await press('#pkPhone');await press('#pkApps [data-run=openViews]')
+ }
+ async function versions(){
+  if(!phone)return p.click('#versions')
+  await press('#pkPhone');await press('#pkShelf');await press('#pkScreen [data-run=page-version]')
+  await p.locator('#settings[open]').waitFor()
+ }
  await shot('campus-'+width)
  if(!touch){
   await p.keyboard.press('h')
@@ -71,15 +82,16 @@ async function run(b,width,height,touch){
   assert(!await p.locator('#bar').isVisible())
   assert(!await q('#ui').isVisible())
   await p.keyboard.press('Escape')
-  await p.locator('#bar').waitFor()
+  if(phone)await q('#pkPhone').waitFor()
+  else await p.locator('#bar').waitFor()
   assert(await q('#ui').isVisible())
  }
- await q('#openViews')[touch?'tap':'click']()
+ await views()
  await q('#thumbnails img').first().evaluate(img=>img.decode())
  const visible=photos()
  assert(visible>0&&visible<await q('#thumbnails button').count())
  await q('#closeHelp')[touch?'tap':'click']()
- await p.locator('#versions').click()
+ await versions()
  await p.waitForTimeout(280)
  await shot('settings-'+width)
  assert(await p.locator('#settings').evaluate(d=>d.scrollWidth<=d.clientWidth+1))
@@ -113,13 +125,13 @@ async function run(b,width,height,touch){
  assert(!data.includes('山茶'))
  assert(data.equals(portable),'导出应与当版空白单文件逐字节一致')
  await p.click('#back')
- await q('#openViews')[touch?'tap':'click']()
+ await views()
  await q('#thumbnails img').first().waitFor()
  await q('#thumbnails img').first().evaluate(img=>img.decode())
  assert.match(await q('#thumbnails img').first().getAttribute('src'),/^data:image\/webp;/)
  assert.equal(photos(),visible)
  await q('#closeHelp')[touch?'tap':'click']()
- await p.click('#versions');await p.click('#clearGuide')
+ await versions();await p.click('#clearGuide')
  await p.locator('#clearGuide').waitFor({state:'hidden'})
  assert.equal(await p.evaluate(()=>localStorage.getItem('dayu.letter.draft.keep')),'暂存的文字')
  assert.equal(await q('#issue').isHidden(),true)

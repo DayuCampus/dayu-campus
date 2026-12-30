@@ -109,7 +109,7 @@ async function run(){
    })
    for(const id of ['role','atlas','rooms','newroom','postcards','join','watch','guide','cooperate','pass','home']){
     if(process.argv.includes('--no3d')&&['pass','home'].includes(id))continue
-    if(id==='home')await require('./people/fixture.cjs')(cx)
+    if(id==='home')await require('./people/fixture.cjs')(cx,{classic:false})
     const p=await cx.newPage()
     p.setDefaultTimeout(11000)
     p.on('pageerror',e=>fails.push([id,mode,e.message.slice(0,100)]))
@@ -126,6 +126,17 @@ async function run(){
      await p.waitForTimeout(410)
      if(id==='home'){
       await p.waitForSelector('#friendsBtn:not([hidden])',{state:'attached',timeout:60000})
+      await p.click('#pkPhone');await spot('-phone',true)
+      await p.click('#pkShelf');await spot('-shelf')
+      const back=()=>p.click('#pkScreen .pxNav [data-run=back]')
+      const app=id=>p.click('#pkApps [data-run="'+id+'"]')
+      await back()
+      await app('places');await spot('-places')
+      await p.click('#pxFavorite');await spot('-ride',true);await back();await back()
+      await app('campusBoard');await spot('-box',true);await back()
+      await app('help');await spot('-pocketSettings',true)
+      await p.selectOption('#pkScreen [data-link="pocketScheme"]','classic')
+      await p.click('#pkScreen .pxClose:visible')
       await p.click('#friendsBtn')
       await p.click('#self');await spot('-self')
       await p.click('#memoryTab');await spot('-memory')

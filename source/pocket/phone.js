@@ -1,0 +1,282 @@
+// 随身手机只组织入口。地图、相机、联机和寄语继续使用校园本身的功能。
+import {chassis} from './case.js'
+import {pi,markArt,weatherArt} from './icons.js'
+import {mountApps} from './apps.js'
+import {campusShelf} from './shelf.js'
+
+export function mountPocket(api){
+ const by=id=>document.getElementById(id)
+ const apps=[
+  ['places','地图出行'],['floors','进教学楼','B'],['shot','相机','P'],['gallery','图库'],
+  ['friendsBtn','同学录','N'],['meet','联机','U'],['campusBoard','校友信箱'],['idBtn','校牌','I'],
+  ['openViews','校园影像','J'],['tour','自动导览','G'],['festival','百年校庆','C'],['help','设置','?']
+ ]
+ const views=[
+  ['mode','walk','步行漫游'],['perspective','user','切换人称'],['time','sun','天气时间'],
+  ['zoomin','zoomin','放大'],['zoomout','zoomout','缩小'],['north','north','朝北'],
+  ['home','home','回到校门'],['tag','tag','地点标注'],['hideView','hide','隐藏界面'],
+  ['full','full','全屏'],['edit','user','我的形象'],['help','gear','设置']
+ ]
+ const keys={KeyM:'atlas',KeyV:'mode',KeyY:'perspective',KeyH:'hideView',KeyL:'tag',KeyF:'full',KeyR:'home',KeyT:'time',Digit1:'old',Digit2:'new',Slash:'help',Equal:'zoomin',Minus:'zoomout'}
+ for(const [id,,key] of apps)if(key&&key!=='?')keys['Key'+key]=id
+ const crest='<svg class="pkSeal" aria-hidden="true"><use href="#badge"/></svg>'
+ const button=(id,content,desc='',attr='')=>'<button type="button" data-run="'+id+'" '+(desc?'title="'+desc+'" aria-label="'+desc+'" ':'')+attr+'>'+content+'</button>'
+ const held=document.createElement('nav')
+ held.id='pkDock'
+ held.setAttribute('aria-label','随身工具')
+ held.innerHTML=button('places',pi('map')+'地图','地图出行')+button('phone',pi('phone')+'<span>手机</span><kbd>O</kbd>','打开校园手机  O','id="pkPhone" aria-haspopup="dialog" aria-controls="pkScreen" aria-keyshortcuts="O" aria-expanded="false"')+button('shot',pi('camera')+'<span>拍照</span>','校园相机  P')
+ by('bar').after(held)
+ const status=document.createElement('div')
+ status.id='pkInfo'
+ status.innerHTML=button('places',crest+'<span><b id="pkPlace"></b><small id="pkSite"></small></span>','在校园地图中查看位置')+button('time','<span id="pkClock"></span>','校园天气与时间')
+ const mode=document.createElement('button')
+ mode.id='pkMode';mode.dataset.run='mode';mode.type='button'
+ by('ui').append(status,mode)
+ const scr=document.createElement('dialog')
+ scr.id='pkScreen'
+ scr.setAttribute('aria-labelledby','pkTitle')
+ const cover='<div class="pkBack" aria-hidden="true"><div class="pkLens"><i></i><i></i><i></i><em></em></div><div class="pkOuter pkArt">'+crest+'<b class="pkWhen"></b><span class="pkDate"></span></div></div>'
+ const picture='<div class="pkPicture pkArt"><div class="pkWord">'+crest+'<em class="schoolInk">江西省大余中学</em></div>'+
+  button('time','<b class="pkWhen"></b><span class="pkDate"></span><i id="pkSky" aria-hidden="true"></i><small id="pkWeather"></small>','天气、季节与时间')+
+  button('places',pi('loc')+'<span id="pkHere"></span>'+pi('arrow'),'查看所在位置')+'</div>'
+ const left='<section class="pkLeaf" aria-label="现在的校园">'+chassis('left')+'<div class="pkInside">'+picture+
+  '<div class="pkShort">'+button('across',pi('bike')+'<span id="pkAcross"></span>'+pi('arrow'),'在地图里查看跨校路线')+
+  button('views',pi('view')+'视图')+'</div></div>'+cover+'</section>'
+ const right='<section class="pkRight">'+chassis('right')+'<div class="pkInside"><div class="pkHead">'+
+  button('back',pi('back'),'返回校园应用','id="pkBack" hidden')+
+  '<h2 id="pkTitle">校园应用</h2>'+button('shelf',pi('book')+'资料馆','打开资料馆','id="pkShelf"')+button('close',pi('close'),'收起手机  Esc','id="pkClose" autofocus')+'</div>'+
+  '<div id="pkApps" class="pkGrid">'+apps.map(([id,name,key])=>button(id,markArt(id)+'<span>'+name+'</span>',name+(key?'  '+key:''))).join('')+'</div>'+
+  '<div id="pkViews" class="pkGrid" hidden>'+views.map(([id,icon,name])=>button(id,pi(icon)+'<span>'+name+'</span>')).join('')+'</div>'+
+  '<div class="pkFoot">'+button('mode',pi('walk')+'<span></span>')+'<i></i>'+button('perspective',pi('user')+'<span></span>')+'</div></div></section>'
+ scr.innerHTML='<div class="pkLift"><div class="pkHinge">'+chassis('phone')+right+left+'</div></div>'
+ document.body.append(scr)
+ let previousLock=false,page='apps',lastFrame=0,layout='classic'
+ const lift=scr.querySelector('.pkLift')
+ const flip=(on)=>{by('pkPhone').setAttribute('aria-expanded',String(on))}
+ const systemReduce=matchMedia('(prefers-reduced-motion: reduce)')
+ const minimal=()=>systemReduce.matches||api.still()||!by('pocketMotion').checked
+ const layoutForViewport=()=>{
+  const tall=innerHeight>innerWidth*1.09
+  const small=innerWidth<610&&innerHeight>=innerWidth*.9
+  const screen=tall||small?'phone':api.touch()?'wide':'fold'
+  if(screen!==scr.dataset.shape){scr.dataset.shape=screen;settle()}
+ }
+ function setLayout(value){
+  layout=['full','quick'].includes(value)?value:'classic'
+  document.body.dataset.pk=layout
+  by('pocketScheme').value=layout
+  update()
+ }
+ by('pocketScheme').addEventListener('change',e=>setLayout(e.target.value))
+ by('pocketMotion').addEventListener('change',()=>{if(minimal())settle()})
+ const replace=(node,s)=>{if(node&&node.textContent!==s)node.textContent=s}
+ const shelf=campusShelf({scr,api})
+ const inside=mountApps({scr,api,button,minimal,shelf,leave:()=>done(false)})
+ const online=by('friendsBtn'),phone=by('pkPhone')
+ const meeting=scr.querySelector('#pkApps [data-run=meet]')
+ const quickShot=held.querySelector('[data-run=shot]')
+ let peers=''
+ function updateRoom(){
+  const count=online.classList.contains('meetOn')?online.dataset.count||'1':''
+  if(count===peers)return
+  peers=count
+  for(const b of [phone,meeting]){
+   if(count)b.dataset.count=count
+   else delete b.dataset.count
+   const text=(b===phone?'打开校园手机  O':'联机  U')+(count?'，同游中，'+count+' 人':'')
+   b.title=text;b.setAttribute('aria-label',text)
+  }
+  replace(quickShot.querySelector('span'),count?'合影':'拍照')
+  quickShot.setAttribute('aria-label',quickShot.title=(count?'同游合影':'校园相机')+'  P')
+ }
+ const runButtons=id=>scr.querySelectorAll('button[data-run="'+id+'"]')
+ function update(){
+  const ok=api.ready(),site=api.site(),old=site==='old'
+  shelf.sync()
+  const interactive=ok&&!api.blocked()
+  held.hidden=status.hidden=mode.hidden=!interactive
+  if(!ok||layout==='classic'&&!scr.open)return
+  updateRoom()
+  const current=by('miniName').textContent.trim()||(old?'建桂街':'庾岭大道')
+  const title=by('time').dataset.clock||''
+  const time=by('time').querySelector('small')?.textContent||''
+  const label=old?'老校区':'新校区'
+  replace(by('pkPlace'),current);replace(by('pkSite'),label)
+  replace(by('pkClock'),time)
+  const walk=api.walk(),labelMode=walk?'返回鸟瞰':'步行漫游'
+  if(mode.dataset.label!==labelMode){
+   mode.dataset.label=labelMode
+   scr.querySelector('.pkFoot [data-run=mode] svg').outerHTML=pi(walk?'air':'walk')
+   mode.innerHTML=pi(walk?'air':'walk')+'<span>'+labelMode+'</span>'
+  }
+  if(!scr.open)return
+  scr.dataset.site=site
+  replace(by('pkApps').querySelector('[data-run=tour] span'),api.still()?'逐站看景':'自动导览')
+  replace(by('pkAcross'),old?'骑行去新校区':'骑行去老校区')
+  const [year,month,day]=api.moment().date.split('-').map(Number)
+  const stamp=month+'月'+day+'日　星期'+'日一二三四五六'[new Date(year,month-1,day).getDay()]
+  scr.querySelectorAll('.pkWhen').forEach(t=>replace(t,time))
+  scr.querySelectorAll('.pkDate').forEach(t=>replace(t,stamp))
+  const glyph=by('time').dataset.glyph||'sun',sky=by('pkSky')
+  if(sky.dataset.glyph!==glyph){sky.innerHTML=weatherArt(glyph);sky.dataset.glyph=glyph}
+  replace(by('pkWeather'),title.replace(time,'').trim().replace(/ +/g,' · '))
+  replace(by('pkHere'),label+' · '+current)
+  for(const b of runButtons('mode'))replace(b.querySelector('span'),labelMode)
+  for(const b of runButtons('perspective')){
+   b.hidden=!walk||by('perspective').hidden
+   replace(b.querySelector('span'),by('perspective').textContent.trim())
+  }
+  for(const b of runButtons('tag'))replace(b.querySelector('span'),by('tag').getAttribute('aria-pressed')==='true'?'隐藏标注':'显示标注')
+  for(const id of ['idBtn','friendsBtn','festival','meet','edit']){
+   const disabled=by(id==='edit'?'personalSettings':id==='meet'?'friendsBtn':id)?.hidden
+   for(const b of runButtons(id)){
+    b.disabled=!!disabled
+    if(id==='festival'){
+     b.setAttribute('aria-pressed',by('festival').getAttribute('aria-pressed')||'false')
+     const name=old?'百年校庆':'成人礼'
+     replace(b.querySelector('span'),b.getAttribute('aria-pressed')==='true'?old?'结束校庆':'结束典礼':name)
+     b.title=by('festival').title
+     b.setAttribute('aria-label',name+'  C')
+    }
+   }
+  }
+ }
+ function refresh(){
+  if(!lastFrame)lastFrame=requestAnimationFrame(()=>{lastFrame=0;update()})
+ }
+ function show(name,focus){
+  page=name
+  by('pkApps').hidden=name!=='apps';by('pkViews').hidden=name!=='views'
+  by('pkBack').hidden=name==='apps'
+  replace(by('pkTitle'),name==='apps'?'校园应用':'视图与操作')
+  if(focus)(name==='apps'?runButtons('views')[0]:by('pkBack')).focus({preventScroll:true})
+ }
+ // 用对话框管焦点与暂停，用 lift 的动画结束收尾，切屏和减少动态时直接到达终态。
+ let fallback=0
+ function done(resume=true){
+  clearTimeout(fallback)
+  scr.removeAttribute('data-phase')
+  if(!scr.open)return
+  scr.close();inside.reset();flip(false)
+  document.body.classList.remove('pkInHand')
+  const lock=previousLock
+  previousLock=false
+  api.finish(resume&&lock)
+  refresh()
+ }
+ function settle(){
+  clearTimeout(fallback)
+  if(scr.dataset.phase==='out')done()
+  else scr.removeAttribute('data-phase')
+ }
+ function play(which){
+  clearTimeout(fallback)
+  if(minimal()){if(which==='out')done();else settle();return}
+  scr.dataset.phase=which
+  fallback=setTimeout(settle,which==='out'?430:690)
+ }
+ function open(){
+  if(scr.open||!api.ready()||api.blocked())return
+  previousLock=api.locked()
+  scr.classList.toggle('pkKeyboard',!api.touch())
+  api.begin()
+  layoutForViewport()
+  show('apps')
+  scr.showModal()
+  document.body.classList.add('pkInHand')
+  flip(true)
+  update()
+  play('in')
+ }
+ function close(){
+  if(!scr.open)return
+  if(scr.dataset.phase==='in'||scr.dataset.phase==='out'||previousLock){done();return}
+  inside.pause()
+  play('out')
+ }
+ lift.addEventListener('animationend',e=>{
+  if(e.target===lift&&scr.dataset.phase&&e.animationName.endsWith(scr.dataset.phase==='in'?'In':'Out'))settle()
+ })
+ function back(){
+  if(inside.back())return
+  if(page!=='apps')show('apps',true)
+  else close()
+ }
+ scr.addEventListener('cancel',e=>{e.preventDefault();back()})
+ scr.addEventListener('click',e=>{if(e.target===scr)close()})
+ function act(id){
+  if(id==='phone'){open();return}
+  if(id==='close'){close();return}
+  if(id==='back'){back();return}
+  if(scr.dataset.phase==='out')return
+  if(id==='views'){settle();if(scr.open)show('views',true);return}
+  if(['places','across','campusBoard','help','shelf'].includes(id)){
+   const wasOpen=scr.open
+   if(!wasOpen)open()
+   if(!scr.open)return
+   if(wasOpen)settle()
+   inside.show(id==='across'?'path':id);return
+  }
+  if(id==='old'||id==='new'){
+   if(id!==api.site())inside.show('path')
+   return
+  }
+  if(inside.handle(id))return
+  if(scr.open)done(false)
+  if(id.startsWith('page-'))shelf.open(id.slice(5))
+  else if(id==='meet')api.meet()
+  else if(id==='friendsBtn')api.friends()
+  else if(id==='edit'||id==='replay')api.revise(id==='replay')
+  else if(id==='manual')api.help()
+  else if(id==='source')api.help(1)
+  else if(id==='gallery')api.gallery()
+  else if(id.startsWith('mail-'))api.mail(id.slice(5))
+  else by(id==='atlas'?'places':id)?.click()
+  refresh()
+ }
+ const handle=e=>{
+  const b=e.target.closest('button[data-run]')
+  if(!b||b.disabled)return
+  e.preventDefault();e.stopPropagation()
+  act(b.dataset.run)
+ }
+ for(const n of [held,status,mode,scr])n.addEventListener('click',handle)
+ function keyboard(e){
+  if(e.defaultPrevented||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||e.target.isContentEditable||e.target.matches?.('input,textarea,select'))return
+  const code=e.code
+  const toggle=code==='KeyO'||(code==='Tab'&&!e.shiftKey&&api.locked())
+  if(!scr.open){
+   if(!toggle||!api.ready()||api.blocked()||!by('clockPanel').hidden)return
+   e.preventDefault();e.stopImmediatePropagation()
+   if(!e.repeat)open()
+   return
+  }
+  // Tab 留给焦点导航，其他漫游热键不透传。应用快捷键可跳过展开动作。
+  e.stopImmediatePropagation()
+  if(code==='Tab'){scr.classList.add('pkKeyboard');return}
+  const skip=scr.dataset.phase==='in'&&(code==='Space'||code==='Enter')
+  if(!toggle&&!skip&&code!=='Escape'&&!keys[code])return
+  e.preventDefault()
+  if(e.repeat)return
+  if(skip){settle();return}
+  if(toggle){close();return}
+  if(code==='Escape'){back();return}
+  const id=keys[code]
+  if(by(id)?.hidden&&['festival','idBtn','friendsBtn','perspective'].includes(id))return
+  act(id)
+ }
+ window.addEventListener('keydown',keyboard,true)
+ document.addEventListener('close',refresh,true)
+ window.addEventListener('resize',()=>{layoutForViewport();inside.resize()})
+ systemReduce.addEventListener?.('change',()=>{if(minimal()){settle();inside.reduce()}})
+ window.addEventListener('pagehide',()=>{if(scr.open)done(false)})
+ const observer=new MutationObserver(refresh)
+ for(const id of ['miniName','time','perspective','mode'])observer.observe(by(id),{childList:true,subtree:true,characterData:true})
+ for(const id of ['loading','issue','clockPanel','levels','atlas','about','club','postOffice','idBtn','festival','friendsBtn','mlStage','photoAlbum','pkScreen']){
+  const el=by(id);if(el)observer.observe(el,{attributes:true,attributeFilter:['open','hidden','aria-pressed','data-count','class']})
+ }
+ observer.observe(document.body,{attributes:true,attributeFilter:['class']})
+ layoutForViewport()
+ setLayout(api.review?'classic':by('pocketScheme').value)
+ return {dismiss:()=>done(false),active:()=>scr.open,settings:()=>act('help'),refresh}
+}

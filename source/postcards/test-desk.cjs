@@ -38,7 +38,9 @@ async function check(browser,phone){
   }
   for(const loc of (phone?['new/post']:['old/post','old/post/south'])){
    await p.goto(target+'?walk=1&check=card#'+loc,{waitUntil:'domcontentloaded'})
-   await display('boxTap');await wait(800);await shot('gate'+loc.split('/').length)
+   // 信箱标记会先于三维画面就绪。等候页退出后再点屏幕坐标，避免点到等候小笺。
+   await p.locator('#loading').waitFor({state:'hidden',timeout:65000})
+   await display('boxTap');await shot('gate'+loc.split('/').length)
    const mark=await p.locator('#boxTap').boundingBox()
    if(loc==='old/post/south'){
     // 正门下方小托架，用实际投影高度定位，避开原来的开信区域。

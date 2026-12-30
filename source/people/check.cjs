@@ -83,12 +83,12 @@ async function check(){
   assert(await $('#holding').isHidden());await shot('walk')
   if(w===1280||w===390){
    await p.reload();await click('#continueMail')
-   await $('#idBtn').waitFor();assert(!await $('#issue').isVisible())
+   await $('#pkPhone').waitFor();assert(!await $('#issue').isVisible())
    assert(!await $('#holding').isVisible())
    const q0=await p.evaluate(()=>new Promise(ok=>{const db=indexedDB.open('dayu-personal');db.onsuccess=()=>{let r=db.result.transaction('saved').objectStore('saved').get('student');r.onsuccess=()=>ok(r.result)}}))
    assert.equal(q0.year,'2020');assert.equal(q0.look.kit,kit);assert.equal(q0.name,'小满')
    assert.equal(!!q0.photo,mobile);assert.equal(q0.kind,mobile?1:0)
-   await click('#idBtn');await $('#holding').waitFor()
+   await click('#pkPhone');await click('#pkApps [data-run=idBtn]');await $('#holding').waitFor()
    await p.waitForTimeout(850);await shot('reloaded')
    await click('#putAway')
    if(!mobile){

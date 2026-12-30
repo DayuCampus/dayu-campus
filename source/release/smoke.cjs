@@ -59,6 +59,11 @@ const uri=site+'?still=1&v='+id.revision+'#old/view/archway'
   await q('#putAway').click()
   await q('#loading').waitFor({state:'hidden'})
   await capture('lize')
+  if(await q('body[data-pk=quick]').count()){
+   await q('#pkPhone').click();await q('#pkApps [data-run=help]').click()
+   await q('#pkScreen [data-link=pocketScheme]').selectOption('classic')
+   await q('#pkScreen .pxClose:visible').click()
+  }
   await q('#help').click()
   for(const [button,anchor] of [['#postNote','#board'],['#addSpot','#add']]){
    const link=new URL(await q(button).getAttribute('href'))
