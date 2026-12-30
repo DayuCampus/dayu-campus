@@ -7,6 +7,8 @@ import {newSite} from './new.js'
 import {ceremonyTitle} from './ceremonyPlan.js'
 import {beginTextures} from './materials.js'
 import {Viewer} from './render.js'
+import {atmosphere,civilDay} from './atmosphere.js'
+import {dayIndex} from './sunlight.js'
 import {campusClock} from './campusClock.js'
 import {campusWalks,trailPath} from './walks.js'
 import {Navigator, guidePath, BODY} from './nav.js'
@@ -41,6 +43,7 @@ import {letterDesk} from './community/desk.js'
 import {pickPrint} from './postcards/rack.js'
 import {mailboxes,approach as mailboxPose} from './community/letterboxes.js'
 import {writingRoom} from './pen/room.js'
+import {decode as decodeScene} from './camera/negative.cjs'
 import {together} from './meet/desk.js'
 import {inviteRoute,pack as packFriend} from './meet/wire.js'
 let correspondence,footballUI,paperUI,coverUI,pen,meeting,temporaryVisitor=false
@@ -337,7 +340,7 @@ function followCamera(v){
 }
 function camera(){
  const v=campusCamera()
- return meeting?.framing()?meeting.actors.camera(v,c.id,viewer):v
+ return meeting?.framing()?meeting.view(v,c.id,viewer):v
 }
 function campusCamera(){
  if(airborne())return {...foot,ground:false}
@@ -418,7 +421,7 @@ async function editProfile(replay=false){
  if(!student||!viewer||busy||waiting||!el('about').open)return
  waiting=true;resetInput();releaseMouse()
  try{
-  const entry=await issueCard(c.id,userState.mode,student,replay)
+  const entry=await issueCard(c.id,userState.mode,userState.student,replay)
   if(!entry)return
   const old=viewer.pass,holder=makeHolder(entry.person,entry.paper)
   if(old?.right)holder.swap()
@@ -592,6 +595,11 @@ async function loadSite(id,opening=null){
   if(viewer&&usePersonal&&!student&&!waiting)await identity(opening,admission)
   if(viewer&&meeting&&inviteRoute.test(id+'/'+opening))meeting.open(id+'/'+opening)
   else if(viewer&&meeting&&opening==='meet')meeting.open()
+  else if(viewer&&meeting&&opening?.startsWith('camera/')){
+   const frame=decodeScene(opening.slice(7))
+   if(frame?.site===id)meeting.scenery(frame)
+   else toast('随信风景的参数不完整。')
+  }
   if(!viewer&&el('issue').open)el('issue').close()
   if(!viewer)toast('浏览器未启用 WebGL 2，已打开平面地图',5400)
  }catch(e){
@@ -1320,8 +1328,10 @@ function step(now){
  if(!loaded||!viewer||busy||document.hidden||modal())return
  if(meeting?.actors.moving(now))dirty=true
  if(meeting?.framing()){
+  meeting.step(dt,now)
   if(now-lastRender>(dirty?14:viewer.software?420:80)){
    viewer.frame(camera(),now/1000)
+   meeting.painted()
    dirty=false;lastRender=now
   }
   return
@@ -1936,30 +1946,7 @@ async function fullscreen(){
   else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen()
  }catch(e){toast('当前窗口暂不支持全屏')}
 }
-function photo(){
- if(meeting?.active())meeting.shoot()
- else savePhoto()
-}
-function savePhoto(){
- if(!viewer||busy)return
- let v=camera(),r=viewer.r,old=r.getPixelRatio()
- let name=(viewer.pass?.visible?'校牌合影_':'')+'大余中学_'+c.name+'_'+(walk()?(current||nearestPlace()).name:'鸟瞰')+'_'+viewer.illumination.name+'.png'
- try{
-   let target=Math.min(Math.max(old,2048/Math.max(innerWidth,innerHeight)),Math.sqrt(6200000/(innerWidth*innerHeight)))
-   if(viewer.software)target=Math.min(target,Math.max(old,1664/Math.max(innerWidth,innerHeight)))
-   if(Math.abs(target-old)>.01)r.setPixelRatio(target)
-   viewer.frame(v,performance.now()*.001,true)
-   canvas.toBlob(blob=>{
-    if(!blob){toast('照片保存失败');return}
-    let a=document.createElement('a')
-    a.download=name;a.href=URL.createObjectURL(blob)
-    document.body.appendChild(a);a.click();a.remove()
-    setTimeout(()=>URL.revokeObjectURL(a.href),12000)
-    toast('已生成无界面的校园照片')
-   },'image/png')
- }catch(e){toast('当前浏览器未能生成照片')}
- finally{r.setPixelRatio(old);markDirty()}
-}
+function photo(){meeting?.shoot(!!viewer?.pass?.visible)}
 function keydown(e){
  if(pen?.active()||meeting?.modal()||meeting?.key(e))return
  if(coverUI?.key(e))return
@@ -2050,25 +2037,68 @@ function keydown(e){
  }
  if(funcs[code]){e.preventDefault();funcs[code]()}
 }
+// 同游只使用造型，不把试穿中的外观写回本机校牌。
+function useMeetLook(look){
+ student=look?{...userState.student,look}:userState.student
+ roleAccess(w,student.look)
+ if(walk()&&wrongSide(w,foot.x,foot.z,foot.level)){
+  const a=currentLevel()
+  if(a?.r?.kind==='W')jump(washApproach(w,a.b,a.f,a.r),false)
+ }
+ if(guide?.route?.slice(guide.cursor).some(([x,z,y])=>wrongSide(w,x,z,y)))endTrip()
+ refresh();markDirty()
+}
+async function changeMeetLook(reset){
+ if(!student||!viewer||busy||waiting||el('issue').open)return false
+ if(reset){useMeetLook(null);return true}
+ waiting=true;resetInput();releaseMouse()
+ try{
+  const look=await issueCard(c.id,'meet',{look:student.look})
+  if(!look)return false
+  useMeetLook(look)
+  return true
+ }finally{
+  waiting=false;lastTick=performance.now();markDirty()
+  if(nextVisit){const path=nextVisit;nextVisit='';visitFromMenu(path)}
+ }
+}
 function joinSchool(){
  const canPose=()=>walk()&&!airborne()&&!throwing()&&!viewer?.pass?.visible&&!busy&&!activeStory
  return together({
   site:()=>c.id,name:()=>student?.name,guest:()=>temporaryVisitor,canPose,
   albums:pen.files,roomInk:(book,prompt)=>pen.share(book,prompt),followInk:key=>pen.follow(key),
-  club:()=>companions.show(),toast,save:savePhoto,dirty:()=>{dirty=true},
+  club:()=>companions.show(),toast,dirty:()=>{dirty=true},
+  viewer:()=>viewer,sky:()=>clock.snapshot(),
+  scenery(){pen.frame({printOnly:true},performance.now())},
+  light(settings,preview=false){
+   if(!viewer)return
+   if(!settings){viewer.setTime(clock.read(c.angle));return}
+   const {date,minute,weather,palette,stars,chart=false}=settings
+   const when=new Date(date+'T12:00:00')
+   viewer.setTime({...atmosphere(minute,dayIndex(when),c.angle,civilDay(when),weather,palette),
+    year:when.getFullYear(),season:Math.floor(((when.getMonth()+10)%12)/3),chart,showStars:stars},preview)
+  },
+  render(){viewer.frame(camera(),performance.now()/1000,true)},
+  move(x,z,yaw,dt){
+   if(!canPose())return
+   tickJump(dt)
+   if(!x&&!z)return
+   const a=Math.cos(yaw),b=Math.sin(yaw),k=dt*2.9/Math.max(1,Math.hypot(x,z))
+   const dx=(x*a+z*b)*k,dz=(z*a-x*b)*k
+   moveBy(dx,dz);foot.y=foot.level+eye;foot.yaw=Math.atan2(-dx,-dz)
+   current=null;markDirty()
+  },
   allowed:()=>!busy&&loaded&&!!viewer&&!waiting&&!activeStory&&!throwing()&&!pen?.active(),
   sample:name=>packFriend(name,student?.look,walk()&&!busy&&!activeStory&&foot&&washSide(w,foot.x,foot.z,foot.level)===-1?foot:null,c.id,eye,airborne()),
-  prepare(){
+  prepare(photo=false){
    releaseMouse();resetInput();clock.close()
-   if(viewer?.pass?.visible)liftCard()
+   if(!photo&&viewer?.pass?.visible)liftCard()
    if(guide&&!guide.paused)pause()
   },
   finish(){lastTick=performance.now();markDirty();if(!modal()&&!meeting?.framing())canvas.focus({preventScroll:true})},
-  enter(style){
-   if(temporaryVisitor&&student){
-    student.look={style,hair:style?4:0,kit:style?1:0}
-    roleAccess(w,student.look)
-   }
+  outfit:()=>({look:student?.look,changed:student!==userState?.student}),
+  changeMeetLook,
+  enter(){
    if(!walk()||airborne()||throwing()||wrongSide(w,foot.x,foot.z,foot.level))jump(points.get(c.id==='old'?'east':'main'),false)
   },
   visit:(q,others,mine)=>travelTo(q.site,()=>{
@@ -2123,6 +2153,13 @@ function bind(){
    mark:markDirty,notify:toast
   })
   meeting=joinSchool()
+  document.addEventListener('dayu-scenery',event=>{
+   const frame=decodeScene(event.detail)
+   if(!frame||!viewer||busy||waiting)return
+   event.preventDefault()
+   el('postOffice').close()
+   travelTo(frame.site,()=>{meeting.scenery(frame)})
+  })
   on('friendsBtn',()=>meeting.active()?meeting.open():companions.show())
   on('meetTab',()=>{el('club').close();meeting.open()})
   on('meetHelp',()=>{el('about').close();meeting.open()})
@@ -2202,7 +2239,7 @@ function bind(){
  on('changeHand',()=>{viewer.pass?.swap();body.classList.toggle('rightHand',viewer.pass?.right);markDirty()})
  on('enlargeID',()=>{set('enlargeID',viewer.pass?.zoom()?'拉远':'拉近');markDirty()})
  on('perspective',togglePerspective)
- on('festival',toggleFestival);on('full',fullscreen);on('shot',photo);on('mode',()=>{toggle();if(walk())inputUI.capture()});on('home',overviewReset)
+ on('festival',toggleFestival);on('full',fullscreen);on('shot',()=>meeting?.shoot());on('mode',()=>{toggle();if(walk())inputUI.capture()});on('home',overviewReset)
  on('zoomin',()=>zoom(.813));on('zoomout',()=>zoom(1/.813))
  for(const btn of document.querySelectorAll('[data-trail]'))btn.onclick=()=>{
   const route=btn.dataset.trail
@@ -2268,7 +2305,7 @@ if(document.querySelector('meta[name="dayu-host"]')?.content==='launcher'&&paren
  window.addEventListener('message',e=>{
   if(e.source!==parent||e.data?.type!=='dy:visit')return
   const route=e.data.route
-  if(typeof route!=='string'||!route||!/^[\w/-]{1,98}$/.test(route))return
+  if(typeof route!=='string'||!route||!/^[\w/-]{1,98}$/.test(route)&&!/^(?:old|new)\/camera\/c1(?:\.-?[0-9a-z]{1,6}){20}$/.test(route))return
   visitFromMenu(route)
  })
 }

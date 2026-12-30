@@ -84,7 +84,7 @@ async function print(){
   })
   assert.deepEqual(bad,[])
   const pdf=await p.pdf({printBackground:true,preferCSSPageSize:true,tagged:true})
-  write('cards.pdf',pdf)
+  write('cards.pdf',require('../art/paper.cjs')(path.join(dir,'cards.pdf'),pdf))
   console.log('12 original views on three duplex sheets',pdf.length)
  }finally{await browser.close()}
 }
@@ -100,7 +100,7 @@ async function build(){
  const js=pack('gallery')
  const raw=JSON.stringify(catalog)
  write('catalog.json',raw+'\n')
- const page=read('index.html').replace('/*STYLE*/',()=>read('style.css')+'\n'+read('../people/leaf.css')+'\n'+read('../people/reader.css')+'\n'+pageCSS)
+ const page=read('index.html').replace('/*STYLE*/',()=>read('style.css')+read('../art/choices.css')+'\n'+read('../people/leaf.css')+'\n'+read('../people/reader.css')+'\n'+pageCSS)
   .replace('{{PAGES}}',()=>JSON.stringify(require('../people/keepsakes.cjs').editionForWait()).replace(/</g,'\\u003c'))
   .replace('{{DATA}}',()=>raw.replace(/</g,'\\u003c')).replace('/*SCRIPT*/',()=>js.replace(/<\/script/gi,'<\\/script'))
  const rights=fs.readFileSync(path.join(__dirname,'../node_modules/three/LICENSE'),'utf8')

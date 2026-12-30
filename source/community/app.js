@@ -1,5 +1,6 @@
 import {paperChoices} from './leaflet.js'
 import {stamp} from './postmark.js'
+import {readTools} from './reader-art.js'
 import {specialLetters} from './special.js'
 import gallery from './gallery.json'
 import records from './records.json'
@@ -88,6 +89,7 @@ function card(r){
   meta.append(node('b','',nameOfExcerpt(r)),node('small','memoirMark',excerptLabel(r)))
   entry.append(meta,paper)
   showExcerpt(paper,r)
+  entry.append(readTools(r,paper,excerptLabel(r)))
   return entry
  }
  meta.append(node('b','',[r.alias||'一位校友',r.year].filter(Boolean).join('　·　')))
@@ -97,6 +99,7 @@ function card(r){
   const body=node('div')
   entry.append(body)
   readNote(body,r)
+  entry.append(readTools(r,body))
   return entry
  }
  entry.append(node('p','',r.body))

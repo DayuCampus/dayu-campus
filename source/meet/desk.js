@@ -4,8 +4,11 @@ import {direct,quick,decode} from './link.js'
 import {paintCard,copy,readCard,parseInvitation} from './cards.js'
 import {portraits} from './portraits.js'
 import {lens} from './lens.js'
+import {badgePhoto} from '../camera/media.js'
 import {wifi,localRoom,localOwner} from './wifi.js'
 
+import {appearance,choices} from '../people/profile.js'
+const lookText=x=>[choices.hair[x.hair],choices.shape[x.shape],choices.kit[x.kit].split(' · ')[1]].join(' · ')
 const el=id=>document.getElementById(id)
 const show=(id,yes)=>{el(id).hidden=!yes}
 const text=(id,s)=>{el(id).textContent=s}
@@ -18,7 +21,11 @@ const html=`
 <div id="meetBody">
  <section id="meetHome">
   <label class="meetField">联机昵称<input id="meetName" maxlength="20" placeholder="给自己取一个名字" autocomplete="off" spellcheck="false"></label>
-  <div id="meetGuest" hidden>这次用临时形象进校。<select id="meetStyle" aria-label="临时形象"><option value="0">短发校服</option><option value="1">长发校服</option></select></div>
+  <div id="meetLook">
+   <div><b id="meetLookInfo"></b><small id="meetScope"></small></div>
+   <button id="meetDress">捏脸与换装</button>
+   <button id="meetUndoLook" class="mText" hidden>恢复默认</button>
+  </div>
   <p class="meetIntro">同房可见昵称、造型、游戏位置、动作和房间板书。本机原笔迹、班级与证件照不会自动分享。</p>
   <button class="mText" id="meetAlbums">同游板书 →</button>
   <div id="meetInvite" hidden>
@@ -105,22 +112,26 @@ export function together(app){
  }
  let host=false,session,local,broker,token='',invitation,active=false,myId=-1,ready=false
  let lastRoster='',page='home',alias='',type='link',pending=0,removeId=-1,firstJoin=true
- const localPlayer=()=>app.sample(alias)
+ const localPlayer=()=>app.sample(session?alias:app.name())
  const participants=()=>Array.from(session?.people||[],([id,q])=>({id,...unpack(q)}))
  const paper=paperDesk({me:()=>myId,list:participants,student:id=>id>=0&&session?.people.has(id)?{...unpack(session.people.get(id)),id}:null,post:(to,msg)=>session?.post(to,msg),app})
- const camera=lens(app,actors,()=>participants().filter(q=>q.id!==myId),()=>unpack(localPlayer()),()=>el('meetShowNames').value)
+ const camera=lens(app,actors,{
+  me:()=>unpack(localPlayer()),names:()=>el('meetShowNames').value,
+  sample:localPlayer,active:()=>active,players:()=>participants().filter(q=>q.id!==myId),
+  supports:id=>session?.cameraMember(id),send:(...args)=>session?.photo(...args),close
+ })
  const note=(s='')=>{text('meetNote',s);show('meetNote',!!s)}
  const gate=()=>{
   if(!localRoom&&typeof RTCPeerConnection!=='function'){note('当前浏览器不支持直连。请用系统浏览器、Chrome 或 Edge 打开漫游。');return false}
   const name=nickname(el('meetName').value)
   if(!name){note('取个 1 到 10 字的联机昵称。');el('meetName').focus();return false}
   alias=el('meetName').value=name
-  app.enter(+el('meetStyle').value)
+  app.enter()
   return true
  }
  function roster(force=false){
   const list=participants(),count=list.length
-  const state=JSON.stringify(list.map(q=>[q.id,q.name,q.site,q.mode===3,session?.book.desks.get(q.id)]))
+  const state=JSON.stringify(list.map(q=>[q.id,q.name,q.site,q.mode===3,q.look,session?.book.desks.get(q.id)]))
   if(lastRoster===state&&!force)return
   const before=lastRoster?JSON.parse(lastRoster):[]
   lastRoster=state
@@ -135,7 +146,7 @@ export function together(app){
   el('friendsBtn').setAttribute('aria-label',active?'同游中，'+count+' 人，打开联机面板':'校园同学录与联机')
   el('friendsBtn').querySelector('span').textContent=active?'联机':'同学'
   el('shot').querySelector('span').textContent=active?'合影':'拍照'
-  el('shot').setAttribute('aria-label',active?'打开合影取景':'保存照片')
+  el('shot').setAttribute('aria-label',active?'打开合影取景':'打开校园相机')
   text('meetCount',(host?'我的房间':'同游中')+'　'+count+' / '+LIMIT)
   text('meetQuit',host?'结束同游':'离开房间')
   show('meetExtend',host&&count<LIMIT&&page!=='link')
@@ -147,6 +158,7 @@ export function together(app){
    const row=document.createElement('div'),name=document.createElement('strong'),campus=document.createElement('small')
    name.textContent=p.name+(!p.id?' · 房主':'')+(self?'（我）':'')
    campus.textContent=siteName(p.site)
+   campus.title=lookText(p.look)
    row.append(name,campus)
    if(!self){
     const walk=document.createElement('button')
@@ -214,7 +226,10 @@ export function together(app){
   show('meetBack',!home&&next!=='live')
   show('meetTips',!localRoom&&next!=='waiting')
   show('meetSafety',next!=='live')
-  show('meetGuest',app.guest())
+  const dressing=el('meetLook')
+  show('meetLook',home||input||next==='live')
+  el(next==='live'?'meetInbox':'meetAlbums').before(dressing)
+  outfit()
   if(a||input){el('meetPaste').value='';text('meetGo',a?'接收回卡':'继续')}
   text('meetInputTitle',a?'② 收到 B 卡？在这里接收':'粘贴同学的邀请')
   text('meetBack',active?'返回同游名单':next==='waiting'||a||b?'取消配对':'返回')
@@ -227,6 +242,25 @@ export function together(app){
   note(message)
   if(room.open)room.scrollTop=0
  }
+ function outfit(){
+  const data=app.outfit(),x=appearance(data.look)
+  text('meetLookInfo',lookText(x))
+  text('meetScope',data.changed?'本次漫游使用，不改校牌':app.guest()?'访客可直接加入，进房后也能改':'沿用校牌造型，不分享照片')
+  text('meetUndoLook',app.guest()?'恢复默认':'用回校牌')
+  show('meetUndoLook',data.changed)
+ }
+ async function dress(reset){
+  if(!app.allowed())return
+  try{
+   if(await app.changeMeetLook(reset)){
+    outfit()
+    if(active)session?.refreshLook()
+    note(reset?'已恢复原来的造型。':active?'已换好，同游的同学也能看到。':'造型已选好，加入时会用这套形象。')
+   }
+  }catch(e){note('试衣间暂时打不开，当前造型还在。请重新点一次「捏脸与换装」。')}
+ }
+ click('meetDress',()=>dress(false))
+ click('meetUndoLook',()=>dress(true))
  function showRoom(route){
   if(!app.allowed())return
   if(!active)app.albums.refresh()
@@ -250,7 +284,7 @@ export function together(app){
   ++pending;const old=local;local=null;old?.stop()
  }
  function leave(message=''){
-  camera.end()
+  camera.clear()
   const old=session
   session=null;active=ready=false;firstJoin=true;removeId=myId=-1;host=false
   paper.clear()
@@ -268,13 +302,14 @@ export function together(app){
   if(session)return
   host=owner;myId=host?0:-1
   const instance=session=table(host,localPlayer,{
+   photo:(...args)=>{if(session===instance&&active)camera.receive(...args)},
    letter:(from,packet)=>{if(session===instance)paper.receive(from,packet)},
    activity:()=>{if(session===instance&&active)roster()},
    change(people,id){
     if(instance!==session)return
     myId=id
     actors.update(people,id)
-    if(!host&&id===-1){active=false;camera.end();paper.clear()}
+    if(!host&&id===-1){active=false;camera.clear();paper.clear()}
     else if(!host&&id>=0&&!active)paper.begin()
     roster()
    }
@@ -468,10 +503,14 @@ export function together(app){
  }
  el('meetShowNames').onchange=e=>actors.setNames(e.target.value)
  window.addEventListener('pagehide',()=>{if(session)leave()})
- function shoot(){
-  if(active&&app.canPose()){camera.start();return}
-  app.save()
+ let printing=false
+ function shoot(withBadge=false){
+  if(!app.allowed()||printing)return
+  if(!withBadge||!app.viewer().pass?.visible)return camera.start()
+  printing=true
+  badgePhoto(app).catch(()=>app.toast('校牌合影未能保存，请再试一次。')).finally(()=>{printing=false})
  }
- return {open:showRoom,close,active:()=>active,modal:()=>room.open,shoot,
+ return {open:showRoom,close,active:()=>active,modal:()=>room.open,shoot,gallery:camera.gallery,
+  view:camera.view,scenery:camera.scenery,step:camera.step,painted:camera.painted,
   framing:camera.active,key:camera.key,notice:camera.notice,actors,cancelPhoto:camera.end}
 }

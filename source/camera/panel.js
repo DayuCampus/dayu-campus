@@ -1,0 +1,87 @@
+const svg=shapes=>'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+shapes+'</svg>'
+const icons={
+ back:svg('<path d="M20 12H4m7-7-7 7 7 7"/>'),
+ weather:svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M19 5l-1.5 1.5M5 19l1.5-1.5m11 0L19 19"/>'),
+ album:svg('<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1"/><path d="m3 17 4-4 4 3 5-6 5 6"/>'),
+ tripod:svg('<rect x="5" y="3" width="14" height="8" rx="2"/><circle cx="12" cy="7" r="2"/><path d="m5 21 7-10 7 10m-7-10v9"/>'),
+ tune:svg('<path d="M4 6h6m4 0h6M4 12h10m4 0h2M4 18h2m4 0h10"/><circle cx="12" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/>')
+}
+const slider=(k,title,m,M,value)=>'<label class="fcScale"><b>'+title+'</b><output id="mlVal'+k+'"></output><input type="range" id="ml'+k+'" aria-label="'+title+'" min="'+m+'" max="'+M+'" value="'+value+'"></label>'
+const tab=(id,title)=>'<header><h2>'+title+'</h2><button type="button" class="fcClose" aria-label="收起'+title+'">×</button></header>'
+export const panel=`<section id="meetLens" aria-label="校园相机" hidden>
+ <div id="mlStage" aria-label="取景画面">
+  <div id="mlBounds"><span id="mlGrid" hidden></span><i id="mlFocus" hidden></i></div>
+ </div>
+ <div id="mlTop">
+  <button id="mlExit" aria-label="返回漫游">${icons.back}<span>漫游</span></button>
+  <div id="mlCameras" role="group" aria-label="选择相机"><button data-camera="ccd">CCD</button><button data-camera="phone">手机</button><button data-camera="slr">单反</button></div>
+  <div id="mlChips">
+   <button id="mlWeather" title="仅改变相机里的光线" aria-label="时间和天气" aria-expanded="false">${icons.weather}<span>天气</span></button>
+   <button id="mlPro" aria-expanded="false" title="调整曝光、白平衡和景深">${icons.tune}<span>专业</span></button>
+  </div>
+ </div>
+ <div id="mlLabels">
+  <select id="mlNames" aria-label="照片中的昵称"><option value="none">隐藏昵称</option><option value="all">全部昵称</option><option value="self">仅我的昵称</option><option value="others">仅同伴昵称</option></select>
+  <button id="mlInvite" hidden>邀请同学</button><button id="mlBreak" hidden>离开合影</button>
+  <span id="mlStatus" aria-live="off"></span>
+ </div>
+ <div id="mlCount" hidden></div>
+ <div id="mlStick" hidden aria-label="移动人物"><i></i></div>
+ <div id="mlBottom">
+  <div id="mlHint" role="status"></div>
+  <div id="mlSaved" hidden><span id="mlSavedText"></span><button id="mlDownload">下载</button></div>
+  <div id="mlLine">
+   <select id="mlMode" aria-label="镜头位置"><option value="front">正面合影</option><option value="behind">第三人称</option><option value="peer">同伴视角</option><option value="walk">眼前风景</option></select>
+   <select id="mlPeer" aria-label="从谁的视角看" hidden></select>
+   <div id="mlAdjust"><button id="mlFar" aria-label="拉远">−</button><button id="mlReset">1×</button><button id="mlNear" aria-label="拉近">＋</button></div>
+   <select id="mlTimer" aria-label="倒计时"><option value="0">即拍</option><option value="3">3 秒</option><option value="5">5 秒</option><option value="10">10 秒</option></select>
+  </div>
+  <nav id="mlTools" aria-label="拍摄">
+   <button id="mlShelf" title="只保存在这台设备"><i>${icons.album}</i><span>图库</span></button>
+   <button id="mlTripod" aria-pressed="false">${icons.tripod}<span>固定</span></button>
+   <button id="mlSnap" aria-label="拍照" title="按 P 拍照"><i></i></button>
+   <button id="mlMovie" aria-pressed="false"><i></i><span>录像</span></button>
+   <button id="mlOptions" aria-expanded="false">${icons.tune}<span>取景</span></button>
+  </nav>
+ </div>
+ <section id="mlTune" class="fcPanel" hidden aria-label="专业设置">
+  ${tab('Tune','专业模式')}
+  <div class="fcPair"><button id="mlSimple">切回简单</button><button id="mlDefaults">参数复位</button></div>
+  ${slider('Stop','光圈',0,7,0)}
+  <div class="fcPair"><button id="mlAutoFocus">中心对焦</button><button id="mlLock" aria-pressed="false">锁定焦点</button></div>
+  <p id="mlDistance"></p>
+  ${slider('Exposure','曝光补偿',-20,20,0)}
+  ${slider('Warmth','冷暖',-50,50,0)}
+  ${slider('Contrast','对比度',-50,50,0)}
+  ${slider('Color','饱和度',-50,50,0)}
+  <p>点画面选焦点。光圈开得越大，焦点前后越虚。合影可以收小光圈，或选全景清晰。</p>
+ </section>
+ <section id="mlSky" class="fcPanel" hidden aria-label="时间和天气">
+  ${tab('Sky','取景时光')}
+  <div class="fcPair"><input id="mlDate" type="date" min="1900-01-01" max="2100-12-31" aria-label="拍摄日期"><input id="mlTime" type="time" aria-label="时刻"></div>
+  ${slider('Minute','时刻',0,1439,720)}
+  <div id="mlHours" class="fcPair"><button data-hour="rise">日出</button><button data-hour="720">中午</button><button data-hour="set">日落</button><button data-hour="1320">夜晚</button></div>
+  <div id="mlSeasons" class="fcPair"><button data-season="03-20">春</button><button data-season="06-21">夏</button><button data-season="09-22">秋</button><button data-season="12-22">冬</button></div>
+  <label>天气<select id="mlClimate"></select></label>
+  <label>晚霞<select id="mlPalette"></select></label>
+  <label>显示星空<input type="checkbox" id="mlStars"></label>
+  <button id="mlOriginal">还原进相机时的光线</button>
+  <p>光线只在取景器里改变。退出相机，校园会回到原来的时间和天气。</p>
+ </section>
+ <section id="mlSetup" class="fcPanel" hidden aria-label="取景设置">
+  ${tab('Setup','取景设置')}
+  <label>画幅<select id="mlRatio"><option value="auto">随屏幕</option><option value="1.3333333">4 ∶ 3</option><option value="1.5">3 ∶ 2</option><option value="1.7777778">16 ∶ 9</option><option value="1">正方形</option><option value=".75">3 ∶ 4</option><option value=".5625">9 ∶ 16</option></select></label>
+  <label>九宫格<input id="mlThirds" type="checkbox"></label>
+  <label>同时下载照片<input id="mlDirect" type="checkbox"></label>
+  <button id="mlCenter" hidden>对准自己</button>
+  <p id="mlSpec"></p>
+  <p>照片和无声录像只存在当前浏览器。换设备或清除网站数据前，请先下载。</p>
+ </section>
+ <section id="mlGroup" class="fcPanel" hidden aria-label="邀请同学合影">
+  ${tab('Group','请同学入镜')}
+  <div id="mlFriends"></div>
+  <button id="mlSend">发送邀请</button>
+  <p>接受后共用机位和画幅。每人可以走动、按快门、录制和退出。成片只进自己的图库。</p>
+ </section>
+</section>
+<aside id="mlRequest" hidden role="status"><span></span><button id="mlJoin">一起拍</button><button id="mlDecline">这次不了</button></aside>`

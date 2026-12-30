@@ -117,7 +117,8 @@ export async function startVisit(site,state,replay,ready,receipt){
 }
 export async function issueCard(site,mode,original=null,replay=false,required=false,receipt=null){
  const dlg=el('issue'),existing=!!original,editing=existing&&!required
- const savedPhoto=existing?await preloadPhoto(original.photo).catch(()=>null):null
+ const lookOnly=mode==='meet'
+ const savedPhoto=existing&&!lookOnly?await preloadPhoto(original.photo).catch(()=>null):null
  const withMail=!editing||replay
  dlg.innerHTML=template()+(withMail?mailArt():'')
  dlg.classList.toggle('editing',editing)
@@ -163,7 +164,14 @@ export async function issueCard(site,mode,original=null,replay=false,required=fa
   wardrobe=fitting(el('appearance'),el('fitQuick'),setup().samples,get,set,view)
   started=performance.now()
  }
- if(existing){
+ if(lookOnly){
+  // 共用校牌试衣间和人像预览。访客不经过个人资料、证件照或校牌写入流程。
+  el('steps').children[0].textContent='同游形象'
+  el('steps').children[1].hidden=el('steps').children[2].hidden=true
+  el('earlyPhoto').hidden=true
+  el('idCancel').hidden=false
+  el('studioTop').querySelector('span').textContent='一起逛校园'
+ }else if(existing){
   p={...original,look}
   field.nickname.value=p.name;field.entry.value=p.year;field.group.value=p.grade
   warm=p.kind||1;pic=savedPhoto;using=!!pic
@@ -263,6 +271,11 @@ export async function issueCard(site,mode,original=null,replay=false,required=fa
   el('idTitle').textContent=editing?['修改人物形象','修改个人信息','确认修改'][n]:['那时的你，什么模样？','做一张自己的校牌','最后核对一次'][n]
   el('idNext').textContent=editing?['回到校牌','预览修改','保存修改'][n]:['下一步，做校牌','预览并核对','确认领取，进入校园'][n]
   note(editing?['确认后回到校牌。保存修改前，原来的形象不会变。','照片只保存在本机。替换照片后，可以重新裁剪。','保存后，新校牌和人物形象会一起生效。'][n]:['人物和校服会用于校园漫游。','照片只在本机裁剪和保存，不会上传。','在校园按 I 举起校牌，按 P 保存合影。'][n])
+  if(lookOnly){
+   el('idTitle').textContent='捏脸与换装'
+   el('idNext').textContent='用这个形象'
+   note('同学只能看见选好的造型。这里不会修改校牌，也不用上传照片。')
+  }
   draw()
   if(studio?.software)note('当前使用简易预览。无法打开三维画面时，仍可在校园地图里读信和写信。')
   if(n===2){
@@ -315,6 +328,7 @@ export async function issueCard(site,mode,original=null,replay=false,required=fa
  form.onsubmit=async e=>{
   e.preventDefault()
   if(doing||el('idNext').disabled)return
+  if(lookOnly){finish(appearance(look));return}
   if(step===0){show(1);return}
   update()
   if(!p.name){warning('请填一个昵称。');field.nickname.focus();return}
@@ -356,6 +370,6 @@ export async function issueCard(site,mode,original=null,replay=false,required=fa
    }
   }
  }
- else if(await startStudio()){dlg.showModal();show(1)}
+ else if(await startStudio()){dlg.showModal();show(lookOnly?0:1)}
  return result
 }

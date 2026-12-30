@@ -23,10 +23,11 @@ function foldRows(rows,ranges){
   }
   if(index===ranges.length)break
  }
- for(const pieces of groups){
+ for(const [i,pieces] of groups.entries()){
   let open=false
   function draw(){
    for(const {button,cells} of pieces){
+    button.dataset.passage=i
     button.setAttribute('aria-expanded',String(open))
     button.setAttribute('aria-label',open?cells.map(([,ch])=>ch).join('')+'，点击收起':'点击可查看')
     for(const [cell,value] of cells)cell.textContent=open?value:''

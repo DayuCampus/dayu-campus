@@ -51,7 +51,55 @@ function service(db){
  })
  return new Promise(resolve=>server.listen(0,'127.0.0.1',()=>resolve({url:'http://127.0.0.1:'+server.address().port,stop:()=>server.close()})))
 }
+async function cameraMail(){
+ const db=memory(),{encode,neutral,pack}=require('../camera/negative.cjs')
+ const {boardAccept,photoTitle,readBoard}=require('./mail.cjs')
+ const shot=x=>encode(pack('new',{x,y:4,z:50,fov:64,pitch:-.3,yaw:1.69},1.5,
+  {date:'2026-12-21',minute:936,weather:'sunny',palette:'jade',stars:false},'phone',neutral()))
+ const plain={body:photoTitle,alias:'',year:''}
+ const picture={...plain,shot:shot(1)}
+ const {url,stop}=await service(db)
+ const send=async(note,envelope)=>fetch(url+'/api/submit',{method:'POST',body:JSON.stringify({
+  schema:'dayu.auto.1',allow:true,note,envelope:envelope||await seal(restore(note))
+ })})
+ const load=async accept=>{
+  const r=await fetch(url+'/api/board',{headers:{accept}})
+  assert.equal(r.status,200)
+  const {more,...value}=await r.json()
+  assert(!more)
+  return readBoard(value)
+ }
+ try{
+  assert.equal(classify(restore(picture)),'auto')
+  assert.equal(classify(restore({...picture,body:hold[0]})),'blocked')
+  assert.notEqual(classify(restore({...picture,alias:'未知人'})),'auto')
+  const secret=await seal(restore(picture))
+  for(const wrong of [{shot:'../image.jpg'},{uploaded:'data:image/png;base64,AAA'},{shot:picture.shot+'0.1'},{shot:[picture.shot]}]){
+   assert.equal((await send({...picture,...wrong},secret)).status,400)
+  }
+  for(const [note,published] of [[picture,true],[picture,false],[{...picture,shot:shot(2)},true],
+    [{...picture,body:hold[0]},false],[sample,true]]){
+   const r=await send(note)
+   assert.equal(r.status,200);assert.equal((await r.json()).published,published)
+  }
+  const entries=await load(boardAccept)
+  assert.equal(entries.length,3)
+  assert.deepEqual(entries.filter(r=>r.shot).map(r=>r.shot).sort(),[shot(1),shot(2)].sort())
+  assert(!JSON.stringify(entries).includes('envelope'))
+  for(const type of ['application/json','application/vnd.dayu.board+json']){
+   assert.deepEqual(await load(type),entries.filter(r=>!r.shot))
+  }
+  if(owner){
+   const desk=mailbox({box:reader(url),key:openKey(),editKey:openEditor(),url,archive:[]})
+   const items=await desk.load()
+   const photo=items.find(r=>r.group==='public'&&r.shot)
+   assert(photo&&photo.location.includes('新校区')&&!photo.reason.includes('无法核对'))
+  }
+  console.log('PASS 新旧信箱、纯相片与文字分审、不同相片去重、拒绝外来图片和非法参数')
+ }finally{stop()}
+}
 async function run(){
+ await cameraMail()
  const db=memory(),{url,stop}=await service(db)
  const post=(route,data)=>fetch(url+route,{method:'POST',body:typeof data==='string'?data:JSON.stringify(data)})
  const send=packet=>post('/api/submit',packet)
@@ -170,7 +218,7 @@ async function web(browser,url){
    const r=await fetch(url+pathname,{method:req.method(),headers:{accept:req.headers().accept||'*/*'},body:data||undefined})
    return route.fulfill({status:r.status,headers:{'Access-Control-Allow-Origin':'*'},json:await r.json()})
   }
-  if(u.startsWith(root)&&/^([a-z]+\.html|community(?:-folded)?\.json|fonts\/[\w.-]+|mobile\/(?:school\.webp|school-name\.png|favicon\.png)|film\/\w+\.webp)$/.test(u.slice(root.length).split('#')[0]))
+  if(u.startsWith(root)&&/^([a-z]+\.html|community(?:-folded|-camera)?\.json|fonts\/[\w.-]+|mobile\/(?:school\.webp|school-name\.png|favicon\.png)|film\/\w+\.webp)$/.test(u.slice(root.length).split('#')[0]))
    return route.fulfill({path:name('../../docs/'+u.slice(root.length).split('#')[0])})
   return route.abort()
  })

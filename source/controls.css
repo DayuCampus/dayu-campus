@@ -511,8 +511,3 @@ body.skyOpen #ui>:not(#clockPanel,#utilities,#brand),body.skyOpen :is(#pins,#aim
  #ui #moments button.glass:not(#campusBoard){width:33px}
  #ui #moments button.glass:not(#campusBoard) svg{height:14px;width:14px}
 }
-/* 在系统深色外观和内置浏览器中，让原生列表的字色与底色成对生效。 */
-select,optgroup,option{color-scheme:light;background-color:#fffef9;color:#193c34;-webkit-text-fill-color:currentColor}
-select option:checked{background:#dcefe4;color:#123f35}
-select option:disabled{color:#62736d}
-@media(forced-colors:active){select,optgroup,option,select option:checked{color:CanvasText;background-color:Canvas}}

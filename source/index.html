@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data: https://dayucampus.github.io/dayu-campus/fonts/dayu-fang-2d55eb51.woff2; img-src data: blob:; connect-src https://dayucampus.github.io/dayu-campus/postcards/ wss://0.peerjs.com https://formspree.io/f/ https://dayucampus.github.io/dayu-campus/community.json https://dayucampus.github.io/dayu-campus/community-folded.json https://dayucampus.github.io/dayu-campus/print/ https://dayu-campus-mail.jelsonwang.chatgpt.site/api/deliver https://dayu-campus-mail.jelsonwang.chatgpt.site/api/submit https://dayu-campus-mail.jelsonwang.chatgpt.site/api/board; worker-src blob:; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data: https://dayucampus.github.io/dayu-campus/fonts/dayu-fang-2d55eb51.woff2; img-src data: blob:; connect-src https://dayucampus.github.io/dayu-campus/postcards/ wss://0.peerjs.com https://formspree.io/f/ https://dayucampus.github.io/dayu-campus/community.json https://dayucampus.github.io/dayu-campus/community-folded.json https://dayucampus.github.io/dayu-campus/print/ https://dayu-campus-mail.jelsonwang.chatgpt.site/api/deliver https://dayu-campus-mail.jelsonwang.chatgpt.site/api/submit https://dayu-campus-mail.jelsonwang.chatgpt.site/api/board; worker-src blob:; media-src blob:; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="theme-color" content="#154e43">
 <meta name="color-scheme" content="light">
 <title>江西省大余中学 · 双校区漫游</title>
@@ -66,7 +66,7 @@
   <button id="perspective" hidden aria-label="第三人称" aria-pressed="false" aria-keyshortcuts="Y" title="切换到第三人称  Y">第三人称</button>
   <button id="time" title="校园时间 · 按 T 切换时段" aria-expanded="false" aria-controls="clockPanel"><i data-icon="sun"></i><span>时间</span></button>
   <b class="divider"></b>
-  <button id="shot" class="icon" title="保存无界面照片  P" aria-label="保存照片"><i data-icon="camera"></i><span>拍照</span></button>
+  <button id="shot" class="icon" title="打开校园相机  P" aria-label="打开校园相机"><i data-icon="camera"></i><span>拍照</span></button>
   <button id="full" class="icon" title="全屏  F" aria-label="切换全屏"><i data-icon="full"></i><span>全屏</span></button>
   <button id="help" class="icon" aria-label="操作与设置" title="操作与设置  ?"><i data-icon="info"></i><span>操作</span></button>
  </div>
@@ -349,7 +349,7 @@
    <b><kbd>Y</kbd> 第一、第三人称</b><b><kbd>Shift</kbd> 按住加速</b>
    <b><kbd>B</kbd> 楼层和教室</b><b><kbd>E</kbd> 场景互动、坐下或起身</b>
    <b><kbd>N</kbd> 校园同学录</b><b><kbd>U</kbd> 联机</b><b><kbd>K</kbd> 或 <kbd>E</kbd> 对话</b>
-   <b><kbd>I</kbd> 举牌或收起</b><b><kbd>P</kbd> 保存照片</b>
+   <b><kbd>I</kbd> 举牌或收起</b><b><kbd>P</kbd> 打开相机</b>
    <b><kbd>1</kbd><kbd>2</kbd> 切换校区</b><b><kbd>G</kbd> 自动导览</b>
    <b><kbd>空格</kbd> 跳跃（长按连跳）/ 导览暂停</b><b><kbd>J</kbd> 影像视点</b>
    <b><kbd>T</kbd> 切换时段</b><b><kbd>C</kbd> 校庆 / 成人礼</b>
@@ -358,8 +358,12 @@
   </div>
   </details>
   <p>点右上角的时间，切换四季、天气或星空。选「恢复自动」回到设备当前的日期和时间。按 H 可以隐藏或恢复界面，手机上点「显示界面」即可回来。</p>
-  <p>留意路上的圆形井盖。走近后按 <kbd>E</kbd> 或点「搜索井盖」，等搜索完成后点右上角的 ×，看看手里多了什么。</p>
+  <p>留意路上的圆形井盖。走近后按 <kbd>E</kbd> 或点「搜索井盖」，等搜索完成后点物品方框或右上角的 ×，看看手里多了什么。</p>
   <details id="basicMore"><summary>楼梯、导览与拍照的更多操作</summary>
+  <h3>把这一刻带回去</h3>
+  <p>点「拍照」或按 <kbd>P</kbd> 打开相机，选 CCD、手机或单反。按白色快门拍照，点「录像」开始或停止。照片和短片只留在本机图库，点「多选」可打包下载。</p>
+  <p>点「天气」临时改变季节、时间和晚霞，回到漫游就会恢复。点「专业」调亮度、色温和景深。想虚化背景，开大光圈，再点画面里想拍清楚的地方。</p>
+  <p>点「固定」架好相机，再走进画面。同游时可以点「邀请同学」，对方接受后共用这个机位。每个人可以单独选择是否显示昵称、什么时候按快门。照片各自保存。</p>
   <h3>从空中看校园</h3>
   <p>拖动旋转，滚轮拉近或拉远。按住右键拖动可平移。手机上用双指缩放、平移。点击楼栋或名字查看介绍，双击空地就能落到地面。</p>
   <h3>沿路走一走</h3>

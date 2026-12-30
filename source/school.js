@@ -7,7 +7,7 @@ import {washroom} from './washroom.js'
 import {roomKey} from './rooms/catalog.js'
 import {modernDoor} from './classFurniture.js'
 import {stairWindow,frontStairWindow} from './stairGlass.js'
-import {porch,porchGalleries} from './lizePorch.js'
+import {porch,porchGalleries,galleryPiers} from './lizePorch.js'
 import {westTerrace} from './westTerrace.js'
 import {W,at,cyl,box,ell,item,beam,face,sign,zone,floorplan,block,pad,shadow,mark,loc} from './world.js'
 import {PI,TAU,mix,clamp,rng} from './data.js'
@@ -441,6 +441,7 @@ function frontModule(b,r,f){
  if(ying&&r.x>b.x&&(r.key==='s'||r.key==='w'))return yingEnd(b,r,f)
  if(ying&&f&&r.key==='r')yingPassage(b,r,f)
  let lip=mei?'#e9e1dc':old
+ if(li)galleryPiers(b,r,f)
  const across=li&&f<2&&Math.abs(x-b.x)<6
  const balcony=b.terrace&&f>=b.terrace.first&&f<=b.terrace.last&&l<b.terrace.right
  const start=balcony?Math.min(u,b.terrace.right):l

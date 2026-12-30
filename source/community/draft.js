@@ -1,3 +1,5 @@
+import {decode as picture} from '../camera/negative.cjs'
+import {localPhoto} from '../camera/shelf.js'
 import {localInk} from '../pen/store.js'
 import {collection} from '../pen/collections.js'
 import {localDay,validDay} from './day.cjs'
@@ -16,6 +18,7 @@ function checked(data){
  value.writtenOn=validDay(data.writtenOn)?data.writtenOn:started?localDay(started):''
  // 颜色是本机草稿的可选属性，旧版草稿和已封存的投递凭证仍按原样读取。
  if(typeof data.paperTone==='string'&&/^[红橙黄绿青蓝紫]$/.test(data.paperTone))value.paperTone=data.paperTone
+ if(picture(data.shot))value.shot=data.shot
  value.started=started
  return value
 }
@@ -141,7 +144,8 @@ function access({action,draft}){
 }
 // 漫游运行在不允许直接访问 localStorage 的隔离页里。只为当前场景打开独立消息通道。
 function fromDevice(data,done){
- if(data.action==='inkRead'||data.action==='inkWrite')localInk(data.action,data.draft).then(done)
+ if(['photoSave','photoFile','photoList','photoDrop'].includes(data.action))localPhoto(data.action,data.draft).then(done)
+ else if(data.action==='inkRead'||data.action==='inkWrite')localInk(data.action,data.draft).then(done)
  else if(['classList','classSave','classDrop'].includes(data.action))collection(data.action,data.draft).then(done)
  else done(access(data))
 }
@@ -169,7 +173,7 @@ export function deviceDraft(){
  parent.postMessage({type:'dy:letter-draft'},'*',[port2])
  bridge=(action,draft,done)=>{
   const id=++serial
-  const timer=setTimeout(()=>{requests.delete(id);done({ok:false})},3000)
+  const timer=setTimeout(()=>{requests.delete(id);done({ok:false})},action.startsWith('photo')?30000:3000)
   requests.set(id,{done,timer})
   port1.postMessage({action,draft,id})
  }

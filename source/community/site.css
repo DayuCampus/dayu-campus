@@ -43,7 +43,7 @@ figure{position:relative;overflow:hidden;border-radius:10px;background:#d8dfd4;i
 figure img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
 figcaption{position:absolute;bottom:0;left:0;right:0;color:white;background:linear-gradient(transparent,#031d19cf);padding:64px 24px 18px;font-size:17px;font-weight:600}
 .arrows{gap:10px}
-.arrows button{border:1px solid #fff8;border-radius:50%;width:40px;height:40px;color:white;background:#152f2b61;line-height:36px;font-size:21px}
+.arrows button{border:1px solid #fff8;border-radius:50%;width:40px;height:40px;color:white;background:#132f2ac9;line-height:36px;font-size:21px}
 .arrows button:hover{color:var(--green);background:white}
 #counter{font:500 15px/1.1 Georgia,serif;letter-spacing:.055em;white-space:nowrap}
 .heading{align-items:flex-end;margin:43px 0 19px;gap:16px;flex-wrap:wrap}
@@ -225,9 +225,3 @@ footer a:last-child{padding-right:0}
  #letterMark img{width:39px;height:39px}#letterMark{gap:8px}#letterMark .gateStamp{width:63px;top:-1px}
  #letterMark div{max-width:calc(100% - 115px)}.stationery #ask{font-size:16px}.stationery #sender{gap:12px}
 }
-
-/* 在系统深色外观和内置浏览器中，让原生列表的字色与底色成对生效。 */
-select,optgroup,option{color-scheme:light;background-color:#fffef9;color:#193c34;-webkit-text-fill-color:currentColor}
-select option:checked{background:#dcefe4;color:#123f35}
-select option:disabled{color:#62736d}
-@media(forced-colors:active){select,optgroup,option,select option:checked{color:CanvasText;background-color:Canvas}}

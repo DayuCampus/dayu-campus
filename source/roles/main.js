@@ -10,7 +10,7 @@ import {zipSync,strToU8} from 'fflate'
 import longPrompt from './访谈提示词.txt'
 import shortPrompt from './简短提示词.txt'
 const $=id=>document.getElementById(id),txt=(id,v)=>$(id).textContent=v,val=id=>$(id).value,n=id=>Number(val(id)),on=(id,fn)=>$(id).onclick=fn
-const fill=(id,list,value)=>{const a=$(id);a.replaceChildren(...list.map((i,k)=>Array.isArray(i)?new Option(i[1],i[0]):new Option(i,k)));if(value!=null)a.value=value}
+const fill=(id,list,value)=>{const a=$(id);a.replaceChildren(...list.map((i,k)=>Array.isArray(i)?new Option(i[1],i[0]):new Option(i,k)));if(value!=null)a.value=value;if(a.selectedIndex<0&&a.options.length)a.selectedIndex=0}
 let page=0,studio,meetUntil=-5,phase=0,rotation=-.21,down=null,photos=[],id=key(),source={},inputError=false
 const simple=matchMedia('(prefers-reduced-motion: reduce)').matches
 const camera=$('look')

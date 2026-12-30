@@ -217,6 +217,11 @@ export function campusClock(change,release,watch){
     if(!panel.hidden)el('starPlace').textContent=observingLevel(level)
    }
   },
+  snapshot(){
+   const date=dayOf(new Date())
+   return {date:date.getFullYear()+'-'+pad(date.getMonth()+1)+'-'+pad(date.getDate()),minute:current.minute,
+    weather:override===null?weather:'sunny',palette,stars,chart}
+  },
   sceneTime:()=>override,
   special(setting){
    if(override===setting)return

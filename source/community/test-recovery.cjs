@@ -14,7 +14,7 @@ async function test(browser){
  page.on('pageerror',e=>errors.push(e.message))
  await page.route('**/*',r=>{
   const url=new URL(r.request().url()),file=url.pathname.slice('/dayu-campus/'.length)
-  if(url.href.startsWith(base)&&r.request().method()==='GET'&&/^(?:join\.html|community(?:-folded)?\.json|fonts\/dayu-fang-2d55eb51\.woff2|fonts\/dayu-ink-[0-9a-f]{8}\.woff2?|mobile\/(?:school\.webp|school-name\.png|favicon\.png)|film\/[a-zA-Z0-9]+\.webp)$/.test(file))return r.fulfill({path:path.join(docs,file)})
+  if(url.href.startsWith(base)&&r.request().method()==='GET'&&/^(?:join\.html|community(?:-folded|-camera)?\.json|fonts\/dayu-fang-2d55eb51\.woff2|fonts\/dayu-ink-[0-9a-f]{8}\.woff2?|mobile\/(?:school\.webp|school-name\.png|favicon\.png)|film\/[a-zA-Z0-9]+\.webp)$/.test(file))return r.fulfill({path:path.join(docs,file)})
   errors.push('unexpected request '+url.origin);return r.abort()
  })
  const mail=require('./test-delivery.cjs')(page)

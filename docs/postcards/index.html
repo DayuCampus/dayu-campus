@@ -196,6 +196,22 @@ dialog::backdrop{background:#12251ea8;backdrop-filter:blur(5px)}
 }
 @media(max-width:370px){.head div{font-size:12px}.head span{display:none}.heroTools{gap:8px 12px;font-size:13px}.heroTools .solid{font-size:13px;padding-inline:9px}.sample h3{font-size:14px}.downloads a{font-size:13px}.end button:not(.close),.tools button:not(.close){padding-inline:6px;font-size:12px}#code{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.artPaper{transition:none}}
+/* 原生弹出菜单可能脱离网页绘制。分别为收起的控件和弹出的列表指定成对的字色、底色。 */
+select,optgroup,option{color-scheme:light;background-color:#fffef9;color:#193c34;-webkit-text-fill-color:currentColor}
+select option:checked{background:#dcefe4;color:#123f35}
+select option:disabled{color:#596c65}
+button{-webkit-text-fill-color:currentColor}
+@media(forced-colors:active){
+ :is(select,optgroup,option,textarea,input:not([type=range],[type=checkbox],[type=radio])){
+  color-scheme:normal!important;background-color:Canvas!important;color:CanvasText!important;-webkit-text-fill-color:CanvasText!important
+ }
+ button,[role=button]{color:ButtonText!important;-webkit-text-fill-color:ButtonText!important;background-color:ButtonFace!important}
+ option:checked{color:HighlightText!important;background-color:Highlight!important;-webkit-text-fill-color:currentColor!important}
+ /* Chromium 会在反色文字后再画一层底色，选中按钮用系统选区色成对绘制。 */
+ button[aria-pressed=true],button[aria-selected=true]{forced-color-adjust:none;color:HighlightText!important;background:Highlight!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important}
+ :is(input,select,button,option):disabled,select:disabled option{color:GrayText!important;-webkit-text-fill-color:GrayText!important;background-color:Canvas!important;opacity:1!important}
+ :is(select,button,input,textarea):focus-visible{outline:2px solid Highlight!important}
+}
 
 .dayuLeaf{position:relative;box-sizing:border-box;background:#fffdf6;color:#263d34;box-shadow:0 2px 3px #4f391412,0 10px 34px #523b2019;display:grid;place-items:center;min-height:9.4em;font-size:17px;padding:2.2em 1.5em 1.9em;border-radius:6px}
 .dayuLeaf .leafWords{font:400 1em/1.66 "STZhongsong","华文中宋","Songti SC","Source Han Serif SC","Noto Serif CJK SC",SimSun,serif;letter-spacing:.018em;text-align:center;white-space:pre-line;text-wrap:balance;margin:0;color:inherit;overflow-wrap:anywhere}

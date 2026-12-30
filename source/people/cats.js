@@ -8,10 +8,21 @@ import {conversation} from './dialogue.js'
 // 三声一轮，第一只试探、第二只回应、第一只再跟一声。声音和动作共用起止时间。
 const replies=[0,.64,1.31]
 const pulse=(age,duration)=>age>0&&age<duration?Math.sin(Math.PI*age/duration)**2:0
-function calls(){
+function calls(onReady){
  const control=document.getElementById('natureSound')
- let context=null,out=null
+ let context=null,out=null,waiting=false
+ function arm(on){
+  if(waiting===on)return
+  waiting=on
+  for(const event of ['pointerup','keydown'])document[on?'addEventListener':'removeEventListener'](event,activate,true)
+ }
+ function activate(){
+  if(navigator.userActivation?.hasBeenActive===false)return
+  arm(false)
+  if(!document.hidden&&!document.querySelector('dialog[open]'))onReady()
+ }
  function stop(){
+  arm(false)
   if(!context)return
   const c=context
   context=null;out=null
@@ -23,7 +34,9 @@ function calls(){
  document.addEventListener('visibilitychange',hidden)
  return {play(distance,leader){
   const Audio=window.AudioContext||window.webkitAudioContext
-  if(!Audio||control?.checked===false||navigator.userActivation?.hasBeenActive===false||document.hidden)return
+  if(!Audio||control?.checked===false||document.hidden)return
+  if(navigator.userActivation?.hasBeenActive===false){arm(true);return}
+  arm(false)
   try{
    if(!context){
     context=new Audio()
@@ -70,9 +83,12 @@ export function cats(w,parent,floor){
  })
  const distance=(a,v)=>Math.abs((v.level??v.y-1.685)-(a.p.y||0))>.59?Infinity:(a.p.x-v.x)**2+(a.p.z-v.z)**2
  let since=-100,last=0,t=0,near=0,shouting=false,awake=false
- const sound=calls()
+ const sound=calls(()=>{
+  if(!shouting||near>4.71)return
+  line.leave();line.enter()
+ })
  let first=false
- const line=conversation(old?'小白和胖菊':'两只猫',old?['老吴老吴老吴']:['喵呜——喵！喵呜！','喵？……喵！喵！','呜喵……嗷呜！喵！'],document.getElementById('npcLine'),()=>{
+ const line=conversation(old?'小白和胖菊':'两只猫',['老吴老吴老吴'],document.getElementById('npcLine'),()=>{
   first=!first
   since=t;sound.play(near,first)
  })

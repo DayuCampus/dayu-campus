@@ -2,12 +2,14 @@ const fs=require('node:fs'), path=require('node:path');
 process.chdir(__dirname)
 const target=path.resolve(__dirname,'../outputs/大余中学·双校区漫游3.0.html');
 fs.mkdirSync(path.dirname(target),{recursive:true});
+// 纪念图展示双方所在的校区，包括当前未加载的另一张地图。
+require('./meet/print-map.cjs')
 const {studio,campus:js}=require('./release/parts.cjs').createParts()
 const pictures=JSON.parse(fs.readFileSync('thumbs.js','utf8').split('export const thumbs=')[1])
 const slides=require('./release/previews.cjs').slides()
 // 信箱字体和作文纸纹理跟随漫游界面到达。签收桌需要的样式留在首屏。
 const letters=['desk','reply','grid-latin','grid-fang','manuscript','leaflet'].map(k=>fs.readFileSync('community/'+k+'.css','utf8')).join('\n')
-const campusControls=fs.readFileSync('meet/style.css','utf8')+fs.readFileSync('meet/note.css','utf8')+fs.readFileSync('pen/editor.css','utf8')+fs.readFileSync('controls.css','utf8')+fs.readFileSync('afterClass/story.css','utf8')+fs.readFileSync('people/club.css','utf8')
+const campusControls=fs.readFileSync('meet/style.css','utf8')+fs.readFileSync('camera/style.css','utf8')+fs.readFileSync('camera/album.css','utf8')+fs.readFileSync('meet/note.css','utf8')+fs.readFileSync('pen/editor.css','utf8')+fs.readFileSync('controls.css','utf8')+fs.readFileSync('afterClass/story.css','utf8')+fs.readFileSync('people/club.css','utf8')
 const postcardStyles=fs.readFileSync('postcards/desk.css','utf8')+fs.readFileSync('people/reader.css','utf8')
 const code=fs.readFileSync('index.html','utf8')
  .replace('<noscript>',()=>'<style>'+campusControls+'\n'+letters+'\n'+postcardStyles+'</style>\n<noscript>').replace('/*STYLE*/',()=>fs.readFileSync('style.css','utf8')+fs.readFileSync('floor.css','utf8')+fs.readFileSync('people/issue.css','utf8')+fs.readFileSync('people/fitting.css','utf8')+fs.readFileSync('people/mail.css','utf8')).replace('/*LICENSE*/',()=>fs.readFileSync('node_modules/three/LICENSE','utf8')+'\n'+fs.readFileSync('node_modules/fflate/LICENSE','utf8')+'\n'+fs.readFileSync('../licenses/sky.txt','utf8')+'\n'+require('./meet/licenses.cjs').notices()).replace('/*APP*/',()=>js.replace(/<\/script/gi,'<\\/script'));

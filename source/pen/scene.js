@@ -87,6 +87,7 @@ export function studioScene(w,viewer,book){
  }
  let next=0,revision=-1,x=1e5,y=0,z=0
  function frame(view,now){
+  if(view?.printOnly){dispose();revision=-1;return true}
   if(!view||!book.pages.size&&!drawn.size)return false
   if(now<next&&revision===book.revision&&Math.abs(view.x-x)+Math.abs(view.z-z)+Math.abs(view.y-y)<.75)return false
   x=view.x;y=view.y;z=view.z;next=now+650;revision=book.revision

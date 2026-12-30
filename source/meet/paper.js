@@ -1,9 +1,12 @@
+import {postSlip} from '../community/deliver.js'
+import {sealWithId} from '../community/seal.js'
+import {readContent} from '../community/mail.cjs'
 import {exchanges,grid,tint,colors,visiblePages,trimDraft} from './fold.js'
 import {souvenir,where,when,paper} from './print.js'
 
 const template=`<dialog id="pnDesk" aria-labelledby="pnTitle">
  <header><div><small>大余中学　/　课间</small><h2 id="pnTitle">传纸条</h2></div><button id="pnClose" aria-label="合上纸条">×</button></header>
- <p class="pnWarning">只在这次同游中保留。离房或刷新后清空，随时可下载图片。</p>
+ <p class="pnWarning">离房或刷新后清空。收到纸条的同学可以保存、转传或投稿，请别写隐私。</p>
  <div id="pnInbox"></div>
  <div id="pnPick"><select id="pnList" aria-label="手边的纸条"></select><button id="pnStart">新纸条</button></div>
  <p id="pnEmpty">还没有纸条。点同学名字旁的「传纸条」，悄悄写上第一句。</p>
@@ -24,7 +27,9 @@ const template=`<dialog id="pnDesk" aria-labelledby="pnTitle">
     <label id="pnTarget">传给<select id="pnTo" aria-label="传给谁"></select></label>
     <button id="pnSend">传递</button><button id="pnStop">收回邀请</button>
     <p id="pnTime"></p>
-    <div id="pnPrint"><button id="pnOnly">存纸条</button><button id="pnGift">做纪念图</button></div>
+    <div id="pnPrint"><button id="pnOnly">存纸条</button><button id="pnGift">做纪念图</button><button id="pnPost" aria-describedby="pnTerms">投稿本张</button></div>
+    <small id="pnTerms">点「投稿本张」即寄出这张的文字和纸色，审核后可公开。不会附上昵称、位置、时间或图片。</small>
+    <p id="pnResult" role="status" hidden></p>
    </div>
   </div>
   <small>对方同意后才传正文。转交时会带上前面每一页的字。由房主设备转递，请只和信任的同学传，不写隐私。</small>
@@ -57,6 +62,8 @@ export function paperDesk({me,student,list,post,app}){
  const mine=()=>current?.state==='mine'
  const available=()=>list().filter(p=>p.id!==me())
  const sheets=()=>visiblePages(current,me())
+ const submitted=new Map()
+ const pageKey=rows=>current.tone+rows.map(r=>r[1]).join('')
  const noteList=()=>[...notes.values()]
  const keep=()=>{show('Msg',false);text('Msg','')}
  const msg=s=>{show('Msg',!!s);text('Msg',s)}
@@ -129,6 +136,10 @@ export function paperDesk({me,student,list,post,app}){
   show('State',!!current.message)
   $('Gift').title=at?'选择画笺或本机图片':'传递后会附上双方实际地点'
   $('Only').disabled=$('Gift').disabled=!rows.some(row=>row[1].trim())
+  const row=submitted.get(pageKey(rows))
+  $('Post').disabled=$('Only').disabled||!!row?.pending||!!row?.done
+  text('Post',row?.pending?'寄出中…':row?.done?'已投稿':'投稿本张')
+  text('Result',row?.status||'');show('Result',!!row?.status)
  }
  function turn(n){
   if(n<0)return
@@ -181,7 +192,7 @@ export function paperDesk({me,student,list,post,app}){
  }
  function clearAll(){
   clearInterval(clock);clock=0
-  close();clear();current=null
+  close();clear();current=null;submitted.clear()
   for(const k of ['Inbox','List','To'])$(k).replaceChildren()
   for(const k of ['State','Time','Msg'])text(k,'')
   view.width=1000;view.removeAttribute('aria-label')
@@ -228,6 +239,21 @@ export function paperDesk({me,student,list,post,app}){
    current.pages.pop();current.draft='';current.page=current.pages.length-1;page()
   }
   msg(offer(current))
+ })
+ on('Post',async()=>{
+  if(!current||composing||$('Post').disabled)return
+  const rows=sheets()[current.page],key=pageKey(rows)
+  const entry=submitted.get(key)||{}
+  entry.pending=true;entry.status='正在密封本页文字…'
+  submitted.set(key,entry);page()
+  try{
+   const m=readContent({schema:'dayu.mail.1',type:'note',alias:'',year:'',body:rows.map(r=>r[1]).join(''),
+    title:'〔'+current.tone+'色便签〕',allow:true,guess:false,evidence:''})
+   entry.packet||=await sealWithId(m)
+   entry.status=await postSlip(entry.packet);entry.done=true
+   entry.packet=null
+  }catch(e){entry.status=e.message||'暂时寄不出去，请稍后再试。'}
+  finally{entry.pending=false;if(current&&submitted.get(key)===entry)page()}
  })
  on('Only',()=>print(false));on('Gift',()=>print(true));on('Return',()=>layout(false))
  root.addEventListener('cancel',e=>{e.preventDefault();if(details)layout(false);else close()})

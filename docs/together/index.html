@@ -65,20 +65,30 @@ footer{align-items:flex-start;flex-wrap:wrap}
  .cols>div+div{border:0;padding:0}.entry img,.portraits img{max-width:440px;margin:auto}
 }
 @media(max-width:365px){.badge{font-size:12px;gap:6px}.badge b{display:none}body{padding-inline:15px}.actions{font-size:14px;gap:7px}}
+.filmstrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(15px,5vw,54px);margin-block:24px}
+.filmstrip img{display:block;width:100%;max-width:262px;height:auto;border-radius:18px;margin:auto;box-shadow:0 5px 18px #152c201a}
+.filmstrip b{display:block;font-size:17px;color:var(--green);margin:14px 0 5px}
+.filmstrip figcaption{font-size:15px;line-height:1.75}
+@media(max-width:680px){
+ .filmstrip{grid-template-columns:1fr;gap:24px}
+ .filmstrip figure{display:grid;grid-template-columns:minmax(92px,38%) 1fr;align-items:center;gap:16px}
+ .filmstrip figcaption{margin:0;font-size:14px}.filmstrip b{margin-top:0}
+ .filmstrip img{border-radius:10px}
+}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @page{size:A4;margin:12mm}
 @media print{
  html{background:white;color:#122421;font-size:10pt;line-height:1.39}
  header,nav,figure,.phones,.actions,details,footer,.more,.fine,.hero .eyebrow{display:none}
  body{max-width:none;padding:0}.more,.phones,.actions{display:none!important}
- .hero,section,.entry,.portraits{display:block;padding:2mm 0;break-inside:avoid}
+ .hero,section,.entry,.portraits{display:block;padding:1.55mm 0;break-inside:avoid}
  h1{font-size:21pt;margin:0 0 1mm}h2{font-size:14pt;margin:.8mm 0}h3{font-size:10.5pt;margin:0}
  main{margin-bottom:0}.flow small,.print{font-size:9pt}.flow p{margin:.8mm 0}.hero p:nth-of-type(2){display:none}
  .hero p:not(.eyebrow),.note,.eyebrow{font-size:10pt;max-width:none}
  .hero p,p,ol,li,.flow,.note{margin:1mm 0}li{padding-left:22px;line-height:1.45}
  li:before{background:none;width:14px;font-size:10pt;line-height:1.3}
  .cols{display:block}.cols>div+div{padding:0;border:0}.flow{display:flex;gap:4mm}.flow div{flex:1}
- .print{display:flex!important;align-items:center;gap:4mm;margin-top:2mm}.print svg{width:19mm;height:19mm;flex:none}.print span{line-height:1.65}
+ .print{display:flex!important;align-items:center;gap:4mm;margin-top:2mm}.print svg{width:19mm;height:19mm;flex:none}.print span{line-height:1.5}
 }
 </style>
 </head>
@@ -107,10 +117,10 @@ footer{align-items:flex-start;flex-wrap:wrap}
   <h2>把邀请链接发给同学</h2>
   <ol>
    <li><b>房主</b>在「同学 → 联机」填昵称，点「发邀请链接」。等二维码出来，点「复制链接」，私发给同学。</li>
-   <li><b>同学</b>点开链接，选昵称，点「加入同学的房间」。第一次来可以用临时形象。房主保持网页打开。</li>
-   <li><b>双方</b>的同游名单里都出现了对方，就连上了。没在一起时点「去找」。</li>
+   <li><b>同学</b>打开链接，填昵称，点「加入同学的房间」。进房前后都能点「捏脸与换装」。</li>
+   <li><b>双方</b>看到彼此的昵称就连上了。点「去找」碰面。房主请保持网页打开。</li>
   </ol>
-  <p class="note">邀请链接打不开，但已经有离线校园？在离线版里点「同学 → 联机 → 我有链接或配对卡」，粘贴完整链接。快捷服务也连不上时，用下面的跨网配对卡。</p>
+  <p class="note">链接打不开，可在离线版点「同学 → 联机 → 我有链接或配对卡」，粘贴链接。还连不上就用跨网卡。</p>
  </div>
  <figure><img src="menu.jpg" alt="联机面板，上半部可发链接，下半部可创建局域网邀请卡"><figcaption>常规网页版和离线版入口相同。房主离开，房间就会结束。</figcaption></figure>
 </section>
@@ -133,9 +143,9 @@ footer{align-items:flex-start;flex-wrap:wrap}
    </ol>
   </div>
  </div>
- <p class="note">只在信任的网络上用。局域网版使用明文连接，作品请在退出前导出。防火墙询问时，只在可信的专用网络允许，无需关闭防火墙。</p>
+ <p class="note">局域网版是明文连接，只在可信的专用网络放行，无需关闭防火墙。离开前导出作品。</p>
  <div class="actions">
-  <a href="https://github.com/DayuCampus/dayu-campus/releases/download/v4.0.1/dayu-lan-windows.zip">下载局域网版 · Windows x64</a>
+  <a href="https://github.com/DayuCampus/dayu-campus/releases/download/v4.1.0/dayu-lan-windows.zip">下载局域网版 · Windows x64</a>
   <a href="https://dayucampus.github.io/dayu-campus/SHA256SUMS.txt">文件校验值</a>
  </div>
  <p class="fine">适用于 Windows 10 或 11 的 x64 电脑。程序未做商业代码签名，下载请认准大余中学数字计划的官方仓库。源码见 <a href="https://github.com/DayuCampus/dayu-campus/tree/main/source/lan">局域网程序</a>。</p>
@@ -156,10 +166,20 @@ footer{align-items:flex-start;flex-wrap:wrap}
   <p class="eyebrow">04　／　同游时</p>
   <h2>再照一张合影</h2>
   <p>点「联机」找到同学，点他旁边的「去找」。站到一块空地上，点「合影」或按 <b>P</b>。</p>
-  <p><b>正面合影</b>会为身边的同学找角度。拖动画面转动镜头，用加减键调整远近。<b>第三人称</b>可以拍下两个人的背影。想拍对方眼里的自己，选<b>同伴视角</b>，请同学看向你。</p>
-  <p>右上角选择全部昵称、仅自己、仅同伴或全部隐藏。点「拍照」，PNG 照片保存在本机，画面里不带按钮。</p>
+  <p>选<b>正面合影</b>拍大家，选<b>第三人称</b>留背影。想看对方眼里的自己，选<b>同伴视角</b>，请同学看向你。</p>
+  <p>点「固定」再点「邀请同学」，勾选要合影的人。接受后共用一个机位，用方向键或摇杆走进画面。昵称可全显、只显自己或同伴，也可全藏。各自点快门，照片各存各的。</p>
  </div>
  <figure><img src="peer.jpg" loading="lazy" alt="同伴视角，镜头显示面前的另一位同学，下方可切换人选"><figcaption>从同学的视角看自己。只跟随游戏里的镜头，不会打开对方的摄像头。</figcaption></figure>
+</section>
+<section class="more" id="studio">
+ <p class="eyebrow">镜头手记　／　一起入画</p>
+ <h2>不用找人帮忙拍了</h2>
+ <div class="filmstrip">
+  <figure><img src="look.jpg" loading="lazy" alt="手机上修改脸型、眉毛和眼睛，下方有用这个形象按钮"><figcaption><b>换件校服</b>联机面板里点「捏脸与换装」。点「五官」选眉眼，点「微调」改脸宽和眼距，点「穿搭」选校服。「用这个形象」只改这次漫游，原校牌留着。</figcaption></figure>
+  <figure><img src="fixed.jpg" loading="lazy" alt="同学接受合影后，两人已经走进校门前固定好的画面"><figcaption><b>和同桌站在一起</b>任何人都可以邀请。点「固定」前先取好景，左下摇杆用来走位。想让大家都准备好，选 3 秒或 5 秒倒计时。白色快门拍照，红点录制无声短片。</figcaption></figure>
+  <figure><img src="focus.jpg" loading="lazy" alt="单反的专业模式，光圈、焦点和曝光补偿可以独立调整"><figcaption><b>把背景拍虚一点</b>选 CCD、手机或单反，点「专业」把光圈调到 f/2.8 或 f/1.4，收起面板后轻点想拍清楚的人。想换晚霞，点「天气」。退出相机就回到原来的天色。</figcaption></figure>
+ </div>
+ <p class="note">打开「图库」查看作品，点「多选」可以打包下载。照片和录像只保存在当前浏览器里，换设备或清理网站数据前先留一份。选择照片投稿时，信箱只收到机位和光线参数，公开画面由校园重新绘制。</p>
 </section>
 <section class="portraits more" id="collab">
  <div>
@@ -177,7 +197,7 @@ footer{align-items:flex-start;flex-wrap:wrap}
   <h2>纸条给你，接着写吧</h2>
   <p>同游名单里点「传纸条」。选纸色，写好点「传递」。对方同意后才能读到内容。自己的字红，同学的字蓝。可以继续写，写满 72 格可以另起一张。换一位同学也能原样转交，整叠文字都会传过去。</p>
   <p>打开「手里的纸条」，点「存纸条」只留这一页字，或点「做纪念图」加上交接时的昵称、时间和两张校园小地图。既可以配校园画笺，又可以选相册里的照片做成拍立得。在预览中点「下载图片」。</p>
-  <p class="note">每个人在自己的设备上排版。自选照片不会传给同学。纸条由房主设备转递，请只和信任的人传，离房或刷新后纸条就清空了。</p>
+  <p class="note">纸条由房主设备转递，离房或刷新后清空。持有者点「投稿本张」只提交这一张的文字和纸色，审核后可公开。配图、昵称、时间和位置不会一同寄出。请不要写隐私。</p>
  </div>
  <figure><img src="letter.jpg" loading="lazy" alt="双人纸条，左侧为两色字迹，右侧是新校区钟楼和两处交接地点"><figcaption>同一张纸，也可以带回两张不同的纪念照。</figcaption></figure>
 </section>

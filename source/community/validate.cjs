@@ -15,8 +15,9 @@ const checkBoard=board=>readBoard(board).map(validatePlace)
 function archives(){
  const read=name=>checkBoard(JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname,'../../docs/',name),'utf8')))
  const plain=read('community.json'),folded=read('community-folded.json')
- const rows=[...folded,...plain]
- if(plain.some(r=>r.folds)||folded.some(r=>!r.folds)||new Set(rows.map(r=>r.id)).size!==rows.length)throw Error('请检查留言分册及重复编号')
- return {plain,folded,rows}
+ const camera=read('community-camera.json')
+ const rows=[...camera,...folded,...plain]
+ if(plain.some(r=>r.folds||r.shot)||folded.some(r=>!r.folds||r.shot)||camera.some(r=>!r.shot)||new Set(rows.map(r=>r.id)).size!==rows.length)throw Error('请检查留言分册及重复编号')
+ return {plain,folded,camera,rows}
 }
 module.exports={...api.exports,validatePlace,checkBoard,archives}

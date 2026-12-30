@@ -77,3 +77,38 @@
 :is(#compose,#postOffice) .slipTransfer button{border:1px solid #7968507d;background:#fffdf4;color:#173f38;font-size:14px;padding:6px 15px;min-height:36px;border-radius:22px;font-weight:600}
 :is(#compose,#postOffice) .slipTransfer button:first-child{color:white;background:#135c51}
 @media(max-width:660px){.answerTint{gap:4px;padding:9px 8px}.answerTint .slipTones{margin:auto}.slipTools input{height:32px}}
+
+:is(#compose,#postOffice) .letterArt{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0;font:14px/1.5 "Microsoft YaHei UI",sans-serif}
+:is(#compose,#postOffice) .letterArt button,:is(#compose,#postOffice) .letterPhoto button{
+ display:inline-flex;align-items:center;justify-content:center;min-height:37px;width:auto;flex:none;
+ border-radius:20px;border:1px solid #8ca799;color:#114e41;background:#fffef4;cursor:pointer;
+ padding:7px 15px;font:600 14px/1.4 "Microsoft YaHei",sans-serif;margin:0
+}
+.letterArt small:not(:empty){color:#604428;font:13px/1.6 system-ui,sans-serif}
+.letterPhoto{display:flex;align-items:center;gap:12px;flex-basis:100%;margin:6px auto;line-height:1.6}
+.letterPhoto[hidden],.letterArt[hidden]{display:none!important}
+.letterPhoto span{flex:1;font:13px/1.6 system-ui,sans-serif;color:#364e42}
+.letterPhoto img{width:82px;height:72px;object-fit:contain;background:white;border-radius:3px;box-shadow:0 1px 6px #1c2e241f}
+:is(#compose,#postOffice) .letterPhoto button.dropPaper{border:0;border-radius:6px;padding:6px;color:#8d372a}
+.readShot{margin:12px 0 10px;width:100%;text-align:center;line-height:1.6}
+.readShot a,.readShot button{display:inline-flex;align-items:center;justify-content:center;padding:10px 18px;max-width:100%;white-space:normal;border-radius:20px;background:#11584d;color:#fff;text-decoration:none;font:600 14px/1.5 "Microsoft YaHei",sans-serif}
+@media(max-width:420px){
+ :is(#compose,#postOffice) .letterArt button{font-size:13px;padding:6px 11px}
+ .letterPhoto{flex-wrap:wrap;gap:6px}
+ .letterPhoto img{width:58px}
+ .letterPhoto span{min-width:130px;font-size:12px}
+}
+
+.readArt{
+ display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 12px;
+ color:#316457;font:14px/1.45 "Microsoft YaHei UI",system-ui,sans-serif;max-width:100%;margin:12px auto
+}
+:is(body,#postOffice) .readArt :is(.savePublic,.openScenery){
+ display:inline-flex;justify-content:center;align-items:center;min-height:40px;max-width:100%;box-sizing:border-box;
+ border:1px solid #abbfb4;border-radius:22px;background:#fffef8;color:#155445;padding:7px 16px;
+ cursor:pointer;font:600 14px/1.45 "Microsoft YaHei UI",system-ui,sans-serif;text-decoration:none;overflow-wrap:anywhere
+}
+:is(body,#postOffice) .readArt :is(.savePublic,.openScenery):is(:hover,:focus-visible){background:#e8f5ec;border-color:#367561}
+.readArt small:empty{display:none}
+.readArt small:not(:empty){color:#5f5640;font-size:12px;flex-basis:100%;text-align:center}
+.readArt .savePublic:before{content:"↓";font-size:17px;line-height:1;margin-right:.42em}

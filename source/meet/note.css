@@ -38,7 +38,10 @@
 #pnInbox>div,#meetInbox>div{margin:12px 0;padding:9px 12px;background:#fff1c9;border-radius:14px;flex-wrap:wrap}
 #pnInbox span,#meetInbox span{flex:1 1 106px;font:600 14px/1.55 var(--ui);overflow-wrap:anywhere;unicode-bidi:plaintext}
 #pnDesk #pnMsg{color:#9b4028;font-weight:600}
-#pnPrint button{flex:1}
+#pnPrint{gap:5px;flex-wrap:wrap}
+#pnDesk #pnPrint button{flex:1;padding-inline:8px}
+#pnDesk #pnPost{background:#f5dfad;color:#603c10}
+#pnDesk #pnResult{font-weight:650;user-select:text;overflow-wrap:anywhere}
 #friendsBtn.meetOn.pnWaiting:after{content:"笺";background:#b44130}
 #meetRoom #meetRoster .passTo{background:#f9ebbb;color:#6c421d}
 #meetRoom #meetNotes{padding:7px 10px;border-radius:10px;margin:9px 0 0;background:#f8efd2;color:#5d4527}

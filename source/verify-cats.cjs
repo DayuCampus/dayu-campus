@@ -87,6 +87,40 @@ async function test({page,call,shot,wait,ready}){
  let errors=[]
  page.on('pageerror',e=>errors.push(e.message))
  page.on('console',e=>{if(e.type()==='error')errors.push(e.text().slice(0,220))})
+ // 旁路测量实际输出，不替换振荡器、扬声器或系统音量设置。
+ await page.evaluate(()=>{
+  const state=window.catSound={calls:0,peaks:[],ends:0}
+  const connect=AudioNode.prototype.connect
+  AudioNode.prototype.connect=function(...args){
+   const result=connect.apply(this,args)
+   if(this instanceof GainNode&&args[0]===this.context.destination){
+    const ctx=this.context,sampler=ctx.createAnalyser(),buffer=new Float32Array(1024)
+    connect.call(this,sampler)
+    const end=()=>{
+     if(ctx.state==='closed'){state.ends++;return}
+     sampler.getFloatTimeDomainData(buffer)
+     if(Math.max(...buffer)>.00005)state.peaks.push(performance.now())
+     setTimeout(end,34)
+    }
+    end()
+   }
+   return result
+  }
+  const start=OscillatorNode.prototype.start
+  OscillatorNode.prototype.start=function(...args){
+   if(this.type==='triangle')state.calls++
+   return start.apply(this,args)
+  }
+ })
+ const listen=async wanted=>{
+  await page.waitForFunction(n=>window.catSound.calls>=n&&window.catSound.peaks.length>0,wanted,{timeout:4000})
+  assert.equal(await page.evaluate(()=>window.catSound.calls),wanted)
+ }
+ const reset=()=>page.evaluate(()=>{window.catSound.peaks.length=0})
+ const mute=on=>page.evaluate(on=>{
+  const pick=document.querySelector('#natureSound')
+  pick.checked=!on;pick.dispatchEvent(new Event('change'))
+ },on)
  const aim=async(x,z,tx,tz,y,fov=46,level=0)=>{
   await call('view',x,z,Math.atan2(x-tx,z-tz),Math.atan2(y-level-1.685,Math.hypot(x-tx,z-tz)),level,fov)
   await call('still');await wait(200)
@@ -99,6 +133,7 @@ async function test({page,call,shot,wait,ready}){
  await aim(92.1,4.28,92,6.74,.33)
  let result=await state()
  assert.match(result.line,/老吴老吴老吴/)
+ await listen(3)
  assert.equal(result.vis.filter(a=>['小白','胖菊'].includes(a[0])&&a[1]).length,2)
  await shot('pair400',35)
  await page.keyboard.press('h');await wait(2650)
@@ -114,11 +149,27 @@ async function test({page,call,shot,wait,ready}){
  await aim(30.4,-19.27,30.91,-20.42,4.36,35,.173)
  assert(!(await state()).vis.some(([n,on])=>oldNames.includes(n)&&on))
  await call('site','new');await ready()
+ await reset()
  await aim(.26,-13.85,.32,-16.36,.32)
  const quarrel=await state()
- assert.match(quarrel.line,/^两只猫：.*喵/)
+ assert.equal(quarrel.line,'两只猫：老吴老吴老吴')
+ await listen(6)
  assert.equal(quarrel.vis.filter(([n,on])=>n==='猫'&&!on).length,2)
  await shot('gatecats401')
+ await aim(0,0,0,-10,.52)
+ await page.waitForFunction(()=>window.catSound.ends>=2)
+ await mute(true);await reset()
+ await aim(.26,-13.85,.32,-16.36,.32)
+ assert.equal((await state()).line,quarrel.line)
+ assert.deepEqual(await page.evaluate(()=>[window.catSound.calls,window.catSound.peaks.length]),[6,0])
+ await aim(0,0,0,-10,.52)
+ await mute(false);await aim(.26,-13.85,.32,-16.36,.32)
+ await listen(9)
+ assert.equal((await state()).line,quarrel.line)
+ await mute(true)
+ await page.waitForFunction(()=>window.catSound.ends>=3)
+ await mute(false)
+ console.log('PASS 两校区老吴三连实际音频、静音、离开、重遇')
  for(const start of [-.24,0,.26,.32,.88])for(const dest of [-1.1,1.74]){
   await call('view',start,-13.85,0,-.4)
   const [stop,end]=await page.evaluate(dest=>{

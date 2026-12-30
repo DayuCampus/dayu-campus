@@ -26,7 +26,7 @@ const uri=site+'?still=1&v='+id.revision+'#old/view/archway'
     const file=u.pathname.split('/').pop()||'index.html'
     if(href.startsWith(site+'mobile/')&&/^(?:standard-\d+\.bin|school\.webp|school-name\.png|favicon\.png)$/.test(file))
      return r.fulfill({path:path.join(folder,'mobile',file)})
-    if(!/^(?:channel\.json|community(?:-folded)?\.json|(?:scene|guide|role|atlas|index|updates)\.html|sw\.js)$/.test(file))return r.abort()
+    if(!/^(?:channel\.json|community(?:-folded|-camera)?\.json|(?:scene|guide|role|atlas|index|updates)\.html|sw\.js)$/.test(file))return r.abort()
     return r.fulfill({path:path.join(folder,file),headers:{'Access-Control-Allow-Origin':'*','Cache-Control':'no-store'}})
   })
   const p=await c.newPage(),errors=[]

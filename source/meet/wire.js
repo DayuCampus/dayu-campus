@@ -1,13 +1,13 @@
 // 人物、房间板书和经同意的纸条分开处理。协议没有私人照片、班级或校牌字段。
+import {decode as cameraView} from '../camera/negative.cjs'
 import {relay} from './relay.js'
 import {inkChannel} from './inkChannel.js'
 import {roomBook} from '../pen/roomBook.js'
 import {appearance,lookKeys} from '../people/profile.js'
 
 export const LIMIT=6
-export function randomKey(n=12){
- return Array.from(crypto.getRandomValues(new Uint8Array(n)),v=>v.toString(16).padStart(2,'0')).join('')
-}
+import {randomKey} from '../nonce.js'
+export {randomKey}
 export const inviteRoute=/^(old|new)\/meet\/([0-9a-f]{48})$/
 export const inviteURL=(site,key)=>'https://dayucampus.github.io/dayu-campus/#'+site+'/meet/'+key
 export function nickname(s){
@@ -60,6 +60,22 @@ export function roster(rows,myId){
 export function table(host,sample,events){
  const links=new Set(),people=new Map()
  let myId=host?0:-1,nextId=1,stopped=false,dirty=true,lastSent='',sentAt=0
+ // 旧房间仍能同游。只有在握手中声明过相机支持的成员才会收到邀请。
+ const lenses=new Set(host?[0]:[])
+ const cameraMember=id=>people.has(id)&&lenses.has(id)
+ function photo(from,to,cmd,id,code=''){
+  if(!cameraMember(from)||!cameraMember(to)||from===to)return false
+  if(typeof id!=='string'||!/^[0-9a-f]{16}$/.test(id))return false
+  if(cmd==='invite'||cmd==='view'){
+   const p=cameraView(code)
+   if(!p||p.site!==people.get(from)?.[2]?.[0]||p.site!==people.get(to)?.[2]?.[0])return false
+  }else if(!['yes','no','end','left'].includes(cmd)||code!=='')return false
+  if(to===myId){events.photo?.(from,cmd,id,code);return true}
+  const next=host?to:0
+  for(const link of links)if(link.id===next&&!link.done&&link.ready)
+   return send(link,JSON.stringify(['frame',host?from:to,cmd,id,code]))
+  return false
+ }
  const slips=relay(host,people,()=>myId,events.letter,(id,cmd)=>{
   for(const link of links)if(link.id===id&&!link.done){
    try{return link.ink.push(cmd)}catch{return false}
@@ -88,7 +104,7 @@ export function table(host,sample,events){
   link.done=true;links.delete(link)
   try{link.socket.close()}catch{}
   if(host){
-   if(link.id>0&&people.delete(link.id)){book.away(link.id);change()}
+   if(link.id>0&&people.delete(link.id)){lenses.delete(link.id);book.away(link.id);change()}
   }else if(link.id===0){
    myId=-1;people.clear();change();book.clear()
   }
@@ -110,7 +126,7 @@ export function table(host,sample,events){
   if(!valid(q))return
   people.set(myId,q)
   if(!links.size)return
-  const text=JSON.stringify(host?['room',Array.from(people)]:['me',q])
+  const text=JSON.stringify(host?['room',Array.from(people),Array.from(lenses)]:['me',q])
   if(dirty||text!==lastSent||now-sentAt>=3000){
    dirty=false
    for(const link of links)if(link.id>=0&&!send(link,text))dirty=true
@@ -130,6 +146,11 @@ export function table(host,sample,events){
   if(!Array.isArray(data))return drop(link,'invalid')
   const [kind,arg,extra]=data
   link.last=now
+  if(kind==='frame'&&link.id>=0){
+   if(data.length===5&&Number.isInteger(arg))
+    photo(host?link.id:arg,host?arg:myId,extra,data[3],data[4])
+   return
+  }
   if(kind==='ink'&&link.id>=0){
    try{if(!link.ink.receive(extra,arg,(cmd,time)=>cmd[0]==='pass'?slips.receive(link.id,cmd):book.receive(link.id,cmd,time)))drop(link,'invalid')}
    catch{drop(link,'invalid')}
@@ -140,6 +161,7 @@ export function table(host,sample,events){
     if(kind!=='hi4'||arg!==link.token||!valid(extra))return refuse(link,'invalid')
     if(people.size>=LIMIT)return refuse(link,'full')
     link.id=nextId++;people.set(link.id,extra)
+    if(data[3]==='lens1')lenses.add(link.id)
     if(!send(link,JSON.stringify(['in4',link.id])))return drop(link)
     book.snapshot(link.id);link.onReady();change()
    }else if(kind==='me'&&valid(arg)){people.set(link.id,arg);change()}
@@ -151,6 +173,8 @@ export function table(host,sample,events){
    }else if(kind==='room'&&link.id===0){
     const next=roster(arg,myId)
     if(!next)return drop(link,'invalid')
+    lenses.clear()
+    if(Array.isArray(extra)&&extra.length<=LIMIT)for(const i of extra)if(next.has(i))lenses.add(i)
     const first=!people.size
     people.clear();for(const [id,q] of next)people.set(id,q)
     if(first)link.onReady()
@@ -166,13 +190,19 @@ export function table(host,sample,events){
   socket.listen(()=>{
    if(link.ready||link.done)return
    link.ready=true
-   if(!host)send(link,JSON.stringify(['hi4',token,sample()]))
+   if(!host)send(link,JSON.stringify(['hi4',token,sample(),'lens1']))
   },text=>receive(link,text),()=>drop(link))
   return ()=>drop(link,'cancel')
  }
  tick()
  const timer=setInterval(tick,90)
- return {people,book,add,post:slips.post,
+ return {people,book,add,post:slips.post,cameraMember,photo:(...args)=>photo(myId,...args),
+  refreshLook(){
+   if(stopped||myId<0)return
+   const q=sample()
+   if(!valid(q))return
+   people.set(myId,q);change();tick()
+  },
   kick(id){for(const link of links)if(link.id===id&&id>0)refuse(link,'removed')},
   close(){
    stopped=true;clearInterval(timer);book.stop();slips.reset()

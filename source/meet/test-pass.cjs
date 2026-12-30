@@ -13,7 +13,9 @@ module.exports=async({open,wait,visible,press,shot,enter,join,a,b})=>{
   const file=await save,path='test-images/meet-'+name+'.png'
   await file.saveAs(path)
   const bytes=fs.readFileSync(path)
-  assert.equal(bytes.readUInt32BE(16),full?2220:1200)
+  const edge=full?2220:1200,border=Math.ceil(edge*.021/2)*2
+  assert.equal(bytes.readUInt32BE(16),edge+2*border)
+  assert.ok(bytes.readUInt32BE(20)>(full?1320:1200)+border+.1*edge)
   assert.ok(bytes.length>18000)
   return path
  }
@@ -56,6 +58,22 @@ module.exports=async({open,wait,visible,press,shot,enter,join,a,b})=>{
  await b.waitForFunction(()=>document.querySelector('#pnArt').value==='mine')
  await art(b,'local')
  await click(b,'Return')
+ const mail=require('../community/test-delivery.cjs')(b)
+ await mail.ready
+ await click(b,'Post')
+ await until(b,'#pnPost:has-text("已投稿")')
+ assert.equal(mail.sent.length,1)
+ assert.equal(mail.candidates.length,0)
+ assert.equal(mail.relayed.length,0)
+ assert.deepEqual(mail.errors,[])
+ assert(await b.isDisabled('#pnPost'))
+ if(process.argv.includes('--owner')){
+  const {content:m}=await require('../community/review.cjs').openLetter(mail.sent[0],require('../community/key.cjs').openKey())
+  assert.equal(m.alias,'')
+  assert.equal(m.title,'〔绿色便签〕')
+  assert.equal(m.body,note+'我们再走一圈吧。')
+  assert.ok(!m.year&&!m.site&&!m.shot&&!m.contact&&!m.writtenOn&&!m.guess)
+ }
  await click(b,'Send')
  await yes(a)
  await a.waitForFunction(()=>document.querySelector('#pnPage').getAttribute('aria-label').includes('再走一圈'))

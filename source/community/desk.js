@@ -2,6 +2,7 @@ import {paperChoices} from './leaflet.js'
 import {stamp} from './postmark.js'
 import {mountCards} from '../postcards/desk.js'
 import {pictureOf} from '../people/gallery.js'
+import {readTools} from './reader-art.js'
 import {specialLetters} from './special.js'
 import {readContent,noteLimit} from './mail.cjs'
 import {letterPreview} from './folds.js'
@@ -73,6 +74,7 @@ function template(){
    <p class="letterSalute" id="readerSalute">亲爱的余中校友，</p>
    <div id="approvedBody"></div>
    <p id="approvedBy" class="noteAuthor"></p>
+   <div id="keepLetter"></div>
    <div class="readerTools"><button id="toMailbox">全部来信</button><button id="nextLetter" class="primary">${randomIcon}再抽一封</button></div>
   </article>
   <footer class="deskFoot">催审请联系 ${reminder}，注明回执号或投递日期。</footer>
@@ -213,6 +215,7 @@ export function letterDesk({onOpen,onClose,campus}){
    $('letterRead').classList.toggle('excerpt',!full)
    txt('approvedBy',signature(r))
   }
+  $('keepLetter').replaceChildren(readTools(r,$('approvedBody'),excerpt?excerptLabel(r):''))
   unfold($('approvedBody'))
   hidden('nextLetter',items().length<2)
   txt('toMailbox',collection.kind==='all'?'全部来信':'返回列表')

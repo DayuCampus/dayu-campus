@@ -79,13 +79,28 @@ async function run(){
     await key('Tab');await p.keyboard.type('2019');await key('Enter')
     await p.keyboard.insertText('晨露');await key('Enter')
     await key('Tab');await key('Enter')
-    await key('Tab');await key('Tab');await key('Enter')
-    const time=Date.now()
+    await key('Tab');await key('Tab')
+    // 截图在低速设备上可能跨过第八秒。记录提交按键和提示首次出现的时刻，独立于截图耗时。
+    await prompt.evaluate(node=>{
+     if(!node.hidden)throw Error('签收前已出现切换提示')
+     window.addEventListener('keydown',()=>{
+      const t=performance.now()
+      const observer=new MutationObserver(()=>{
+       if(!node.hidden){
+        observer.disconnect()
+        window.firstChoiceDelay=performance.now()-t
+       }
+      })
+      observer.observe(node,{attributes:true,attributeFilter:['hidden']})
+     },{once:true,capture:true})
+    })
+    await key('Enter')
     await p.waitForTimeout(900);await shot('one')
     await p.waitForTimeout(6000);await shot('two')
-    assert(!await prompt.isVisible())
     await pick.waitFor()
-    assert(Date.now()-time>=7750)
+    const delay=await p.evaluate(()=>window.firstChoiceDelay)
+    assert(delay>=7750,'切换提示出现过早或未测得时刻 '+delay)
+    console.log('签收至首次切换提示',Math.round(delay),'ms')
     assert.equal(await pick.textContent(),'切换轻量版')
     assert.equal(await p.locator('iframe').count(),0)
     await shot('choice')
