@@ -346,11 +346,12 @@ export function figure(input={},animatedLegs=false){
  pose(0,0,true)
  // 玩家和跑向栏杆的同学使用活动髋膝，常驻同学保留合批模型。
  const frame=animatedLegs?new Float32Array(31):null
- function sit(bench){
-  if(seatedShirt.visible&&seatedShirt.userData.bench===bench)return
-  head.visible=clothes.visible=book.visible=basketball.visible=false
+ function sit(bench,external=false){
+  if(!external&&seatedShirt.visible&&seatedShirt.userData.bench===bench)return
+  head.visible=clothes.visible=external
+  book.visible=basketball.visible=false
   chest.position.y=.835;chest.rotation.set(0,0,0)
-  seatedShirt.visible=true
+  seatedShirt.visible=!external
   seatedShirt.userData.bench=bench
   seatedShirt.position.z=bench?0:-.032
   // 长椅面高 63.75 cm，双脚向前伸。教室座面较低，收膝避开课桌横档，鞋底落地。

@@ -4,7 +4,7 @@ import {prepareAlbum} from './album.js'
 
 // 大文件尚未到齐时，签收单已经可以填写。临时信息只存在于这次打开的封闭影子树中。
 const host=document.getElementById('firstDesk')
-if(host&&host.attachShadow&&!window.dayuLoading?.chosen&&!/^#(guide|atlas|role)$/.test(location.hash)){
+if(host&&host.attachShadow&&!window.dayuLoading?.chosen&&!/^#(guide|atlas|role|(?:old|new)\/meet(?:\/[a-f0-9]{48})?)$/.test(location.hash)){
  const tree=host.attachShadow({mode:'closed'})
  tree.append(host.querySelector('template').content.cloneNode(true))
  const $=id=>tree.getElementById(id)

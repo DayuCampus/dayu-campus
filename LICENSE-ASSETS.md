@@ -24,4 +24,8 @@ JelsonWang 以 [知识共享署名 4.0 国际许可协议（CC BY 4.0）](https:
 
 作文纸上的中文字体 Dayu Fang 改编自 [朱雀仿宋 v0.212](https://github.com/TrionesType/zhuque/releases/tag/v0.212)，版权所有 © 2023 Zhejiang JadeFoci Techonology Co. LTD。按 [SIL 开源字体许可 1.1](licenses/zhuque.txt) 分发。内嵌和按需加载的两个 WOFF2 子集均已更名，调整了非等宽标点的字宽与居中位置，并在字体中保留许可。未覆盖的字使用设备字体。
 
+等候小笺中的校友摘录保留出处和原作者权利。白色小笺使用 [ChatGPT 标识](https://openai.com/brand/)标明文字来源。标识归 OpenAI 所有，排除在本项目的素材许可之外。中宋调用阅读设备已有的字体。
+
+联机用到的 PeerJS、jsQR、qrcode-generator 和相关依赖的许可随网页分发，由 [联机许可清单](source/meet/licenses.cjs) 汇集。Windows 局域网包另附 Go 和 coder/websocket 许可。图文教程中的昵称仅作演示。
+
 同学保存在浏览器里的文字、照片、人物资料及个人形象不属于公共资产。本项目的开放许可不自动适用于这些材料。校友向留言板授权公开的文字仍由原作者保留其权利。请勿把私人资料作为公开议题或代码提交上传。

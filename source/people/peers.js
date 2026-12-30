@@ -71,7 +71,7 @@ export function locatePeer(w,q,list=[]){
  cam.name=q.name+' · '+where
  return {...place,dir,cam,where,q}
 }
-function simpleShadow(){
+export function simpleShadow(){
  const shadow=new T.Mesh(new T.CircleGeometry(.315,26),new T.MeshBasicMaterial({color:0x352c24,transparent:true,opacity:.21,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}))
  shadow.rotation.x=-Math.PI/2;shadow.scale.y=.65
  return shadow

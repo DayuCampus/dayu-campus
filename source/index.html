@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data: https://dayucampus.github.io/dayu-campus/fonts/dayu-fang-2d55eb51.woff2; img-src data: blob:; connect-src https://formspree.io/f/ https://dayucampus.github.io/dayu-campus/community.json https://dayucampus.github.io/dayu-campus/community-folded.json https://dayucampus.github.io/dayu-campus/print/ https://dayu-campus-mail.jelsonwang.chatgpt.site/api/deliver https://dayu-campus-mail.jelsonwang.chatgpt.site/api/submit https://dayu-campus-mail.jelsonwang.chatgpt.site/api/board; worker-src blob:; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data: https://dayucampus.github.io/dayu-campus/fonts/dayu-fang-2d55eb51.woff2; img-src data: blob:; connect-src https://dayucampus.github.io/dayu-campus/postcards/ wss://0.peerjs.com https://formspree.io/f/ https://dayucampus.github.io/dayu-campus/community.json https://dayucampus.github.io/dayu-campus/community-folded.json https://dayucampus.github.io/dayu-campus/print/ https://dayu-campus-mail.jelsonwang.chatgpt.site/api/deliver https://dayu-campus-mail.jelsonwang.chatgpt.site/api/submit https://dayu-campus-mail.jelsonwang.chatgpt.site/api/board; worker-src blob:; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="theme-color" content="#154e43">
 <meta name="color-scheme" content="light">
 <title>江西省大余中学 · 双校区漫游</title>
@@ -57,7 +57,7 @@
  <div id="moments" class="glass" role="group" aria-label="校园活动与校友">
  <button class="glass" id="festival" hidden aria-label="百年校庆" title="切换 2023 年百年校庆布置  C" aria-pressed="false"><i data-icon="lantern"></i><span>校庆</span></button>
  <button class="glass" id="idBtn" title="举起校牌  I" aria-label="举起校牌" hidden><i data-icon="pass"></i><span>校牌</span></button>
- <button class="glass" id="friendsBtn" title="校园同学录  N" aria-label="校园同学录" hidden><i data-icon="group"></i><span>同学</span></button>
+ <button class="glass" id="friendsBtn" title="同学录 N · 联机 U" aria-label="校园同学录与联机" hidden><i data-icon="group"></i><span>同学</span></button>
  <button class="glass" id="openViews" title="影像视点  J" aria-label="影像视点"><i data-icon="frames"></i><span>影像</span></button>
  <button id="campusBoard" class="glass" aria-label="校友寄语信箱" title="校友寄语 · 写信和读信"><i data-icon="letter"></i><span>校友</span>寄语</button>
  </div>
@@ -298,6 +298,7 @@
    <button id="chooseStars"><i data-icon="stars"></i>观星</button>
   </nav>
   <nav class="campusLinks" aria-label="校友共建">
+   <button id="meetHelp" hidden>联机与合影</button>
    <button id="postOfficeLink">校友寄语信箱</button>
    <a id="postNote" target="_blank" rel="noopener noreferrer">校友留言板 ↗</a>
    <a id="addSpot" target="_blank" rel="noopener noreferrer">补充这里 ↗</a>
@@ -328,6 +329,7 @@
    <div class="moveLine"><b>进教学楼</b><span>选楼层和房间，可以直接到达，也能从楼下走上去。图书馆和食堂也在这里。</span></div>
    <div class="moveLine"><b>坐下和起身</b><span>靠近长椅或进入教室后点「坐下」，推摇杆也能起身。</span></div>
    <div class="moveLine"><b>校牌和合影</b><span>点校牌图标，换边或拉近，再点「合影」。</span></div>
+   <div class="moveLine"><b>联机与合影</b><span>点「同学 → 联机」发邀请，或同一 Wi-Fi 下互传配对卡。点「合影」可选镜头和昵称。</span></div>
    <div class="moveLine"><b>校园同学录</b><span>点双人图标，可导入同学、读入门牌。走近同学，点对话框聊一聊。</span></div>
    <div class="moveLine"><b>返回鸟瞰</b><span>单指旋转，双指缩放和平移，双击空地落到地面。</span></div>
   </div>
@@ -346,7 +348,7 @@
    <b><kbd>V</kbd> 鸟瞰与步行</b><b><kbd>M</kbd> 开关地图</b>
    <b><kbd>Y</kbd> 第一、第三人称</b><b><kbd>Shift</kbd> 按住加速</b>
    <b><kbd>B</kbd> 楼层和教室</b><b><kbd>E</kbd> 场景互动、坐下或起身</b>
-   <b><kbd>N</kbd> 校园同学录</b><b><kbd>K</kbd> 或 <kbd>E</kbd> 对话</b>
+   <b><kbd>N</kbd> 校园同学录</b><b><kbd>U</kbd> 联机</b><b><kbd>K</kbd> 或 <kbd>E</kbd> 对话</b>
    <b><kbd>I</kbd> 举牌或收起</b><b><kbd>P</kbd> 保存照片</b>
    <b><kbd>1</kbd><kbd>2</kbd> 切换校区</b><b><kbd>G</kbd> 自动导览</b>
    <b><kbd>空格</kbd> 跳跃（长按连跳）/ 导览暂停</b><b><kbd>J</kbd> 影像视点</b>
@@ -368,7 +370,8 @@
   <h3>走进一间教室</h3>
   <p>点「进教学楼」或按 <kbd>B</kbd>，选择楼栋、楼层和教室。首次进入老校区时，默认选中光华楼三层 303。「从楼下走起」从楼前出发，沿楼梯、外廊进入教室。「直接进入」落在教室后排。步行中还可以选「从这里走」，接着当前位置走到另一间教室。</p>
   <p>输入标注图上的编号可直接传送，例如 A303 和 XA303。点「回忆门牌」可读入自己或同学导出的标注，按年份复原门牌。只有外观的位置会到附近地标。</p>
-  <p>走近长椅或进入教室，点「坐下」或按 <kbd>E</kbd>。坐在长椅上可以环顾四周，坐在课桌前会面向黑板。点「起身」、再按一次 <kbd>E</kbd> 或移动即可站起来。</p>
+  <p>靠近黑板或图书馆的水写台，点板面或按 <kbd>E</kbd> 练字。在课桌旁，可以按 <kbd>Shift</kbd> + <kbd>E</kbd> 写黑板。单人笔迹保存在本机。同游时大家共写另一块板，退出后可保留或合并黑板。纸条在联机名单里传，离房前记得下载。</p>
+  <p>走近长椅或站在课桌旁，点「坐下」或按 <kbd>E</kbd>。坐在长椅上可以环顾四周，坐在课桌前会面向黑板。点「起身」、再按一次 <kbd>E</kbd> 或移动即可站起来。</p>
   <p>多数楼梯在中间平台折返。丽泽楼一层从穿堂往两边上楼。点上方楼层两侧的箭头可沿楼梯上下一层。走动时可随时按移动键接手，按 <kbd>Esc</kbd> 停在原地。</p>
   <p>老校区萤竹楼和梅国楼一至五层的外廊相接。新校区可沿二层连廊在同侧教学楼之间走动。连廊接入层位按总图与外观推演。</p>
   <h3>和校牌一起拍张照</h3>
@@ -426,8 +429,8 @@
  <svg class="badge" aria-hidden="true"><use href="#badge"/></svg><h1><em class="schoolInk">江西省大余中学</em></h1><span id="loadText">正在打开校园</span>
  <div class="progress"><b></b></div>
 </div>
-<noscript><style>#loading #loadText,#loading .progress{visibility:hidden}</style>请在启用 JavaScript 的浏览器中打开这份地图。</noscript>
 <!-- /*LICENSE*/ -->
+<noscript><style>#loading #loadText,#loading .progress{visibility:hidden}</style>请在启用 JavaScript 的浏览器中打开这份地图。</noscript>
 <script id="dayu-campus">/*APP*/</script>
 </body>
 </html>

@@ -232,7 +232,7 @@ async function run(browser,mobile){
   await tap('#toMailbox')
   await p.fill('#findLetter','学海无涯');assert.equal(await get('#letterIndex button').count(),1)
   await tap('#letterIndex button')
-  assert.equal(await p.textContent('#approvedBody .gridText'),'<i>学海无涯</i>')
+  assert.equal(await p.textContent('#approvedBody .slipWords'),'<i>学海无涯</i>')
   assert(!await get('#approvedBody i').count())
   assert.equal(await p.textContent('#approvedBody .letterDate'),'2022年9月1日')
   for(let i=0;i<5;i++){
@@ -253,18 +253,18 @@ async function run(browser,mobile){
   const clean={...example,body:'好久不见，余中！',alias:'一位校友',year:'',title:'晚霞'}
   await p.fill('#noteBodyTitle',clean.title);await p.fill('#noteBodyInk',clean.body)
   await p.fill('#noteAlias',clean.alias);await p.fill('#noteYear','');await p.fill('#noteContact','demo@example.org')
-  mail.publish=true;mail.entries=[publicEntry(clean,'a'.repeat(32),'2026-12-28')]
+  mail.publish=true;mail.entries=[publicEntry(clean,'a'.repeat(32),'2026-12-31')]
   await tap('#letterSeal');await show('#dispatchStatus[data-phase=ok]')
   assert.match(await p.innerText('#dispatchStatus'),/已公开/)
   assert.equal(mail.candidates.at(-1).body,clean.body)
   assert(!Object.hasOwn(mail.candidates.at(-1),'contact'))
   const cloudId=require('node:crypto').createHash('sha256').update('dayu.public.1\n'+mail.sent.at(-1)).digest('hex').slice(0,32)
-  mail.entries.unshift(publicEntry(clean,cloudId,'2026-12-28'))
+  mail.entries.unshift(publicEntry(clean,cloudId,'2026-12-31'))
   const refs=await p.evaluate(()=>JSON.parse(localStorage.getItem('dayu.letter.sent.v1')))
   assert(refs.some(pair=>pair.includes(cloudId)))
   assert(refs.flat().every(s=>/^[\da-f]{32}$/.test(s)))
-  await tap('#myLetters');await show('#approvedBody .gridText')
-  assert.equal(await p.textContent('#approvedBody .gridText'),clean.body)
+  await tap('#myLetters');await show('#approvedBody .slipWords')
+  assert.equal(await p.textContent('#approvedBody .slipWords'),clean.body)
   assert(!await get('#nextLetter').isVisible())
   await tap('#allLetters');await show('#letterIndex button:first-child')
   assert.match(await p.innerText('#letterIndex'),/好久不见/)

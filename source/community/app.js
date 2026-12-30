@@ -1,3 +1,4 @@
+import {paperChoices} from './leaflet.js'
 import {stamp} from './postmark.js'
 import {specialLetters} from './special.js'
 import gallery from './gallery.json'
@@ -234,6 +235,7 @@ const sealDraft={board:stationery(),add:stationery()}
 const destination={site:args.get('site')==='new'?'new':'old',room:args.get('room')||'',spot:args.get('spot')||''}
 const note=()=>page==='board'
 const editor=writingGrid($('body'),$('sender'),$('limit'))
+const paper=paperChoices($('compose'),'allowText',editor)
 const placeTip=$('postTip').textContent
 function pickSite(site,spot=''){
  $('site').value=site
@@ -279,6 +281,7 @@ function formError(e){
  $('error').hidden=!e;text('error',e||'')
 }
 function readyToPost(){
+ paper.ready()
  $('seal').disabled=$('spare').disabled=false
  text('seal','投信');text('spare','备用投递')
 }
@@ -321,6 +324,7 @@ function showWriter(){
  editor.title.value=data.title||''
  editor.writtenOn.value=data.writtenOn||''
  editor(board)
+ paper.sync(board)
  updateSelected()
 }
 $('site').onchange=()=>{pickSite($('site').value);$('room').value='';updateSelected()}
@@ -367,7 +371,8 @@ const dispatch=outbox($('sendStatus'),{
   if(relay)return
   if(published)reload(true)
   sealDraft[page]=stationery()
-  if(note())editor.sent()
+  if(paper.active()){paper.sent();return}
+  if(note()){editor.sent();paper.resetStyle()}
   drafts.delete(page)
   for(const id of ['body','alias','year','evidence','contact'])$(id).value=''
   $('guess').checked=false
@@ -396,7 +401,7 @@ $('compose').onsubmit=async e=>{
  try{
   const d=snapshot(),loc=where()
   for(const k of ['site','room','spot'])delete d[k]
-  const m=readContent({...d,...loc,schema:'dayu.mail.1',type:note()?'note':'place',guess:!note()&&d.guess,allow:true})
+  const m=paper.active()?paper.compose():readContent(paper.style({...d,...loc,schema:'dayu.mail.1',type:note()?'note':'place',guess:!note()&&d.guess,allow:true}))
   const token=await sealDraft[page](m)
   if(generation===own)deliver(token,m,backup)
  }catch(e){if(generation===own)formError(e.message)}
@@ -411,6 +416,7 @@ $('envelopeFile').onchange=async()=>{
 }
 collection.load(false)
 function navigate(){
+ paper.cancel()
  const letter=special.match(location.hash)
  const value=letter?'board':location.hash.slice(1),next=['board','add','progress'].includes(value)?value:'home'
  function showLetter(){

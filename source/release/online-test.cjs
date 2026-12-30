@@ -62,10 +62,10 @@ async function check(b,slow){
    return
   }
   await key('Enter');await key('Tab');await key('Enter');await key('Tab');await key('Tab');await key('Enter')
-  const labels={eastfront:'城上路 · 东门',rosewalk:'校道边的茶花',libraryfront:'图书馆',magnolia:'白玉兰',reunion:'校庆之夜'}
+  const labels={...Object.fromEntries(require('../postcards/edition.json').filter(row=>row.id.startsWith('O')).map(row=>[row.id,row.title])),eastfront:'城上路 · 东门',rosewalk:'校道边的茶花',libraryfront:'图书馆',magnolia:'白玉兰',reunion:'校庆之夜'}
   async function photo(previous,shot){
    const handle=await page.waitForFunction(prev=>{
-    const album=window.receiptUnderTest?.querySelector('#waitAlbum'),img=album?.querySelector('img')
+    const album=window.receiptUnderTest?.querySelector('#waitAlbum'),img=album?.querySelector('.snapImage img')
     if(!img?.naturalWidth||!img.complete||prev===img.currentSrc)return false
     return [img.currentSrc,album.querySelector('figcaption b').textContent,album.querySelector('.snapTip').textContent]
    },previous)

@@ -1,3 +1,5 @@
+import {localInk} from '../pen/store.js'
+import {collection} from '../pen/collections.js'
 import {localDay,validDay} from './day.cjs'
 import {checkSeal} from './mail.cjs'
 import {letterPocket} from './pocket.js'
@@ -12,6 +14,8 @@ function checked(data){
  }
  const started=Number.isSafeInteger(data.started)&&data.started>0&&data.started<=8640000000000000?data.started:0
  value.writtenOn=validDay(data.writtenOn)?data.writtenOn:started?localDay(started):''
+ // 颜色是本机草稿的可选属性，旧版草稿和已封存的投递凭证仍按原样读取。
+ if(typeof data.paperTone==='string'&&/^[红橙黄绿青蓝紫]$/.test(data.paperTone))value.paperTone=data.paperTone
  value.started=started
  return value
 }
@@ -89,9 +93,27 @@ function library(store,action,pair){
  }
  return {ok:true,first,refs}
 }
+// 短笺与答题卡各存一份，只清除收到回执的原稿。
+function slipDraft(store,action,draft){
+ const key='dayu.slip.v1'
+ const checked=d=>{
+  if(!d||typeof d.tone!=='string'||!(/^[红橙黄绿青蓝紫]$/).test(d.tone))throw Error()
+  for(const [k,n] of [['body',1024],['alias',16],['year',32]])if(typeof d[k]!=='string'||d[k].length>n)throw Error()
+  return {tone:d.tone,body:d.body,alias:d.alias,year:d.year}
+ }
+ if(action==='slipRead'){
+  const data=store.getItem(key)
+  return {ok:true,value:data?checked(JSON.parse(data)):null}
+ }
+ const text=JSON.stringify(checked(draft))
+ if(action==='slipSave')store.setItem(key,text)
+ if(action==='slipSent'&&text===store.getItem(key))store.removeItem(key)
+ return {ok:true}
+}
 function access({action,draft}){
  try{
   const store=window.localStorage
+  if(['slipRead','slipSave','slipSent'].includes(action))return slipDraft(store,action,draft)
   if(['openMailbox','listLetters','saveLetter'].includes(action))return library(store,action,draft)
   if(['copies','keep','forget'].includes(action))return manage(store,action,draft)
   if(action==='read'){
@@ -118,16 +140,21 @@ function access({action,draft}){
  }catch{return {ok:false}}
 }
 // 漫游运行在不允许直接访问 localStorage 的隔离页里。只为当前场景打开独立消息通道。
+function fromDevice(data,done){
+ if(data.action==='inkRead'||data.action==='inkWrite')localInk(data.action,data.draft).then(done)
+ else if(['classList','classSave','classDrop'].includes(data.action))collection(data.action,data.draft).then(done)
+ else done(access(data))
+}
 export function receiveDraft(event,scene){
  const port=event.ports[0]
  if(!port||!scene||event.source!==scene||event.origin!=='null'||event.data?.type!=='dy:letter-draft')return
- port.onmessage=({data})=>{if(data)port.postMessage({...access(data),id:data.id})}
+ port.onmessage=({data})=>{if(data)fromDevice(data,result=>port.postMessage({...result,id:data.id}))}
  port.postMessage({ok:true})
 }
 let bridge
 export function deviceDraft(){
  if(parent===window||location.href.split('#')[0]!=='about:srcdoc'||document.querySelector('meta[name="dayu-host"]')?.content!=='launcher'){
-  return (action,draft,done)=>done(access({action,draft}))
+  return (action,draft,done)=>fromDevice({action,draft},done)
  }
  if(bridge)return bridge
  const {port1,port2}=new MessageChannel()
@@ -162,7 +189,8 @@ export function draftSession(guide,fields,clock,apply){
  reset.hidden=true
  guide.append(badge,reset)
  let revision=0,active=false,confirming=0
- const snapshot=()=>({...Object.fromEntries(Object.entries(fields).map(([name,el])=>[name,el.value])),started:clock.started})
+ const snapshot=()=>checked({...Object.fromEntries(Object.entries(fields).map(([name,el])=>[name,el.value])),
+  started:clock.started,paperTone:fields.body.dataset.paperTone})
  const pocket=letterPocket(guide,{
   snapshot,
   load:done=>storage('copies',null,done),

@@ -13,7 +13,7 @@ const on=(k,fn)=>el(k).onclick=fn
 const text=(k,v)=>el(k).textContent=v
 const msg=s=>text('clubNote',s)
 const template='<div class="windowTop"><h2>校园同学录</h2><button class="icon" id="clubClose" aria-label="关闭同学录">×</button></div>'+
- '<nav id="clubNav"><button id="peerTab">同学</button><button id="memoryTab">回忆门牌</button></nav>'+
+ '<nav id="clubNav"><button id="peerTab">同学</button><button id="meetTab">联机</button><button id="memoryTab">回忆门牌</button></nav>'+
  '<div id="peersPage"><p>把自己或朋友做好的角色卡带进校园。走近同学，可以打个招呼。</p>'+
  '<div class="clubActions"><button class="primary" id="chooseRole">导入角色包</button><button id="self">用我的形象</button><button id="openRole">制作角色卡 ↗</button></div>'+
  '<input id="roleInput" type="file" accept=".zip,.json" multiple hidden>'+

@@ -177,7 +177,7 @@ class World {
    this.edge=oldWalkEdge.map(p=>p.slice())
    this.bounds[2]=217;this.bounds[3]=103
   }
-  this.repeats={};this.asset=null;this.skipAsset=false
+  this.writing=[];this.repeats={};this.asset=null;this.skipAsset=false
   this.nav=null;this.part='场地';this.collect=false
  }
  // 检查接近人体高度的可见实体，给伸出主体墙面的门柱、窗框和台基补齐碰撞边界。

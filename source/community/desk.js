@@ -1,3 +1,4 @@
+import {paperChoices} from './leaflet.js'
 import {stamp} from './postmark.js'
 import {mountCards} from '../postcards/desk.js'
 import {pictureOf} from '../people/gallery.js'
@@ -23,7 +24,7 @@ function template(){
  return `<div class="deskHead">
   <nav aria-label="校友信箱">
    <button id="writeLetter">写寄语</button>
-   <button id="drawLetter" aria-label="随机抽信">${randomIcon}<span><span class="longTab">随机</span>抽信</span></button>
+   <button id="drawLetter" aria-label="随机抽信和便签" title="随机抽一封信或一张便签">${randomIcon}<span><span class="longTab">随机</span>抽信</span></button>
    <button id="allLetters" aria-label="全部来信"><span><span class="longTab">全部</span>来信</span></button>
    <button id="showPostcards">明信片</button>
    <button id="myLetters" data-kind="mine" hidden>我的信</button>
@@ -87,7 +88,7 @@ export function letterDesk({onOpen,onClose,campus}){
  classroom.id='writingClassroom'
  classroom.setAttribute('aria-hidden','true')
  const dlg=$('postOffice')
- let special,editor,collection,cards,welcome=false
+ let special,editor,paper,collection,cards,welcome=false
  let active='',shelfTop=0,amount=12,ticket=0,request=0,dispatch,seal=stationery(),pendingAction=''
  const feed=letterFeed(approvedURL,updateFeed)
  const inbox=feed.data
@@ -96,6 +97,7 @@ export function letterDesk({onOpen,onClose,campus}){
   hidden('noteError',true)
  }
  function readyToPost(){
+  paper?.ready()
   $('letterSeal').disabled=$('letterSpare').disabled=false
   txt('letterSeal','投信');txt('letterSpare','备用投递')
  }
@@ -108,6 +110,7 @@ export function letterDesk({onOpen,onClose,campus}){
   updateLength()
  }
  function switchView(page,title){
+  paper?.cancel()
   welcome=false
   special.show()
   $('closeDesk').setAttribute('aria-label','关闭信箱')
@@ -137,12 +140,15 @@ export function letterDesk({onOpen,onClose,campus}){
    // 首次收起信纸时才恢复草稿，提示会和写信页一起出现。
    editor=writingGrid($('noteBody'),$('noteSender'),$('noteLength'))
    editor()
+   paper=paperChoices($('letterForm'),'noteTerms',editor)
+   paper.sync(true)
   }
  }
  function compose(){
-  const story=readContent({schema:'dayu.mail.1',type:'note',
+  if(paper.active())return paper.compose()
+  const story=readContent(paper.style({schema:'dayu.mail.1',type:'note',
     alias:$('noteAlias').value,year:$('noteYear').value,contact:$('noteContact').value,title:editor.title.value,writtenOn:editor.writtenOn.value,body:$('noteBody').value,
-    allow:true,evidence:'',guess:false})
+    allow:true,evidence:'',guess:false}))
   return story
  }
  async function send(e){
@@ -294,14 +300,24 @@ export function letterDesk({onOpen,onClose,campus}){
   })
   $('findLetter').oninput=()=>{pendingAction='';list()}
   dispatch=outbox($('dispatchStatus'),{desk:true,backId:'letterAmend',onRecord:collection.record,
-   onSent(){feed.cancel();editor.sent();seal=stationery();$('letterForm').reset();editor();updateLength()},
-   onBack(){clearSeal();write();editor.focus()}})
+   onSent(){
+    feed.cancel();seal=stationery()
+    if(paper.active())paper.sent()
+    else{
+     editor.sent();paper.resetStyle()
+     for(const el of [$('noteBody'),editor.title,...$('noteSender').querySelectorAll('input')])el.value=''
+     editor()
+    }
+    updateLength()
+   },
+   onBack(){clearSeal();write();(paper.active()?paper:editor).focus()}})
   $('letterForm').onsubmit=send
   $('letterForm').oninput=()=>{
    updateLength()
    ticket++;readyToPost()
   }
   dlg.onclose=()=>{
+   paper?.cancel()
    ++request;feed.cancel()
    $('findLetter').value=''
    if(!$('letterForm').hidden){ticket++;readyToPost()}

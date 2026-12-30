@@ -194,6 +194,7 @@ export function classroom(b,r,f){
  if(modern)barrier(b,f,x+r.axis*(.462-r.w/2),z+r.axis*3.634,.56,.66)
  at(x,z,angle,()=>{
  const L=-r.w/2,R=r.w/2,z=0
+ const firstPrint=W.signs.length
  if(modern){
   boardLabels(L,y,variant===2)
  }else{
@@ -220,6 +221,20 @@ export function classroom(b,r,f){
    }
  }
  if(b.H>=3.76)sign('五星红旗',L+.224,y+3.408,0,.637,.425,'','',PI/2,'flag')
+ }
+ // 逐间登记，避开共享桌椅原型和电子屏。原有板书在编辑时按原来的图集和位置取出。
+ if(W.render)for(const side of modern?[1,-1]:[0]){
+  const cz=side*2.175,width=modern?1.556:5.545,height=modern?1.659:1.591
+  const yc=y+(modern?1.88:1.74),a=W.a+PI/2,p=loc(L+(modern?.277:.308),yc,cz)
+  const prints=[]
+  for(let i=firstPrint;i<W.signs.length;i++){
+   const s=W.signs[i],dx=s.p[0]-p[0],dz=s.p[2]-p[2],dy=p[1]-s.p[1]
+   const x=dx*Math.cos(a)-dz*Math.sin(a)
+   if(Math.abs(x)<width*.5&&Math.abs(dy)<height*.5&&Math.abs(dx*Math.sin(a)+dz*Math.cos(a))<.02)
+    prints.push({s,x:(width*.5+x-s.w*.5)/width,y:(height*.5+dy-s.h*.5)/height})
+  }
+  W.writing.push({key:[W.data.id,b.id,r.unit,side>0?'left':side<0?'right':'front'].join('/'),
+    name:b.name+' · '+r.unit+' '+r.label,side,p,a,width,height,prints,depth:r.w-.52,span:(b.front-b.N)*.5-.08})
  }
  sign('学习园地',R-.248,y+2.463,z,1.65,.241,'#fbf5dd','',-PI/2,'sans')
  if(!modern)sign('高考倒计时',L+.198,y+2.374,z-3.38,.62,.102,'#f7ecd5','',PI/2,'sans')

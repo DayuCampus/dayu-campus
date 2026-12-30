@@ -8,6 +8,8 @@ filmframes-*/
 film-check*/
 measure/
 source/tmp/
+source/lan/campus.html.gz
+source/lan/*.exe
 *.log
 *.key
 *.pem

@@ -25,6 +25,7 @@ const use=intro+
 '想安静地看校园，可以打开“光华楼与双校区影像对照3.0.html”，在“影像视点”看 151 张场景图。从离线首页选择“定点看景”会停在原地，按需移动或转向，自动导览也改为逐站查看。随时可在“操作”里切换。\r\n\r\n'+
 '电脑用 WASD 或 ↑↓←→ 移动，按住 Shift 快走，按 Z / X 向左或向右转身。按 Y 或点右上角的视角按钮切换第一、第三人称。按 Q 切换自由步行，点击画面后转动鼠标看四周，Esc 释放鼠标。按 J 选视点，C 切换百年校庆或新校区成人礼，T 切换时段，点右上角的时钟可以指定时分或跟随设备时间。按 I 举起或收起校牌，P 拍照，自由步行时按空格跳跃，长按连跳，M 打开或关闭地图。在教室座位或室外长椅旁按 E 坐下或起身。手机左手推摇杆，右手拖动画面转向，点按「跳跃」跳一次，长按连续跳跃。手机浏览器不方便打开多个本地 HTML 时，可扫海报上的码打开线上版。\r\n\r\n'+
 '在“进教学楼”中选楼、层和房间，可以直接到达，也可以从楼下走起。在老校区萤竹楼五楼的楼梯口，按 E、K 或点提示可以看跨年烟花，按 M 静音，按 Esc 退出。三个校门口共用一本校友留言册。点信箱下方的明信片，可以翻面写字并存下图片，字只留在本机。点信箱可以写一封约 800 字的寄语。短笺也欢迎。第 1001 字起显示淡红色，作文格写满为止，倒计时结束仍可写。草稿含选填项，保存在当前浏览器，收到回执后自动清除。联网点“投信”，看到回执号就已提交，无需注册登录。也可以发密封附件到 jelson@qq.com。审核通过后可在两个校区随机抽信或查看全部来信。无法启动三维画面时，可从平面地图右上角进入“校友寄语”。丽泽楼的三拱穿堂两边是中梯。萤竹楼和梅国楼后面的三处楼梯口，从自行车场朝楼看，左手是梯段，右手可以直通主干道。面对图书馆正面，水池在左，小亭在右。\r\n\r\n'+
+'想和同学合影，点“一起逛校园”。联网用邀请链接，面对面可交换配对卡。操作步骤见“一起逛校园·联机与合影.html”。靠近黑板和水写台点板面或按 E 书写，教室后排按 Shift + E。换设备前先导出本机板书。同游时共写独立的一份，退出后可合并。名单里能传纸条，离开前记得点“做纪念图”下载，纸条不会保留。\r\n\r\n'+
 '“2019 级”指 2019 年入学、2022 年毕业的一届。入学时和分班后的班级分别记录。图书馆、实验楼、生活区及新校区仍有按立面估计的分格。门牌和位置用来找房间，请按自己的年份补充回忆。在标注页保存 JSON，再从漫游的“同学 → 回忆门牌”里导入。角色卡可单独制作，保存后也从“同学”导入。校牌、角色、照片和标注保存在当前设备，不会自动上传。清除浏览器数据前请备份可导出的内容。\r\n\r\n'+
 '随包各页可单独打开。自动更新版内置漫游、楼距图和角色卡，联网会检查并核验新版本，通常在下次打开时切换。首次从自动更新版查看影像册需要联网，完全离线时请打开同目录的影像对照文件。外部地图、视频和资料链接需要联网。网页、本地文件及不同浏览器的校牌存档可能彼此独立。\r\n\r\n'+
 '项目由校友制作，尺寸按影像与记忆估计。原始影像和个人档案未随包提供。原创模型及渲染图的署名与例外见 LICENSE-ASSETS.md。\r\n'+
@@ -47,7 +48,7 @@ function zip(name,parts,prefix){
  console.log(name,file.length,Object.keys(check).length,sha256(file))
 }
 function offline(){
- const files={...common,...collect('licenses/dejavu.txt','licenses/zhuque.txt','licenses/jose.txt'),'从这里开始.html':entry,'历次更新.html':read(docs,'updates.html').toString().replaceAll('href="'+site+'"','href="从这里开始.html"').replaceAll('href="contributors.html"','href="贡献记录.html"'),
+ const files={...common,...require('../meet/help.cjs').guide(out),...collect('licenses/dejavu.txt','licenses/zhuque.txt','licenses/jose.txt'),'从这里开始.html':entry,'历次更新.html':read(docs,'updates.html').toString().replaceAll('href="'+site+'"','href="从这里开始.html"').replaceAll('href="contributors.html"','href="贡献记录.html"'),
  '贡献记录.html':read(docs,'contributors.html').toString().replaceAll('href="'+site+'"','href="从这里开始.html"').replaceAll('href="updates.html"','href="历次更新.html"'),
  'contributions.json':read(docs,'contributions.json'),'使用说明.txt':use,'画面/校徽.webp':read(src,'art/school.webp')}
  const web={

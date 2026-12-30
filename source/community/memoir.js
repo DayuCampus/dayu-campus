@@ -1,5 +1,6 @@
 import source from './memoir.json'
 import clippings from './clippings.json'
+import {showSlip} from './leaflet.js'
 import {readGrid} from './manuscript.js'
 import {deviceDraft} from './draft.js'
 
@@ -29,7 +30,7 @@ export function memoirLink(){
  return external('https://m.q.qq.com/a/s/2a77d94ced467f824c57d8446d0adbea','《余中回忆录》','用腾讯文档小程序打开原文')
 }
 export function showExcerpt(paper,r){
- readGrid(paper,[r.body])
+ if(pressSet.has(r)||!showSlip(paper,r,true))readGrid(paper,[r.body])
  const line=document.createElement('div')
  line.className='memoirCredit'
  if(pressSet.has(r)){

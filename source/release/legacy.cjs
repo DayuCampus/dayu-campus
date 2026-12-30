@@ -42,7 +42,7 @@ function manuals(config,sha,organization=false){
     })
   const links='**[校园主仓库]('+web+') · [在线漫游]('+site+') · [校园共创]('+site+'cooperate.html) · [最新协议]('+web+'#workflow) · [代码审阅]('+web+'/pulls)**'
   const readme=[title,intro,links,
-    '[历次更新]('+site+'updates.html) · [贡献记录]('+site+'contributors.html) · [校园开放素材]('+site+'resources/) · [余中画笺]('+site+'postcards/) · 下载双校区地图、取景插画、独立模型和场景数据。',
+    '[历次更新]('+site+'updates.html) · [贡献记录]('+site+'contributors.html) · [校园开放素材]('+site+'resources/) · [余中画笺]('+site+'postcards/) · [联机与合影]('+site+'together/)\n\n下载双校区地图、取景插画、独立模型和场景数据。',
     '本页同步自[项目提交 '+sha.slice(0,8)+']('+web+'/commit/'+sha+')。动手前查阅[固定仓库记录](https://api.github.com/repositories/'+repoId+')并核对最新主线。若本页与主仓库规则不同，使用主仓库最新版本。',
     '[开工和素材](#agent-sop) · [跨设备](#agent-connect) · [旧版资料](#workflow-legacy) · [合并](#workflow-merge) · [撤回](#workflow-recovery) · [地址变更](#workflow-move)',
     guide].join('\n\n')
@@ -97,9 +97,9 @@ function makeFiles({config,mode,out,source=publicRoot,sha}){
   const rel=path.relative(fs.realpathSync(root),dest)
   ensure((rel.startsWith('..'+path.sep)||path.isAbsolute(rel))&&!fs.existsSync(dest),'在主仓库外指定一个尚不存在的目录')
   const stamp=checkSource(source,config,mode)
-  // 素材库、余中画笺、历次更新和贡献记录是迁移后新增的独立入口。旧站在共创指南提供主站链接。
+  // 素材库、余中画笺、同游手册、历次更新和贡献记录是迁移后新增的独立入口。旧站在共创指南提供主站链接。
   const tracked=git('ls-tree','-r','--name-only','-z',sha,'docs/').split('\0').filter(Boolean)
-    .map(f=>f.slice(5)).filter(name=>name!=='updates.html'&&name!=='contributors.html'&&name!=='contributions.json'&&!name.startsWith('resources/')&&!name.startsWith('postcards/'))
+    .map(f=>f.slice(5)).filter(name=>name!=='updates.html'&&name!=='contributors.html'&&name!=='contributions.json'&&!name.startsWith('resources/')&&!name.startsWith('postcards/')&&!name.startsWith('together/'))
   // 轻量入口、单文件下载、分段文件和信纸补充字库只发布在主站。
   const html=tracked.filter(f=>f.endsWith('.html')&&!['play.html','dayu-campus.html'].includes(f)).sort()
   ensure(JSON.stringify(html)===JSON.stringify([...pages].sort()),'网页入口有变，请逐页更新兼容范围')

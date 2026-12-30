@@ -31,7 +31,7 @@ async function check(){
  for(let site of ['old','new']){
   let expected=site==='old'?125:26
   if(site==='new') await c('viewNew')
-  let ids=await p.locator('[data-view]').evaluateAll(bs=>bs.map(b=>b.dataset.view))
+  let ids=await p.locator('#thumbnails [data-view]').evaluateAll(bs=>bs.map(b=>b.dataset.view))
   assert.equal(ids.length,expected)
   assert(!ids.some(id=>id==='coral'||id==='orange'),'彩蛋不应出现在影像视点')
   // 沿相册逐屏滑过，确保启用懒加载的缩略图实际进入可见区域后再检查解码。
@@ -51,7 +51,7 @@ async function check(){
   assert.equal(await p.locator('#thumbnails img').count(),expected)
   assert.equal(await p.locator('#thumbnails a[href],#thumbnails .photoCredit:not([href])').count(),expected)
   for(let id of ids){
-    await menu('[data-view="'+id+'"]')
+    await menu('#thumbnails [data-view="'+id+'"]')
     await wait(p)
     await p.waitForTimeout(284)
     assert.equal(await p.getAttribute('#'+site,'aria-pressed'),'true')
@@ -152,7 +152,7 @@ async function check(){
    if(width===393||width===694)await m.screenshot({path:'test-images/gallery_'+width+'.jpg',quality:90})
  }
  await m.setViewportSize({width:375,height:812})
- await tap('viewNew');await m.tap('[data-view="tent"]')
+ await tap('viewNew');await m.tap('#thumbnails [data-view="tent"]')
  await m.waitForFunction(()=>document.querySelector('#new').getAttribute('aria-pressed')==='true')
  await wait(m)
  await tap('floors')

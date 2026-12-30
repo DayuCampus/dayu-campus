@@ -1,3 +1,4 @@
+import {showSlip} from './leaflet.js'
 import {foldPassages} from './folds.js'
 import {titleLimit} from './mail.cjs'
 import {columns,perLine,baseRows,warning,measure,letters} from './grid.cjs'
@@ -263,6 +264,7 @@ function editableDate(paper,id,onEdit){
  return field
 }
 export function readNote(host,note){
+ if(showSlip(host,note)){dateline(host,note);return false}
  // 包含题目、段首空格和换行。只有真正占满第一栏才使用三栏整卷。
  const full=measure(note.body,note.title).left<=(columns-1)*baseRows*perLine
  readGrid(host,note.body,full,note.title,note)
@@ -410,6 +412,8 @@ export function writingGrid(input,sender,limit){
  const draft=draftSession(guide,fields,examClock(header,wrapper),data=>{
   if(!measure(data.body,data.title).fits)return
   for(const [k,f]of Object.entries(fields))f.value=data[k]
+  input.dataset.paperTone=data.paperTone||''
+  input.dispatchEvent(new Event('papertint'))
   lastTitle=entry.value
   writeText(input.value)
   repaint()
@@ -451,6 +455,7 @@ export function writingGrid(input,sender,limit){
   limit.classList.toggle('extraCount',stats.red>=0)
   layout(view)
   colorTail(ink,stats.red)
+  input.dispatchEvent(new Event('manuscriptchange'))
  }
  function focusCaret(){
   if(view.classList.contains('parallel')||document.activeElement!==ink)return
@@ -573,6 +578,12 @@ export function writingGrid(input,sender,limit){
  })
  // 保留浏览器对输入法、光标、撤销和选区替换的原生处理。
  input.addEventListener('input',()=>{if(active){writeText(input.value);sync()}})
+ update.text=input
+ update.autograph={alias,year}
+ update.saveTone=k=>{
+  input.dataset.paperTone=k
+  if(input.value||entry.value)draft.save()
+ }
  update.title=entry
  update.writtenOn=writtenOn
  update.focus=()=>active?ink.focus({preventScroll:true}):input.focus({preventScroll:true})

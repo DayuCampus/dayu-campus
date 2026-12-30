@@ -1,6 +1,6 @@
 // 先启动信纸。只把场景需要的入口交给稍后到达的三维脚本。
 import {personal} from './vault.js'
-import {startVisit,issueCard,mountStudio,signed} from './issue.js'
+import {startVisit,issueCard,mountStudio,signed,prepareCard} from './issue.js'
 import {prepareAlbum} from './album.js'
 
 const meta=name=>document.querySelector('meta[name="'+name+'"]')?.content
@@ -14,7 +14,10 @@ let gate
 if(light&&parent!==window)try{gate=parent.dayuLoading}catch{}
 const opening=enabled?personal().then(async state=>{
  if(gate)state.receipt=await gate.resume(window)
- const ticket=startVisit(site,state,replay,undefined,state.receipt)
+ const invited=!replay&&/^(?:old|new)\/meet(?:\/[a-f0-9]{48})?$/.test(route)
+ const guest=()=>({person:{name:'',look:{}},guest:true})
+ const ticket=invited?(signed(state.student)?prepareCard(state.student).catch(guest):Promise.resolve(guest())):
+  startVisit(site,state,replay,undefined,state.receipt)
  ticket.then(()=>{
   performance.mark('admission-issued')
   if(!performance.getEntriesByName('campus').length)album.step('正在打开校园')

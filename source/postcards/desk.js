@@ -1,4 +1,6 @@
 import {selection,bySite,stock} from './rack.js'
+import {reader} from '../people/reader.js'
+import {localSlides} from '../people/album.js'
 import {asPng,download,linesOf,sheet} from './paper.js'
 
 const $=id=>document.getElementById(id)
@@ -21,7 +23,11 @@ export function mountCards(desk){
    <span id="postHint">文字只留在本页。保存图片后，可以自己分享。</span>
   </div>
   <div id="postReport" role="status"></div>
-  <p class="postOrigin">据漫游画面创作的插画，景物细节待考。<a id="postGallery" target="_blank" rel="noopener noreferrer">看全套画稿 ↗</a></p>`
+  <p class="postOrigin">据漫游画面创作的插画，景物细节待考。<a id="postGallery" target="_blank" rel="noopener noreferrer">看全套画稿 ↗</a>
+   <a id="postRead" href="${gallery}#read" target="_blank" rel="noopener noreferrer">读等候小笺 ›</a></p>`
+ const leaves=reader(()=>localSlides()?.reading)
+ $('postRead').onclick=e=>{if(leaves.open())e.preventDefault()}
+ desk.addEventListener('close',leaves.close)
  let card=selection[0],back=false,saving=false,lastSite=''
  const notes=new Map()
  const message=()=>notes.get(card.id)||''

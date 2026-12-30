@@ -243,6 +243,7 @@ function* layers(w,group) {
  }
  // 校名和楼牌统一排进图集，远处用多级纹理过滤。
  performance.mark('surfaces')
+ const writing=new Map((w.writing||[]).flatMap(board=>(board.prints||[]).map(q=>[q.s,q])))
  let labels=[],startX=3,startY=3,line=0,pages=[]
  const grouped=new Map()
  for(let l of w.signs){
@@ -263,7 +264,7 @@ function* layers(w,group) {
   let pw=Math.max(28,Math.round(w*scale)),ph=Math.max(28,Math.round(h*scale))
   if(startX+pw+4>2048){startY+=line+6;startX=3;line=0}
   if(startY+ph+4>2048){pages.push(labels);labels=[];startX=3;startY=3;line=0}
-  copies.forEach((e,i)=>labels.push({...e,skip:i>0,sx:startX,sy:startY,pw,ph}))
+  copies.forEach((e,i)=>labels.push({...e,panel:writing.get(e),skip:i>0,sx:startX,sy:startY,pw,ph}))
   line=Math.max(line,ph);startX+=pw+7
  }
  if(labels.length)pages.push(labels)
@@ -327,6 +328,10 @@ function* layers(w,group) {
   if(stamps.length)crests.push({atlas,stamps})
   let geo=new T.BufferGeometry()
   geo.setAttribute('position',new T.Float32BufferAttribute(data,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(ix);geo.computeVertexNormals()
+  // 只记录图集的裁切位置。用户落笔后才替换对应教室的字形，其他教室共用的像素不变。
+  entries.forEach(({panel,sx,sy,pw,ph},i)=>{
+   if(panel)panel.source={atlas,pixels:[sx,sy,pw,ph],index:geo.index,offset:i*6,vertex:i*4}
+  })
   let mt=new T.MeshBasicMaterial({map:atlas,transparent:true,alphaTest:.06,depthWrite:false,polygonOffset:true,polygonOffsetUnits:-1,polygonOffsetFactor:-1})
   // 小字号门牌的透明笔画在走动时容易跳动。只在缩小时柔化一部分高频，不影响近看的字形。
   mt.onBeforeCompile=shader=>{
@@ -679,6 +684,7 @@ export class Viewer{
   this.context.boom?.(view)
   this.context.fortDoor?.(view)
   if(this.festival?.visible)this.festival.userData.tick?.(steady?0:t)
+  this.meet?.frame(this,view,t,steady)
   this.friends?.frame(view,t,!this.pass?.visible&&!this.inStory)
   this.neighbors?.frame(view,t,!this.pass?.visible&&!this.inStory,steady||this.stillFans)
   this.cats?.frame(view,t,!this.inStory&&!this.pass?.visible,this.reducedMotion||this.stillFans)

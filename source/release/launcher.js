@@ -2,6 +2,7 @@ import {client} from './cache.js'
 import {materials} from './materials.js'
 import {segment} from './hydrate.cjs'
 import {receivePersonal} from '../people/vault.js'
+import {nextIndex,position as readingIndex} from '../people/leaf.js'
 import {receiveDraft} from '../community/draft.js'
 const $=id=>document.getElementById(id)
 const txt=(id,v)=>$(id).textContent=v
@@ -152,6 +153,8 @@ function receive(e){
   storyMode(false);hidden('bar',true);hidden('expand',true)
   gate.startLight(draft)
   frames.scene=gate.frame
+ }else if(k==='scene'&&data?.type==='dy:turn-leaf'&&e.ports[0]){
+  e.ports[0].postMessage(data.advance===true?nextIndex():readingIndex());e.ports[0].close()
  }else if(k==='scene'&&data?.type==='dy:letter-draft'){
   receiveDraft(e,frames.scene.contentWindow)
  }else if(k==='scene'&&data?.type==='dy:personal'){

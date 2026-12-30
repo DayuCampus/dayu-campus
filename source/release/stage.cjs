@@ -44,8 +44,10 @@ function launcher(pack,web){
  let html=require('../art/brand.cjs')(require('../people/preface.cjs')(read('launcher.html'),true))
  const art=html.slice(html.indexOf('</title>')+8,html.indexOf('<style>\n:root'))
  if(!art.includes('rel="icon"')||!art.includes('em.schoolInk'))throw Error('请核对校名样式')
- const slides='<script id="album-slides" type="application/json">'+JSON.stringify(web?.slides||require('./previews.cjs').slides())+'</script>'
- html=html.replace(art,'').replace('<div id="standby"',()=>slides+art+'<div id="standby"')
+ // 先让签收单和等待入口可用，再放置离线画笺。在线版这里只带小画地址。
+ const slides=web?.slides||require('./previews.cjs').slides()
+ html=html.replace(art,'').replace('<div id="standby"',()=>art+'<div id="standby"')
+ html=require('../people/keepsakes.cjs').insertDeck(html.replace('</main>','</main><!--DAYU_WAIT-->'),slides)
  if(web)html=require('./online.cjs').screen(html,logic,web)
  return html.replace('/*GATE*/',()=>early.replace(/<\/script/gi,'<\\/script')).replace('/*LAUNCH*/',()=>logic.replace(/<\/script/gi,'<\\/script')).replace('<!--EMBED-->',()=>serialize(embedded))
 }

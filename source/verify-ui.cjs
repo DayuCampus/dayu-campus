@@ -85,7 +85,8 @@ async function browserTest(){
    await press('Escape')
   }
   let keys=await page.locator('#list button').evaluateAll(a=>a.map(b=>[b.dataset.key,b.childNodes[1].textContent]))
-  assert.equal(keys.length,id==='old'?26:17)
+  assert.equal(keys.length,id==='old'?27:17)
+  assert.equal(keys.filter(([key])=>key==='inkstone').length,id==='old'?1:0)
   for(let [key,name] of keys){
     await press('m');await visible('#atlas')
     await click('#list button[data-key="'+key+'"]');assert.equal(await val('#chosen'),name)

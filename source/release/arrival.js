@@ -11,18 +11,27 @@ if(online&&window===top&&host?.attachShadow&&!/^#(guide|atlas|role)$/.test(locat
   '<div id="message" role="status" aria-live="polite"><strong id="title"></strong><small id="copy"></small></div>'+
   '<div class="buttons"><button id="later"></button><button id="choose"></button></div></aside>'
  const prompt=find('prompt'),later=find('later'),choose=find('choose'),start=find('start')
+ function fitPrompt(){
+  const desk=document.getElementById('firstDesk')
+  if(!desk)return
+  const room=!prompt.hidden&&!chosen?Math.ceil(innerHeight-prompt.getBoundingClientRect().top+14):0
+  desk.toggleAttribute('data-offer',!!room)
+  desk.style.setProperty('--offer-height',room+'px')
+ }
+ if(typeof ResizeObserver!=='undefined')new ResizeObserver(fitPrompt).observe(prompt)
+ window.addEventListener('resize',fitPrompt)
  let alarm,watch,fold,light,receipt,settled=false,inCampus=false,available=false,enable,openFull
  let chosen=false,active=false,supply
  const verified=new Promise(resolve=>{supply=resolve})
  function dismiss(){
-  clearTimeout(alarm);clearTimeout(fold);prompt.hidden=true
+  clearTimeout(alarm);clearTimeout(fold);prompt.hidden=true;fitPrompt()
  }
  function offer(title,copy,cancel,ok,fn){
   find('title').textContent=title;find('copy').textContent=copy
   later.textContent=cancel;choose.textContent=ok
-  prompt.className='';prompt.hidden=false
+  prompt.className='';prompt.hidden=false;fitPrompt()
   choose.onclick=fn
-  later.onclick=()=>{prompt.classList.add('fold');choose.textContent=ok}
+  later.onclick=()=>{prompt.classList.add('fold');choose.textContent=ok;fitPrompt()}
  }
  function slow(){
   if(chosen||settled)return

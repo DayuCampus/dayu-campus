@@ -26,7 +26,7 @@ h1{font-size:clamp(48px,6vw,82px);line-height:1.25;letter-spacing:.11em;margin:5
 .lede{font:500 clamp(17px,1.45vw,21px)/1.6 var(--song)}
 .help,.more p:not(.folio),#reason,.status,#toolHint,#customHelp,#fileHelp{color:var(--soft);font-size:14px;line-height:1.8}
 .help{margin:14px 0 21px;max-width:33em}
-.heroTools{gap:22px;font-size:14px;font-weight:600}
+.heroTools{gap:10px 19px;flex-wrap:wrap;font-size:14px;font-weight:600}
 .solid,.row button:not(.close),.file,#stage,#arrange button,#single{border-radius:5px}
 .solid,.row button:not(.close),.file{display:inline-flex;align-items:center;justify-content:center;padding:9px 17px;min-height:42px;font-size:14px;font-weight:600;line-height:1.5}
 .solid,.row button.solid{color:white;background:var(--pine);gap:16px}
@@ -186,5 +186,5 @@ dialog::backdrop{background:#12251ea8;backdrop-filter:blur(5px)}
  .tools #model small{display:none}
  .tools button:not(.close){padding:6px 9px}
 }
-@media(max-width:370px){.head div{font-size:12px}.head span{display:none}.heroTools{gap:14px}.sample h3{font-size:14px}.downloads a{font-size:13px}.end button:not(.close),.tools button:not(.close){padding-inline:6px;font-size:12px}#code{font-size:11px}}
+@media(max-width:370px){.head div{font-size:12px}.head span{display:none}.heroTools{gap:8px 12px;font-size:13px}.heroTools .solid{font-size:13px;padding-inline:9px}.sample h3{font-size:14px}.downloads a{font-size:13px}.end button:not(.close),.tools button:not(.close){padding-inline:6px;font-size:12px}#code{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.artPaper{transition:none}}

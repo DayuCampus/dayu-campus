@@ -25,7 +25,7 @@
 #postHint{color:#5b645c;font-size:12px}
 #postReport{font:600 13px/1.6 var(--ui);color:#91391f}
 #postOffice .postOrigin{font-size:12px;color:#595d52;margin:15px 0 0;display:flex;flex-wrap:wrap;gap:5px;justify-content:space-between}
-#postOffice #postGallery{color:var(--post);font-weight:600}
+#postOffice #postRead,#postOffice #postGallery{color:var(--post);font-weight:600}
 #postOffice .deskHead nav button{padding-inline:13px}
 @media(max-width:620px){
  #postOffice .deskHead{padding:6px 7px;gap:2px}

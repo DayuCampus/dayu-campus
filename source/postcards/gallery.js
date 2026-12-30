@@ -1,4 +1,5 @@
 import {sheet,clean,download,linesOf,asPng} from './paper.js'
+import {reader} from '../people/reader.js'
 import {pages} from './plate.js'
 import {fill} from './reprint.cjs'
 
@@ -140,8 +141,18 @@ on('toStudio',()=>{
  work([...selected])
 })
 for(const b of document.querySelectorAll('.close'))b.onclick=()=>b.closest('dialog').close()
+const leafBook=reader(()=>JSON.parse($('leaves').textContent),()=>{
+ if(location.hash==='#read')try{history.replaceState(null,'',location.pathname+location.search)}catch{}
+})
+$('readLeaves').onclick=e=>{
+ e.preventDefault()
+ try{history.replaceState(null,'','#read')}catch{}
+ leafBook.open()
+}
 function route(){
  const id=location.hash.slice(1)
+ if(id==='read'){leafBook.open();return}
+ leafBook.close()
  const item=pictures.get(id)||pictures.get(id.toUpperCase())
  if(item)show(item)
 }
