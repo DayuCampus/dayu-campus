@@ -5,10 +5,27 @@ import {use} from './world.js'
 import {groundBase} from './landscape.js'
 import {Navigator,guidePath,BODY} from './nav.js'
 import {stepY,route3} from './storey.js'
+import {washApproach,wrongSide} from './washroomPlan.js'
+import {codeOf,cellInfo} from './rooms/doors.js'
+import {byCode} from './rooms/catalog.js'
 import {newSite} from './new.js'
 const c=campuses.new,w=use(c)
 groundBase(c);newSite()
 w.nav=new Navigator(w)
+for(const b of w.buildings)for(const l of b.levels)for(const r of l.cells){
+ if(r.kind==='S')continue
+ const code=codeOf(b,l.f,r)
+ assert.equal(cellInfo(w,byCode(code))?.r,r,code)
+ if(r.kind!=='W')continue
+ const p=washApproach(w,b,l.f,r)
+ for(const style of [0,1]){
+  w.washStyle=style
+  const blocked=r.key!=='a'&&style!==(r.key==='g'?1:0)
+  assert.equal(wrongSide(w,r.x,b.front-1,p.fy),blocked,code)
+  if(!blocked)for(let z=p.vz;z>b.front-1.5;z-=.1)assert.equal(stepY(w,p.vx,z,p.fy,BODY),p.fy,code)
+ }
+}
+w.washStyle=null
 function follow(path,desc){
  assert(path?.length,desc)
  let y=w.height(...path[0]),count=0,max=0

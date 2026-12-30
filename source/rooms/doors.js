@@ -8,7 +8,7 @@ import {roomPose,hallPose} from '../decks.js'
 export function codeOf(b,f,r){
  if(!r||r.round||r.kind==='-'||r.kind==='S')return ''
  if(b.interior)return r.ref||''
- if(r.kind==='W')return 'C'+(f+1)+(r.x<b.x?'00':'07')
+ if(!b.modern&&r.kind==='W')return 'C'+(f+1)+(r.x<b.x?'00':'07')
  return roomKey(b.id,f,r.index)
 }
 export function cellInfo(w,c){
@@ -17,7 +17,7 @@ export function cellInfo(w,c){
  if(!b)return null
  const f=c.f-1,l=b.levels[f]
  if(!l)return null
- const room=l.cells.find(v=>v.key==='r'&&v.index===c.slot-1)||l.cells.find(v=>v.key==='w'&&(v.x<b.x?0:7)===c.n)
+ const room=l.cells.find(v=>(v.key==='r'||b.modern&&v.kind==='W')&&v.index===c.slot-1)||l.cells.find(v=>v.key==='w'&&(v.x<b.x?0:7)===c.n)
  if(!room||room.kind==='-')return null
  return {b,f,l,r:room}
 }

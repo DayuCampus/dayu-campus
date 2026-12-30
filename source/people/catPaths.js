@@ -50,7 +50,7 @@ export function residents(w,random=Math.random){
  const roads=newPaths.slice(),keys=Object.keys(coats).filter(id=>!rivals.includes(id))
  const one=arr=>arr.splice(Math.floor(random()*arr.length),1)[0]
  const list=Array.from({length:4},()=>({id:one(keys),roads:one(roads)}))
- const spot=nook(w,pick(['westclass','eclass']),pick(['202','204','205']))
+ const spot=nook(w,pick(['westclass','eclass']),pick(['202','201','203']))
  if(spot)list.push({id:one(keys),pose:random()<.61?'curl':'loaf',spot})
  for(const [i,[x,z]] of gateCats.entries()){
   list.push({id:rivals[i],pose:i?'arch':'crouch',spot:fixed(x,z,.055,i?-Math.PI/2:Math.PI/2),pair:true})

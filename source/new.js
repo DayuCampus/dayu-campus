@@ -80,7 +80,7 @@ function academyDrive(path){
 }
 // 卫星图蓝色大跨屋面、临球场的低附房和东侧窄翼。高度与窗格暂按外轮廓推演。
 function swimmingHall(){
- at(-196,-267,0,()=>{
+ at(-192,-267,0,()=>{
   W.part='游泳馆'
   pad(0,0,46,35,.065,'#c8c5b9','paving')
   wall(-6,-4,31,24,6.8,'#ede6d3','cream')
@@ -129,8 +129,8 @@ function dormConnection(){
 function backCampus(){
  dormConnection()
  W.part='生活区道路与绿化'
- // 楼群随地块依次退让。
- let rows=[[-14,-303,51],[-12,-342,86],[-18,-383,100],[-41,-422,93],[-66,-461,91],[-91,-501,83],[-115,-532,66]]
+ // 按卫星图的屋面轮廓，由南向北先加长再向西退收。保留两侧山路和横路落脚面。
+ let rows=[[-9,-303,44],[-9,-342,76],[-17,-383,88],[-38,-422,84],[-63,-461,78],[-86,-501,62],[-108,-532,51]]
  for(let [i,[x,z,w]] of rows.entries()){
    utilWing(x,z,w,13.856,i===0?6:7,0,'res','','new',yardLevel)
    at(x,z+16,0,()=>{
@@ -151,7 +151,7 @@ function backCampus(){
  academyDrive(courtRoad)
  academyDrive(academyRoad)
  hillsideRoad([[-53,-133],[-53,-145],[-53,-158]],9.61,'#ddd4c3','paving')
- at(-132,-312,2.12,()=>{
+ at(-128,-312,2.12,()=>{
   W.part='学生食堂'
   utilWing(0,0,65,39,3,PI/2,'food','','dining')
   at(0,-32.6,PI,()=>{
@@ -519,9 +519,9 @@ function quadrangle(){
   street([[i*44,-5],[i*44,-116],[i*45,-141]],8.68,.086,false,true)
   if(i>0)street([[i*136,2],[i*136,-128]],7.252,.089,false,true)
   for(let z of [-55,-98]) {
-   pad(i*96,z,67,23,.054,'#d4ccba','paving',1)
-   planter(i*95,z,45,9,3.48,0,false)
-   for(let j of [-1,1]){tree(i*95+j*15,z,6.9);bench(i*95+j*8,z+4.9)}
+   pad(i*90,z,56,23,.054,'#d4ccba','paving',1)
+   planter(i*90,z,45,9,3.48,0,false)
+   for(let j of [-1,1]){tree(i*90+j*15,z,6.9);bench(i*90+j*8,z+4.9)}
   }
   for(let j of [-34,-60]){
     planter(i*25,j,24.16,14.43,6.31,0,false)
@@ -547,16 +547,16 @@ function quadrangle(){
  links()
  academic(0,-117.9,courtFront.officeWidth,23.6,6,'office','',{office:true})
  for(let i of [-1,1]){
-  academic(i*96,courtFront.z,68,courtFront.depth,4,i===1?'eastwing':'west',i===1?'东风楼':'光华楼',{front:true})
+  academic(i*90,courtFront.z,56,courtFront.depth,4,i===1?'eastwing':'west',i===1?'东风楼':'光华楼',{front:true})
   // 南端塔楼贴着前排山墙，三层环廊直接收在塔楼北面。
   const {x,w,d,h}=i>0?courtFront.east:courtFront.west
   tower(x,courtFront.towerZ,w,d,h,i>0?'东风楼':'',i>0)
-  for(let k=0;k<5;k++)tree(i*(68+k*13),-18.692,5.24)
+  for(let k=0;k<5;k++)tree(i*(68+k*11),-18.692,5.24)
  }
  street([[136,-128],[135,-212]],7.25,.084,false,true)
- pad(90,-195,71,24,.036,'#d6d0bb','paving')
- planter(90,-195,48,12,4.35)
- for(let k=-2;k<=2;k++)tree(92+k*9,-195,R(5,8))
+ pad(83,-195,56,24,.036,'#d6d0bb','paving')
+ planter(83,-195,42,12,4.35)
+ for(let k=-2;k<=2;k++)tree(83+k*8,-195,R(5,8))
  flagIsland()
  // 校训石朝向门外。
  inscription()
