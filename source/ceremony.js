@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {paper} from './materials.js'
-import {PI,TAU} from './data.js'
+import {PI,TAU,fieldBank} from './data.js'
 import {fieldZ as Z,stageX,archX,ceremonySeats,ceremonyTitle} from './ceremonyPlan.js'
 
 // 运动会横幅和成人礼布置只显示一种。离线建筑模型保留平日的看台。
@@ -57,6 +57,7 @@ export function sportsMeet(){
    geo.computeVertexNormals();shape(geo,-249.4,5.633,z,['#e1cc35','#dc5637','#53a096','#ca588a','#d98541','#658eca'][i])
  }
  flush()
+ g.position.y=-fieldBank.drop
  return g
 }
 
@@ -196,5 +197,6 @@ export function ceremony(title=ceremonyTitle()){
   }
  }
  flush()
+ group.position.y=-fieldBank.drop
  return group
 }

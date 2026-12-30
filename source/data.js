@@ -91,12 +91,23 @@ const ridge=[[135.8,0],[145,.324],[158,1.087],[174,3.743],[177,3.743],[192,6.942
 export const terraceKnots=[-249,-247,-245,...ridge.map(p=>-p[0]).reverse()].concat(Array.from({length:76},(_,i)=>-134-i*2))
 export const terraceBanks=[-86,-81,-77,-70,-53,-38,-37,-36,-29,-25,-20].concat(Array.from({length:76},(_,i)=>-144+i*2))
 import {yardHeight} from './fitnessPlan.js'
+// 跑道外沿、旗台和西看台共用低坪。东侧坡道和草坡共用同一断面。
+export const fieldBank={drop:.5,toe:-148.74,run:1.5,stairs:-98,ramp:-34,width:9}
+function fieldHeight(x,z){
+ const {drop,toe,run}=fieldBank,u=x+199,v=Math.abs(z+62)
+ const oval=Math.hypot(u,Math.max(0,v-42.7))-50.6
+ const stand=Math.max(-262-x,x+245,v-51)
+ // 东直道收坡至教学区路边，其余弯道保留四米草坡。
+ const bank=Math.min(oval,stand,Math.max(x-toe,-160-x,v-45))/4
+ return -drop*clamp(1-Math.max(bank,(x-toe)/run),0,1)
+}
 export function ground(x,z,which) {
  if(which==='old')return courtHeight(x,z)
  const edge=smooth((-x-137.7)/13), center=1-smooth((Math.abs(x)-16)/14)
  const top=mix(2.4+10.6*center,34,edge),bottom=mix(10+20*center,51,edge)
  const entry=-3.6*clamp((z-top)/(bottom-top),0,1)
  const d=-z
+ if(x>=-266&&x<=-142&&z>=-160&&z<=36)return entry+fieldHeight(x,z)
  if(x>147&&x<202&&d>17&&d<147){
   const bank=clamp((x-147)/6,0,1)*clamp((202-x)/20,0,1)*clamp((d-17)/23,0,1)*clamp((147-d)/23,0,1)
   return entry-2.114*bank
