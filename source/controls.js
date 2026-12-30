@@ -30,6 +30,7 @@ export function controls({refresh,walking,beginWalk,canLock,rotate,reset,toast,h
  }
  const save=(changeView=false)=>{
   const data={scheme,sensitivity,moveSpeed,dragOnly,viewMode}
+  if(!$('natureSound').checked)data.ambient=false
   if(changeView)clearVisit()
   else if(override){
    data.viewMode=storedView
@@ -44,6 +45,7 @@ export function controls({refresh,walking,beginWalk,canLock,rotate,reset,toast,h
   if(x?.sensitivity>=35&&x?.sensitivity<=180)sensitivity=Number(x.sensitivity)
   if(x?.moveSpeed>=.5&&x.moveSpeed<=2.5)moveSpeed=Math.round(x.moveSpeed*10)/10
   dragOnly=x?.dragOnly===true
+  $('natureSound').checked=x?.ambient!==false
   if(['stable','classic','still'].includes(x?.viewMode))viewMode=x.viewMode
  }catch{}
  storedView=viewMode;storedDrag=dragOnly
@@ -146,6 +148,7 @@ export function controls({refresh,walking,beginWalk,canLock,rotate,reset,toast,h
  $('restMap').onclick=()=>{ $('about').close();requestAnimationFrame(()=>bounceMap()) }
  $('inputScheme').onchange=e=>{scheme=e.target.value;reset();releaseMouse();failed=false;save();update(true)}
  $('turnStyle').onchange=e=>{dragOnly=e.target.value==='drag';failed=false;save(true);update(true)}
+ $('natureSound').onchange=()=>save()
  $('speedMove').oninput=e=>{moveSpeed=e.target.valueAsNumber;save();update()}
  $('speedLook').oninput=e=>{sensitivity=Number(e.target.value);save();update()}
  $('resetLook').onclick=()=>{moveSpeed=defaultMoveSpeed;sensitivity=100;failed=false;dragOnly=false;scheme='auto';save();update(true)}

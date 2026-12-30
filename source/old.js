@@ -65,6 +65,7 @@ function gradedRoad(points,width,h,color='#797c7a',material='asphalt'){
  }
  lineMark(points,width,material==='paving'?'#dfddbd':'#fcfbef',2)
 }
+import {observationPlot} from './stationSites.js'
 export function oldSite(){
  // 东门与主路。北侧一列教学楼和南侧实验区之间留出完整步行道。
  pad(137,-6,142,28,.049,pave,'paving',7)
@@ -242,7 +243,7 @@ export function oldSite(){
   }
  }
  W.rand=saved
- W.seal()
+ observationPlot('old');W.seal()
 }
 function sculpture(){
  at(140,-10,PI/2,()=>{

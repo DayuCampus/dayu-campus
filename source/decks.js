@@ -4,7 +4,7 @@ import {homeroom} from './rooms/homerooms.js'
 import {diningPose} from './diningPlan.js'
 import {libraryPose} from './libraryPlan.js'
 import {D} from './data.js'
-import {dimensions,eastBridge,southBlock,liPorch,terrace,oldHalls} from './dimensions.js'
+import {dimensions,scienceII,eastBridge,southBlock,liPorch,terrace,oldHalls} from './dimensions.js'
 const rows={
  guang:[['X','B','B','B','O'],[70,71,72,73,74],[69,68,67,66,65],[60,61,62,63,64],[59,58,57,56,55]],
  li:[[54,53,'P',52,51],[48,49,'O',50,'O'],[47,46,'O',45,44],[39,40,41,42,43],['-',38,37,36,'-']],
@@ -169,19 +169,26 @@ export function deskRows(b,r){
  const n=r.w>11.8?8:r.w>=9.85?7:r.w<8.5?4:6
  const columns=b.front-b.N<8.5?[-3.456,-2.782,-1.406,-.732,.732,1.406,2.782,3.456]:[-3.52,-2.844,-1.488,-.812,.812,1.488,2.844,3.52]
  // 行号从黑板向后算，外窗在北侧。桌椅随教室转向时，北侧对应的列也要翻转。
- const taken=b.id==='guang'&&r.unit==='205'?{row:3,col:r.axis===1?0:columns.length-1}:null
+ const taken=b.id==='guang'&&r.unit==='205'?{row:3,col:r.axis===1?0:columns.length-1}:
+  b.id==='li'&&r.unit==='405'?{row:0,col:r.axis===-1?5:columns.length-6}:null
  return {n,columns,first:-r.w/2+2.19,last:r.w/2-2.226,taken}
 }
-function windowSeat(){
- const b=oldBlocks.find(b=>b.id==='guang'),r=b.levels[1].rooms.find(r=>r.unit==='205')
+function reservedDesk(id,f,unit){
+ const b=oldBlocks.find(b=>b.id===id),r=b.levels[f].rooms.find(r=>r.unit===unit)
  const {n,columns,first,last,taken}=deskRows(b,r)
  const x=r.x+r.axis*(first+(last-first)*taken.row/(n-1)),z=r.cz+r.axis*columns[taken.col]
  return {x,y:b.y(r.f),z,b,r,dir:-r.axis*Math.PI/2}
 }
-export const coralDesk=windowSeat()
+export const coralDesk=reservedDesk('guang',1,'205')
+// 从南侧门边向北数第六列，第一排靠东侧黑板。桌面、椅子和座位选择共用同一行列。
+export const orangeDesk=reservedDesk('li',3,'405')
 
 // 丽泽二楼 B202 门外，斜披与外廊交界的西侧。给楼下仰望的人留出视线。
 const lize=oldBlocks.find(b=>b.id==='li')
+// 两间教室相邻的后门之间，靠走廊外栏，避开两扇门的通道。
+const room401=lize.levels[3].rooms.find(r=>r.unit==='401')
+const sx=room401.r-.24,sz=lize.F-.57
+export const skySpot={b:lize,x:sx,z:sz,y:lize.y(3),dir:Math.atan2(scienceII.x-sx,scienceII.z-sz),balcony:true}
 export const frogSpot={b:lize,x:lize.x-lize.lobby.porch.half-.40,z:lize.F-.75,y:lize.y(1),dir:-1.396,balcony:true}
 // 萤竹楼三楼西端，合影里瓷砖矮墙和金属栏杆相接的角落。面向外廊。
 const ying=oldBlocks.find(b=>b.id==='ying')

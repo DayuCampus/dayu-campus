@@ -1,3 +1,5 @@
+import {clocks} from './dials.js'
+import {streetGlow} from './streetGlow.js'
 import {nightSky} from './nightSky.js'
 import {skyF,skyUniforms,setClouds} from './clouds.js'
 import {skyGlow} from './nightZones.js'
@@ -14,7 +16,9 @@ import {football} from './football.js'
 import {paperScene} from './paperScene.js'
 import {drainCovers} from './coverScene.js'
 import {bookGeometry,bookMaterial} from './art/textbooks.js'
+import {cats} from './people/cats.js'
 import {neighbors} from './people/neighbors.js'
+import {localStation} from './art/observatory.js'
 import {figure} from './people/figure.js'
 import {shoeFloor} from './people/footing.js'
 import * as T from 'three'
@@ -411,16 +415,14 @@ function* layers(w,group) {
    flags.push({f,w,h,b:geo.attributes.position.array.slice()})
   }
  }
- let glowMat=new T.SpriteMaterial({map:tile('halo'),transparent:true,opacity:0,color:0xffdb91,depthWrite:false,blending:T.AdditiveBlending})
- for(let [p,sz] of w.flares){
-  let sp=new T.Sprite(glowMat);sp.scale.setScalar(sz);sp.position.fromArray(p);group.add(sp)
- }
+ const setHands=clocks(w,group)
+ const glowMat=w.collect?null:streetGlow(group,w.flares)
  const stalls=stallDoors(w.cubicles,group,mat('flat'),geos.box)
  const entries=entranceDoors(w,group,mat('flat'),geos.box)
  const doors=stalls?(p,t,fast)=>{stalls(p,t,fast);entries?.(p)}:null
  const boom=gateBoom(w.eastBoom,group,mat('flat'),geos.box)
  const fortDoor=fortDoors(w.fortGate,group,mat('flat'),geos.box)
- return {materials,flags,glowMat,field,weather,zones,geos,assetsReady,namePlates,doors,boom,fortDoor}
+ return {materials,flags,glowMat,setHands,field,weather,zones,geos,assetsReady,namePlates,doors,boom,fortDoor}
 }
 const skyV='varying vec3 vSky;void main(){vSky=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.99999;}'
 export class Viewer{
@@ -461,6 +463,7 @@ export class Viewer{
   this.cam.aspect=innerWidth/innerHeight;this.cam.updateProjectionMatrix()
  }
  async load(w,t,background=false){
+  this.cats?.dispose();this.cats=null
   this.neighbors?.dispose()
   this.neighbors=null
   this.w=w
@@ -492,6 +495,9 @@ export class Viewer{
   await this.context.assetsReady
   this.scene.add(this.model)
   this.neighbors=neighbors(w,this.model)
+  this.shoeFloor.prepare()
+  this.cats=cats(w,this.model,this.shoeFloor)
+  this.station=localStation(this.model,w.data.id)
   this.football=w.data.id==='old'?football(this.model):null
   this.paper=w.data.id==='old'?paperScene(this.model,w):null
   this.covers=drainCovers(this.model,w.data.id)
@@ -569,6 +575,7 @@ export class Viewer{
   const a=typeof t==='number'?campusLight(presetMinute(t,80),80,w.data.angle):t
   this.time=a.phase
   this.illumination=a
+  this.context.setHands(a.minute)
   this.lightFar=a.far
   this.scene.fog.color.set(a.fog);this.scene.fog.near=42;this.scene.fog.far=a.far
   let U=sky.material.uniforms;U.topC.value.set(a.sky);U.horiz.value.set(a.fog);U.sunny.value.set(a.halo);U.sunDir.value.fromArray(a.sun).normalize();U.cloud.value=a.cloud
@@ -594,8 +601,8 @@ export class Viewer{
   for(let mat of Object.values(this.context.materials)){
    let k=mat.userData.key
    if(mat.emissive){
-    mat.emissive.set(k==='towerStone'?0xc6e8ff:k==='towerGold'?0xffa036:k==='towerWall'?0xffba63:0xffcc7f)
-    mat.emissiveIntensity=(k==='towerGold'?2.14:k==='towerWall'?1.06:k==='towerStone'?1.8:k==='light'?1.25:k==='lampglass'?.52:k==='glass'?.027:k==='brass'?.17:k==='line'?.036:0)*(1-a.day)
+    mat.emissive.set(k==='tube'?0xfff6f0:k==='coolLight'?0x88faff:k==='towerStone'?0xc6e8ff:k==='towerGold'?0xffa036:k==='towerWall'?0xffba63:0xffcc7f)
+    mat.emissiveIntensity=k==='tube'?.14+1.026*Math.min(1,(1-a.day)*2.7):(k==='coolLight'?1.27:k==='towerGold'?2.14:k==='towerWall'?1.06:k==='towerStone'?1.8:k==='light'?1.25:k==='lampglass'?.52:k==='glass'?.027:k==='brass'?.17:k==='line'?.036:0)*(1-a.day)
    }
   }
   this.context.field.dark.value=(1-a.day)**1.7
@@ -674,6 +681,8 @@ export class Viewer{
   if(this.festival?.visible)this.festival.userData.tick?.(steady?0:t)
   this.friends?.frame(view,t,!this.pass?.visible&&!this.inStory)
   this.neighbors?.frame(view,t,!this.pass?.visible&&!this.inStory,steady||this.stillFans)
+  this.cats?.frame(view,t,!this.inStory&&!this.pass?.visible,this.reducedMotion||this.stillFans)
+  this.station?.frame(position,t,this.illumination,steady||this.reducedMotion)
   this.paper?.frame(cam)
   this.r.render(this.scene,cam)
   this.pass?.draw(this.r,t,this.time,steady)

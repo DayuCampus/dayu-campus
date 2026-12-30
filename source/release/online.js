@@ -90,13 +90,36 @@ function content(early){
  document.getElementById('embedded').textContent=data
  return head.slice(0,from)+'<!--SIGNED_CONTENT-->'+tail.slice(to)
 }
+// 更新时优先借用上版已核验的视点相册。仅在整份文件与新版完全一致时计入进度。
+// 头部已经包含跨越 Base64 边界的 0–2 个相册字节，余下按 3 的倍数分批处理。
+async function reuseAlbum(previous,mode){
+ if(!previous||received!==upfront||previous.byteLength<preview.albumLength||mode()==='near')return false
+ const album=previous.subarray(previous.length-preview.albumLength)
+ if(await checksum(album)!==preview.albumHash)return false
+ const block=24576,encoder=new TextEncoder()
+ let offset=preview.end
+ for(let i=(3-preview.prefix%3)%3,n=0;i<album.length;i+=block,n++){
+  if(n%10===0){
+   if(n>0&&mode()==='auto')await sleep(0)
+   if(mode()==='near')return false
+  }
+  const bytes=encoder.encode(btoa(String.fromCharCode(...album.subarray(i,i+block))))
+  if(offset+bytes.length>preview.tail)return false
+  paper.set(bytes,offset);offset+=bytes.length
+ }
+ return offset===preview.tail&&await checksum(paper)===digest
+}
 // 恢复原版只填空缺位置。已经运行的场景始终保留，不会重新签收或丢掉当前视角。
 const delivery={
  get loaded(){return received-upfront},total:total-upfront,
- async finish(mode,progress){
+ async finish(mode,progress,previous){
   notify=progress
   try{
-   await download(parts,mode)
+   if(await reuseAlbum(previous,mode).catch(()=>false)){
+    for(const p of parts)checked.add(p)
+    received=total;report()
+    performance.mark('campus-album-reused')
+   }else await download(parts,mode)
    if(checked.size!==parts.length)return null
    const scene=decode(paper.subarray(preview.from,preview.tail))
    await remember(paper)

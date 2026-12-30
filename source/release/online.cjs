@@ -29,7 +29,8 @@ function split(portable,dir,id,pack){
   const marker='"scene":"',offset=bytes.indexOf(marker+pack.files.scene.subarray(0,21).toString('base64'))
   const from=offset+marker.length,end=from+Math.ceil(prefix/3)*4,tail=from+Math.ceil(pack.files.scene.length/3)*4
   if(offset<0||prefix<=0||bytes[tail]!==34)throw Error('无法定位视点相册')
-  preview={from,end,tail,prefix,closing}
+  const album=pack.files.scene.subarray(prefix)
+  preview={from,end,tail,prefix,closing,albumLength:album.length,albumHash:sha(album)}
  }
  for(let start=0;start<bytes.length;){
   // 前两段较小，慢网选择轻量版时无需等一整份校园传完。

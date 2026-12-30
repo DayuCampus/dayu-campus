@@ -1,4 +1,5 @@
-import {choices,appearance,kitOrder} from './profile.js'
+import {choices,appearance,kitOrder,colors} from './profile.js'
+import {fitting} from './fitting.js'
 import {shells,cards,cropPhoto,readPhoto,printCard,renderCase,preloadPhoto} from './passart.js'
 import {personal} from './vault.js'
 import {mailArt} from './mailArt.js'
@@ -21,11 +22,11 @@ const mark=(n,i)=>n.setAttribute('aria-pressed',String(i))
 function template(){
  return '<section id="idDesk"><div id="stageBox"><div id="studioTop"><svg class="badge"><use href="#badge"/></svg><b><em class="schoolInk">江西省大余中学</em></b><span>返校纪念</span></div><div id="stageMount"><canvas id="personView" aria-label="校服与发型预览"></canvas><canvas id="picView" width="540" height="720" aria-label="证件照预览" hidden></canvas><canvas id="passView" aria-label="纪念校牌预览" hidden></canvas></div><div id="turnHint"><span id="showPerson">拖动看看侧面　<button id="faceClose" type="button">看正脸</button></span><span id="showPass" hidden>先看看校牌上的照片和班级</span></div></div>'+
  '<form id="makeID" autocomplete="off" novalidate><div id="steps"><span>01　形象</span><span>02　校牌</span><span>03　核对</span><button type="button" id="idCancel" hidden>取消</button></div><h1 id="idTitle"></h1>'+
- '<div id="appearance"><div class="idGroup" id="earlyPhoto"><b>照片</b><div><button type="button" id="faceMode">简单捏脸</button><button type="button" id="portraitFile">选证件照</button></div><p>证件照只在本机裁剪和保存，不会上传。</p></div><div class="idGroup" id="looks"><b>人物</b><div id="styleSet"></div></div>'+
- '<label class="idField">体型<div id="buildWrap"><small>偏瘦</small><input id="slim" type="range" min="0" max="100" value="50"><small>偏胖</small></div></label>'+
+ '<div id="appearance" class="fitPanel"><div id="fitQuick"><div class="idGroup" id="earlyPhoto"><b>照片</b><div><button type="button" id="faceMode">捏脸头像</button><button type="button" id="portraitFile">选证件照</button></div><p>证件照只在本机裁剪和保存，不会上传。</p></div><div class="idGroup" id="looks"><b>人物</b><div id="styleSet"></div></div>'+
+ '<label class="idField">体型<div id="buildWrap"><small>偏瘦</small><input id="slim" type="range" min="0" max="100" value="50"><small>结实</small></div></label>'+
  '<div class="idPair"><label class="idField">发型<select id="idHair"></select></label><label class="idField">眼镜<select id="idGlasses"></select></label></div>'+
  '<div class="idGroup"><b>校服</b><div id="kitSet"></div></div>'+
- '<div class="idGroup" id="skinWrap"><b>肤色</b><div class="swatch" id="skinSet"></div></div></div>'+
+ '<div class="idGroup" id="skinWrap"><b>肤色</b><div class="swatch" id="skinSet"></div></div></div></div>'+
  '<div id="information" hidden><div class="idPair infoFields"><label class="idField">昵称<input placeholder="怎么称呼你" name="nickname" maxlength="8"></label>'+
  '<label class="idField">哪一级<div class="affix"><input placeholder="入学年" name="entry" inputmode="numeric" maxlength="5"><span>级</span></div></label>'+
  '<label class="idField">班级<div class="affix"><input placeholder="几" name="group" maxlength="7"><span>班</span></div></label></div>'+
@@ -125,7 +126,43 @@ export async function issueCard(site,mode,original=null,replay=false,required=fa
  const setup=()=>studio||(studio=photoStudio(preview,[480,690]))
  const look=appearance(original?.look||{kit:site==='old'?1:0})
  let p={schema:'dayu.student.1',name:'',year:'',grade:'',kind:0,shell:0,look},step=0,pic=null,using=false,fullPortrait=null,card,doing=false,accept,angle=-.16,captured=false,warm=1,near=false
- let ended=false
+ let ended=false,wardrobe,playing=0,animation=0,started=0,lastFrame=0
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ function stop(){
+  if(animation)cancelAnimationFrame(animation)
+  animation=0
+ }
+ function paint(ms){
+  if(ended||step!==0||dlg.dataset.page!=='0'||preview.hidden)return
+  const act=wardrobe.page===5?playing:0
+  const motion=!reduced.matches&&!studio.software&&!near
+  let t=motion?(ms-started)*.001:.79
+  const detail=near&&(wardrobe.page===2||wardrobe.page===3)?[.532,1.557]:null
+  studio.show(look,t,act,!near,angle,detail)
+  lastFrame=ms
+  if(motion&&(act||t<5.5)&&!animation)animation=requestAnimationFrame(tick)
+ }
+ function tick(ms){
+  animation=0
+  if(ms-lastFrame>=40)paint(ms)
+  else animation=requestAnimationFrame(tick)
+ }
+ function view(tab,key,i){
+  near=tab===1||tab===2||tab===3||key==='glasses'
+  angle=key==='bag'?(i===2?.56:2.74):key==='nose'?-.63:tab===1?(i===4||i===8?.94:.34):tab===2||tab===3?0:-.16
+  started=performance.now()
+  if(!key)draw()
+ }
+ function makeWardrobe(){
+  const get=()=>({...look,action:playing})
+  const set=q=>{
+   Object.assign(look,appearance(q));playing=q.action
+   el('idHair').value=look.hair;el('idGlasses').value=look.glasses;el('slim').value=look.build
+   draw()
+  }
+  wardrobe=fitting(el('appearance'),el('fitQuick'),setup().samples,get,set,view)
+  started=performance.now()
+ }
  if(existing){
   p={...original,look}
   field.nickname.value=p.name;field.entry.value=p.year;field.group.value=p.grade
@@ -137,7 +174,7 @@ export async function issueCard(site,mode,original=null,replay=false,required=fa
   if(ended)return
   ended=true
   if(withMail){mail.close();notify(false)}
-  studio?.close();dlg.oncancel=dlg.onclose=null;dlg.close();dlg.replaceChildren()
+  stop();studio?.close();dlg.oncancel=dlg.onclose=null;dlg.close();dlg.replaceChildren()
   accept(value)
  }
  function cancel(){if(editing&&!doing)finish(null)}
@@ -181,11 +218,17 @@ export async function issueCard(site,mode,original=null,replay=false,required=fa
   el('warmSet').hidden=!p.kind
   el('crop').hidden=!using;el('choosePic').textContent=pic?'证件照':'选证件照'
   const fields=['magnify','horiz','vert'].map(k=>+el(k).value/100)
-  el('picView').hidden=step!==0||!using
+  el('picView').hidden=true
   if(step===0){
-   syncEarly()
-   if(using)el('picView').getContext('2d').drawImage(cropPhoto(pic,fields),0,0)
-   else setup().show(look,0,0,!near,angle)
+   if(!wardrobe)makeWardrobe()
+   wardrobe.sync()
+   const photo=using&&wardrobe.page===0
+   syncEarly(photo)
+   el('picView').hidden=!photo
+   el('faceClose').textContent=near?'看全身':'看正脸'
+   dlg.classList.toggle('closeUp',near)
+   if(photo){stop();el('picView').getContext('2d').drawImage(cropPhoto(pic,fields),0,0)}
+   else paint(performance.now())
    return
   }
   update()
@@ -197,20 +240,20 @@ export async function issueCard(site,mode,original=null,replay=false,required=fa
   card=printCard(p,img)
   renderCase(pm,card,p.shell)
  }
- function syncEarly(){
+ function syncEarly(photo){
   mark(el('faceMode'),!using);mark(el('portraitFile'),using)
   el('portraitFile').textContent=pic?'证件照':'选证件照'
-  el('showPerson').hidden=preview.hidden=using
-  el('showPass').hidden=!using
-  if(using)el('showPass').textContent='证件照预览'
-  dlg.classList.toggle('earlyCrop',using)
+  el('showPerson').hidden=preview.hidden=photo
+  el('showPass').hidden=!photo
+  if(photo)el('showPass').textContent='证件照预览'
+  dlg.classList.toggle('earlyCrop',photo)
  }
  function show(n){
-  step=n;fullPortrait=null;dlg.dataset.page=String(step)
+  stop();step=n;fullPortrait=null;dlg.dataset.page=String(step)
   for(let [i,k]of ['appearance','information','checkPass'].entries()){
    el(k).hidden=i!==step;el('steps').children[i].classList.toggle('sel',i===n)
   }
-  dlg.classList.remove('earlyCrop')
+  dlg.classList.remove('earlyCrop','closeUp')
   el('showPass').textContent='先看看校牌上的照片和班级'
   el(n===0?'earlyPhoto':'photoBlock').append(el('crop'))
   pm.hidden=el('showPass').hidden=step===0
@@ -237,20 +280,20 @@ export async function issueCard(site,mode,original=null,replay=false,required=fa
   look.style=n;el('idHair').value=look.hair
  })
  opt('kitSet',kitOrder.map(i=>choices.kit[i]),n=>look.kit=kitOrder[n])
- opt('skinSet',choices.skin,n=>look.skin=n,['#f4cfb0','#edb38a','#cd8e63','#9f6847'])
+ opt('skinSet',choices.skin,n=>look.skin=n,colors.skin)
  opt('shellSet',shells.map(o=>o[0]),n=>p.shell=n,shells.map(o=>o[1]))
  opt('boardSet',['走读生 · 蓝','住校生 · 暖色'],n=>p.kind=n?warm:0)
  opt('warmSet',cards.slice(1).map(o=>o[0]),n=>p.kind=warm=n+1)
  el('slim').value=look.build
- el('slim').oninput=e=>{look.build=Number(e.target.value);draw()}
+ el('slim').oninput=e=>{look.build=Number(e.target.value);near=false;draw()}
  for(let [k,id]of [['hair','idHair'],['glasses','idGlasses']]){
   for(let [n,v]of choices[k].entries())el(id).append(new Option(v,n))
   el(id).value=look[k]
-  el(id).onchange=()=>{look[k]=+el(id).value;draw()}
+  el(id).onchange=()=>{look[k]=+el(id).value;near=true;angle=k==='hair'?.3:0;draw()}
  }
  on('faceClose',()=>{near=!near;angle=0;el('faceClose').textContent=near?'看全身':'看正脸';draw()})
  preview.onpointerdown=e=>{preview.setPointerCapture(e.pointerId);captured={x:e.clientX,a:angle}}
- preview.onpointermove=e=>{if(captured){angle=captured.a+(e.clientX-captured.x)*.022;draw()}}
+ preview.onpointermove=e=>{if(captured){angle=captured.a+(e.clientX-captured.x)*.022;paint(performance.now())}}
  preview.onlostpointercapture=()=>captured=null
  for(let k of [field.nickname,field.entry,field.group,el('magnify'),el('horiz'),el('vert')])k.oninput=draw
  el('faceMode').onclick=el('illustrate').onclick=()=>{using=false;draw()}
@@ -268,7 +311,7 @@ export async function issueCard(site,mode,original=null,replay=false,required=fa
   }catch(e){if(!ended)warning(e.message)}
   finally{if(!ended)el('idNext').disabled=false}
  }
- on('idBack',()=>{if(!doing){if(step>0)show(step-1);else mail?.read(true)}})
+ on('idBack',()=>{if(!doing){if(step>0)show(step-1);else{stop();mail?.read(true)}}})
  form.onsubmit=async e=>{
   e.preventDefault()
   if(doing||el('idNext').disabled)return

@@ -1,5 +1,6 @@
+import {noticeCourt,readingPorches} from './campusDetails.js'
 import {courtRoad,academyRoad,roadSection} from './academyRoad.js'
-import {W,random as R,choose,loc,pos,at,mark,polyMark,lineMark,block,curb,item,box,ell,cyl,beam,face,sign,seg,strip,arc,rounded,pad,shadow,wall,zone,floorplan,stair} from './world.js'
+import {W,random as R,choose,loc,pos,at,mark,polyMark,lineMark,block,curb,item,box,ell,cyl,beam,face,sign,seg,strip,arc,rounded,pad,shadow,wall,zone,floorplan,stair,dial} from './world.js'
 import {TAU,PI,D,clamp,mix,rng,inside,ground} from './data.js'
 import {academyFlowers} from './flowerBeds.js'
 import {orangeSpot,courtFront} from './dimensions.js'
@@ -187,7 +188,7 @@ function edges(){
   smallTree(x,89,R(7.4,11),-3.694)
  }
  for(let k=0;k<26;k++)smallTree(k<12?-270.7:-263,-6-k*9.54,R(5,9.8))
- for(let k=0;k<17;k++)smallTree(158,-14-k*10.65,R(4.27,8.8))
+ for(let k=0;k<17;k++)smallTree(158,-14-k*10.65,R(4.27,8.8),gh(158,-14-k*10.65))
  if(!W.collect){
   hillsideRoad([[322,76],[287,16],[205,-131],[157,-223],[83,-360],[-29,-567],[-71,-649]],17.87)
   flank()
@@ -200,6 +201,7 @@ function edges(){
  fence([[-260,-156],[-260,33],[-151,33],[-145,14]],2.2,'#496153','#ab603f')
 }
 import {letterboxes} from './community/letterboxes.js'
+import {observationPlot,eastWalk,eastStepZ} from './stationSites.js'
 export function newSite(){
  W.part='教学区与连廊'
  quadrangle();W.part='正大门';gate();letterboxes('new');W.part='场地'
@@ -228,7 +230,7 @@ export function newSite(){
  for(let i=0;i<6;i++)lamp(-232+18.442*i,-202.95,7.737)
  for(let i=0;i<3;i++)tree(-212+i*26,-161,6.28)
  swimmingHall()
- academy();backCampus();edges();academyFlowers();W.seal()
+ academy();backCampus();edges();academyFlowers();noticeCourt();observationPlot('new');eastWalk();W.seal()
 }
 function chineseRoof(w,d,y,h,lift=1.74){
  const s='#424b4e',wd=w/2,dep=d/2
@@ -345,11 +347,10 @@ function academy(){
      if(main){
       box(0,4.47,z+.49,w+.65,.36,1.37,c,'wood')
       balustrade(0,4.63,z+.94,w,1.01,c,'dark')
-      face([[-w/2,5.7,z],[w/2,5.7,z],[w/2+.71,4.56,z+2.05],[-w/2-.71,4.56,z+2.05]],ink,'slate')
-      box(0,4.55,z+2.05,w+1.56,.21,.23,ink,'slate')
      }
     })
     if(main){
+     chineseRoof(w+3.21,d+3.92,4.368,1.137,.814)
      chineseRoof(w+4.2,d+4.3,h+.06,3.36,1.58)
      for(const j of [-1,1]){
       box(j*w/2,4.67,0,.25,.28,d,timber,'wood')
@@ -381,6 +382,7 @@ function academy(){
 
     }
    }
+   readingPorches()
    pad(0,0,46.85,41.94,.042,'#d3cdc1','paving')
    pad(0,4.526,8.242,28,.064,'#aca7a3','stone')
    for(let j of [12.61,16.71])for(let y of [4.98,5.417])box(0,y,j,16.67,.36,.57,c,'wood')
@@ -672,7 +674,7 @@ function tower(x,z,w,d,h,name,clock=false){
      let t=a*PI/6,fx=Math.sin(t),fy=Math.cos(t)
      beam([fx*.99,h-6.17+fy*.99,Z+.5],[fx*1.218,h-6.17+fy*1.218,Z+.5],.042,'#173e43','flat',5)
     }
-    for(let [X,Y]of [[-.57,.4],[.86,.37]])beam([0,h-6.17,Z+.524],[X,h-6.17+Y,Z+.524],.072,'#193946','flat',8)
+    dial(0,h-6.17,Z+.524,1.245)
     box(0,h-6.02,Z+.011,Wd,4.34,.061,brickDeep,'brick')
    }
    for(let y of [h-3.89,h-8.27])box(0,y,Z+.11,Wd+.57,.39,.46,white)
@@ -817,6 +819,8 @@ function flank(){
  // 围墙外小街与绿带。
  for(let j=0;j<56;j++){
   let z=R(-181,-2),x=R(145,182)
+  // 给仪器旁的台阶和两端平台留出人行宽度，保持其余树木的随机序列。
+  if(x<153&&Math.abs(z-eastStepZ)<1.85)z=eastStepZ+(z<eastStepZ?-2.37:2.37)
   if(x<153||x>159)smallTree(x,z,R(4.7,10),gh(x,z))
  }
  for(let x=58;x<119;x+=7.46){

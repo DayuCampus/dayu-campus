@@ -91,6 +91,7 @@ function models(){
   assert.equal(data.readUInt32LE(8),data.length)
   const metadata=JSON.parse(data.toString('utf8',20,20+data.readUInt32LE(12)))
   assert(metadata.images?.length>0&&!metadata.images.some(o=>o.uri))
+  for(const label of ['校园时钟','校园气象站','风速杯','风向标'])assert(metadata.nodes.some(n=>n.name?.startsWith(label)),title+' 模型未包含'+label)
   assert(!metadata.buffers.some(o=>o.uri))
   files[file]=data
   files[title+'·导入预览.jpg']=read(src,'models',site+'.jpg')

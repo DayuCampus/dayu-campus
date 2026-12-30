@@ -1,6 +1,13 @@
 import * as T from 'three'
 import {GLTFExporter} from 'three/examples/jsm/exporters/GLTFExporter.js'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
+import {classBin} from '../art/classBin.js'
+import {observatory} from '../art/observatory.js'
+import {campusLight} from '../sunlight.js'
+import {figure} from '../people/figure.js'
+import {feline} from '../art/feline.js'
+import {specimens,examples} from './modelData.js'
+import {waterStation} from '../art/waterStation.js'
 import {books} from '../bookList.js'
 import {bookGeometry,bookMaterial} from '../art/textbooks.js'
 import {drainCovers} from '../coverScene.js'
@@ -43,6 +50,26 @@ window.models=async()=>{
  files['books.png']={data:bookcase.children[0].material.map.image.toDataURL('image/png').split(',')[1]}
  files['books.glb']=await pack(bookcase)
  files['cover.glb']=await pack(cover())
+ files['water-pair.glb']=await pack(waterStation())
+ files['water-single.glb']=await pack(waterStation({count:1}))
+ files['class-bin.glb']=await pack(classBin())
+ for(const site of ['old','new']){
+  const station=observatory(site)
+  station.update(campusLight(1035,80),0,true)
+  files['station-'+site+'.glb']=await pack(station.root)
+ }
+ const cats=new T.Group(),students=new T.Group()
+ for(const {id,x,z,pose} of specimens){
+  const cat=feline(id,pose)
+  cat.root.name=id;cat.root.position.set(x,0,z);cats.add(cat.root)
+ }
+ files['cats.glb']=await pack(cats)
+ for(const o of examples){
+  const person=figure(o)
+  person.pose(0,0,true);person.root.name=o.id;person.root.position.x=o.x
+  students.add(person.root)
+ }
+ files['students.glb']=await pack(students)
  for(const id of Object.keys(findNames)){
   const item=collectible(id)
   item.scale.multiplyScalar(.065)

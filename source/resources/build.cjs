@@ -35,6 +35,8 @@ async function generate(){
    write(file,Buffer.from(data,'base64'));console.log(file,files[file].length,triangles||'')
   }
   json('books',books);json('daylight',skyData())
+  json('campus-kit',catalog.exports.modelData())
+  json('water',{type:'drinking-water-station',version:1,placements:[],pair:catalog.exports.waterLayout(),single:catalog.exports.waterLayout({count:1})})
   const places=[['校区','地点编号','地点','x_m','z_m','站位_x_m','站位_z_m','看向_x_m','看向_z_m','视角俯仰_rad']]
   const rooms=[['校区','楼栋编号','楼栋','楼层','层面_y_m','房号','功能码','开放','中心_x_m','中心_z_m','开间_m']]
   let buildingCount=0,viewCount=0

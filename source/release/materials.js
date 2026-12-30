@@ -58,7 +58,7 @@ export function materials(pkg,stream,finishCampus,readingGuide){
  async function fill(){
   if(!near())return true
   if(!job)job=(async()=>{
-   const scene=await stream.finish(mode,schedule)
+   const scene=await stream.finish(mode,schedule,pkg.previous()?.files.scene)
    if(scene===null)return false
    await pkg.complete(scene)
    performance.mark('standard-downloaded')

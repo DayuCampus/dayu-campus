@@ -1,3 +1,4 @@
+import {gardenWindows} from './campusDetails.js'
 import {eastBridge} from './dimensions.js'
 import {flowerRack,guangBanner} from './guangFront.js'
 import {washroom} from './washroom.js'
@@ -339,7 +340,8 @@ function academicRoom(b,r,f){
   box(xx,y+.11,(N+F)*.5-.003,.251,.216,F-N-.006,'#868983')
   box(xx,y+1.34,(N+F)*.5,.248,.044,F-N,modern?'#dbd9d1':'#858d86')
  }
- windowBand(b,f,r.l,r.r,N+.046)
+ if(modern)gardenWindows(b,r,f)
+ else windowBand(b,f,r.l,r.r,N+.046)
  corridorWall(b,r,f,F)
  if(reading)stacks(b,r,f)
  else if(r.kind==='O')office(b,r,f,F)
