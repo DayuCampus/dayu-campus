@@ -1,12 +1,108 @@
 {
   "repository": "DayuCampus/dayu-campus",
-  "revision": "81e9a9e7406b9f474d5f3a5387d8023d7ab80366",
+  "revision": "f82638ea4a273ae9451e1043b96cfd2ac8e517ee",
   "commits": [
+    {
+      "sha": "f82638ea4a273ae9451e1043b96cfd2ac8e517ee",
+      "author": "JelsonWang",
+      "date": "2026-12-30",
+      "merge": false
+    },
+    {
+      "sha": "cb67bb2a58b64d92e430195c66ebc4779d5db805",
+      "author": "JelsonWang",
+      "date": "2026-12-30",
+      "merge": false
+    },
+    {
+      "sha": "83e599213ea62b228dcedde3b5f10b735defb444",
+      "author": "JelsonWang",
+      "date": "2026-12-30",
+      "merge": false
+    },
+    {
+      "sha": "43d97796d034df4944b0af5fbe7a6d29539a816f",
+      "author": "Simuluv",
+      "date": "2026-12-30",
+      "merge": true
+    },
+    {
+      "sha": "f8ede814170facaadda587ba76904dbb0e27b633",
+      "author": "Simuluv",
+      "date": "2026-12-30",
+      "merge": false
+    },
+    {
+      "sha": "a400ba96e4835f091461c1b04923c587ccb83b7c",
+      "author": "Simuluv",
+      "date": "2026-12-30",
+      "merge": true
+    },
+    {
+      "sha": "e6a775ecc7754138a5c5a2a86d9cbf39e9e62c37",
+      "author": "Simuluv",
+      "date": "2026-12-30",
+      "merge": false
+    },
+    {
+      "sha": "2eaedce1c8d5e91d3259a4057ae6bc633d51b2c1",
+      "author": "Simuluv",
+      "date": "2026-12-30",
+      "merge": false
+    },
+    {
+      "sha": "2352e5af086108135ae8b012549501cdb26ee919",
+      "author": "Simuluv",
+      "date": "2026-12-30",
+      "merge": false
+    },
+    {
+      "sha": "b81ec3c5e2ac62cdffde7543879979bad42dda25",
+      "author": "Simuluv",
+      "date": "2026-12-30",
+      "merge": false
+    },
+    {
+      "sha": "43fa56b45a875feb6180d3fbeb29ce2127a31b78",
+      "author": "Simuluv",
+      "date": "2026-12-30",
+      "merge": true
+    },
+    {
+      "sha": "d66f743d98b9fc6009aa45b0f403a75598ab82b4",
+      "author": "Simuluv",
+      "date": "2026-12-30",
+      "merge": false
+    },
+    {
+      "sha": "e2dd2134ed2ebfed124f08974d3dcb404ba99e5e",
+      "author": "Simuluv",
+      "date": "2026-12-30",
+      "merge": true
+    },
+    {
+      "sha": "cb06cc7e5f44bc6362883328672ff2ca54b940cf",
+      "author": "JelsonWang",
+      "date": "2026-12-30",
+      "merge": false
+    },
     {
       "sha": "81e9a9e7406b9f474d5f3a5387d8023d7ab80366",
       "author": "JelsonWang",
       "date": "2026-12-30",
       "merge": false
+    },
+    {
+      "sha": "4cefcbce474c7a81328adf7a0e980b704d0e019d",
+      "author": "Simuluv",
+      "date": "2026-12-30",
+      "merge": false
+    },
+    {
+      "sha": "5ea46b20bfd6bd8c6044810391fdfee8fd4897cb",
+      "author": "Simuluv",
+      "date": "2026-12-30",
+      "merge": true
     },
     {
       "sha": "92968bf4cd8c6787b90ebe0b8ffddef522d4dac9",
@@ -17,6 +113,12 @@
     {
       "sha": "e91d140130fe7e486ec4a9ea6e4bd897f01bb9ef",
       "author": "JelsonWang",
+      "date": "2026-12-30",
+      "merge": false
+    },
+    {
+      "sha": "16f2c47e3047d2027e48ffca0ee41c387b0f5a00",
+      "author": "Simuluv",
       "date": "2026-12-30",
       "merge": false
     },
@@ -878,6 +980,30 @@
           "url": "https://github.com/DayuCampus/dayu-campus/pull/7#pullrequestreview-6546917048"
         }
       ]
+    },
+    {
+      "number": 8,
+      "author": "Simuluv",
+      "by": "Simuluv",
+      "mergedAt": "2026-12-30T02:20:16Z",
+      "sha": "43fa56b45a875feb6180d3fbeb29ce2127a31b78",
+      "reviews": []
+    },
+    {
+      "number": 9,
+      "author": "Simuluv",
+      "by": "Simuluv",
+      "mergedAt": "2026-12-30T04:11:36Z",
+      "sha": "a400ba96e4835f091461c1b04923c587ccb83b7c",
+      "reviews": []
+    },
+    {
+      "number": 10,
+      "author": "Simuluv",
+      "by": "Simuluv",
+      "mergedAt": "2026-12-30T04:57:34Z",
+      "sha": "43d97796d034df4944b0af5fbe7a6d29539a816f",
+      "reviews": []
     }
   ]
 }
