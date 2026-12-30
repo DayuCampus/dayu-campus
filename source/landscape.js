@@ -1,5 +1,5 @@
 import {W,random as R,choose,loc,pos,at,mark,polyMark,lineMark,block,curb,item,box,ell,cyl,beam,face,sign,seg,strip,arc,rounded,pad,shadow,wall,zone} from './world.js'
-import {TAU,PI,D,oldCourt,terraceBanks,terraceKnots,ground,clamp,mix,rng,smooth,inside} from './data.js'
+import {TAU,PI,D,oldCourt,fieldBank,terraceBanks,terraceKnots,ground,clamp,mix,rng,smooth,inside} from './data.js'
 const shades=['#709641','#48723a','#769c4b','#648839','#47733e','#658e4d','#91a845','#568347']
 const bright=['#92b758','#7aa443','#628937','#61954c','#6f9d4a','#809947','#96b353','#74a545']
 const bark=['#7b6448','#604f3b','#84705c','#80654a','#594531']
@@ -18,7 +18,7 @@ export function groundBase(c){
   xs=[...new Set(xs.concat(terraceBanks,yardBanks))].sort((a,b)=>a-b)
   zs=[...new Set(zs.concat(terraceKnots,yardKnots))].sort((a,b)=>a-b)
   // 只加密操场周边，避免稀疏地形穿过两端弯道。
-  const fieldX=[...new Set(xs.concat(Array.from({length:65},(_,i)=>-268+2*i)))].sort((a,b)=>a-b)
+  const fieldX=[...new Set(xs.concat([fieldBank.toe,fieldBank.toe+fieldBank.run],Array.from({length:65},(_,i)=>-268+2*i)))].sort((a,b)=>a-b)
   zs=[...new Set(zs.concat(Array.from({length:101},(_,i)=>-162+2*i)))].sort((a,b)=>a-b)
   for(let j=1;j<zs.length;j++){
    const columns=zs[j]>=-162&&zs[j]<=38?fieldX:xs

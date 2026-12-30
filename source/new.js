@@ -1,7 +1,7 @@
 import {noticeCourt,readingPorches} from './campusDetails.js'
 import {courtRoad,academyRoad,roadSection} from './academyRoad.js'
 import {W,random as R,choose,loc,pos,at,mark,polyMark,lineMark,block,curb,item,box,ell,cyl,beam,face,sign,seg,strip,arc,rounded,pad,shadow,wall,zone,floorplan,stair,dial} from './world.js'
-import {TAU,PI,D,clamp,mix,rng,inside,ground} from './data.js'
+import {TAU,PI,D,clamp,mix,rng,inside,ground,fieldBank} from './data.js'
 import {academyFlowers} from './flowerBeds.js'
 import {orangeSpot,courtFront} from './dimensions.js'
 import {gate,flagIsland} from './newGate.js'
@@ -68,7 +68,13 @@ function academyDrive(path){
  for(let i=1;i<path.length;i++){
   const a=path[i-1],b=path[i]
   face([edge(a,-1),edge(a,1),edge(b,1),edge(b,-1)],'#787f7a','asphalt')
-  for(const k of [-1,1])beam(edge(a,k),edge(b,k),.09,'#e3dccb','stone',5)
+  for(const k of [-1,1]){
+   // 北侧横路和球场西路交汇处不设横穿车道的路缘。
+   const start=edge(a,k)
+   if(path===courtRoad&&i===1)start[2]=k<0?-155.34:-135.707
+   if(path===academyRoad&&i===1)continue
+   beam(start,edge(b,k),.09,'#e3dccb','stone',5)
+  }
  }
 }
 // 卫星图蓝色大跨屋面、临球场的低附房和东侧窄翼。高度与窗格暂按外轮廓推演。
@@ -209,8 +215,16 @@ export function newSite(){
  W.part='教学区与连廊'
  quadrangle();W.part='正大门';gate();letterboxes('new');W.part='场地'
  stadium(-199,-62,0,true)
- street([[-138,1],[-140,-148],[-147,-153],[-190,-162],[-215,-162],[-229,-156],[-236,-150],[-242,-143],[-246.8,-135.2]],5.2,.092)
- street([[-132,-153],[-147,-153]],4.68,.094)
+ street([[-146,-152.79],[-190,-162],[-215,-162],[-229,-156],[-236,-150],[-242,-143],[-246.8,-135.2]],5.2,.092)
+ // 西路整幅铺沥青，向北接通篮球场与教学区横路。
+ const west=fieldBank.toe+fieldBank.run
+ function asphalt(east,north,south,y){
+  const x=(west+east)/2,z=(north+south)/2
+  pad(x,z,east-west,south-north,y,'#797c7a','asphalt')
+  mark(x,z,east-west,south-north,'#faf6e9',2)
+ }
+ asphalt(-132.374,-128.293,2,.089)
+ asphalt(-128.4,-155.34,-128.293,.116)
  pingYard()
  W.part='篮球场'
  // 网球场北端内收，南端与篮球场共用面层边线和围网。
@@ -475,7 +489,7 @@ function quadrangle(){
  mark(0,-63,110,127,'#f4ebdb',1,2)
  for(let i of [-1,1]){
   street([[i*44,-5],[i*44,-116],[i*45,-141]],8.68,.086,false,true)
-  street([[i*136,2],[i*136,-128]],7.252,.089,false,true)
+  if(i>0)street([[i*136,2],[i*136,-128]],7.252,.089,false,true)
   for(let z of [-55,-98]) {
    pad(i*96,z,67,23,.054,'#d4ccba','paving',1)
    planter(i*95,z,45,9,3.48,0,false)

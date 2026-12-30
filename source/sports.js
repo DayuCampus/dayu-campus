@@ -277,6 +277,8 @@ export function stadium(x,z,angle,modern){
    })
   }
   if(modern){
+  // 草坪两端各留出两米球网和四十厘米余量。
+  d-=4.8
   rectLine(0,0,w,d,.156,.14)
   courtLine([[-w/2,0],[w/2,0]],.159,.14)
   let scale=w/66
@@ -334,12 +336,15 @@ export function stadium(x,z,angle,modern){
   if(modern){
    at(-54,0,PI/2,rostrum)
    // 成人礼照片里，正对中线的三根旗杆在跑道和教学区之间。
+   // 旗台留在校道边，基座向下补到坡脚，不占成人礼中轴通道。
    at(51.72,0,-PI/2,()=>{
+    box(0,-fieldBank.drop/2,0,7.638,fieldBank.drop+.12,1.89,'#a39f98','stone')
+    block(0,0,7.638,1.89,.72,-fieldBank.drop)
     pad(0,0,7.638,1.89,.193,'#b2afab','stone',.139)
     for(const j of [-1,0,1])flag(j*2.32,0,j?12.89:13.86,!j&&'national',.167,2.72)
     flagRailing()
     zone('fieldstaff',0,0,7.638,1.89,13.86)
-   })
+   },fieldBank.drop)
   }
   zone(modern?'sports':'track',0,0,outer,L+outer,.25)
  },modern?-fieldBank.drop:-oldCourt.drop)
@@ -347,11 +352,11 @@ export function stadium(x,z,angle,modern){
   const {toe,run,width,stairs,ramp,drop}=fieldBank
   const mid=toe+run/2
   at(mid,stairs,-PI/2,()=>steps(0,0,width,run,drop,4,.07-drop,'#b9b9b3'))
-  // 上端接斜向校道，下端一直铺到跑道外侧灰色环带。
+  // 塑胶穿过灰色环带，直接接到跑道。
   for(const [z,c,m] of [[stairs,'#b9b9b3','stone'],[ramp,'#c2594b','sport']]){
-   pad(toe-1.5,z,3,width,.07-drop,c,m)
-   pad(toe+run+1,z,2,width,.07,c,m)
-   mark(mid-.5,z,run+5,width,c,3.1)
+   const apron=z===ramp?2.52:0
+   if(apron)pad(toe-apron/2,z,apron,width,.071-drop,c,m)
+   mark(mid-apron/2,z,run+apron,width,c,3.1)
   }
   const a=ramp-width/2,b=ramp+width/2
   for(const z of [a,b])face([[toe,.07-drop,z],[toe+run,.07,z],[toe+run,-.05,z],[toe,-.05-drop,z]],'#ae493d','sport')
