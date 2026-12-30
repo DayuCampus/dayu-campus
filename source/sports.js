@@ -202,16 +202,17 @@ function fieldEnds(end){
  for(const side of [-1,1]){
   // 从外侧水泥投掷台向中间展开，保留球门背后的通道。
   const tip=-end-3.6
-  const sand=[[23*side,tip],[5*side,tip],[8*side,tip-10]]
+  const cx=23.6*side,cz=tip-.35,r=1.07
+  const sand=[[cx,cz],[5.6*side,tip],[8*side,tip-10]]
   if(side<0)sand.reverse()
   face(sand.map(([x,z])=>[x,.093,z]),'#d5bd8c','stone')
   polyMark(sand,'#d5bd8c',3.2)
-  pad(24.4*side,tip,2.8,2.8,.093,'#c4c3b9','stone')
-  mark(24.4*side,tip,2.8,2.8,'#c4c3b9',3.3)
+  pad(cx,cz,2*r,2*r,.099,'#c4c3b9','stone',r)
+  mark(cx,cz,2*r,2*r,'#c4c3b9',3.3,r)
   if(W.render)for(let i=0;i<320;i++){
    // 重心坐标采样，草簇不越过沙地边界。
    const u=Math.sqrt(rand()),v=rand()
-   const x=side*(22-u*(16-2.7*v)),z=tip-.19-8.9*u*v
+   const x=side*(22-u*(15.6-2.1*v)),z=tip-.53+u*(.3-9*v)
    const color=rand()<.5?'#93964d':'#aaae68'
    for(let j=-1;j<=1;j++){
     const a=rand()*TAU,dx=.07*Math.cos(a),dz=.07*Math.sin(a),p=x+j*.072

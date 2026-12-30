@@ -38,7 +38,8 @@ for(let id of ['old','new']){
  if(id==='new'){
   check(w.solid(-199,-4)&&w.clear([-203,-7],[-195,-7],BODY),'南侧器材室与球网间通道')
   for(const s of [-1,1]){
-   const from=[-199+s*24.4,-117.6],to=[-199+s*10,-120]
+   const from=[-199+s*23.6,-117.95],to=[-199+s*10,-120]
+   check(w.plan.some(p=>p.round>0&&p.w===2*p.round&&p.d===p.w&&len(p.x,from)<.01),'铅球圆形水泥地',s)
    check(w.clear(from,to,BODY)&&w.height(...from)===w.height(...to),'北侧铅球平台与沙地齐平',s)
   }
   const {x,z,a,d,ramp,h}=pingSite
