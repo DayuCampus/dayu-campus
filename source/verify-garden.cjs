@@ -26,7 +26,7 @@ import {arrive,groupNames} from './rooms/doors.js'
 import {byCode} from './rooms/catalog.js'
 import {recollections} from './rooms/memories.js'
 import {stepY,floorY,route3,stairFlight,inspectFloor,roomRay} from './storey.js'
-import {yardRoads,roadAxes,splitRoadBanks} from './fitnessPlan.js'
+import {yardLevel,yardRoads,yardXY,roadAxes,lot,splitRoadBanks,roadX} from './fitnessPlan.js'
 import {roomFront,officeDoor} from './libraryPlan.js'
 import {homeY,roomPose,bearSpot} from './decks.js'
 let failures=[]
@@ -90,6 +90,8 @@ function test(id){
  w.celebration=false
  assert(w.batches['camellia:petal'].length>270)
  if(id==='new'){
+  const {u0,u1,u2,u3,v0,v1,v2,v3,depth}=lot,mid=(u1+u2)/2
+  const at=(u,v)=>w.height(...yardXY(u,v))
   for(const [k,p] of Object.entries(yardRoads)){
    const axes=roadAxes(p)
    for(const r of [-2.25,0,2.25]){
@@ -97,13 +99,32 @@ function test(id){
     traverse(lane,'生活区道路 '+k+' '+r,.032)
    }
   }
-  for(const p of [[55,-277],[75,-280],[70,-303],[81,-300]]){
-   assert(w.height(...p)===0,'原停车场填平')
-   assert(w.walk(...p,BODY),'旧护栏与坡道不再阻挡空地')
+  for(const u of [mid-2,mid,mid+2]){
+   const path=[[0,v0-3.71],[u,v0-3.71],[u,v0],[u,v1],[u,v2],[u,v3],[u,v3+3.71],[0,v3+3.71]]
+   traverse(path.map(p=>yardXY(...p)),'停车场两端坡道 '+u,.021)
+   for(const [a,b] of [[v0,v1],[v3,v2]])for(let j=0;j<=10;j++)
+    assert(Math.abs(at(u,a+(b-a)*j/10)-(yardLevel-depth*j/10))<1e-5,'车道坡面须与行走高度一致')
   }
-  const tile=[[28,-370],[28,-246],[125,-246],[125,-370]]
+  traverse([[-34,7],[-12,7],[-12,38],[-34,27],[-34,7]].map(p=>yardXY(...p)),'上层空地')
+  for(let v=v0+.1;v<v3;v+=.51){
+   assert(!w.walk(...yardXY(u0-.24,v),BODY),'不能穿过护栏')
+   assert(w.walk(...yardXY(u0-1.28,v),GUARD),'护栏内侧应能通行')
+  }
+  assert.equal(w.clear(yardXY(0,0),yardXY(mid,0)),false,'护栏隔开上层车道和低处停车场')
+  assert(Math.abs(at(mid,0)-at(0,0)+depth)<1e-6)
   const area=p=>Math.abs(p.reduce((s,[x,z],i)=>{const [u,v]=p[(i+1)%p.length];return s+x*v-z*u},0)/2)
-  assert(Math.abs(area(tile)-splitRoadBanks(tile).reduce((s,p)=>s+area(p),0))<1e-6,'取消停车场切口后地形连续')
+  const tile=[[28,-370],[28,-246],[125,-246],[125,-370]]
+  const kept=splitRoadBanks(tile).reduce((s,p)=>s+area(p),0)
+  assert(Math.abs(area(tile)-kept-(u3-u0)*(v3-v0))<1e-6,'停车场上方不能残留草地')
+  assert(w.nav.route(yardXY(0,0),yardXY(mid,0))?.length>2,'步行导航应绕过护栏')
+  // 大台阶保持原位，从顶部横路经三十级水泥梯走到五米下方的荣兴路。
+  const z=-410,x=roadX(z)-18,a=Math.atan((roadX(z+1)-roadX(z-1))/2),c=Math.cos(a),s=Math.sin(a)
+  const point=(u,v)=>[x+c*u+s*v,z-s*u+c*v]
+  for(const v of [-11,0,11]){
+   const path=[point(-10,v),point(-6*c,v),point(6*c,v),point(18*c,v)]
+   traverse(path,'荣兴路大台阶 '+v,.055)
+   assert(Math.abs(w.height(...path[0])-w.height(...path.at(-1))-5)<1e-6)
+  }
   for(const b of w.buildings.filter(b=>b.modern))for(const l of b.levels){
    const row=l.cells.map(r=>r.unit?.slice(-1)||r.label)
    if(b.x>0)row.reverse()
@@ -700,6 +721,6 @@ function test(id){
 }
 test('old');test('new')
 if(failures.length){console.log(failures.slice(0,28));throw Error(failures.length+' failures')}
-console.log('PASS rear, steps, ramp, bastion, river, dorm, arch, library, flags, trees, desks, memories, balconies, east grounds and roads')
+console.log('PASS rear, steps, ramp, bastion, river, dorm, arch, library, flags, trees, desks, memories, balconies, Rongxing Road, stairs and parking')
 `
 eval(esbuild.buildSync({stdin:{contents:src,resolveDir:process.cwd()},bundle:true,write:false,format:'iife',platform:'node'}).outputFiles[0].text)

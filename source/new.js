@@ -143,22 +143,7 @@ function dormConnection(){
   pad(run/2+1,0,2,w,top-5,'#bcbcb5','stone')
  })
 }
-// 东门旁的三块蓝顶只依据图上轮廓定位。长屋顶高度与支承形式为估算。
-function eastRoofs(){
- W.part='东门沿线蓝顶'
- for(const [x,z,w,d,h] of [[112,-316,198,23,6.2],[39,-454,21,7,4],[47,-424,11,7,4]]){
-  at(x,z,-PI/3,()=>{
-   floorplan(w,d,0,0,'#91b8c4')
-   wall(0,0,w-.8,d-.8,h,'#dadcd5','cream')
-   pitched(w,d,h,1.17,'#779fac',.32)
-   for(const k of [-1,1])for(let i=3;i<w-2;i+=6){
-    box(i-w/2,h*.63,k*(d/2-.35),4.36,1.48,.14,'#758e98','glass')
-   }
-  })
- }
-}
 function backCampus(){
- eastRoofs()
  dormConnection()
  W.part='生活区道路与绿化'
  // 按卫星图的屋面轮廓，由南向北先加长再向西退收。保留两侧山路和横路落脚面。
@@ -243,10 +228,9 @@ function edges(){
  }
  for(let k=0;k<26;k++)smallTree(k<12?-270.7:-263,-6-k*9.54,R(5,9.8))
  for(let k=0;k<17;k++)smallTree(158,-14-k*10.65,R(4.27,8.8),gh(158,-14-k*10.65))
- if(!W.collect){
-  hillsideRoad(rongxing,17.87)
-  flank()
- }
+ W.part='荣兴路'
+ hillsideRoad(rongxing,17.87)
+ if(!W.collect)flank()
  for(let i=0;i<3;i++)for(let j=0;j<20;j++){
    let z=-224-j*14.66,x=-253+i*9+R(-4,4)
    smallTree(x,z,R(5,11),gh(x,z))
@@ -847,7 +831,7 @@ function flank(){
   }
  }
  // 荣兴路和山脚之间的绿化与民居仅描述环境尺度。
- let edge=[[267,3],[211,-130],[189,-220],[115,-358],[3,-566]]
+ let edge=[[267,3],[185,-130],[139,-220],[65,-358],[-46,-566]]
  for(let i=1;i<edge.length;i++){
   treeside(edge[i-1],edge[i],0,9.52)
   treeside(edge[i-1],edge[i],35.6,12.5)

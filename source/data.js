@@ -91,7 +91,7 @@ const ridge=[[149,0],[153,.324],[158,1.087],[174,3.743],[177,3.743],[192,6.942],
 export const terraceKnots=[-249,-247,-245,...ridge.map(p=>-p[0]).reverse()].concat(Array.from({length:76},(_,i)=>-134-i*2))
 export const terraceBanks=[-86,-81,-77,-70,-53,-38,-37,-36,-29,-25,-20].concat(Array.from({length:76},(_,i)=>-144+i*2))
 import {stairCut} from './newPlan.js'
-import {roadCut} from './fitnessPlan.js'
+import {yardHeight,roadCut} from './fitnessPlan.js'
 // 跑道外沿、旗台和西看台共用低坪。东侧坡道和草坡共用同一断面。
 export const fieldBank={drop:.5,toe:-148.74,run:1.5,stairs:-98,ramp:-34,width:9}
 function fieldHeight(x,z){
@@ -119,7 +119,7 @@ function campusLevel(x,z){
   const bank=clamp((x-147)/6,0,1)*clamp((202-x)/20,0,1)*clamp((d-17)/23,0,1)*clamp((147-d)/23,0,1)
   return entry-2.114*bank
  }
- if(x<=-111||x>=8||d<=132||d>=265)return entry
+ if(x<=-111||x>=8||d<=132||d>=265)return entry+yardHeight(x,d,0)
  // 书院是独立山包。中轴按台阶断面升到院基，北侧在食堂横路前收坡。
  let j=1
  while(j+1<ridge.length&&ridge[j][0]<d)j++
@@ -221,7 +221,7 @@ export const campuses={
    p('stand','西看台',-253,-62,9,-237,-31,-252,-59,10,'从砖红色主席台两侧的台阶登上平台，头顶是白色桁架和四个膜顶。',3),
    p('court','篮球场',-187,-207,3,-142,-181,-192,-215,0,'田径场北面有八个篮球场，最西侧是两个网球场。沿弯道往看台走，草坡上有六张乒乓球桌。',2),
    p('food','食堂',-124,-312,14,-67,-317,-99,-332,7,'食堂在书院后方偏西，沿弯道靠近就能看见圆弧形的外墙和连续的窗带。',2),
-   p('res','生活区',-40,-398,23,54,-309,-28,-374,10,'宿舍沿山谷向北依次错开。沿东侧校道往南走，经过两块空地回到梅国楼。',1),
+   p('res','生活区',-40,-398,23,54,-309,-28,-374,10,'宿舍沿山谷向北依次错开。东侧校道旁的大台阶通往荣兴路，沿银色护栏可看到下沉停车场。',1),
    p('courtHall','书院内庭',-53,-231,5,-53,-213,-53,-233,13,'从道源书院门廊向内走，正厅的重檐在前方，两侧是木色立柱和白墙灰瓦的厢房。内庭陈设与绿化参考传统院落推演。',3)
   ],
   tour:['main','rock','clock','office','westclass','sports','court','academy','courtHall','food','res']
