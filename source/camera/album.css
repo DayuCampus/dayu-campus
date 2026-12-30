@@ -22,7 +22,7 @@
 #paList img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#ecefe8;pointer-events:none}
 #paMedia{background:#e9ede5;display:grid;place-items:center;min-height:140px}
 #paMedia :is(img,video){display:block;max-width:100%;max-height:52dvh}
-#photoAlbum #paLabel{text-align:center;font-variant-numeric:tabular-nums}
+#photoAlbum #paLabel{text-align:center;text-wrap:balance;font-variant-numeric:tabular-nums}
 @media(hover:hover){
  #photoAlbum button:hover{filter:brightness(.94)}
 }
@@ -40,4 +40,16 @@
 }
 @media(max-height:530px) and (min-width:520px){
  #paList{max-height:none}
+}
+/* 独立寄语页和漫游共用。状态跟随读取和保存任务，不延时拦住操作。 */
+@keyframes fetchThing{to{transform:rotate(1turn)}}
+:is(#photoAlbum[aria-busy=true] #paMessage:not(:empty),#paMedia[aria-busy=true],#meetNote[data-loading],
+ #inkShelf[aria-busy=true] [data-about],#captureID[aria-busy=true],.savePublic:disabled,.savePaper:disabled)::before{
+ content:"";display:inline-block;vertical-align:-.12em;box-sizing:border-box;width:1em;height:1em;
+ margin-inline-end:.55em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%
+}
+#paMedia[aria-busy=true]::before{position:absolute;color:#185e51;font-size:24px}
+@media(prefers-reduced-motion:no-preference){
+ :is(#photoAlbum[aria-busy=true] #paMessage,#paMedia[aria-busy=true],#meetNote[data-loading],
+ #inkShelf[aria-busy=true] [data-about],#captureID[aria-busy=true],.savePublic:disabled,.savePaper:disabled)::before{animation:fetchThing .85s linear infinite}
 }

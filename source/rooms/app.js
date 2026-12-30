@@ -1,3 +1,4 @@
+import {handheld,saveMedia} from '../save-media.js'
 import {recollections} from './memories.js'
 import {labelRoom,makePicture} from './annotate.js'
 import {sections,groups,byCode,floorCN} from './catalog.js'
@@ -207,6 +208,9 @@ on('saveView',async()=>{
   if(picURL)URL.revokeObjectURL(picURL)
   picURL=URL.createObjectURL(blob)
   $('preview').src=picURL;$('savePic').download='大余中学·'+b.code+'-'+b.name+'房间标注.png';$('savePic').href=picURL
+  if(handheld())$('savePic').onclick=e=>{
+   e.preventDefault();saveMedia(blob,$('savePic').download)
+  }
   $('picture').showModal()
  }catch(e){notify(e.message||'暂时不能保存，请先复制发群。')}
  finally{$('saveView').disabled=false}

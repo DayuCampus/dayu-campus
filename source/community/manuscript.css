@@ -88,6 +88,30 @@
 .manuscript .inkCell,.manuscript .titleCell{display:flex;align-items:center;justify-content:center;flex:0 0 var(--square);width:var(--square);height:var(--square);text-indent:0;letter-spacing:0;white-space:pre}
 .manuscript .inkCell{font:400 var(--inkSize)/1 var(--examFang)}
 .manuscript .gridWarning:not(:empty){display:block;color:#9b2417;font:600 13px/1.65 sans-serif;padding-top:8px}
+#letterSheet .nameMask,#letterIndex .namedLeaf .nameMask,#notes .nameMask{
+ display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;min-width:1.45em;min-height:1.65em;margin:-.21em .04em;padding:0 .1em;
+ width:auto;gap:.12em;white-space:nowrap;background:none;border:0;border-radius:4px;box-shadow:none;color:inherit;font:inherit;line-height:1.25;letter-spacing:inherit;cursor:pointer
+}
+.nameMask i{box-sizing:border-box;display:block;width:.88em;height:1.03em;background:#989b98;border:1px solid #828682;border-radius:.15em}
+#letterSheet .nameMask[aria-expanded=true],#notes .nameMask[aria-expanded=true]{text-decoration:underline dotted #82968c;text-underline-offset:.2em}
+@media(pointer:coarse){
+ .nameMask{position:relative}
+ .nameMask::after{content:"";position:absolute;inset:-6px -5px}
+}
+.nameMask:hover i{background:#69746d}
+.nameMask:focus-visible{outline:2px solid #16705e;outline-offset:1px}
+#letterSheet .signatureHint,#writing .signatureHint{display:flex;align-items:center;gap:.6em;color:#505c55;font:500 13px/1.55 system-ui,"Microsoft YaHei",sans-serif;letter-spacing:0;text-align:left}
+.signatureHint b{font-weight:700;color:#7d4129;flex:none}
+#letterSheet .signatureHint{margin:2px 0 16px}
+#writing #composer .signatureHint{margin:0 0 12px}
+#writing .feedHead+.signatureHint{margin:-6px 0}
+#writing:not(.isBoard) .signatureHint,#writing.letterOpen .signatureHint{display:none}
+@media(max-width:420px){
+ #letterSheet .signatureHint,#writing .signatureHint{font-size:12px;gap:.45em}
+ #letterSheet .signatureHint{margin:0 0 12px}
+ #writing .feedHead+.signatureHint{margin:0}
+}
+@media(forced-colors:active){.nameMask i{background:CanvasText;color:CanvasText;forced-color-adjust:none}}
 #writing.isBoard .split{display:flex;flex-direction:column;align-items:stretch;gap:18px}
 #writing.isBoard #feed{display:contents}
 #writing.isBoard #boardLetters{margin:0}
@@ -321,7 +345,15 @@
 
 /* 摘录和校友来信共用阅读器，出处放在方格下方，不占正文。 */
 .letterKinds{display:flex;align-items:center;gap:3px;flex-wrap:wrap;padding:3px;width:fit-content;max-width:100%;border-radius:10px;background:#e9eee5}
-.memoirNav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px}
+.memoirNav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px}
+.memoirNav select.memoirChapter,#postOffice .memoirNav select.memoirChapter{
+ width:auto;max-width:100%;height:auto;min-height:37px;appearance:auto;color-scheme:light;color:#154e41;background:#fffdf6;
+ font:600 14px/1.45 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;padding:6px 10px;border:1px solid #aac3b6;border-radius:10px
+}
+.memoirNav select.memoirChapter[hidden]{display:none!important}
+.memoirChapter option{background:#fffdf6;color:#153b32}
+@media(forced-colors:active){.memoirNav select.memoirChapter,.memoirChapter option{background:Canvas;color:CanvasText}}
+@media(max-width:540px){.memoirNav:has(.memoirChapter:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr)}.memoirNav select.memoirChapter{justify-self:stretch}}
 #writing.isBoard .feedHead{scroll-margin-top:12px}
 #writing.isBoard #state{margin-block:-6px 0}
 #writing.isBoard #notes{margin-top:0}

@@ -35,12 +35,7 @@ const template=`<div class="writingTop"><div><small></small><h2 id="boardName"><
    <input type="file" accept=".json,application/json" hidden>
   </details>
  </div>`
-function save(blob,name){
- if(!blob)return
- const a=document.createElement('a')
- a.download=name;a.href=URL.createObjectURL(blob);a.click()
- setTimeout(()=>URL.revokeObjectURL(a.href),30000)
-}
+import {saveMedia as save} from '../save-media.js'
 const scaled=a=>Math.round(Math.max(0,Math.min(1,a))*4095)
 export function editor(book,leave,files){
  const dialog=document.createElement('dialog')

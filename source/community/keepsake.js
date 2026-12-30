@@ -15,7 +15,21 @@ function autograph(g,row,x,y,w,size){
  const text=[row.alias?.trim(),row.year?.trim()].filter(Boolean).join('　')
  const day=row.writtenOn||row.publishedOn||row.date
  const dayText=day?(row.writtenOn?'':row.publishedOn?'首发于 ':'收录于 ')+day.replaceAll('-',' · '):row.credit
- label(g,text,x,y,size,'right',ink,kai,w)
+ const mask=row.hiddenName
+ if(!mask)label(g,text,x,y,size,'right',ink,kai,w)
+ else{
+  const suffix=row.year?.trim()?'　'+row.year.trim():''
+  g.save()
+  g.font=size+'px '+kai
+  const length=g.measureText(mask.surname+suffix).width+mask.size*size
+  g.translate(x,y);g.scale(Math.min(1,w/length),1)
+  label(g,mask.surname,-length,0,size,'left',ink,kai)
+  const right=-g.measureText(suffix).width
+  g.fillStyle='#989b98'
+  for(let i=0;i<mask.size;i++)g.fillRect(right-(i+.9)*size,-.43*size,.78*size,.86*size)
+  if(suffix)label(g,suffix,0,0,size,'right',ink,kai)
+  g.restore()
+ }
  if(dayText)label(g,dayText,x,y+(text?1.45:0)*size,size*.76,'right','#6f604b',song,w)
 }
 function page(w,h,fill){
@@ -107,7 +121,7 @@ export async function saveLetter(row,slipColor,picture){
    c=dst.c
   }finally{image.close()}
  }
- downloadBlob(await asBlob(withFooter(c,row.publicShot)),'余中寄语 · '+(slipColor?'便签':'答题卡')+' · '+(row.writtenOn||row.publishedOn||row.date||'留念')+'.png')
+ return downloadBlob(await asBlob(withFooter(c,row.publicShot)),'余中寄语 · '+(slipColor?'便签':'答题卡')+' · '+(row.writtenOn||row.publishedOn||row.date||'留念')+'.png')
 }
 
 import {Zip,ZipPassThrough} from 'fflate'

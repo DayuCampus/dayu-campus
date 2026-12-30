@@ -159,6 +159,12 @@ async function run(){
        if(id==='postcards')await p.waitForSelector('#leafReader[open]')
        await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))))
        await spot('-'+tag)
+       if(id==='join'&&tag==='board'){
+        await p.locator('#noteKinds [data-kind=memoir]').click()
+        await p.locator('#feed .memoirChapter').selectOption('new')
+        await spot('-memoir',mode==='dark')
+        await p.locator('#feed .memoirChapter').selectOption('all')
+       }
       }
       if(id==='pass'){
        await require('./people/sign.cjs')(p,'小满',2020,width<500)

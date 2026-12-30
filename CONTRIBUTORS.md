@@ -1,6 +1,6 @@
 # 大余中学双校区漫游 · GitHub 贡献记录
 
-统计至 2026-12-30 主线提交 [aada520](https://github.com/DayuCampus/dayu-campus/commit/aada520aa5c88ca4d4659b8abaebd0e7f0a1d410)。按 GitHub 关联的作者账号归属，共 120 笔普通提交、34 笔合并提交。合并提交包含分支同步，和下方 PR 记录有重合。
+统计至 2026-12-30 主线提交 [13138d1](https://github.com/DayuCampus/dayu-campus/commit/13138d1dad1639c3637b3d1732c12f54a30055e2)。按 GitHub 关联的作者账号归属，共 121 笔普通提交、35 笔合并提交。合并提交包含分支同步，和下方 PR 记录有重合。
 点击短编号可查看原始改动。日期按北京时间显示，审阅栏只列 GitHub 有记录的正式批准。
 
 [网页版](https://dayucampus.github.io/dayu-campus/contributors.html)　[历次更新](UPDATES.md)　[提交数据](docs/contributions.json)
@@ -30,10 +30,11 @@
 | 3.4.0 | **维护校友寄语**　核对来信版本和公开范围，收录校友寄语，按维护意见更新公开列表与折叠阅读版本。 | [e91d140](https://github.com/DayuCampus/dayu-campus/commit/e91d140130fe7e486ec4a9ea6e4bd897f01bb9ef)　[92968bf](https://github.com/DayuCampus/dayu-campus/commit/92968bf4cd8c6787b90ebe0b8ffddef522d4dac9) |
 | 4.0.0 | **校园人物与双校区实景**　重做校牌的人物预览与跟拍，按实拍补建两处气象站、看台、书院和教学区。让挂钟随校园时间同步，优化脚下路面、路灯绘制、视点相册复用与移动端菜单，更新可下载模型和整校离线包。 | [81e9a9e](https://github.com/DayuCampus/dayu-campus/commit/81e9a9e7406b9f474d5f3a5387d8023d7ab80366)　[cb06cc7](https://github.com/DayuCampus/dayu-campus/commit/cb06cc7e5f44bc6362883328672ff2ca54b940cf) |
 | 4.0.1 | **老校区通路、余中画笺和联机共写**　校正两栋实验楼、丽泽楼楼梯、萤竹楼的屋面通路和卫生间，调整提物手势和鼠标视角跟随。在三个校门的信箱旁添上明信片，开放 256 幅取景画、插画和可换画的模型。加入校园同游、合影、便签、传纸条、黑板共写和石板水写。 | [83e5992](https://github.com/DayuCampus/dayu-campus/commit/83e599213ea62b228dcedde3b5f10b735defb444)　[cb67bb2](https://github.com/DayuCampus/dayu-campus/commit/cb67bb2a58b64d92e430195c66ebc4779d5db805)　[f82638e](https://github.com/DayuCampus/dayu-campus/commit/f82638ea4a273ae9451e1043b96cfd2ac8e517ee)　[2923af1](https://github.com/DayuCampus/dayu-campus/commit/2923af16d8d8ea293c88623b1908b0b819505ce2) |
+| 4.1.0 | **漫游相机、同游合影和丽泽外廊**　加入三种相机、独立天气、景深、录像和本机图库，支持多人共用机位和信笺留图。统一联机捏脸，给丽泽楼两翼补齐廊柱，调整猫咪音效和选项显示。 | [PR #12](https://github.com/DayuCampus/dayu-campus/pull/12)　[84c5a4c](https://github.com/DayuCampus/dayu-campus/commit/84c5a4cd4d2a3d1e793c7ea57a7aabcc76747fe5) |
 
-普通提交 76 笔，合并与同步 6 笔。
+普通提交 77 笔，合并与同步 7 笔。
 
-[9979116](https://github.com/DayuCampus/dayu-campus/commit/99791166709eb02a1d621e4c18600f3ae28e3ac5)　[2a133a1](https://github.com/DayuCampus/dayu-campus/commit/2a133a12f23c65ec9642e0e5b5b5c19a62faecbf)　[06da47f](https://github.com/DayuCampus/dayu-campus/commit/06da47f4e0577d733795abd4626ac46dfde2e74c)　[f8ed15d](https://github.com/DayuCampus/dayu-campus/commit/f8ed15d4b7afec9ef24b82a4a212c0ba8f3e73ec)　[b3ad5f0](https://github.com/DayuCampus/dayu-campus/commit/b3ad5f089a523626de52025fb4213af9849296f0)　[fe93e1b](https://github.com/DayuCampus/dayu-campus/commit/fe93e1b033dbe3a0cad20d4e3a66aa4d9e56a9fd)
+[13138d1](https://github.com/DayuCampus/dayu-campus/commit/13138d1dad1639c3637b3d1732c12f54a30055e2)　[9979116](https://github.com/DayuCampus/dayu-campus/commit/99791166709eb02a1d621e4c18600f3ae28e3ac5)　[2a133a1](https://github.com/DayuCampus/dayu-campus/commit/2a133a12f23c65ec9642e0e5b5b5c19a62faecbf)　[06da47f](https://github.com/DayuCampus/dayu-campus/commit/06da47f4e0577d733795abd4626ac46dfde2e74c)　[f8ed15d](https://github.com/DayuCampus/dayu-campus/commit/f8ed15d4b7afec9ef24b82a4a212c0ba8f3e73ec)　[b3ad5f0](https://github.com/DayuCampus/dayu-campus/commit/b3ad5f089a523626de52025fb4213af9849296f0)　[fe93e1b](https://github.com/DayuCampus/dayu-campus/commit/fe93e1b033dbe3a0cad20d4e3a66aa4d9e56a9fd)
 
 ## [@Simuluv](https://github.com/Simuluv)
 
@@ -90,3 +91,4 @@
 | 2026-12-30 | [PR #9](https://github.com/DayuCampus/dayu-campus/pull/9) 红跑道与西看台 | [@Simuluv](https://github.com/Simuluv) | — | [@Simuluv](https://github.com/Simuluv) | [a400ba9](https://github.com/DayuCampus/dayu-campus/commit/a400ba96e4835f091461c1b04923c587ccb83b7c) |
 | 2026-12-30 | [PR #10](https://github.com/DayuCampus/dayu-campus/pull/10) 自行车场取景与版本预览 | [@Simuluv](https://github.com/Simuluv) | — | [@Simuluv](https://github.com/Simuluv) | [43d9779](https://github.com/DayuCampus/dayu-campus/commit/43d97796d034df4944b0af5fbe7a6d29539a816f) |
 | 2026-12-30 | [PR #11](https://github.com/DayuCampus/dayu-campus/pull/11) 荣兴路和东北宿舍大台阶 | [@Simuluv](https://github.com/Simuluv) | — | [@Simuluv](https://github.com/Simuluv) | [aada520](https://github.com/DayuCampus/dayu-campus/commit/aada520aa5c88ca4d4659b8abaebd0e7f0a1d410) |
+| 2026-12-30 | [PR #12](https://github.com/DayuCampus/dayu-campus/pull/12) 漫游相机、同游合影和丽泽外廊 | [@JelsonWang](https://github.com/JelsonWang) | — | [@JelsonWang](https://github.com/JelsonWang) | [13138d1](https://github.com/DayuCampus/dayu-campus/commit/13138d1dad1639c3637b3d1732c12f54a30055e2) |

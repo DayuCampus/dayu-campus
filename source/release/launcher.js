@@ -1,8 +1,10 @@
+import {pointMeta,writeLocal} from '../returnPoint.js'
 import {client} from './cache.js'
 import {materials} from './materials.js'
 import {segment} from './hydrate.cjs'
 import {receivePersonal} from '../people/vault.js'
 import {nextIndex,position as readingIndex} from '../people/leaf.js'
+import {receiveMedia} from '../save-media.js'
 import {receiveDraft} from '../community/draft.js'
 const $=id=>document.getElementById(id)
 const txt=(id,v)=>$(id).textContent=v
@@ -72,7 +74,7 @@ function put(k,source,r){
  f.setAttribute('allow','fullscreen; clipboard-write'+(k==='scene'?'; focus-without-user-activation':''))
  f.setAttribute('allowfullscreen','')
  f.referrerPolicy='no-referrer'
- const meta=attributes(r)
+ const meta=attributes(r)+(k==='scene'?pointMeta():'')
  const bridge='<script>('+links.toString()+')()</script>'
  let html=decoder.decode(source).replace(/<head\b[^>]*>/i,h=>h+meta)
  if(k==='scene'&&pkg.current.near)html=html.replace('<html ','<html data-near-campus ').replace('img-src data:', 'img-src https://dayucampus.github.io/dayu-campus/mobile/views/ data:')
@@ -142,7 +144,9 @@ function receive(e){
  }
  if(e.origin!=='null')return
  const data=e.data
- if(k==='scene'&&data?.type==='dy:entered'){
+ if(k==='scene'&&view===k&&data?.type==='dy:save-media'){
+  receiveMedia(e,frames.scene)
+ }else if(k==='scene'&&data?.type==='dy:entered'){
   downloads?.enter()
  }else if(k==='scene'&&data?.type==='dy:want-gallery'&&pkg.baked===pkg.current&&!pkg.baked.near){
   sendGallery()
@@ -167,6 +171,8 @@ function receive(e){
    if(receipt?.focus&&view==='scene'&&!scene.hidden)scene.focus({preventScroll:true})
    return receipt
   })
+ }else if(k==='scene'&&view==='scene'&&data?.type==='dy:return'){
+  writeLocal(data.point)
  }else if(k==='scene'&&data?.type==='dy:controls'){
   try{localStorage.setItem(controlsKey,JSON.stringify(dataOf(data.data)))}catch{}
   if(data.changeView===true)try{

@@ -1,4 +1,5 @@
 import {sheet,clean,download,linesOf,asPng} from './paper.js'
+import {handheld,saveMedia} from '../save-media.js'
 import {reader} from '../people/reader.js'
 import {pages} from './plate.js'
 import {fill} from './reprint.cjs'
@@ -105,6 +106,19 @@ function show(a){
  if(!detail.open)detail.showModal()
  detail.scrollTop=0
 }
+if(handheld())on('save',async e=>{
+ const {href,download:name}=e.currentTarget
+ // 仅拦截本站画册和内嵌画册。普通本地文件沿用浏览器的原图链接。
+ if(!/^(https?:|blob:|data:image\/)/i.test(href))return
+ e.preventDefault()
+ try{
+  const res=await fetch(href,{credentials:'omit',referrerPolicy:'no-referrer'})
+  if(!res.ok)throw Error()
+  const file=await res.blob()
+  if(!/^image\/(png|webp|jpeg)$/i.test(file.type))throw Error()
+  if(detail.open&&$('save').href===href)saveMedia(file,name)
+ }catch{say('原画没能打开，请长按画面或联网后重试。')}
+})
 on('first',()=>show(pictures.get('O118')))
 on('second',()=>show(pictures.get('N108')))
 document.addEventListener('click',e=>{
@@ -142,7 +156,7 @@ on('toStudio',()=>{
 })
 for(const b of document.querySelectorAll('.close'))b.onclick=()=>b.closest('dialog').close()
 const leafBook=reader(()=>JSON.parse($('leaves').textContent),()=>{
- if(location.hash==='#read')try{history.replaceState(null,'',location.pathname+location.search)}catch{}
+ if(/^#read(?:\/|$)/.test(location.hash))try{history.replaceState(null,'',location.pathname+location.search)}catch{}
 })
 $('readLeaves').onclick=e=>{
  e.preventDefault()
@@ -151,7 +165,7 @@ $('readLeaves').onclick=e=>{
 }
 function route(){
  const id=location.hash.slice(1)
- if(id==='read'){leafBook.open();return}
+ if(/^read(?:\/|$)/.test(id)){leafBook.open(id.slice(5));return}
  leafBook.close()
  const item=pictures.get(id)||pictures.get(id.toUpperCase())
  if(item)show(item)

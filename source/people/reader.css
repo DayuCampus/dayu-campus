@@ -3,6 +3,10 @@
 #leafReader .leafTop,#leafReader .leafBottom,#leafReader .leafMenu{display:flex;align-items:center;justify-content:space-between;gap:7px}
 #leafReader .leafTop{padding:0 0 12px;border-bottom:1px solid #5b655340}
 #leafReader h2{font:700 24px/1.4 STSong,SimSun,serif;letter-spacing:.12em;margin:0;color:inherit}
+#leafReader .leafGroup{appearance:auto;min-width:0;flex:1;max-width:210px;color-scheme:light;color:#1a493d;background:#fffcf4;border:1px solid #a7bfae;border-radius:12px;font:500 14px/1.4 system-ui,sans-serif;padding:6px;min-height:36px;height:auto}
+#leafReader .leafGroup option{color:#16392f;background:#fffcf4}
+@media(max-width:390px),(max-height:510px){#leafReader h2{font-size:18px;letter-spacing:.04em}#leafReader .leafGroup{font-size:13px;padding:5px 1px}}
+@media(forced-colors:active){#leafReader .leafGroup,#leafReader .leafGroup option{background:Canvas;color:CanvasText}}
 #leafReader button{font:600 14px/1.35 system-ui,"Microsoft YaHei",sans-serif;min-height:40px;border:0;border-radius:30px;padding:5px 12px;cursor:pointer;touch-action:manipulation;background:none;color:#164938;white-space:nowrap;box-shadow:none}
 #leafReader button:hover{background:#ffffff77}
 #leafReader button:focus-visible{outline:2px solid #b66726;outline-offset:2px}

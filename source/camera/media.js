@@ -15,6 +15,7 @@ export const name=p=>'大余中学_'+(p.site==='old'?'老校区':'新校区')+'_
  dateText(p.at).replaceAll(':','-').replace(' ','_')+'_'+p.id.slice(0,6)+'.'+(video(p)?p.type.startsWith('video/mp4')?'mp4':'webm':'png')
 export async function listPhotos(){
  const r=await deviceRequest('photoList')
+ if(!r.ok&&!memory.size)throw Error('未能读取网页图库')
  return [...(r.value||[]).filter(p=>!memory.has(p.id)),...Array.from(memory.values(),v=>v.meta)].sort((a,b)=>b.at-a.at)
 }
 export async function fileOf(id){
@@ -30,7 +31,7 @@ export async function dropFiles(ids){
 export async function takeFiles(picks,status){
  if(!picks.length)return
  if(picks.length===1){
-  const p=picks[0];downloadBlob(await fileOf(p.id),name(p));return
+  const p=picks[0];return downloadBlob(await fileOf(p.id),name(p))
  }
  const parts=[]
  let failed
@@ -63,7 +64,7 @@ async function keep(data,blob,thumb,seconds,done){
  }
  done(meta)
 }
-// 校牌合影保留原有的一键下载。只存本机，不提供可投稿的机位。
+// 校牌合影留在网页图库，手机直接显示成片。人物不提供可投稿的机位。
 export async function badgePhoto(app){
  const v=app.viewer(),holder=v?.pass
  if(!holder?.visible)return
@@ -86,10 +87,19 @@ export async function badgePhoto(app){
  const [file,thumb]=await Promise.all([asBlob(canvas),miniature(canvas)])
  await keep({at,site,model:'phone',code:'',w:canvas.width,h:canvas.height},file,thumb,0,p=>{
   downloadBlob(file,'校牌合影_'+name(p))
-  app.toast(p.temporary?'本机图库空间不足，请保留下载的合影。':'校牌合影已存入本机图库')
+  app.toast(p.temporary?'网页图库空间不足，请先保存合影。':'校牌合影已存入网页图库')
  })
 }
-export function film(app,lens,report,done){
+// 先给浏览器一次绘制按钮状态和相纸提示的机会，再开始高分辨率读回。
+// 切到后台可能暂停动画帧，不能让这一次快门一直等待。
+function nextPaint(){
+ return new Promise(done=>{
+  if(document.hidden)return done()
+  const frame=requestAnimationFrame(()=>{clearTimeout(timer);setTimeout(done,0)})
+  const timer=setTimeout(()=>{cancelAnimationFrame(frame);done()},120)
+ })
+}
+export function film(app,lens,report,done,progress){
  let busy=false,rec=null
  const available=typeof MediaRecorder!=='undefined'&&typeof HTMLCanvasElement.prototype.captureStream==='function'
  function template(canvas,state,code){
@@ -99,7 +109,8 @@ export function film(app,lens,report,done){
   if(busy||rec)return
   busy=true
   try{
-   await readyPrint()
+   progress('正在冲印照片')
+   await Promise.all([readyPrint(),nextPaint()])
    if(s.ended)return
    let output,code
    const v=app.viewer()
@@ -112,10 +123,11 @@ export function film(app,lens,report,done){
    if(lens.broken)render(v.canvas.width,v.canvas.height)
    else lens.still(s,render)
    const canvas=output.canvas,meta=template(canvas,s,code)
+   progress('正在保存照片')
    const [file,thumb]=await Promise.all([asBlob(canvas),miniature(canvas)])
    await keep(meta,file,thumb,0,done)
   }catch(e){console.warn('校园照片',e);report('没有拍下，请切换到手机相机再试。')}
-  finally{busy=false}
+  finally{busy=false;progress('')}
  }
  function paint(){
   if(!rec||rec.ending)return
@@ -127,6 +139,7 @@ export function film(app,lens,report,done){
   if(!rec||rec.ending)return
   const current=rec
   current.ending=true
+  progress('正在保存录像')
   current.endTime=performance.now()
   // 有的浏览器会在编码第一帧之前接受停止，结果是零字节。最后一帧保留到编码器接手。
   function finish(){
@@ -147,7 +160,8 @@ export function film(app,lens,report,done){
   busy=true
   let stream,created
   try{
-   await readyPrint()
+   progress('正在准备录像')
+   await Promise.all([readyPrint(),nextPaint()])
    if(s.ended)return
    const max=({phone:1440,ccd:960,slr:1920})[s.model],a=s.aspect
    const side=x=>2*Math.round(max*Math.min(x,1)/2)
@@ -186,7 +200,7 @@ export function film(app,lens,report,done){
     }catch{report('这一段没能存下，请尝试用其他浏览器录制。')}
     finally{
      if(rec===r)rec=null
-     busy=false;s.motion=false
+     busy=false;s.motion=false;progress('')
     }
    }
    writer.start(650)
@@ -196,7 +210,7 @@ export function film(app,lens,report,done){
   }catch{
    stream?.getTracks().forEach(q=>q.stop())
    if(created===rec)rec=null
-   busy=false;s.motion=false
+   busy=false;s.motion=false;progress('')
    report('当前浏览器无法录制校园画面，仍可以拍照。')
   }
  }

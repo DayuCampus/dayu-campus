@@ -23,7 +23,10 @@ async function check(browser,phone){
   }
   const title=()=>p.getAttribute('#postPage','aria-label')
   async function save(which){
-   const [d]=await Promise.all([p.waitForEvent('download',{timeout:10000}),press('postKeep')])
+   const pic=p.waitForEvent('download',{timeout:20000})
+   await press('postKeep')
+   if(phone)await require('../check-media.cjs')(p)
+   const d=await pic
    assert(d.suggestedFilename().includes(which))
    const data=fs.readFileSync(await d.path())
    assert.equal(data.readUInt32BE(16),1400);assert.equal(data.readUInt32BE(20),960);assert(data.length>16000)

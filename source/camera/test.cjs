@@ -48,7 +48,10 @@ async function run(){
   await click('shot')
   const photos=[]
   const download=async(id,name)=>{
-   const [dl]=await Promise.all([p.waitForEvent('download'),click(id)])
+   const pending=p.waitForEvent('download')
+   await click(id)
+   if(small&&name!=='album')await require('../check-media.cjs')(p,name==='motion')
+   const dl=await pending
    const ext=path.extname(dl.suggestedFilename())
    const file=out+(small?'mobile-':'')+name+ext
    await dl.saveAs(file)

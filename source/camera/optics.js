@@ -32,7 +32,7 @@ const fragment=shared+`
  uniform int kind;
  uniform vec4 sliders;
  float coc(float z){return min(radius,strength*abs(dioptre-1./z));}
- vec3 shot(vec2 point){return textureLod(picture,point,0.).rgb;}
+ vec3 shot(vec2 point){return sRGBTransferEOTF(textureLod(picture,point,0.)).rgb;}
  float hash(vec2 p){
   vec3 x=fract(vec3(p.x,p.y,p.x)*vec3(.1031,.11369,.13787));
   x+=dot(x,x.yzx+19.19);
@@ -126,6 +126,11 @@ export function glass(viewer){
   const depth=new T.DepthTexture(w,h,T.UnsignedIntType)
   target=new T.WebGLRenderTarget(w,h,{depthTexture:depth,colorSpace:T.SRGBColorSpace,depthBuffer:true,
     samples:soft||small?0:Math.min(2,renderer.capabilities.maxSamples)})
+  // three r180 仅对屏幕和显示用的离屏目标保留输出色域。普通纹理目标会把整个校园
+  // 改编译成另一套线性着色器，鸟瞰时尤其慢。这里沿用显示目标的色域路径，不启用 XR 会话。
+  // RGBA8 存储与屏幕相同的 sRGB 值，在 shot() 取样时还原为线性光。升级 three 时用鸟瞰测试复核。
+  target.isXRRenderTarget=true
+  target.texture.internalFormat='RGBA8'
   u.picture.value=target.texture;u.zTex.value=depth
   u.stepUV.value.set(1/w,1/h)
  }

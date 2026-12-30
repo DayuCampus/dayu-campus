@@ -1,3 +1,4 @@
+import {saveMedia} from '../save-media.js'
 import {paperDesk} from './paper.js'
 import {inviteRoute,inviteURL,nickname,randomKey,table,unpack,LIMIT} from './wire.js'
 import {direct,quick,decode} from './link.js'
@@ -120,7 +121,10 @@ export function together(app){
   sample:localPlayer,active:()=>active,players:()=>participants().filter(q=>q.id!==myId),
   supports:id=>session?.cameraMember(id),send:(...args)=>session?.photo(...args),close
  })
- const note=(s='')=>{text('meetNote',s);show('meetNote',!!s)}
+ const note=(s='')=>{
+  text('meetNote',s);show('meetNote',!!s)
+  el('meetNote').toggleAttribute('data-loading',page==='waiting'||s.startsWith('正在'))
+ }
  const gate=()=>{
   if(!localRoom&&typeof RTCPeerConnection!=='function'){note('当前浏览器不支持直连。请用系统浏览器、Chrome 或 Edge 打开漫游。');return false}
   const name=nickname(el('meetName').value)
@@ -489,9 +493,8 @@ export function together(app){
   el('meetQR').scrollIntoView({block:'nearest'})
  })
  click('meetPng',()=>{
-  const a=document.createElement('a')
-  a.href=el('meetQR').toDataURL();a.download='余中同游·'+(type==='link'?'房间邀请':type==='a'?'邀请卡A':'回卡B')+'.png'
-  a.click()
+  const name='余中同游·'+(type==='link'?'房间邀请':type==='a'?'邀请卡A':'回卡B')+'.png'
+  el('meetQR').toBlob(blob=>{if(blob)saveMedia(blob,name)})
  })
  click('meetClub',()=>{close();app.club()})
  click('meetLensBtn',()=>{close();shoot()})
@@ -508,7 +511,8 @@ export function together(app){
   if(!app.allowed()||printing)return
   if(!withBadge||!app.viewer().pass?.visible)return camera.start()
   printing=true
-  badgePhoto(app).catch(()=>app.toast('校牌合影未能保存，请再试一次。')).finally(()=>{printing=false})
+  el('captureID').setAttribute('aria-busy','true')
+  badgePhoto(app).catch(()=>app.toast('校牌合影未能保存，请再试一次。')).finally(()=>{printing=false;el('captureID').removeAttribute('aria-busy')})
  }
  return {open:showRoom,close,active:()=>active,modal:()=>room.open,shoot,gallery:camera.gallery,
   view:camera.view,scenery:camera.scenery,step:camera.step,painted:camera.painted,
