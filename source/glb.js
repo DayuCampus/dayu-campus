@@ -10,6 +10,7 @@ import {newSite} from './new.js'
 import {drainCovers} from './coverScene.js'
 import {surface} from './render.js'
 import {observatory} from './art/observatory.js'
+import {printCases} from './postcards/rack.js'
 import {stations} from './stationSites.js'
 import {atmosphere} from './atmosphere.js'
 const boundaries={
@@ -214,6 +215,7 @@ async function pack(id){
  }
  scene.userData={title:scene.name,description:'按校园总图和公开照片重建的近似模型。尺寸与室内为示意。坐标单位约为米。'}
  drainCovers(scene,id)
+ await printCases(scene,id)
  const station=observatory(id),{x,y,z,yaw}=stations[id]
  station.root.position.set(x,y,z)
  station.root.rotation.y=yaw

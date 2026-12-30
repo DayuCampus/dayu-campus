@@ -9,6 +9,7 @@ import {feline} from '../art/feline.js'
 import {specimens,examples} from './modelData.js'
 import {waterStation} from '../art/waterStation.js'
 import {books} from '../bookList.js'
+import {single,lineOfPrints,rack,stockPrint,bySite} from '../postcards/rack.js'
 import {bookGeometry,bookMaterial} from '../art/textbooks.js'
 import {drainCovers} from '../coverScene.js'
 import {collectible,findNames} from '../art/finds.js'
@@ -58,6 +59,12 @@ window.models=async()=>{
   station.update(campusLight(1035,80),0,true)
   files['station-'+site+'.glb']=await pack(station.root)
  }
+ const old=await Promise.all(bySite('old').map(stockPrint)),recent=await Promise.all(bySite('new').map(stockPrint))
+ files['postcard.glb']=await pack(single(old[0]))
+ files['photopair.glb']=await pack(lineOfPrints([old[2],recent[1]]))
+ files['photoline.glb']=await pack(lineOfPrints([old[1],old[2],recent[0],recent[1]]))
+ files['rack-old.glb']=await pack(rack(old))
+ files['rack-new.glb']=await pack(rack(recent))
  const cats=new T.Group(),students=new T.Group()
  for(const {id,x,z,pose} of specimens){
   const cat=feline(id,pose)

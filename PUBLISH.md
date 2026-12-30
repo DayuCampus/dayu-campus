@@ -147,6 +147,7 @@ ffmpeg -i dayu-walk.mp4 -an -vf "scale=1280:720:flags=lanczos,format=yuv420p" -c
 2. 更新 `source/package.json`、锁文件的版本号和 `source/release/notes.json` 的简短说明。在 [历次更新](UPDATES.md) 对应系列的第一条写上版本号、标题和主要变化，保留全角空格。每版一条，按新到旧排列。公开说明只介绍常规功能、场景变化和修复。可在 `source` 下运行 `node release/updates.cjs` 单独生成 `docs/updates.html`。完整构建并通过测试后，在 `source` 下运行 `npm run release:stage`。程序读取 `outputs` 的四份 HTML，写入 `docs` 并生成签名清单、主页和离线缓存脚本。对同一份内容重复运行会沿用现有修订号。
    - 维护 [GitHub 贡献记录](CONTRIBUTORS.md) 时，先在 `source/release/credits-data.cjs` 里按贡献者和改动主题补上普通提交，合并提交与同步记录由脚本单列。只概括公开的常规变化。到 `source` 下用已登录的 GitHub CLI 运行 `node release/credits.cjs --refresh <主线完整提交号>`，核对提交、PR、正式审阅与合入人。`docs/contributions.json` 保存本次核对所用的公开字段，日期按北京时间显示。在本地运行 `node release/credits.cjs` 即可从这份记录重新生成网页和仓库文字版。
 3. 更新房间数据时，运行 `npm run rooms:stage`，将标注成品分别更新到 `docs/rooms.html` 和 `docs/new-rooms.html`，同步对应的印刷图、PDF 与表格。它们可独立访问，另行维护。
+   - 画笺的独立页面和画稿在 `docs/postcards/`。在 `source` 依次运行 `npm run resources`、`npm run postcards`、`npm run test:resources`、`npm run test:postcards`。将 `outputs/distribution/` 的 `dayu-postcards.zip`、`dayu-card-models.zip` 随版本发布并纳入校验清单。换画请看[画笺说明](source/postcards/README.md)，避免将本机照片或个人文字写进公共素材。
 4. 运行 `npm run test:pages`。先检查差异，确认没有个人资料、相册、原始影像、访问凭据和临时文件。将对应的源码、许可和静态文件一次提交到发布分支。Pages 使用 `main` 的 `/docs`。发布后运行 `node release/smoke.cjs --live`，用临时浏览器打开正式网址，核对版本与离线重开。
 5. 完整 GLB、视频和离线合集通过 GitHub Releases 分发。对每个下载文件计算 SHA-256，核对平台回报的摘要，随发布附件和 `docs/SHA256SUMS.txt` 各保留一份清单。网页另保留一份 720p 影片供点播。与本版本相同的源码和渲染资源遵守项目许可。第三方标识和校友保存在本机的资料不在开放许可内。
 

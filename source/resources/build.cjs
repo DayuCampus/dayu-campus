@@ -36,6 +36,7 @@ async function generate(){
   }
   json('books',books);json('daylight',skyData())
   json('campus-kit',catalog.exports.modelData())
+  json('postcards',catalog.exports.postcardData())
   json('water',{type:'drinking-water-station',version:1,placements:[],pair:catalog.exports.waterLayout(),single:catalog.exports.waterLayout({count:1})})
   const places=[['校区','地点编号','地点','x_m','z_m','站位_x_m','站位_z_m','看向_x_m','看向_z_m','视角俯仰_rad']]
   const rooms=[['校区','楼栋编号','楼栋','楼层','层面_y_m','房号','功能码','开放','中心_x_m','中心_z_m','开间_m']]
@@ -73,7 +74,7 @@ async function generate(){
   }
   const entries=Object.fromEntries(Object.entries(files).map(([k,v])=>[k,[v,{mtime:new Date(2026,11,29,12,0,0),level:/png$/.test(k)?0:6}]]))
   // 离线打开时只索引已解压的内容。网页保留整包下载入口。
-  const html=files['index.html'].toString('utf8').replace('href="dayu-resources.zip" download','href="https://dayucampus.github.io/dayu-campus/resources/"').replace('下载全部素材','在线查看新版')
+  const html=files['index.html'].toString('utf8').replace('href="dayu-resources.zip" download','href="https://dayucampus.github.io/dayu-campus/resources/"').replace('下载地图与模型','在线查看新版')
   entries['index.html'][0]=Buffer.from(html)
   write('dayu-resources.zip',zipSync(entries))
   console.log('archive',files['dayu-resources.zip'].length,'bytes')

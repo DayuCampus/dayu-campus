@@ -18,6 +18,8 @@
     "test": "node check.cjs all && node probe.cjs all && node verify-levels.cjs all && node volume.cjs && node verify-garden.cjs && node verify-walks.cjs",
     "resources": "node resources/build.cjs",
     "test:resources": "node resources/test.cjs",
+    "postcards": "node postcards/build.cjs",
+    "test:postcards": "node postcards/test.cjs && node postcards/test-desk.cjs",
     "test:weather": "node verify-weather.cjs",
     "test:sky": "node verify-sky.cjs",
     "test:stations": "node verify-stations.cjs",

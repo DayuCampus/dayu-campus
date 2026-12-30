@@ -94,7 +94,7 @@ async function paper(){
 function website(){
  let body=read('site.html').replace('/*STYLE*/',()=>css+read('site.css')).replace('/*SCRIPT*/',()=>pack('app.js',{minify:true}).replace(/<\/script/gi,'<\\/script'))
  fs.writeFileSync(path.join(OUT,'大余中学·房间回忆标注.html'),body)
- fs.writeFileSync(path.join(OUT,'新校区·点房间填名称.html'),body.replace('<html lang="zh-CN">','<html lang="zh-CN" data-default="XA">').replace('大余中学 · 教室回忆地图','大余中学 · 新校区房间标注').replace('例如 A303','例如 XA303').replace('你还记得这间教室吗？','新校区，哪一间是你们班？'))
+ fs.writeFileSync(path.join(OUT,'新校区·点房间填名称.html'),body.replace('<html lang="zh-CN">','<html lang="zh-CN" data-default="XA">').replace('class="mark" href="#A"','class="mark" href="#XA"').replace('大余中学 · 教室回忆地图','大余中学 · 新校区房间标注').replace('例如 A303','例如 XA303').replace('你还记得这间教室吗？','新校区，哪一间是你们班？'))
 }
 function archive(){
  const add=(f,k)=>{f[k.replaceAll('\\','/')]=fs.readFileSync(path.join(dir,k))}

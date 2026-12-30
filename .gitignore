@@ -31,6 +31,11 @@ source/tmp/
 !docs/resources/students.glb
 !docs/resources/water-pair.glb
 !docs/resources/water-single.glb
+!docs/resources/postcard.glb
+!docs/resources/photopair.glb
+!docs/resources/photoline.glb
+!docs/resources/rack-old.glb
+!docs/resources/rack-new.glb
 __pycache__/
 *.pyc
 .DS_Store

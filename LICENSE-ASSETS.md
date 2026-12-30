@@ -16,6 +16,8 @@ JelsonWang 以 [知识共享署名 4.0 国际许可协议（CC BY 4.0）](https:
 
 校园开放素材包中的原创地图、三维网格、纹理和公共场景数据编排采用 CC BY 4.0。教材、教辅和藏品的图案由程序重新绘制。书名、出版社、第三方商标、参考作品原有的形象和图案不在本授权范围内。原书内容、封面扫描件和参考截图未作为素材分发。
 
+[余中画笺](https://dayucampus.github.io/dayu-campus/postcards/)中的 256 幅取景画、28 幅插页及 4 幅封面与信笺画稿借助图像生成工具绘制。项目可授权的原创插画、明信片、托架、夹绳相纸及排版设计按 CC BY 4.0 开放。画稿是校园漫游插画，取景依据和版本见[图录](docs/postcards/catalog.json)。校名、校徽、照实物描摹的题字和第三方标识保留原有权利。校友原始照片、个人书信和使用者在本机换入的画不在此授权内。
+
 星空使用 [Astronomy Engine](https://github.com/cosinekitty/astronomy) 计算天体方向，恒星数据改编自 [D3-Celestial](https://github.com/ofrohn/d3-celestial) 的 XHIP 星表，银河亮度纹理由 José R. Vieira 的银河轮廓数据生成。第三方程序和数据保留[各自的许可与署名](licenses/sky.txt)。
 
 作文格使用的 DayuGrid 取自 DejaVu Serif 的基本拉丁字符，调整为一格等宽并更名。字体保留原许可，见 [DejaVu 字体许可](licenses/dejavu.txt)。

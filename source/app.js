@@ -38,6 +38,7 @@ import {canFly,flyBy,touchdown,flightCode} from './freeFlight.js'
 import {coverSearch} from './coverSearch.js'
 import {localPlayer,penaltyPose} from './penalty.js'
 import {letterDesk} from './community/desk.js'
+import {pickPrint} from './postcards/rack.js'
 import {mailboxes,approach as mailboxPose} from './community/letterboxes.js'
 let correspondence,footballUI,paperUI,coverUI
 const throwing=()=>viewer?.paper?.round
@@ -860,10 +861,10 @@ function mailHUD(){
  }
  tag.style.transform='translate3d('+Math.round(x)+'px,'+bottom+'px,0) translate(-50%,-100%)'
 }
-function openMail(){
+function openMail(print){
  if(!loaded||busy||waiting||modal()||!shown)return
  if(viewer?.pass?.visible)liftCard()
- correspondence()
+ correspondence(print)
 }
 function drawHUD(){
  coverUI?.sync()
@@ -1781,7 +1782,7 @@ function pointerDown(e){
    if(throwing()){paperUI.press('mouse');return}
    if(touchBin(innerWidth/2,innerHeight/2))return
    const target=mailboxTarget(innerWidth/2,innerHeight/2)
-   if(target)openMail()
+   if(target)openMail(pickPrint(viewer,target,innerWidth/2,innerHeight/2))
   }
   return
  }
@@ -1833,7 +1834,7 @@ function pointerUp(e){
   return
  }
  const mailbox=mailboxTarget(p.x,p.y)
- if(mailbox){openMail();return}
+ if(mailbox){openMail(pickPrint(viewer,mailbox,p.x,p.y));return}
  if(walk()&&e.pointerType==='mouse'&&!e.altKey&&!e.shiftKey&&!info&&inputUI.capture())return
  if(viewer.pass?.visible||!shown)return
  let hit=viewer.pick(p.x,p.y),pos=hit.pos

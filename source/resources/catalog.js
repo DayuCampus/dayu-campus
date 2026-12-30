@@ -10,6 +10,17 @@ import {skies,cssColor,seasonTint} from '../atmosphere.js'
 import {lightZones} from '../nightZones.js'
 export {skyGlow} from '../nightZones.js'
 import {books} from '../bookList.js'
+import {mailboxes} from '../community/mailLocations.js'
+import {printSize,holder,bySite} from '../postcards/rack.js'
+export function postcardData(){
+ return {schema:'dayu.postcards.1',units:'m',front:'+Z',up:'+Y',source:'https://dayucampus.github.io/dayu-campus/postcards/',
+  medium:'校园漫游插画，非实拍。场景细节待核。',printSize,holder,
+  slots:{'postcard.glb':1,'photopair.glb':2,'photoline.glb':4,'rack-old.glb':3,'rack-new.glb':3},
+  locations:mailboxes.map(({site,gate,a,x,y,z})=>({
+    site,gate,x:x+Math.sin(a)*holder.z,y:y+holder.y,z:z+Math.cos(a)*holder.z,yaw:a,
+    model:'rack-'+site+'.glb',art:bySite(site).map(p=>p.id)
+  }))}
+}
 
 // 只取静态地图和公共模型字段。同学录、寄语、学生资料和个人存档都不参与导出。
 export {modelData} from './modelData.js'

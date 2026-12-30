@@ -58,6 +58,14 @@ const {footprint} = waterLayout()
 
 单台可向两个函数传入 `{count:1}`。放置时用同一组参数读取占地，再随整组朝向旋转。
 
+## 信箱与明信片
+
+[《回家》画笺](https://dayucampus.github.io/dayu-campus/postcards/)按拍摄指南的 O、N 编号整理漫游插画。它们帮助辨认取景主题。真实房间、方向和校园细节以补拍资料为准。
+
+- postcard.glb 是 140 × 96 毫米的卡纸，画心 130 × 81 毫米。photopair.glb、photoline.glb 分别挂两张和四张相纸。
+- rack-old.glb 和 rack-new.glb 各装三张画。postcards.json 中的 locations 给出三个信箱上的托架原点，直接使用 x、y、z 和绕 Y 轴的 yaw 即可。校区完整模型已经装好托架。
+- 每幅画有独立的网格和材质。按节点 extras.slot 从 0 起查找，替换该材质上的颜色贴图。网格正面朝 +Z，纸背、夹具和其他画心原样保留。画笺网页也可选图并导出模型。
+
 ## 重新生成
 
 从[项目仓库](https://github.com/DayuCampus/dayu-campus)进入 source 目录，按仓库说明安装 Node.js、依赖和 Chrome。运行 `npm run resources` 生成 docs/resources，再运行 `npm run test:resources` 检查文件和索引。改地图样式看 resources/maps.cjs，改导出字段看 resources/catalog.js，改模型看 resources/models.js。

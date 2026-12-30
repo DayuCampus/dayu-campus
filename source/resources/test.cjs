@@ -70,7 +70,14 @@ async function check(){
    assert.equal(q.units.length,q.count);assert.equal(q.front,'+Z')
    assert(q.units.every(u=>u.taps.length===3&&u.taps.every(t=>t.y>q.drainHeight&&Math.abs(t.x)<q.width/2)))
   }
-  const kit=json('campus-kit')
+  const kit=json('campus-kit'),cards=json('postcards')
+  if(cards.slots[file]){
+   const slots=doc.nodes.filter(o=>Number.isInteger(o.extras?.slot))
+   assert.deepEqual(slots.map(o=>o.extras.slot),Array.from({length:cards.slots[file]},(_,i)=>i))
+   assert.equal(new Set(slots.map(o=>o.mesh)).size,slots.length)
+   assert(!report.issues.numWarnings,file+' 模型警告')
+   for(const p of cards.locations.filter(p=>p.model===file))assert.deepEqual(slots.map(o=>o.extras.artwork),p.art)
+  }
   if(file.startsWith('station-'))for(const key of ['风速杯','风向标'])assert(doc.nodes.some(n=>n.name===key))
   if(file==='cats.glb'||file==='students.glb')for(const o of (file==='cats.glb'?kit.cats:kit.people).examples)assert(doc.nodes.some(n=>n.name===o.id))
   if(file==='class-bin.glb')assert.equal(doc.nodes.filter(n=>n.name==='折叠提环').length,2)

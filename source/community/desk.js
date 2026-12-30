@@ -1,4 +1,5 @@
 import {stamp} from './postmark.js'
+import {mountCards} from '../postcards/desk.js'
 import {pictureOf} from '../people/gallery.js'
 import {specialLetters} from './special.js'
 import {readContent,noteLimit} from './mail.cjs'
@@ -22,8 +23,9 @@ function template(){
  return `<div class="deskHead">
   <nav aria-label="校友信箱">
    <button id="writeLetter">写寄语</button>
-   <button id="drawLetter">${randomIcon}随机抽信</button>
-   <button id="allLetters">全部来信</button>
+   <button id="drawLetter" aria-label="随机抽信">${randomIcon}<span><span class="longTab">随机</span>抽信</span></button>
+   <button id="allLetters" aria-label="全部来信"><span><span class="longTab">全部</span>来信</span></button>
+   <button id="showPostcards">明信片</button>
    <button id="myLetters" data-kind="mine" hidden>我的信</button>
   </nav>
   <button type="button" id="closeDesk" aria-label="关闭信箱" title="关闭信箱">×</button>
@@ -85,7 +87,7 @@ export function letterDesk({onOpen,onClose,campus}){
  classroom.id='writingClassroom'
  classroom.setAttribute('aria-hidden','true')
  const dlg=$('postOffice')
- let special,editor,collection,welcome=false
+ let special,editor,collection,cards,welcome=false
  let active='',shelfTop=0,amount=12,ticket=0,request=0,dispatch,seal=stationery(),pendingAction=''
  const feed=letterFeed(approvedURL,updateFeed)
  const inbox=feed.data
@@ -110,15 +112,22 @@ export function letterDesk({onOpen,onClose,campus}){
   special.show()
   $('closeDesk').setAttribute('aria-label','关闭信箱')
   $('closeDesk').title='关闭信箱'
+  hidden('letterSheet',page==='cards')
+  hidden('letterCards',page!=='cards')
   hidden('letterRead',page!=='read')
   hidden('letterWrite',page!=='write')
   hidden('letterShelf',page!=='shelf')
   pendingAction=''
   const selection=collection.kind==='mine'&&(page==='read'||page==='shelf')?'mine':page
-  for(const [id,k]of [['writeLetter','write'],['drawLetter','read'],['allLetters','shelf'],['myLetters','mine']])
+  for(const [id,k]of [['writeLetter','write'],['drawLetter','read'],['allLetters','shelf'],['showPostcards','cards'],['myLetters','mine']])
    $(id).setAttribute('aria-pressed',String(selection===k))
   txt('letterWhere',title)
   dlg.scrollTop=0
+ }
+ function openCards(id){
+  ++request
+  switchView('cards','校友信箱 · 明信片')
+  cards(campus?.()||'old',id)
  }
  function write(){
   ++request
@@ -253,6 +262,8 @@ export function letterDesk({onOpen,onClose,campus}){
   window.visualViewport?.addEventListener('resize',sizeDialog)
   document.body.append(classroom)
   dlg.innerHTML=template()
+  cards=mountCards(dlg)
+  button('showPostcards',()=>openCards())
   special=specialLetters($('deskLetters'),{desk:true,onClose(){
    if(!welcome)return
    write();$('writeLetter').focus({preventScroll:true})
@@ -265,7 +276,7 @@ export function letterDesk({onOpen,onClose,campus}){
   },'all',$('myLetters'))
   button('writeLetter',write);button('beginLetter',write)
   button('drawLetter',()=>{
-   if(!$('letterWrite').hidden||welcome||collection.kind==='mine'||special.active)collection.choose('all')
+   if(!$('letterWrite').hidden||!$('letterCards').hidden||welcome||collection.kind==='mine'||special.active)collection.choose('all')
    amount=12;shelfTop=0
    $('findLetter').value='';read({random:true})
   })
@@ -297,7 +308,7 @@ export function letterDesk({onOpen,onClose,campus}){
    notify(false);onClose()
   }
  }
- return ()=>{
+ return print=>{
   if(dlg.open)return
   if(!dlg.childElementCount)init()
   const view=campus?.()==='new'?'newlesson':'lesson'
@@ -309,6 +320,7 @@ export function letterDesk({onOpen,onClose,campus}){
   onOpen();notify(true)
   updateLength();switchView('opening','校友信箱')
   dlg.showModal();dlg.focus({preventScroll:true})
+  if(print){openCards(print);collection.load(false);return}
   const seq=++request
   collection.load(true,first=>{
    if(!dlg.open||seq!==request)return

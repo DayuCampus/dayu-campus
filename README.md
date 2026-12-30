@@ -52,6 +52,12 @@
 
 ## 保存一份校园
 
+**[余中画笺](https://dayucampus.github.io/dayu-campus/postcards/)**　[十二景双面明信片](https://dayucampus.github.io/dayu-campus/postcards/cards.pdf) · [取景画与插页](https://github.com/DayuCampus/dayu-campus/releases/latest/download/dayu-postcards.zip) · [可换画的模型](https://github.com/DayuCampus/dayu-campus/releases/latest/download/dayu-card-models.zip) · [印制与换画说明](source/postcards/)
+
+三个校门的信箱下方都有明信片。点一张，翻到背面，写几句话，存到自己的设备上。写在卡片上的字只在这一页里，和投进信箱的寄语分开保存。
+
+想收齐两座校园的画，可以在画笺里按楼名或点号找。单张、两张、三张、四张分别做成明信片、双夹相纸、信箱托架和四夹相纸。取景画据漫游场景绘制，缺少室内资料的地方用入口或楼外作参照。新照片到齐后可以按编号换画。
+
 **[校园开放素材](https://dayucampus.github.io/dayu-campus/resources/)**　[整包下载](https://dayucampus.github.io/dayu-campus/resources/dayu-resources.zip) · [坐标和字段说明](docs/resources/README.md) · [生成源码](source/resources/)
 
 两座校园各有彩色导览图、黑白踏勘图、暮色插画和观星地图。PNG 可打印，SVG 可改字和配色。想复原自己的教室，可以从课本模型里单独拿一本书，再从房间表和取景数据里找回教室的位置。
@@ -292,6 +298,8 @@ npm run build
 <a name="agent-resources"></a>
 
 ### 3 选择创作素材
+
+在 `source/` 依次运行 `npm run resources`、`npm run postcards` 和 `npm run test:postcards` 可以重建画笺、印刷 PDF、两份画笺压缩包，检查所有画稿、模型、离线选画、手机排版和校门取卡。换画时沿用原点号，见[画笺制作说明](source/postcards/README.md)。
 
 在 `source/` 运行 `npm run resources` 可以从场景生成[开放素材包](docs/resources/README.md)。修改地标、楼层、取景点、光照或书本模型后可重新导出。运行 `npm run test:resources` 核对文件、模型和目录显示，运行 `npm run test:explore` 验证时钟、飞行、教室书本和井盖寻物。运行 `npm run test:sky` 核对星位、月相、四季和积雪遮挡。运行 `npm run test:weather` 核对天气过渡、降雨、灯光分区、霞光与小屏操作。运行 `npm run test:stations` 校对气象站读数、风杯、邻近坡道和教室与钟楼的指针。
 

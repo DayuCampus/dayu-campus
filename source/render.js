@@ -19,6 +19,7 @@ import {bookGeometry,bookMaterial} from './art/textbooks.js'
 import {cats} from './people/cats.js'
 import {neighbors} from './people/neighbors.js'
 import {localStation} from './art/observatory.js'
+import {nearPress} from './postcards/rack.js'
 import {figure} from './people/figure.js'
 import {shoeFloor} from './people/footing.js'
 import * as T from 'three'
@@ -496,6 +497,7 @@ export class Viewer{
   this.shoeFloor.prepare()
   this.cats=cats(w,this.model,this.shoeFloor)
   this.station=localStation(this.model,w.data.id)
+  this.cardCases=nearPress(this.model,w.data.id)
   this.football=w.data.id==='old'?football(this.model):null
   this.paper=w.data.id==='old'?paperScene(this.model,w):null
   this.covers=drainCovers(this.model,w.data.id)
@@ -681,6 +683,7 @@ export class Viewer{
   this.neighbors?.frame(view,t,!this.pass?.visible&&!this.inStory,steady||this.stillFans)
   this.cats?.frame(view,t,!this.inStory&&!this.pass?.visible,this.reducedMotion||this.stillFans)
   this.station?.frame(position,t,this.illumination,steady||this.reducedMotion)
+  this.cardCases?.(position,this.illumination.day)
   this.paper?.frame(cam)
   this.r.render(this.scene,cam)
   this.pass?.draw(this.r,t,this.time,steady)
