@@ -56,9 +56,10 @@ for(let id of ['old','new']){
   const local=(u,v)=>[x+u*Math.cos(a)+v*Math.sin(a),z-u*Math.sin(a)+v*Math.cos(a)]
   const tables=w.plan.filter(p=>p.w===2.74&&p.d===1.525)
   check(tables.length===6&&tables.every(p=>w.solid(...p.x)),'六张乒乓球桌')
+  for(const u of [-4.2,4.2])for(const v of [-5.3,0,5.3])check(w.solid(...local(u,v)),"球桌中心",local(u,v))
   for(let i=0;i<=80;i++){
-   const v=i*(d/2+ramp+2)/80,p=local(2.5,v)
-   check(w.walk(...p)&&Math.abs(w.height(...p)-Math.max(ground(...p,id),h*Math.min(1,1-(v-d/2)/ramp)))<.001,'乒乓区草坡',p)
+   const v=(2*i/80-1)*(d/2+ramp+2),p=local(0,v)
+   check(w.walk(...p)&&Math.abs(w.height(...p)-Math.max(ground(...p,id),h*Math.min(1,1-(Math.abs(v)-d/2)/ramp)))<.001,'乒乓区草坡',p)
   }
   check(w.plan.filter(p=>p.w===7.8&&p.d===17).length===2,'网球场数量')
   // 按当前蓝线核对，包含泳馆、食堂与各排宿舍。

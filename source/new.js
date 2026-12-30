@@ -2,7 +2,7 @@ import {lanes,dormRows,academyStairs} from './newPlan.js'
 import {noticeCourt,readingPorches} from './campusDetails.js'
 import {courtRoad,academyRoad,roadSection} from './academyRoad.js'
 import {W,random as R,choose,loc,pos,at,mark,polyMark,lineMark,block,curb,item,box,ell,cyl,beam,face,sign,seg,strip,arc,rounded,pad,shadow,wall,zone,floorplan,stair,dial} from './world.js'
-import {TAU,PI,D,clamp,mix,rng,inside,ground} from './data.js'
+import {TAU,PI,D,clamp,mix,rng,inside,ground,pingHeight} from './data.js'
 import {academyFlowers} from './flowerBeds.js'
 import {orangeSpot,courtFront} from './dimensions.js'
 import {gateCats} from './people/catPaths.js'
@@ -51,7 +51,7 @@ function hillsideRoad(pts,width=7,tone='#787f7a',mat='asphalt') {
   const pt=(t,s)=>{
    const left=axes[i-1],right=axes[i]
    let x=mix(a[0]+left[0]*s,b[0]+right[0]*s,t),z=mix(a[1]+left[1]*s,b[1]+right[1]*s,t)
-   return [x,gh(x,z)+lift,z]
+   return [x,pingHeight(x,z,gh(x,z))+lift,z]
   }
   for(let k=0;k<count;k++){
    let p=k/count,q=(k+1)/count
@@ -226,7 +226,7 @@ function edges(){
   if(Math.abs(x)>39)smallTree(x,55.96,6.8,-3.627)
   smallTree(x,89,R(7.4,11),-3.694)
  }
- for(let k=0;k<26;k++)smallTree(k<12?-270.7:-263,-6-k*9.54,R(5,9.8))
+ for(let k=0;k<26;k++)smallTree(k<11?-270.7:k<16?-275:-263,-6-k*9.54,R(5,9.8))
  for(let k=0;k<17;k++)smallTree(158,-14-k*10.65,R(4.27,8.8),gh(158,-14-k*10.65))
  W.part='荣兴路'
  hillsideRoad(rongxing,17.87)
@@ -235,11 +235,11 @@ function edges(){
    let z=-224-j*14.66,x=-253+i*9+R(-4,4)
    smallTree(x,z,R(5,11),gh(x,z))
  }
- for(let i=0;i<37;i++){let z=R(-193,20);smallTree((z>-121?-272.6:-268)+R(-2,5),z,R(5,9),gh(-268,z))}
+ for(let i=0;i<37;i++){let z=R(-193,20);smallTree((z>-99?-272.6:z>-152?-279:-268)+R(-2,5),z,R(5,9),gh(-268,z))}
  // 西围墙与南围墙在草坡处露出砖基。
- box(-260,-.29,-62,.4,.62,112,'#ab603f','brick')
+ box(-260,-.29,-54,.4,.62,96,'#ab603f','brick')
  box(-199,-.29,33,46,.62,.4,'#ab603f','brick')
- fence([[-260,-156],[-260,33],[-151,33],[-145,14]],2.2,'#496153','#ab603f')
+ fence([[-256,-156],[-270,-141],[-274,-117],[-260,-102],[-260,33],[-151,33],[-145,14]],2.2,'#496153','#ab603f')
 }
 import {letterboxes} from './community/letterboxes.js'
 import {observationPlot,eastWalk,eastStepZ} from './stationSites.js'

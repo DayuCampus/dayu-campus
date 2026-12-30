@@ -389,9 +389,7 @@ export function pingYard(){
    face([[-u,h,v],[-u-toe,bottom,v+toe],[u+toe,bottom,v+toe],[u,h,v]],'#86b955','grass')
   })
   at(0,0,0,()=>{
-   // 球桌长轴沿场地纵向，按桌沿留前后 3 米、左右 2 米。
-   const pitch=2.74+3,side=(1.525+2)/2
-   for(const u of [-pitch,0,pitch])for(const v of [-side,side]){
+   for(const u of [-4.2,4.2])for(const v of [-5.3,0,5.3]){
     at(u,v,PI/2,()=>pingPong(0,0))
     mark(u,v,2.74,1.525,'#466194',3.3)
    }
