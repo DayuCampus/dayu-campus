@@ -53,7 +53,9 @@ for(let id of ['old','new']){
       check(w,route3(w,street,a),desc+' 从楼下进入')
       check(w,route3(w,a,street),desc+' 离开')
       if(o.kind==='C'||o.kind==='B'){
-       let door=[o.x-o.door,b.hall,l.y],inside=[o.x-o.door,b.front-1.62,l.y]
+       const frontX=o.x-o.axis*o.door
+       if(b.mapId==='westclass'&&!(o.axis===-1&&o.boardX>o.x&&a[0]<o.x))bad(desc,'萤竹楼应从西侧后排看东墙黑板')
+       let door=[frontX,b.hall,l.y],inside=[frontX,b.front-1.62,l.y]
        check(w,[door,inside],desc+' 经前门')
        check(w,[[a[0],b.hall,l.y],a],desc+' 经后门')
       }
