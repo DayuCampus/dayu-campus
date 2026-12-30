@@ -267,7 +267,12 @@ function corridorWall(b,r,f,F){
  }
  windowBand(b,f,r.l+1.819,r.r-1.819,F,'front')
  const t=reading?'阅览区':r.kind==='O'?'办公室':r.unit
- if(modern)modernDoor(x-pitch-.924,y,F,r.plate?.label||t,roomKey(b.id,f,r.index))
+ if(modern){
+  const plateX=x-pitch-.924
+  modernDoor(plateX,y,F,r.plate?.label||t,roomKey(b.id,f,r.index))
+  // 班牌从墙面伸进走廊，转向西侧后门时也要避开楔形挂架。
+  barrier(b,f,plateX,F+.251,.274,.268)
+ }
  if(!reading)sign(t,x-pitch,y+2.694,F+side*.128,.746,.293,'#fef7d8','#23665d',r.round?PI:0,'sans')
  for(let j of [-1,1]){
    let u=x+j*(r.w/2-1.878)

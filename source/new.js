@@ -8,7 +8,7 @@ import {gate,flagIsland} from './newGate.js'
 import {inscription as script} from './art/inscription.js'
 import {officeLetters} from './art/office.js'
 import {tree,smallTree,planter,hedge,bench,flowerbed,lamp,flag,fence,street,rowTrees,parking} from './landscape.js'
-import {terrace} from './terrace.js'
+import {terrace,northEastStairs,eastGate} from './terrace.js'
 import {links,officeCore,skyFloor} from './skyway.js'
 import {schoolBlocks} from './school.js'
 import {classroom,utilWing,steps,balustrade,glass,windowRow,paneDoor,pitched,arch,ivory,white,blue,tile,gold,roof,iron,footing} from './architecture.js'
@@ -154,6 +154,11 @@ function backCampus(){
    let x=R(-164,17),z=R(-256,-142),h=gh(x,z)
    if(Math.abs(x+53)<32.48||(x<-132&&z>-230)||roadSection(x,z,0).distance<6||roadSection(x,z,1).distance<6||x>15)continue
    if(x<-137&&z<-237){x=-159+(x+150)*.4;z=-254}
+   // 把原来落在折梯上的树移到坡边，保持后续植被的随机序列。
+   if(x>-22&&z>-241&&z<-221){
+    z=x<0||z>-231?-218:-244
+    h=gh(x,z)
+   }
    smallTree(x,z,R(5,10),h-.22)
  }
 }
@@ -267,7 +272,7 @@ function academy(){
  at(-53,-224,0,()=>{
   zone('academy',0,0,44,38,12.88)
   box(0,7.91,0,47,3.39,42,'#c8c4b0','stone')
-  block(-23.2,0,.46,42,1);block(23.2,0,.46,42,1);block(0,-20.87,47,.4,1)
+  block(-23.2,0,.46,42,1);block(0,-20.87,47,.4,1)
   for(let i of [-1,1])block(15*i,20.81,16,.52,1)
   stair(0,0,47,42,B,B)
   mark(0,0,47,42,'#e9ddc4',2,2)
@@ -276,43 +281,95 @@ function academy(){
   }
   at(0,0,0,()=>{
    const c='#754128',whitewashed='#fffbed'
-   function hall(w,d,floors=1){
-    const h=floors*4.196
+   // 南门、东西厢房和北厅按航拍分开落脊。木格分扇及梁架尺寸为推演。
+   const timber='#503327',ink='#35404c',stone='#9d9589'
+   function lattice(x,y,z,w,h){
+    box(x,y,z,w+.16,h+.16,.13,timber,'wood')
+    box(x,y,z+.075,w,h,.045,'#374453','glass')
+    for(let k=-3;k<=3;k++)box(x+k*w/8,y,z+.115,.046,h,.05,c,'wood')
+    for(let k of [-.35,0,.35])box(x,y+h*k,z+.118,w,.056,.05,c,'wood')
+   }
+   function doors(x,z,y,w,h,n){
+    for(let i=0;i<n;i++){
+     const u=x+((i+.5)/n-.5)*w
+     box(u,y+h/2,z,w/n-.018,h,.16,c,'wood')
+     box(u,y+.52,z+.09,w/n-.15,.74,.06,'#8c4728','wood')
+     lattice(u,y+h*.65,z+.09,w/n-.19,h*.49)
+     cyl(u,y+1.09,z+.19,.047,.11,'#d6ae59','metal')
+    }
+   }
+   function bracket(x,y,z){
+    for(let k=0;k<3;k++)box(x,y+k*.135,z+k*.12,.42+k*.35,.15,.39+.19*k,timber,'wood')
+    for(let j of [-1,1])beam([x,y-.42,z],[x+.68*j,y+.22,z+.24],.064,c,'wood',6)
+   }
+   // 硬山白色山花、深色封檐板和瓦垄。
+   function gable(w,d,y,rise){
+    const e=d/2+.84,r=w/2+.66
+    for(const j of [-1,1]){
+     const x=w*j/2
+     face([[x,y-.12,-e],[x,y+rise,0],[x,y-.12,e]],whitewashed,'cream')
+     box(x,y-.1,0,.22,.2,d+.26,timber,'wood')
+     box(x,y/2,0,.19,y,.2,timber,'wood')
+     for(const k of [-1,1])beam([r*j,y,e*k],[r*j,y+rise,0],.14,ink,'slate',6)
+     face([[-r,y,e*j],[r,y,e*j],[r,y+rise,0],[-r,y+rise,0]],ink,'slate')
+     box(0,y,e*j,r*2,.22,.21,ink,'slate')
+     for(let u=-r+.23;u<r;u+=.39)beam([u,y,e*j],[u,y+rise,0],.044,'#53606b','slate',5)
+    }
+    box(0,y+rise,0,2*r+.24,.29,.31,ink,'slate')
+   }
+   function hall(w,d,main=false){
+    const h=main?9.78:4.72
     wall(0,0,w,d,h,whitewashed,'cream')
     footing(w,d)
     floorplan(w,d,0,0,'#766a5f')
     for(let j of [1,-1])at(0,0,j===1?0:PI,()=>{
-      let n=Math.floor((w-2)/3.485)
-      for(let i=0;i<n;i++){
-       let x=(i-(n-1)/2)*(w-2)/n
-       for(let k=0;k<floors;k++){
-        let y=k*4.196+1.91
-        box(x,y,d/2+.063,2.66,3.26,.15,c,'wood')
-        for(let side of [-.593,.593]){
-         glass(x+side,y+.213,d/2+.131,.91,2,0,false,false)
-         for(let v of [-1,0,1])box(x+side,y+.343+v*.452,d/2+.305,.995,.055,.042,c)
-        }
-       }
+     const z=d/2,n=main?5:6
+     box(0,.25,z,w,.46,.24,stone,'block')
+     for(let i=0;i<=n;i++){
+      const x=(i/n-.5)*(w-.48)
+      box(x,h/2,z,.19,h,.21,timber,'wood')
+      if(j===1){
+       cyl(x,h/2,z+.77,.159,h,c,'wood',.144)
+       cyl(x,.257,z+.77,.248,.49,stone,'stone',.22)
+       block(x,z+.77,.35,.35,h)
+       bracket(x,h-.54,z+.77)
+       if(main)bracket(x,4.12,z+.77)
       }
-      for(let i=0;i<=n;i++){
-       let x=(i-n*.5)*(w-2)/n
-       cyl(x,h/2,d/2+.659,.161,h,c,'wood',.147)
-       cyl(x,.238,d/2+.659,.23,.453,'#a39b8c','stone',.221)
+      if(i===n)continue
+      const u=x+(w-.48)/n/2
+      for(let k=0;k<(main?2:1);k++){
+       const y=k*4.68
+       if(j===1&&(!main||i===2))doors(u,z+.11,y+.17,main?4:2.64,main?3.56:3.3,4)
+       else lattice(u,y+2.28,z+.12,main?2.5:1.97,main?2.65:2.02)
       }
-      box(0,h-.263,d/2+.689,w,.392,.412,c,'wood')
-      if(floors>1)balustrade(0,4.14,d/2+.613,w,1.058,c,'dark')
+     }
+     box(0,h-.16,z+.55,w+.56,.34,1.28,timber,'wood')
+     if(main){
+      box(0,4.47,z+.49,w+.65,.36,1.37,c,'wood')
+      balustrade(0,4.63,z+.94,w,1.01,c,'dark')
+     }
     })
-    if(floors>1)chineseRoof(w+3.21,d+3.92,4.368,1.137,.814)
-    chineseRoof(w+2.87,d+3.27,h+.095,2.79,1.2)
+    if(main){
+     chineseRoof(w+3.21,d+3.92,4.368,1.137,.814)
+     chineseRoof(w+4.2,d+4.3,h+.06,3.36,1.58)
+     for(const j of [-1,1]){
+      box(j*w/2,4.67,0,.25,.28,d,timber,'wood')
+      box(j*w/2,h/2,0,.25,h,.23,timber,'wood')
+     }
+    }else gable(w,d,h,2.58)
    }
-   at(0,-12.98,0,()=>hall(23,11.32,2))
+   at(0,-13.32,0,()=>hall(21.6,10.64,true))
    for(let s of [-1,1]){
-    at(s*16.47,.09,-s*PI/2,()=>hall(27.42,8.34))
+    at(s*16.47,-.86,-s*PI/2,()=>hall(25.1,8.34))
     at(14.41*s,14.81,0,()=>{
-      wall(0,0,15.5,.81,3.71,whitewashed,'cream')
-      box(0,.37,0,15.56,.621,.932,'#847f73','block')
-      chineseRoof(15.88,1.76,3.8,.72,.614)
-      floorplan(15.5,1.1)
+      wall(0,0,15.5,1.16,3.98,whitewashed,'cream')
+      box(0,.24,0,15.56,.4,1.32,stone,'block')
+      for(const z of [-.61,.61])box(0,4.05,z,15.84,.25,.34,ink,'slate')
+      box(0,4.1,0,15.64,.17,1.22,ink,'slate')
+      for(const dx of [-4.88,4.88])lattice(dx,2.06,.64,1.83,1.31)
+      doors(0,.68,.12,2.1,2.81,2)
+      box(0,3.27,.66,1.85,.36,.13,timber,'wood')
+      floorplan(15.5,1.16)
     })
     planter(8.64*s,1.47,5.87,8.93,2.03,0,true)
     tree(8.64*s,1.47,7.5)
@@ -333,9 +390,7 @@ function academy(){
    box(0,4.412,15.224,13.198,1.253,.341,whitewashed)
    for(let s of [-1,1]){
     wall(4.318*s,15.205,4.594,.402,4.358,whitewashed)
-    box(4.144*s,1.471,15.455,2.095,2.898,.193,c,'wood')
-    box(4.144*s,2.213,15.565,1.806,1.138,.049,'#69828d','glass')
-    for(let dx of [-.567,0,.567])box(4.144*s+dx,1.515,15.619,.054,2.813,.053,c)
+    doors(4.144*s,15.5,.13,2.09,3.15,2)
     cyl(s*2.056,2.476,15.541,.131,4.977,c,'wood',.124)
     for(let z of [15.54,14.667])box(s*2.057,1.595,z,.157,3.17,.885,'#91613c','wood')
     block(s*2.056,15.081,.25,1.79,3.24)
@@ -344,16 +399,72 @@ function academy(){
    box(0,3.506,15.277,4.04,.646,.18,c,'wood')
    for(let k=-5;k<=5;k++)box(k*.348,3.496,15.382,.292,.44,.038,'#535e68','glass')
    at(0,14.7,0,()=>{
-    chineseRoof(19.28,8.35,5.619,1.83,1.605)
-    box(0,7.312,0,10.751,1.357,3.941,'#524541','wood')
-    chineseRoof(12.708,4.26,7.924,1.14,.296)
+    chineseRoof(17.52,7.56,5.619,2.04,1.39)
+    for(const j of [-1,1])for(const k of [-1,1])bracket(j*6.61,4.87,k*2.05)
    })
-   sign('道源书院',0,4.906,-6.48,4.95,1.201,'#e7c884','#462e28')
+   sign('道源书院',0,4.37,15.446,3.65,.84,'#e7c884','#462e28')
+   // 东园外缘按东侧航拍拟合。弧段由同一条折线生成挡土墙、护栏和地图。
+   const rim=[[23.5,-21],[26,-17],...eastGate,[31,-7],[32.5,-1],[33,5],[32.5,10],[31,14],[28,18],[23.5,21]]
+   polyMark([[21,-20],...rim,[21,21]],'#a2b772',3)
+   lineMark(rim,1.6,'#706e68',3)
+   for(let i=1;i<rim.length;i++){
+    const a=rim[i-1],b=rim[i]
+    const bed=([x,z],offset,y)=>[x-offset,y,z]
+    for(const [l,r,y,color,mat] of [[0,1.88,.12,'#74787b','asphalt'],[1.88,2.1,.14,'#dad7c6','stone']]){
+     face([bed(a,l,y),bed(a,r,y),bed(b,r,y),bed(b,l,y)],color,mat)
+    }
+    face([[21,.092,a[1]],bed(a,2.1,.092),bed(b,2.1,.092),[21,.092,b[1]]],'#91a961','grass')
+    // 楼梯接平台处不封墙，栏杆止于两边门柱。
+    if(a!==eastGate[0])seg(a,b,l=>{
+     box(0,-1.84,0,l+.12,3.89,.24,'#9c7866','block')
+     box(0,.213,0,l+.09,.21,.32,stone,'stone')
+     for(let y of [.44,1.06])box(0,y,0,l+.09,.08,.1,timber,'wood')
+     const n=Math.ceil(l/.43)
+     for(let k=0;k<n;k++)box(l*(k/n-.5),.68,0,.048,.76,.048,timber,'metal')
+     block(0,0,l+.1,.23,1.12,-3.8)
+    })
+    // 沿曲线分带补足台面高度，外围留在栏内。
+    const n=Math.ceil((b[1]-a[1])/.5)
+    for(let k=0;k<n;k++){
+     const w=mix(a[0],b[0],(k+.5)/n)-23.5
+     stair(23.5+w/2,mix(a[1],b[1],(k+.5)/n),w,(b[1]-a[1])/n+.01,0,0)
+    }
+   }
+   for(let [x,z] of rim)box(x,.64,z,.19,1.21,.19,stone,'stone')
+   for(let i=0;i<54;i++){
+    const t=TAU*i/54,x=25.75+Math.cos(t)*(1.81+1.09*Math.sin(2*t)),z=6.5+Math.sin(t)*6.7
+    ell(x,.39,z,.41,.36,.55,i%3?'#536e32':'#698637','hedge','bush')
+   }
+   for(let [x,z] of [[25.2,9.5],[26.3,2.7],[24,-5.7]]){
+    cyl(x,1.05,z,.083,2,'#71503a','wood')
+    block(x,z,.24,.24,2.38)
+    for(let j of [-1,0,1])ell(x+j*.51,2.45-Math.abs(j)*.39,z+j*.29,.82,.91,.78,'#738f43','hedge','bush')
+   }
+   for(const y of [.38,.98])box(0,y,-20.87,47,.084,.14,timber,'wood')
+   for(const j of [-1,1]){
+    for(const y of [.38,.98]){
+     box(j*15.19,y,20.81,16.42,.084,.14,timber,'wood')
+    }
+    for(let i=0;i<=16;i++)box(j*(7+i),.53,20.81,.1,1,.1,timber,'wood')
+   }
+   for(let i=-23;i<=23;i++)box(i,.53,-20.87,.11,1,.11,timber,'wood')
+   for(let y of [.38,.98])box(-23.2,y,0,.14,.084,42,timber,'wood')
+   for(let i=-21;i<=21;i++)box(-23.2,.53,i,.11,1,.11,timber,'wood')
+   // 门前石坪的深色嵌边和梭形铺纹，中央通道与院内等高。
+   pad(0,18.94,35.8,4.02,.075,'#e5d8c1','stone')
+   for(let j of [-1,1]){
+    pad(0,18.94+j*1.48,26,.073,.087,stone)
+    pad(j*13,18.94,.073,3,.087,stone)
+    for(let x of [2.12,6.61])box(x*j,2.48,15.496,.19,4.97,.2,timber,'wood')
+    for(let x of [4.144,14.41])pad(j*x,16.27,3.45,1.37,.132,stone,'stone')
+   }
+   face([[-5,.094,18.94],[-4,.094,18.23],[4,.094,18.23],[5,.094,18.94],[4,.094,19.65],[-4,.094,19.65]],'#596169','stone')
    mark(0,14.7,15,4.8,'#685f56',4)
   },B)
  })
  block(orangeSpot.x,orangeSpot.z,.602,.615,orangeSpot.y+1.407,orangeSpot.y)
  terrace()
+ northEastStairs(B)
 }
 function quadrangle(){
  pad(0,-62,294,144,.032,'#b7c38c','grass',6)

@@ -89,7 +89,7 @@ export function courtHeight(x,z){
 // 局部地形断面与台阶共用折点，走过两处平台时不越过中间斜墙。
 const ridge=[[135.8,0],[145,.324],[158,1.087],[174,3.743],[177,3.743],[192,6.942],[195.5,6.942],[203,9.571],[211,9.571]]
 export const terraceKnots=[-249,-247,-245,...ridge.map(p=>-p[0]).reverse()].concat(Array.from({length:76},(_,i)=>-134-i*2))
-export const terraceBanks=[-86,-81,-77,-70,-53,-36,-29,-25,-20].concat(Array.from({length:76},(_,i)=>-144+i*2))
+export const terraceBanks=[-86,-81,-77,-70,-53,-38,-37,-36,-29,-25,-20].concat(Array.from({length:76},(_,i)=>-144+i*2))
 import {yardHeight} from './fitnessPlan.js'
 export function ground(x,z,which) {
  if(which==='old')return courtHeight(x,z)
@@ -121,7 +121,10 @@ export function ground(x,z,which) {
  const support=smooth((d-224)/16)*(1-smooth(foundation/5))
  const join=smooth((road.distance-5)/mix(12,1.4,support))*(1-.25*support*smooth((d-239)/6))
  const landing=1-smooth((x+60)/10)*(1-smooth((x+36)/2))*(1-smooth((d-205)/10))
- const hill=mix(core,shoulder,(1-join)*landing)
+ // 阶席下方保持与中梯同坡，东端在环路南缘前接平。
+ const seats=smooth(x+38)*(1-smooth((x+23)/4))*smooth((d-171)/5)*(1-smooth((d-190)/1.8))
+ const seatHeight=mix(ridge[4][1],ridge[5][1],clamp((d-177)/13,0,1))
+ const hill=mix(mix(core,shoulder,(1-join)*landing),seatHeight,seats)
  // 东北弯外侧按弧形路肩向下收坡，避免在草地上再次隆起。
  const bend=Math.hypot(Math.max(0,x+38),Math.max(0,d-225))-28
  if(bend<=5)return hill
@@ -188,7 +191,7 @@ export const campuses={
    p('office','办公楼',0,-118,24,0,-74,0,-118,13,'芷宾楼一层东西侧门分别正对丽泽楼北楼和萤竹楼北楼的走廊。三层内廊连通两栋北楼。',0),
    p('west','光华楼',-94,-34,17,-66,-15,-94,-33,14,'从正门向左望，光华楼在广场西南侧，再往西就是田径场。',1),
    p('westclass','萤竹楼',-96,-94,21,-65,-62,-96,-82,12,'沿三层环廊走进北楼楼厅，北侧是办公室，向东通芷宾楼。',2),
-   p('room','萤竹楼教室',-91,-79,4,-87.157,-79.505,-96,-79.505,-3,'按新校区建筑尺度布置的示意教室，可从南侧外廊进出。课桌和室内细节为推演。',4),
+   p('room','萤竹楼教室',-91,-79,4,-94.97,-79.505,-86.447,-79.505,-3,'萤竹楼南北两栋的教室都朝东，黑板在东墙，南侧外廊通往前后门。课桌尺寸和室内陈设为推演。',4),
    p('eastwing','东风楼',95,-34,18,73,-13,95,-34,14,'东风楼与光华楼分列在入口广场两侧，靠广场的一端与钟楼相邻。',2),
    p('eclass','丽泽楼',94,-92,20,66,-61,91,-79,13,'三层环廊经过北楼办公室，向西通芷宾楼。去梅国楼要先下到地面。',1),
    p('emei','梅国楼',91,-189,20,63,-149,94,-172,13,'南北两栋梅国楼之间有独立的三层环廊。从这里往西看，可以望见坡上的道源书院。',2),

@@ -106,7 +106,9 @@ export function wing(id,name,x,z,width,keys,modern=false){
    let door=m.w/2-1.06
    // 从正面由西往东数。+1 黑板在西端，-1 在东端，整室桌椅与讲台采用同一朝向。
    const eastBoard=id==='li'?[1,4]:id==='guang'?[0,4]:id==='ying'?[3]:[]
-   const axis=(kind==='C'||kind==='B')&&eastBoard.includes(m.index)?-1:1
+   // 新校区萤竹楼南北两栋所有教室均朝东，老校区仍按各列单独定向。
+   const facesEast=id==='westclass'||id==='westclassN'||eastBoard.includes(m.index)
+   const axis=(kind==='C'||kind==='B')&&facesEast?-1:1
    const plate=modern&&unit?homeroom(id,unit):undefined
    return {...m,kind,code,exam,label,unit,short,plate,open,cx,cz,door,f,wing:id,axis,boardX:m.x-axis*(m.w/2-.32)}
   })

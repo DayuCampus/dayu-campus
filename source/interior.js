@@ -168,7 +168,7 @@ export function office(b,r,f,front){
  barrier(b,f,r.l+(compact?.96:1.28),z,.67,compact?1.17:1.52)
 }
 export function classroom(b,r,f){
- let x=r.x,z=r.cz,y=b.y(f),L=r.l,R=r.r,modern=b.modern
+ let x=r.x,z=r.cz,y=b.y(f),modern=b.modern
  // 留出一间毕业影像中清桌后的教室。其余班级保留书堆、笔和黑板上的练习。
  let variant=(b.id==='guang'&&r.index===2&&f===2||b.id==='ying'&&f===5)?3:(r.index+f*2)%3
  const {n,columns,first,last,taken}=deskRows(b,r)
@@ -191,7 +191,7 @@ export function classroom(b,r,f){
   barrier(b,f,x+r.axis*((first+last)*.5+.166),z+r.axis*z0,last-first+.894,1.344)
  }
  barrier(b,f,x+r.axis*(1.264-r.w/2),z+.12*r.axis,.74,1.6)
- if(modern)barrier(b,f,L+.462,z+3.634,.56,.66)
+ if(modern)barrier(b,f,x+r.axis*(.462-r.w/2),z+r.axis*3.634,.56,.66)
  at(x,z,angle,()=>{
  const L=-r.w/2,R=r.w/2,z=0
  if(modern){
