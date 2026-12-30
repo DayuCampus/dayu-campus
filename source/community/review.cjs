@@ -39,8 +39,8 @@ async function byRef(ref){
  if(!ref||!ref.endsWith('.json')||fs.statSync(ref).size>16000)throw Error('请填写回执号、"#编号" 或一个小于 16 KB 的密封 JSON 文件路径')
  return readFile(JSON.parse(fs.readFileSync(ref,'utf8')))
 }
-function save(rows,folded=false){
- const pathBoard=path.join(__dirname,'../../docs/',folded?'community-folded.json':'community.json')
+function save(rows,kind){
+ const pathBoard=path.join(__dirname,'../../docs/',kind==='camera'?'community-camera.json':kind==='folded'?'community-folded.json':'community.json')
  const next={schema:'dayu.board.1',entries:rows}
  checkBoard(next)
  const tmp=pathBoard+'.'+process.pid+'.tmp'
@@ -54,12 +54,13 @@ function print(ref,letter,detail=false){
  console.log(JSON.stringify({ref,version:letter.version,id:letter.id,untrusted},null,2))
 }
 async function run([action,ref,version,ranges]){
- const {rows,plain,folded}=archives()
+ const archive=archives(),{rows}=archive
+ const part=m=>m.shot?'camera':m.folds?'folded':'plain'
  if(action==='check'){console.log('已核对公开留言册',rows.length,'条');return}
  if(action==='hide'){
   if(!rows.some(m=>m.id===ref))throw Error('未找到留言编号')
-  const masked=folded.some(m=>m.id===ref)
-  save((masked?folded:plain).filter(m=>m.id!==ref),masked)
+  const kind=part(rows.find(m=>m.id===ref))
+  save(archive[kind].filter(m=>m.id!==ref),kind)
   return
  }
  if(!['inbox','show','accept'].includes(action))throw Error('请指定 inbox、show、accept、check 或 hide')
@@ -100,7 +101,7 @@ async function run([action,ref,version,ranges]){
  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new Date())
  const [entry]=accepted(rows,r,version,today)
  if(ranges!==undefined)entry.folds=validatedFolds(entry,JSON.parse(ranges))
- save([entry,...(entry.folds?folded:plain)],!!entry.folds)
+ save([entry,...archive[part(entry)]],part(entry))
 }
 if(require.main===module)run(process.argv.slice(2)).catch(e=>{console.error('审核未完成。',e.code==='ENOENT'?'未找到文件或本机收件钥匙。':e.message);process.exitCode=1})
 module.exports={openLetter,fingerprint,accepted}

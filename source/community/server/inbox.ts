@@ -1,7 +1,7 @@
 import { reader, kid } from './public-keys.json'
 import { editor } from '../editor.json'
 import { classify, flat, restore } from '../guard.cjs'
-import { publicEntry, validatedFolds, boardAccept } from '../mail.cjs'
+import { photoTitle, publicEntry, validatedFolds, boardAccept } from '../mail.cjs'
 
 // 旧版和疑难稿仅收密文。自动审核只取新寄语允许公开的字段，不采纳客户端的审核结果。
 const headers = { 'Cache-Control':'private, no-store', 'X-Content-Type-Options':'nosniff',
@@ -57,7 +57,7 @@ async function prepareNote(note:unknown,envelope:string,now:number,automatic:boo
   const id=(await hash('dayu.public.1\n'+envelope)).slice(0,32)
   const entry=publicEntry(m,id,dateAt(now))
   const publication=folds===undefined?entry:{...entry,folds:validatedFolds(entry,folds)}
-  return {json:JSON.stringify(publication),dedup:await hash(flat(m.body)||m.body)}
+  return {json:JSON.stringify(publication),dedup:await hash(m.shot&&m.body===photoTitle?'camera:'+m.shot:(flat(m.body)||m.body))}
 }
 async function deliver(request:Request,db:D1Database,automatic=false){
   if(request.method==='OPTIONS')return new Response(null,{status:204,headers:cors})
@@ -120,7 +120,9 @@ async function board(request:Request,db:D1Database,url:URL){
   const offset=Number(url.searchParams.get('offset')||0)
   if(offset>=5000)return answer({error:'query'},400)
   // 旧版页面不支持折叠。分页前先筛掉这些信，保证每一页的条数和游标一致。
-  const visible=request.headers.get('accept')===boardAccept?'':" AND json_type(publication,'$.folds') IS NULL"
+  const format=request.headers.get('accept')
+  const visible=format===boardAccept?'':" AND json_type(publication,'$.shot') IS NULL"+
+    (format==='application/vnd.dayu.board+json'?'':" AND json_type(publication,'$.folds') IS NULL")
   const rows=await db.prepare("SELECT publication FROM letters WHERE publication IS NOT NULL AND decision IN ('auto','manual')"+visible+" ORDER BY changed DESC,seq DESC LIMIT 101 OFFSET ?1")
     .bind(offset).all<{publication:string}>()
   return answer({schema:'dayu.board.1',entries:rows.results.slice(0,100).map(r=>JSON.parse(r.publication)),more:rows.results.length>100&&offset<4900})

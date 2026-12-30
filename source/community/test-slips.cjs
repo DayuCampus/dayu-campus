@@ -113,7 +113,9 @@ async function run(browser,width,height,desk=false){
   if(width===1000){
    await edge.focus();await p.keyboard.down('Space');await p.waitForTimeout(450);await p.keyboard.up('Space')
    await p.waitForTimeout(400);assert.equal(mail.sent.length,0)
-   await p.keyboard.down('Space');await p.waitForTimeout(1520);await p.keyboard.up('Space')
+   await p.keyboard.down('Space')
+   await p.waitForFunction(()=>!!document.querySelector('[data-peel="free"]'))
+   await p.keyboard.up('Space')
   }else await drag(.88)
   await $(result+'[data-phase=ok]').waitFor()
   assert.equal(mail.sent.length,1)

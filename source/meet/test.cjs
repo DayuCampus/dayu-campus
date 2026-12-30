@@ -45,6 +45,9 @@ const open=async(i,width=1130,height=717,hash='old/east',fixture=true)=>{
 }
 async function shot(p,id){
  await wait(460)
+ for(const k of ['meetRoom','meetLens','pnDesk']){
+  if(await p.locator('#'+k+':visible').count())await require('../verify-labels.cjs').checkPanel(p,'#'+k)
+ }
  await p.screenshot({path:'test-images/meet-'+id+'.jpg',quality:91})
  console.log(id,await p.locator('#meetNote').textContent())
 }
@@ -52,7 +55,32 @@ const press=(p,id)=>p.locator('#meet'+id).click()
 const visible=(p,id)=>p.locator('#meet'+id).waitFor({state:'visible',timeout:29000})
 const code=async p=>{await visible(p,'Code');return p.locator('#meetCode').inputValue()}
 const put=async(p,body)=>{await p.fill('#meetPaste',body);await press(p,'Go')}
-const verify=async(p)=>p.waitForFunction(()=>document.querySelectorAll('#meetRoster strong').length===2)
+const dress=async(p,live=false)=>{
+ await press(p,'Dress')
+ await p.waitForSelector('#issue[open] #appearance')
+ assert.equal(await p.locator('#earlyPhoto').isVisible(),false)
+ assert.equal(await p.locator('#information').isVisible(),false)
+ assert.equal(await p.textContent('#idNext'),'用这个形象')
+ await p.locator('#styleSet button').nth(1).click()
+ await p.selectOption('#idHair',live?'6':'5')
+ await p.selectOption('#idGlasses','2')
+ await p.locator('#appearance .fitTabs button').nth(2).click()
+ await p.click('#appearance [data-look="shape"][data-n="'+(live?'3':'1')+'"]')
+ await p.click('#appearance [data-look="eyes"][data-n="3"]')
+ await shot(p,live?'redress':'dress')
+ await p.locator('#appearance .fitTabs button').nth(3).click()
+ await p.locator('#appearance [data-look="spacing"]').evaluate(e=>{e.value='69';e.dispatchEvent(new Event('input',{bubbles:true}))})
+ await p.locator('#appearance .fitTabs button').nth(4).click()
+ await p.click('#appearance [data-look="kit"][data-n="2"]')
+ await p.click('#appearance [data-look="bag"][data-n="1"]')
+ await p.click('#idNext')
+ await p.waitForSelector('#issue[open]',{state:'detached'})
+ const text=await p.textContent('#meetLookInfo')
+ assert.equal(text,(live?'齐肩发 · 瓜子脸':'丸子头 · 圆脸')+' · 藏青袖')
+ return text
+}
+const checkLook=async(p,summary)=>p.waitForFunction(s=>[...document.querySelectorAll('#meetRoster small')].some(n=>n.title===s),summary)
+const verify=async p=>p.waitForFunction(()=>document.querySelectorAll('#meetRoster strong').length===2)
 if(process.argv.includes('--chalk')||process.argv.includes('--pass')){
  await require('./test-collab.cjs')({open,wait,visible,put,verify,press,code,shot,err,socks})
 }else if(checkLan){
@@ -90,10 +118,10 @@ if(process.argv.includes('--chalk')||process.argv.includes('--pass')){
   assert.ok(await a.isVisible('#meetQR'))
   const b=await launch(link,375,766)
   assert.equal(await b.textContent('#meetAccept'),'加入同学的房间')
-  await b.fill('#meetName','莲子');await b.selectOption('#meetStyle','1')
+  await b.fill('#meetName','莲子');const summary=await dress(b)
   await press(b,'Accept')
   await verify(b);await verify(a);await wait(900)
-  await shot(b,'wifi-guest')
+  await checkLook(a,summary);await shot(b,'wifi-guest')
   await press(a,'LensBtn');await shot(a,'wifi-photo')
   await b.click('#shot');await shot(b,'wifi-portrait')
   await a.click('#mlExit');await b.click('#mlExit')
@@ -138,7 +166,10 @@ if(process.argv.includes('--chalk')||process.argv.includes('--pass')){
  const b=await open('guest',390,844,'old/meet/'+'1'.repeat(48),false)
  await shot(b,'visitor')
  await press(b,'Decline');await b.fill('#meetName','青梅')
- await b.selectOption('#meetStyle','1')
+ const summary=await dress(b)
+ await press(b,'Dress');await b.selectOption('#idHair','1')
+ await b.click('#idCancel');assert.equal(await b.textContent('#meetLookInfo'),summary)
+ assert.equal(await b.inputValue('#meetName'),'青梅')
  await press(b,'Scan')
  async function scan(src,dst){
   const bytes=await src.locator('#meetQR').evaluate(c=>c.toDataURL().split(',')[1])
@@ -151,11 +182,19 @@ if(process.argv.includes('--chalk')||process.argv.includes('--pass')){
  await put(a,inv)
  assert.match(await a.textContent('#meetNote'),/对上/)
  await scan(b,a);await verify(a);await verify(b);await wait(980)
- await shot(a,'roster');await shot(b,'arrive')
+ await checkLook(a,summary);await shot(a,'roster');await shot(b,'arrive')
+ await b.click('#friendsBtn');await visible(b,'Live')
+ const updated=await dress(b,true);await checkLook(a,updated)
+ await press(b,'Walk')
+ const original=await a.textContent('#meetLookInfo')
+ await dress(a);await checkLook(b,summary)
+ await press(a,'UndoLook');assert.equal(await a.textContent('#meetLookInfo'),original)
+ await checkLook(b,original)
+ console.log('PASS 入房前、联机中完整捏脸与换装，取消、复原及双向同步')
  await press(a,'LensBtn');await shot(a,'front')
  const save=async(p,k)=>{
   const dl=p.waitForEvent('download')
-  await p.click('#mlSnap')
+  await p.click('#mlSnap');await p.click('#mlDownload')
   const d=await dl
   assert.match(d.suggestedFilename(),/\.png$/)
   await d.saveAs('test-images/meet-'+k+'.png')
@@ -172,6 +211,7 @@ if(process.argv.includes('--chalk')||process.argv.includes('--pass')){
  await a.selectOption('#mlMode','peer');await shot(a,'second')
  await a.selectOption('#mlMode','front');await a.selectOption('#mlNames','none');await shot(a,'private')
  await b.click('#shot');await shot(b,'lens-phone')
+ await require('./test-cam.cjs')({a,b,wait,shot,save})
  await a.keyboard.press("Escape");await b.click('#mlExit');await b.keyboard.press("y")
  await b.keyboard.down('d');await wait(500);await b.keyboard.up('d')
  await wait(550);await shot(a,'walking')

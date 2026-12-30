@@ -158,10 +158,11 @@ async function run(){
    }
    if(!url.startsWith(host)){failures.push('非预期请求 '+new URL(url).origin);return route.abort()}
    const name=new URL(url).pathname.slice('/dayu-campus/'.length)
+   if(simulated&&name==='community-camera.json')return route.fulfill({json:{schema:board.schema,entries:[]}})
    if(simulated&&name==='community-folded.json')return route.fulfill({json:companion})
    if(simulated&&name==='community.json')return route.fulfill({json:broken?{schema:'bad'}:board})
    if(live)return route.continue()
-   if(!/^(?:join\.html|community(?:-folded)?\.json|fonts\/dayu-fang-2d55eb51\.woff2|fonts\/dayu-ink-[0-9a-f]{8}\.woff2?|mobile\/(?:school\.webp|school-name\.png|favicon\.png)|film\/[a-zA-Z0-9]+\.webp)$/.test(name)){
+   if(!/^(?:join\.html|community(?:-folded|-camera)?\.json|fonts\/dayu-fang-2d55eb51\.woff2|fonts\/dayu-ink-[0-9a-f]{8}\.woff2?|mobile\/(?:school\.webp|school-name\.png|favicon\.png)|film\/[a-zA-Z0-9]+\.webp)$/.test(name)){
     failures.push('非预期资源 '+name);return route.abort()
    }
    return route.fulfill({path:path.join(docs,name)})

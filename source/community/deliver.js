@@ -2,7 +2,7 @@ import {origin} from './service.json'
 import {deviceRequest} from './draft.js'
 import {originalTools,saveSeal,sealedFile} from './pocket.js'
 import {canForward,forwardSeal} from './forward.js'
-import {checkSeal,issueText} from './mail.cjs'
+import {readContent,photoTitle,checkSeal,issueText} from './mail.cjs'
 import {sealWithId} from './seal.js'
 import {classify,extract} from './guard.cjs'
 
@@ -44,6 +44,32 @@ async function packet(content,key){
  const publicId=await fingerprint('dayu.public.1\n'+envelope,16)
  return {envelope,refs:[id,publicId],digest}
 }
+// 传笺的作者、交接和配图只在房间内或本机。主动投稿时，仅投本页的匿名密封便签。
+export async function postSlip(copy){
+ const {envelope}=copy
+ const r=await receive(envelope,null)
+ if(r.receipt)return '已收稿 · 等待审核　'+r.receipt
+ if(canForward&&await forwardSeal(envelope))return '备用站已接收密封稿 · 等待审核'
+ throw Error('未收到回执。请联网重试，或先下载这一张。')
+}
+// 无文字的公开底片。永远不从图库读取二进制图像送往信箱。
+export async function postPhoto(code){
+ const content=readContent({schema:'dayu.mail.1',type:'note',allow:true,body:photoTitle,shot:code,alias:'',year:'',guess:false})
+ if(!content.shot)throw Error('请选择在漫游里拍摄的照片。')
+ const sealed=await packet(content,JSON.stringify(content))
+ const copy=localCopy(sealed,content)
+ await keep(copy,'pending')
+ const r=await receive(sealed.envelope,extract(content))
+ if(r.receipt){
+  await keep(copy,r.published?'public':'received',r.receipt)
+  return (r.published?'已收录到校友信箱':'已收稿，重复或集中投稿会留待复核')+'　'+r.receipt
+ }
+ if(canForward&&await forwardSeal(sealed.envelope)){
+  await keep(copy,'forwarded')
+  return '备用站已接收密封稿 · 等待补录'
+ }
+ throw Error('这次没有收到回执，照片还在本机，请稍后重试。')
+}
 export function stationery(){
  let snapshot='',saved
  return content=>{
@@ -57,7 +83,7 @@ export function stationery(){
 }
 function localCopy(packet,content){
  const {title='',body,alias='',year='',writtenOn=''}=content
- return {id:packet.refs[1],state:'pending',at:Date.now(),packet,value:{title,body,alias,year,writtenOn}}
+ return {id:packet.refs[1],state:'pending',at:Date.now(),packet,value:{title,body,alias,year,writtenOn,...(content.shot?{shot:content.shot}:{})}}
 }
 async function keep(copy,state,receipt){
  if(!copy)return false

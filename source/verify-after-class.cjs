@@ -85,6 +85,7 @@ async function check({page,call,wait}){
   await page.keyboard.press('e')
   await scene('ask')
   assert.equal(await page.locator('.acChoices button:visible').count(),3)
+  await require('./verify-labels.cjs').checkPanel(page,'.acChoices')
   if(!i){
    await wait(870);await checkHands();await shot('ask')
    await page.setViewportSize({width:390,height:810})

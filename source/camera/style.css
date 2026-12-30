@@ -1,0 +1,149 @@
+/* 取景时隐藏漫游按钮。照片从场景帧直接生成，网格与控件只在界面上。 */
+#meetLens{
+ --lens:#102422da;--light:#fffef4;--sun:#ffdc87;--line:#ffffff36;
+ color:var(--light);font:500 14px/1.4 var(--ui);font-variant-numeric:tabular-nums;
+ position:fixed;inset:0;z-index:38;isolation:isolate;pointer-events:none;
+ background:linear-gradient(#06131149,transparent 18%,transparent 70%,#06131174)
+}
+#mlStage{position:absolute;inset:0;touch-action:none;pointer-events:auto;cursor:grab;display:grid;place-items:center}
+#mlStage:active{cursor:grabbing}
+#mlBounds{position:relative;pointer-events:none;box-shadow:0 0 0 200vmax #071413}
+#mlGrid{position:absolute;inset:33.33%;color:#ffffffab}
+#mlGrid:before,#mlGrid:after{content:"";position:absolute}
+#mlGrid:before{inset:-100% 0;border-inline:1px solid currentColor}
+#mlGrid:after{inset:0 -100%;border-block:1px solid currentColor}
+#mlFocus{position:absolute;transform:translate(-50%,-50%);width:56px;height:56px;border:1.6px solid var(--sun);border-radius:5px;box-shadow:0 0 2px #0b1e19}
+#meetLens button,#meetLens select,#meetLens input{color:inherit;font:600 14px var(--ui);pointer-events:auto;touch-action:manipulation}
+#meetLens button,#meetLens select{min-height:37px;padding:8px 14px;border-radius:28px;border:0;gap:5px;cursor:pointer;background:none}
+#meetLens button:disabled{opacity:.46;cursor:default}
+#meetLens select{color:var(--light);color-scheme:dark;max-width:9.4em;padding-inline:11px 6px}
+#meetLens select option{color-scheme:light;color:#173d32;background:white}
+#meetLens select option:checked{color:#123f35;background:#dcefe4}
+#meetLens button:is([aria-expanded=true],[aria-pressed=true],.fcActive){color:var(--sun)}
+#meetLens :is(select,button):focus-visible{outline:2px solid var(--sun);outline-offset:1px}
+#mlTop,#mlBottom,#mlLabels{position:absolute;left:var(--left);right:var(--right);display:flex;gap:8px;align-items:center}
+#mlTop{top:var(--top);justify-content:space-between}
+#mlTop>*,#mlLabels>*,#mlBottom>:not(:empty,#mlLine),#mlLine>*{
+ background:var(--lens);border-radius:32px;pointer-events:auto;box-shadow:0 2px 9px #00150a20,inset 0 0 0 1px var(--line)
+}
+#meetLens #mlExit,#meetLens #mlLine>select,#meetLens #mlLabels>:is(select,button){background:var(--lens)}
+#mlTop #mlExit{height:43px;padding:0 16px 0 13px}
+#mlCameras,#mlChips,#mlLine,#mlAdjust,#mlTools,#mlSaved{display:flex;align-items:center;gap:2px}
+#mlCameras{position:absolute;left:50%;transform:translateX(-50%);padding:4px}
+#mlCameras button{min-width:62px}
+#mlCameras button[aria-pressed=true]{background:var(--light);color:#123a32}
+#mlChips{padding:3px}
+#mlChips :first-child:not(svg):not(span){padding-right:9px}
+#mlChips button+button:before{content:'';height:18px;border-left:1px solid var(--line);margin-right:8px}
+#mlLabels{top:calc(var(--top) + 54px);flex-wrap:wrap;right:auto;max-width:95vw;gap:6px}
+#mlLabels #mlStatus{padding:7px 12px;font:600 13px var(--ui);letter-spacing:.03em}
+#mlLabels .fcRec{color:#ffb3a6}
+#mlBottom{bottom:var(--bottom);flex-direction:column;gap:9px}
+#mlHint:empty{display:none}
+#mlBottom #mlHint,#mlSaved{padding:6px 13px;font:500 13px/1.45 var(--ui);text-align:center;pointer-events:none}
+#mlSaved{color:#11362f;background:#fffef8!important;padding:3px 4px 3px 14px;gap:12px}
+#mlSaved #mlDownload{color:#fff;background:#12614f;min-height:32px;font-size:13px;padding:5px 14px}
+#mlSaved:not([hidden])+#mlLine{margin-top:0}
+#mlBottom:has(#mlSaved:not([hidden])) #mlHint:not(.fcMessage){display:none}
+#mlLine{gap:7px}
+#mlLine button{padding:4px 9px;min-width:37px;font-size:20px;font-weight:400}
+#mlLine #mlReset{padding:2px;min-width:39px;font-size:14px;color:var(--sun);font-weight:650}
+#mlTools{padding:6px 13px;gap:4px}
+#mlBottom #mlTools{border-radius:48px}
+#mlTools button{width:64px;padding:4px;gap:4px;flex-direction:column;font-size:12px;min-height:52px}
+#mlTools button svg,#mlShelf i{width:22px;height:22px}
+#mlTools .hasPhoto i{width:28px;border:1px solid white;border-radius:4px;background-size:cover;background-position:center}
+#mlTools .hasPhoto svg{display:none}
+#mlMovie i{background:#fe6754;border-radius:50%;width:22px;height:22px;border:2px solid #ffdad2}
+#mlMovie[aria-pressed=true] i{border-radius:5px;outline:1px solid white;outline-offset:2px}
+#mlTools #mlSnap{width:68px;height:68px;min-height:0;margin:0 7px;border:2px solid white;border-radius:50%;padding:4px}
+#mlSnap i{height:100%;width:100%;border-radius:50%;background:white;transition:transform .12s}
+#mlSnap:active i{transform:scale(.88)}
+#mlCount{position:absolute;inset:0;display:grid;place-items:center;font:600 100px/1 var(--ui);text-shadow:0 0 28px #06131185}
+#mlStick{width:102px;aspect-ratio:1;position:absolute;bottom:calc(var(--bottom) + 96px);left:var(--left);touch-action:none;pointer-events:auto;display:grid;place-items:center;border-radius:50%;border:1px solid #ffffff9f;background:#18372e55}
+#mlStick i{width:38%;aspect-ratio:1;background:#fffef8dd;border-radius:50%;box-shadow:0 2px 8px #001b1740}
+.fcPanel{
+ position:absolute;right:var(--right);top:calc(var(--top) + 57px);pointer-events:auto;
+ width:min(320px,calc(100vw - var(--left) - var(--right)));border-radius:21px;
+ padding:13px 17px 17px;max-height:calc(100dvh - var(--top) - var(--bottom) - 72px);
+ overflow:auto;overscroll-behavior:contain;touch-action:pan-y;color-scheme:dark;
+ background:#112624f5;border:1px solid var(--line);box-shadow:0 16px 45px #04100f52;scrollbar-width:thin
+}
+.fcPanel header,.fcPanel label,.fcPanel .fcPair{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.fcPanel header{margin-bottom:10px}
+.fcPanel h2{font:600 18px var(--ui);margin:0}
+.fcPanel p{color:#d1dbd3;font-size:12px;line-height:1.65;margin:12px 0 1px}
+.fcPanel label{margin-top:14px;font-size:13px}
+.fcPanel button,.fcPanel input,.fcPanel select{accent-color:var(--sun)}
+#meetLens .fcPanel :is(button,select,input:not([type=range])){border-radius:10px;border:1px solid var(--line);background:#ffffff0f;padding:7px;min-width:0;font:500 13px var(--ui);min-height:34px}
+#meetLens .fcPanel .fcClose{border-radius:50%;width:34px;font-size:21px;padding:0}
+#meetLens .fcPanel input[type=checkbox]{width:19px;min-height:19px;height:19px;margin:0}
+#meetLens .fcPanel select{background:#23423c;width:65%;max-width:none}
+#meetLens .fcPanel>button{width:100%;margin-top:14px;color:var(--sun)}
+.fcPanel .fcPair{margin-top:9px}
+.fcPair button{flex:1}
+.fcPair #mlTime{width:42%}
+.fcPair #mlDate{flex:1}
+.fcPanel .fcScale{display:grid;grid-template-columns:1fr auto;gap:5px}
+.fcScale output{color:var(--sun)}
+#meetLens .fcScale input{grid-column:span 2;width:100%;margin:0 0 4px;touch-action:none}
+#mlGroup label{justify-content:flex-start;gap:12px;cursor:pointer;min-height:31px}
+#mlRequest{z-index:62;position:fixed;display:flex;align-items:center;justify-content:center;gap:10px;top:calc(var(--top) + 72px);left:50%;transform:translateX(-50%);width:min(calc(100vw - 22px),446px);padding:15px 16px;border-radius:17px;background:#fffef6;color:#113e37;box-shadow:0 7px 34px #142e2c4a;font:550 14px/1.55 var(--ui);pointer-events:auto}
+#mlRequest button{font:600 14px var(--ui);border-radius:18px;border:0;padding:8px 14px;min-height:36px;color:#194d43;background:#e7eee7;cursor:pointer;white-space:nowrap}
+#mlRequest #mlJoin{background:#105848;color:#fffef7}
+@media(hover:hover){
+ #meetLens button:hover:not(:disabled,[aria-pressed=true],#mlSnap){background:#34524c;color:#ffebbd}
+}
+@media(max-width:810px){
+ #mlTop button>span{display:none}
+ #mlChips :first-child:not(svg):not(span),#mlTop #mlChips button{padding-inline:9px}
+ #mlChips button+button:before{display:none}
+ #mlTop #mlExit{width:43px;padding:0}
+ #mlCameras button{min-width:52px;padding-inline:9px}
+ #mlStick{bottom:calc(var(--bottom) + 181px);width:88px}
+}
+@media(max-width:570px){
+ #meetLens{--left:max(9px,env(safe-area-inset-left));--right:max(9px,env(safe-area-inset-right));--top:max(10px,env(safe-area-inset-top));--bottom:max(12px,env(safe-area-inset-bottom))}
+ #mlTop{gap:4px}
+ #mlCameras{position:static;transform:none;padding:3px}
+ #mlTop #mlCameras button{min-width:46px;padding-inline:8px;font-size:13px}
+ #mlLabels{gap:4px}
+ #mlLabels #mlStatus{font-size:12px}
+ #mlLabels #mlNames,#mlLabels button,#mlLine select{font-size:13px;padding-inline:7px;min-height:35px}
+ #mlLine select{max-width:100px}
+ #mlLine{gap:4px}
+ #mlLine #mlPeer{max-width:84px}
+ #mlLine button,#mlLine #mlReset{min-width:31px;padding:2px 6px}
+ #mlTools{padding:5px;gap:0}
+ #mlTools button{width:54px}
+ #mlTools #mlSnap{width:60px;height:60px;margin:0 4px}
+ #mlBottom #mlHint{font-size:12px;max-width:90vw}
+ #mlRequest{gap:6px;flex-wrap:wrap}
+ #mlRequest span{width:100%}
+ #meetLens:has(.fcPanel:not([hidden])) #mlBottom{visibility:hidden}
+}
+@media(max-width:370px){
+ #mlTop #mlCameras button{min-width:40px;padding:5px}
+ #mlTop #mlChips button{padding-inline:7px}
+ #mlTools button{width:49px}
+ #mlLabels #mlStatus:not(.fcRec){display:none}
+ #mlLine :is(button,select),#mlLine #mlReset,#mlLine #mlPeer{font-size:12px}
+ #mlLine #mlPeer{max-width:71px}
+ #mlLine button,#mlLine #mlReset{min-width:28px;padding:4px}
+ #mlLine button:not(#mlReset){font-size:17px}
+}
+@media(max-height:530px) and (min-width:520px){
+ #meetLens{--top:max(7px,env(safe-area-inset-top));--bottom:max(7px,env(safe-area-inset-bottom));--right:max(10px,env(safe-area-inset-right));--left:max(10px,env(safe-area-inset-left))}
+ #mlTop #mlExit,#mlTop button,#mlLabels button,#mlLabels #mlNames,#mlLine select,#mlLine button{min-height:31px;height:32px;padding:4px 9px;font-size:12px}
+ #mlLabels{top:calc(var(--top) + 44px)}
+ #mlTools button{width:51px;font-size:11px;min-height:40px;gap:2px}
+ #mlTools{padding:3px 10px}
+ #mlTools #mlSnap{width:50px;height:50px;margin:0}
+ #mlTools button svg,#mlShelf i,#mlMovie i{height:18px;width:18px}
+ #mlBottom{gap:4px}
+ #mlBottom #mlHint:not(.fcMessage){display:none}
+ #mlStick{width:78px;bottom:calc(var(--bottom) + 22px)}
+ .fcPanel{top:calc(var(--top) + 45px);max-height:calc(100dvh - var(--top) - var(--bottom) - 46px)}
+ #mlSaved{position:fixed;top:calc(var(--top) + 48px);right:var(--right)}
+ #meetLens:has(.fcPanel:not([hidden])) #mlBottom{visibility:hidden}
+}

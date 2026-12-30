@@ -1,3 +1,7 @@
+import {saveLetter} from './keepsake.js'
+import {album} from '../camera/album.js'
+import {fileOf} from '../camera/media.js'
+import {decode,types} from '../camera/negative.cjs'
 import {letters,measure} from './grid.cjs'
 import {localDay} from './day.cjs'
 import {deviceDraft} from './draft.js'
@@ -8,7 +12,7 @@ import {peel} from './peel.js'
 export const shades={红:'#ffc6bd',橙:'#ffdbad',黄:'#fff1a7',绿:'#d2ecb4',青:'#b8e8dd',蓝:'#c3def9',紫:'#e3d4fa'}
 const titleOf=tone=>'〔'+tone+'色便签〕'
 const savedTone=title=>Object.keys(shades).find(k=>title?.endsWith(titleOf(k)))
-function unpack(note){
+export function unpack(note){
  let {title='',body}=note
  let tone=savedTone(title)
  if(tone)title=title.slice(0,-titleOf(tone).length)
@@ -109,6 +113,49 @@ export function paperChoices(form,terms,editor){
  paperTint.append(caption,swatches)
  const sealLine=document.getElementById(terms)
  sealLine.before(paperTint)
+ const actions=element('div','letterArt'),savePicture=element('button','savePaper','保存图片'),attach=element('button','attachPaper','附漫游照片')
+ const image=element('img'),drop=element('button','dropPaper','移除照片'),desc=element('span'),status=element('small')
+ image.alt='已选的本机照片'
+ const attached=element('div','letterPhoto')
+ attached.append(image,desc,drop)
+ actions.append(savePicture,attach,attached,status)
+ sealLine.before(actions)
+ const choices=[null,null]
+ let thumb=''
+ function selectedPhoto(){return choices[Number(selected)]}
+ function selectPhoto(meta){
+  choices[Number(selected)]=meta
+  if(thumb)URL.revokeObjectURL(thumb)
+  image.removeAttribute('src');thumb=''
+  const q=meta&&decode(meta.code)
+  status.textContent=''
+  attached.hidden=!q
+  if(q){
+   image.src=thumb=URL.createObjectURL(meta.thumb)
+   desc.textContent=(q.site==='old'?'老校区':'新校区')+' · '+types[q.model]+'。公开时只按参数重绘风景，不附原图、人物、昵称或手写内容。'
+  }
+  attach.textContent=q?'换张照片':'附漫游照片'
+ }
+ attach.onclick=()=>album().open({pick:selectPhoto})
+ drop.onclick=()=>selectPhoto(null)
+ savePicture.onclick=async()=>{
+  if(composing||sending)return
+  const photo=selectedPhoto(),isSlip=active()
+  const row=isSlip?{...snapshot(),writtenOn:localDay(Date.now())}:
+   {body:editor.text.value,title:editor.title.value,alias:editor.autograph.alias.value,year:editor.autograph.year.value,writtenOn:editor.writtenOn.value}
+  savePicture.disabled=true
+  status.textContent='正在生成…'
+  try{
+   const pic=photo?await fileOf(photo.id):null
+   await saveLetter(row,isSlip?shades[row.tone]:null,pic)
+   status.textContent='已生成图片。'+(photo?'下载版含本机原片。':'')+'没有投递。'
+  }catch(e){status.textContent=e.message||'未能生成，请稍后重试。'}
+  finally{savePicture.disabled=false}
+ }
+ function withShot(note){
+  const shot=enabled&&selectedPhoto()?.code
+  return shot?{...note,shot}:note
+ }
  let choice='',overflowText=''
  const samples=Object.entries({'': '#fff8d7',...shades}).map(([k,color])=>{
   const b=element('button')
@@ -165,6 +212,7 @@ export function paperChoices(form,terms,editor){
    message('原稿剩下的格子不够。两份草稿都保留了，可以先整理原稿。');return
   }
   const before=snapshot()
+  if(choices[1]&&!choices[0]){choices[0]=choices[1];choices[1]=null}
   select(false)
   // 和正常键入共用排版、光标及长信草稿，先确认接收成功才清掉短笺。
   if(!prior.trim()){
@@ -264,8 +312,8 @@ export function paperChoices(form,terms,editor){
  alias.oninput=year.oninput=()=>{message();save()}
  function compose(){
   if(composing||input.value!==current||!fit(current).fits)throw Error('请先完成输入，再撕下便签。')
-  return readContent({schema:'dayu.mail.1',type:'note',title:titleOf(tone),body:current,
-   alias:alias.value,year:year.value,writtenOn:localDay(Date.now()),allow:true,evidence:'',guess:false})
+  return readContent(withShot({schema:'dayu.mail.1',type:'note',title:titleOf(tone),body:current,
+   alias:alias.value,year:year.value,writtenOn:localDay(Date.now()),allow:true,evidence:'',guess:false}))
  }
  const lift=peel(pad,get('Corner'),get('Progress').firstElementChild,{
   verify(){
@@ -284,7 +332,8 @@ export function paperChoices(form,terms,editor){
   enabled=on
   const use=active()
   lift.cancel()
-  area.hidden=!use;toggle.hidden=!on
+  area.hidden=!use;toggle.hidden=actions.hidden=!on
+  if(on)selectPhoto(selectedPhoto())
   form.classList.toggle('useSlip',use)
   sheet.setAttribute('aria-pressed',String(!selected));slip.setAttribute('aria-pressed',String(selected))
   syncStyle()
@@ -310,8 +359,8 @@ export function paperChoices(form,terms,editor){
   for(const el of [input,alias,year])el.readOnly=true
  },true)
  return {sync,active,compose,cancel:lift.cancel,
-  style:note=>enabled?markSlip(note,choice):note,
-  resetStyle(){preview.open=false;setStyle('')},
+  style:note=>enabled?withShot(markSlip(note,choice)):note,
+  resetStyle(){preview.open=false;setStyle('');selectPhoto(null)},
   focus(){input.focus({preventScroll:true})},
   ready(){
    if(!sending)return
@@ -319,6 +368,7 @@ export function paperChoices(form,terms,editor){
    for(const el of [input,alias,year])el.readOnly=false
   },
   sent(){
+   selectPhoto(null)
    ++revision;access('slipSent',snapshot(),()=>{})
    overflowText=current=input.value=alias.value=year.value=''
    state.textContent='已投递';message();count()

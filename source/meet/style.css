@@ -7,15 +7,21 @@
 #meetRoom h3{font-size:16px;margin:0}
 #meetRoom h3+p{margin-top:5px}
 #meetRoom hr{height:1px;border:0;background:#d7e2d7;margin:19px 0}
-#meetRoom p,#meetRoom li,#meetGuest{font-size:13px;color:#4f675f;line-height:1.7;margin:9px 0 13px}
+#meetLook{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 8px;align-items:center;margin:11px 0 5px;border-block:1px solid #dce5de;padding:11px 0}
+#meetLook b,#meetLook small{display:block;line-height:1.48;overflow-wrap:anywhere}
+#meetLook b{font-size:13px}
+#meetLook small{font-size:12px;color:#526a60;margin-top:3px}
+#meetRoom #meetDress{font-size:14px;padding:9px 12px;white-space:nowrap}
+#meetRoom #meetUndoLook{grid-column:1/-1;justify-self:start;min-height:28px;padding:0 3px 0 0;text-decoration:underline;text-underline-offset:3px}
+#meetRoom p,#meetRoom li{font-size:13px;color:#4f675f;line-height:1.7;margin:9px 0 13px}
 #meetBody{padding:16px 23px 21px}
 #meetRoom .meetField{font-size:14px;font-weight:650}
-#meetRoom :is(select,textarea,input),#meetLens select{background:white;font:15px/1.35 var(--ui);letter-spacing:0;border:1px solid #c2d1c9;border-radius:10px;color:var(--ink);padding:9px 10px}
+#meetRoom :is(select,textarea,input){background:white;font:15px/1.35 var(--ui);letter-spacing:0;border:1px solid #c2d1c9;border-radius:10px;color:var(--ink);padding:9px 10px}
 #meetRoom input{flex:1;min-width:100px;max-width:70%}
 #meetRoom textarea{font-size:13px;resize:none;user-select:text;-webkit-user-select:text;display:block;width:100%;overflow-wrap:anywhere;word-break:break-all;min-height:50px;max-height:104px;margin:10px 0}
-#meetRoom button,#meetLens button{color:var(--green);background:#e7efe6;border-radius:11px;padding:9px 13px;min-height:39px;font-size:14px}
+#meetRoom button{color:var(--green);background:#e7efe6;border-radius:11px;padding:9px 13px;min-height:39px;font-size:14px}
 #meetRoom #meetClose{width:39px;padding:0;font-size:24px;border-radius:100%;font-weight:400}
-#meetRoom .mPrimary,#meetLens #mlSnap{background:var(--green);color:white;box-shadow:0 2px 4px #00393214}
+#meetRoom .mPrimary{background:var(--green);color:white;box-shadow:0 2px 4px #00393214}
 #meetRoom .mDanger{color:#9b3d28;background:#f9ede6}
 #meetRoom .mText{background:none;padding:6px 0 0;font-size:13px;min-height:33px}
 #meetRoom .meetButtons{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
@@ -46,19 +52,6 @@
 #ui #friendsBtn.meetOn{position:relative;color:#046454;background:#dcf1dc}
 #friendsBtn.meetOn:after{content:attr(data-count);position:absolute;right:-5px;top:-6px;background:#0b775d;color:white;font:600 11px/18px var(--ui);border:1px solid white;width:18px;border-radius:50%}
 body.meetFraming #aim,body.meetFraming #ui,body.meetFraming #pins,body.meetFraming #showui{visibility:hidden!important;pointer-events:none!important}
-#meetLens{position:fixed;z-index:38;inset:0;isolation:isolate;pointer-events:none}
-#mlStage{position:absolute;inset:0;touch-action:none;pointer-events:auto;cursor:grab}
-#mlTop,#mlBottom{position:absolute;left:var(--left);right:var(--right);display:flex;align-items:center;gap:10px}
-#mlTop{top:var(--top);justify-content:space-between}
-#mlBottom{bottom:var(--bottom);flex-direction:column}
-#mlTools,#mlTop>*{pointer-events:auto;border-radius:32px;box-shadow:0 4px 18px #122f2940;background:#fffef8}
-#mlTools,#mlAdjust{display:flex;gap:5px;align-items:center}
-#mlTools{padding:6px;max-width:98vw;justify-content:center;flex-wrap:wrap}
-#meetLens button,#meetLens select{font-size:14px;border:0;border-radius:28px;font-weight:600}
-#meetLens select{max-width:132px;color:var(--green);min-height:40px}
-#meetLens #mlSnap{padding:11px 20px}
-#meetLens #mlExit{background:#fffef8}
-#mlHint{background:#133f37d9;color:white;line-height:1.5;font-size:13px;text-align:center;padding:6px 16px;border-radius:25px;max-width:90vw}
 @media(max-width:505px){
  #meetRoom header{padding:15px 16px 11px}
  #meetBody{padding:13px 16px 17px}
@@ -68,17 +61,8 @@ body.meetFraming #aim,body.meetFraming #ui,body.meetFraming #pins,body.meetFrami
  #meetRoom textarea,#meetRoom input{font-size:16px}
  #meetRoom #meetCode{font-size:12px}
  #meetRoster>div{gap:5px}
- #meetLens button,#meetLens select{font-size:13px;padding:6px 9px}
- #meetLens #mlSnap{padding:10px 15px}
- #meetLens #mlPeer{max-width:112px}
- #meetLens #mlAdjust button{padding:5px 9px;min-width:33px}
- #mlHint{font-size:12px}
 }
 @media(max-width:359px){
- #meetLens button,#meetLens select{font-size:12px;padding:6px}
- #meetLens #mlSnap{padding:8px 11px}
- #meetLens #mlAdjust button{min-width:27px;padding:5px}
- #mlTools,#mlAdjust{gap:3px}
  #meetRoom .meetPaper{gap:8px}
 }
 @media(max-height:520px){
@@ -86,9 +70,6 @@ body.meetFraming #aim,body.meetFraming #ui,body.meetFraming #pins,body.meetFrami
  #meetRoom header{padding-block:10px}
  #meetRoom header small{display:none}
  #meetRoom h2{font-size:22px}
- #mlHint{display:none}
- #meetLens button,#meetLens select{min-height:33px;font-size:12px;padding:6px 9px}
- #meetLens #mlSnap{padding-block:8px}
 }
 #meetRoom #meetRoster>div{flex-wrap:wrap;row-gap:7px}
 #meetRoom #meetRoster strong{min-width:56px}

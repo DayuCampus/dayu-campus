@@ -57,7 +57,28 @@ function roofWing(b,s,low,high){
  for(const dy of [.278,.628,.995])beam([a,high+dy,rear+.102],[a,high+dy,front-.096],dy>.8?.033:.022,frame,'metal',7)
 }
 
-// 外廊两端为平直长洞口，二楼另有一个小圆窗，四楼外角圆收。
+// 两翼的一至四层共用柱轴。每间教室的横梁落在廊柱上，两间交界只由端间补一根。
+export function galleryPiers(b,r,f){
+ if(f>=4||r.key!=='r'||Math.abs(r.x-b.x)<=b.lobby.porch.half)return
+ const y=b.y(f),z=b.F,top=b.y(f+1)-.207
+ function pier(x){
+  const w=.354,d=.354
+  box(x,(y+top)/2,z,w,top-y,d,white,'cream')
+  barrier(b,f,x,z,w,d)
+  if(!f){
+   box(x,y+.444,z,w+.012,.888,d+.012,skirt)
+   box(x,y+.882,z,w+.022,.057,d+.022,'#858782')
+  }else{
+   box(x,y+.766,z+.239,.16,.184,.151,'#c6c3b9')
+   box(x,y+.79,z+.334,.117,.092,.049,'#f2f0de','light')
+  }
+ }
+ pier(r.x)
+ if(r.index===0) pier(r.r)
+ else if(r.index===b.slots.length-1) pier(r.l)
+}
+
+// 二楼另有一个小圆窗，四楼外角圆收。
 export function porchGalleries(b){
  const {half}=b.lobby.porch,z=b.F
  for(const s of [-1,1]){
@@ -103,11 +124,6 @@ export function porchGalleries(b){
       face([p(i,.162),p(i,-.162),p(i+1,-.162),p(i+1,.162)],'#dad9d3')
      }
     }
-   }
-   for(const d of [4.5,9.15,13.7]){
-    const a=corner-s*d
-    box(a,y+.766,z+.226,.16,.184,.193,'#c6c3b9')
-    box(a,y+.79,z+.34,.117,.092,.049,'#f2f0de','light')
    }
    // 楼端的三层方洞和一层的拱门同宽。
    box(corner,y+h-.119,b.hall,.248,.334,b.F-b.front,white)

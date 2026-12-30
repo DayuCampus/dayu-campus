@@ -190,6 +190,32 @@ for(let id of ['old','new']){
     }
    }
  }else{
+   // 只查几何体和障碍，避免把贴在栏板上的竖线当成柱子。
+   const li=w.buildings.find(b=>b.id==='li'),z=li.F
+   const wings=li.slots.filter(r=>Math.abs(r.x-li.x)>li.lobby.porch.half)
+   const axes=[...wings.map(r=>r.x),li.slots[0].r,li.slots.at(-1).l]
+   const posts=w.batches['box:cream'].filter(([[x,y,t],[a,h,d]])=>
+    Math.abs(t-z)<.01&&Math.abs(x-li.x)<li.width/2&&a>=.3&&d>=.3&&h>li.H-.4)
+   if(axes.length!==6)bad('丽泽楼两翼柱位数量')
+   for(let f=0;f<4;f++){
+    const y=li.y(f),next=li.y(f+1)
+    for(const x of axes){
+     const matches=posts.filter(([[u,v],[a,h]])=>Math.abs(u-x)<.01&&v-h/2<=y+.01&&v+h/2>=next-.23)
+     if(matches.length!==1)bad('丽泽外柱缺失、重复或未接梁',f+1,x)
+     // 沿柱脚靠山墙的半边试走，避开二楼西侧原有的同学站位。
+     const testX=x+Math.sign(x-li.x)*.158
+     if(stepY(w,testX,z-.45,y,.305)!=null||stepY(w,testX,z-.57,y,.305)==null)bad('丽泽柱脚边界',f+1,x)
+     const hall=point(hallPose(li,f,x))
+     if(stepY(w,...hall,.305)==null)bad('丽泽柱前走廊落点',f+1,x)
+    }
+    const west=point(hallPose(li,f,li.left+1.2)),east=point(hallPose(li,f,li.right-1.2))
+    for(const [p,q] of [[west,east],[east,west]]){
+     const path=route3(w,p,q)
+     check(w,path,'丽泽楼外廊东西对穿')
+     if(path?.some(t=>Math.abs(t[2]-y)>.01))bad('丽泽走廊不应绕行其他楼层',f+1)
+    }
+   }
+   console.log('丽泽外廊 6 处柱位 × 4 层，柱脚碰撞与横向通行已检查')
    let a=w.buildings[2],b=w.buildings[3]
    const {left,right,far,near,rise}=eastBridge,midX=(left+right)/2
    if(Math.abs(right-left-2)>1e-6||Math.abs(a.right-left)+Math.abs(b.left-right)>1e-6)bad('两楼净距和桥长')

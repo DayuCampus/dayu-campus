@@ -62,7 +62,7 @@ async function run(){
   if(!official.siteOwner){
     const backup=entry('copy','--standby',official,pub)
     assert.equal(backup.pages,10)
-    for(const name of [...pages,'sw.js','channel.json','community.json','community-folded.json','print/play.png','film/shots.js']){
+    for(const name of [...pages,'sw.js','channel.json','community.json','community-folded.json','community-camera.json','print/play.png','film/shots.js']){
       assert.equal(sha256(read(pub,name)),sha256(read(backup.website,name)),name)
     }
     assert.throws(()=>entry('copy','--standby',official,pub),/尚不存在/)
@@ -93,7 +93,7 @@ async function run(){
   assert(!fs.existsSync(path.join(result.website,'fonts')))
   for(const folder of ['resources','postcards','together'])assert(!fs.existsSync(path.join(result.website,folder)))
   assert.equal(checkSource(result.website,config,'--redirect').origin,original.origin)
-  for(const name of ['community.json','community-folded.json','print/play.png','channel.json','scene.html','atlas.html','guide.html','role.html'])
+  for(const name of ['community.json','community-folded.json','community-camera.json','print/play.png','channel.json','scene.html','atlas.html','guide.html','role.html'])
     assert.equal(sha256(read(fixture,name)),sha256(read(result.website,name)))
   for(const rel of ['personal/README.md','organization/profile/README.md']){
     const manual=read(path.join(dir,'new'),rel).toString()

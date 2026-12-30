@@ -112,9 +112,13 @@ node community/test.cjs --owner
 
 1. 在 `source` 用 `npm ci` 安装锁定的依赖，运行 `npm run build`。用 `npm run test:meet` 测试两份独立浏览器会话的局域网卡、名称、视角和 PNG。再运行 `npm run test:chalk` 和 `npm run test:pass`，检查共写、合并和三人传纸条。地图有变化时先运行 `node meet/print-map.cjs` 更新纪念版底图。运行 `npm run release:stage` 后，`node meet/web.cjs` 和 `node meet/web.cjs --lite` 分别从标准和轻量入口测试快捷邀请。加 `--live` 指向正式网站。这三种快捷链接测试会以虚构昵称连接公共信令。请勿记录或提交可用的邀请链接、配对卡和实际局域网地址。
 2. [局域网程序](source/lan/)使用 Go 1.26 或更高版本。在 `source` 完成网页构建后运行 `npm run lan`，再用 `npm run test:lan` 通过环回地址验证。不需要公网入站端口。将 `outputs/distribution/dayu-lan-windows.zip` 与其他下载件一起发布并更新校验值。只发布压缩包，构建中间文件和测试邀请不入库。
-3. [联机与合影教程](docs/together/index.html)使用六张只含虚构昵称的演示图。改动后以手机、电脑宽度检查排版，用浏览器打印预览核对一页 A4。运行 `node meet/help.cjs` 可单独生成离线图文教程。局域网打包也会自动收录它。
+3. [联机与合影教程](docs/together/index.html)使用九张只含虚构昵称的演示图。改动后以手机、电脑宽度检查排版，用浏览器打印预览核对一页 A4。运行 `node meet/help.cjs` 可单独生成离线图文教程。局域网打包也会自动收录它。
 4. 黑板与水写的本地数据独立于发布版本。不要按当前版本更换数据库名或重置画布。板号变化时要保留原数据和迁移入口。更新后运行 `npm run test:writing`，验证旧板书、擦除、刷新、备份导入和逐笔消退。
 5. 便签与答题卡复用原有投信、封存和审稿流程。便签为纯文字，每张最多 6 行，每行 12 格。答题卡不足 70 字时按版面转成便签，未指定颜色用浅黄。超高、折叠和特殊排版的来信保留原有阅读方式。用 `npm run test:slips` 和 `npm run test:keepsakes` 检查纸张、草稿、来信和等候小笺。
+
+### 相机与投递检查
+
+用 `npm run test:labels` 检查页面文字与系统高对比度下的选中项，`npm run test:camera` 验证照片、录像、专业模式、跨页存取、附图和公开来信。用 `npm run test:meet` 核对邀请进校、改形象和受邀合影。用 `node camera/test-attachments.cjs --owner` 核对本机模拟投递的密封内容。测试不能向真实信箱发信。
 
 ## 合影和漫游短片
 

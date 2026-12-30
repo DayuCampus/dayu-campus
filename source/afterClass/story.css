@@ -6,7 +6,7 @@
 .acCaption b:not(:empty){color:#ffe1a4;margin-right:.63em}
 .acCaption b:not(:empty):after{content:' ·'}
 .acChoices{display:flex;align-items:center;justify-content:center;gap:8px}
-#afterClass .acChoices button{padding:0 1.3em;min-height:45px;background:#fffff5ed;color:var(--ink);border:1px solid transparent;border-radius:26px;box-shadow:0 3px 13px #1113;font-size:clamp(14px,1.6vw,18px)}
+#afterClass .acChoices button{transition:box-shadow .16s,transform .16s;padding:0 1.3em;min-height:45px;background:#fffff5ed;color:var(--ink);border:1px solid transparent;border-radius:26px;box-shadow:0 3px 13px #1113;font-size:clamp(14px,1.6vw,18px)}
 #afterClass .acChoices button:is(:hover,:focus-visible),#afterClass .acExit:hover{background:var(--green);color:white;border-color:#fffff6}
 #afterClass button:focus-visible{outline:3px solid #edb951;outline-offset:2px}
 #afterClass [hidden]{display:none!important}

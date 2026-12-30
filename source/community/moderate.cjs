@@ -6,7 +6,8 @@ const {openKey}=require('./key.cjs')
 const {reader,validRef,openEditor}=require('./reader.cjs')
 const {openLetter}=require('./review.cjs')
 const {classify,extract,flat}=require('./guard.cjs')
-const {readBoard,validatedFolds}=require('./mail.cjs')
+const {decode}=require('../camera/negative.cjs')
+const {readBoard,validatedFolds,photoTitle}=require('./mail.cjs')
 const {archives}=require('./validate.cjs')
 const {origin}=require('./service.json')
 const versionOf=s=>crypto.createHash('sha256').update(s).digest('hex')
@@ -26,7 +27,8 @@ const allowed={sealed:['manual','blocked'],held:['manual','blocked'],auto:['with
 function mailbox({box=reader(),key=openKey(),editKey=openEditor(),url=origin,archive=archives().rows}={}){
  const addr=new URL(url)
  if(addr.origin!==url||url!==origin&&addr.hostname!=='127.0.0.1')throw Error('请核对收件地址')
- const known=new Set(archive.map(r=>r.id)),knownBodies=new Set(archive.filter(r=>r.type==='note').map(r=>flat(r.body)))
+ const dedup=r=>r.shot&&r.body===photoTitle?'camera:'+r.shot:flat(r.body)
+ const known=new Set(archive.map(r=>r.id)),knownBodies=new Set(archive.filter(r=>r.type==='note').map(dedup))
  let current=new Map()
  async function load(){
   const next=new Map(),items=[],seen=new Set(known)
@@ -40,7 +42,7 @@ function mailbox({box=reader(),key=openKey(),editKey=openEditor(),url=origin,arc
     id=opened.id;m=opened.content
    }catch{problem=true}
    if(!published&&id&&known.has(id))continue
-   const duplicate=m?.type==='note'&&knownBodies.has(flat(m.body))
+   const duplicate=m?.type==='note'&&knownBodies.has(dedup(m))
    let view=m?extract(m):{}
    if(published){
     const r=readBoard({schema:'dayu.board.1',entries:[JSON.parse(row.publication)]})[0]
@@ -59,8 +61,10 @@ function mailbox({box=reader(),key=openKey(),editKey=openEditor(),url=origin,arc
    const ok=m&&m.type==='note'&&!problem&&!duplicate&&!seen.has(id)&&!Object.hasOwn(m,'site')
    if(id)seen.add(id)
    const actions=allowed[decision].filter(a=>a!=='manual'||ok)
+   const shot=decode(view.shot)
+   const spot=shot?[shot.site==='new'?'新校区':'老校区',shot.sky.date,Math.floor(shot.sky.minute/60)+'时'+shot.sky.minute%60+'分',shot.model].join(' · '):''
    const item={receipt,revision,received,group,reason,...view,actions,warning:grade==='blocked'||grade==='privacy',
-    dot:!!ok&&group==='pending'&&grade!=='privacy'&&grade!=='blocked',location:m?.type==='place'?[m.site==='new'?'新校区':'老校区',m.room||m.spot].join(' · '):''}
+    dot:!!ok&&group==='pending'&&grade!=='privacy'&&grade!=='blocked',location:spot?'附校园风景 · '+spot:m?.type==='place'?[m.site==='new'?'新校区':'老校区',m.room||m.spot].join(' · '):''}
    items.unshift(item)
    next.set(receipt,{version,item})
   }

@@ -24,7 +24,9 @@ const labels={scene:'双校区漫游',atlas:'老校区楼距图',role:'校园角
 const decoder=new TextDecoder()
 const controlsKey='dayu.control.v1'
 let view='scene',pageToken=0,frames={},lastCheck=0,ready=false,pending=false
-function routeOf(raw){return typeof raw==='string'&&/^[\w/-]{1,98}$/.test(raw)?raw:''}
+function routeOf(raw){
+ return typeof raw==='string'&&(/^[\w/-]{1,98}$/.test(raw)||/^(?:old|new)\/camera\/c1(?:\.-?[0-9a-z]{1,6}){20}$/.test(raw))?raw:''
+}
 function landing(){
  const key=routeOf(location.hash.slice(1))
  return key&&at(key)?[key,'']:['scene',key]

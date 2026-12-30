@@ -1,3 +1,4 @@
+import {readTools} from './reader-art.js'
 import {readGrid,dateline} from './manuscript.js'
 import edition from './special.json'
 import {memoirLink} from './memoir.js'
@@ -115,6 +116,7 @@ function layoutLetter(paper,id,note,back,header,postscript){
   leaf.append(top,body)
   paper.append(header,leaf)
   readGrid(body,paragraphs,true,title,note,postscript)
+  paper.append(readTools(note,body,'',true))
   return
  }
  paper.className='campusNote chatLetter'
@@ -144,7 +146,7 @@ function layoutLetter(paper,id,note,back,header,postscript){
  }
  body.append(author)
  const plain=[title,...paragraphs,name+'\n'+role].join('\n\n')
- chat.append(el('div','chatQuestion','你是谁？'),body,chatTools(plain,title),files)
+ chat.append(el('div','chatQuestion','你是谁？'),body,chatTools(plain,title),readTools(note,body,'',true),files)
  paper.append(header,chat)
  dateline(paper,note)
 }

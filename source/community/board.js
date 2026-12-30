@@ -20,7 +20,7 @@ async function liveBoard(signal){
 }
 // 来信按来源独立校验。只在本次打开期间保留上次成功的结果，刷新一个来源不会抹掉另一个。
 export function letterFeed(archive,onUpdate,validate=()=>{}){
- let parts=[null,null,null],active,stamp=0
+ let parts=[null,null,null,null],active,stamp=0
  const data={entries:[],pending:false,partial:false,failed:false,time:0}
  function cancel(){
   active?.abort()
@@ -65,6 +65,11 @@ export function letterFeed(archive,onUpdate,validate=()=>{}){
   ac.signal.addEventListener('abort',()=>clearTimeout(stop),{once:true})
   const supplement=archive.replace(/community\.json$/,'community-folded.json')
   take(2,get(archive,ac.signal).then(readBoard))
+  take(3,get(archive.replace(/community\.json$/,'community-camera.json'),ac.signal).then(value=>{
+   const rows=readBoard(value)
+   if(rows.some(r=>!r.shot))throw Error('随信机位缺失')
+   return rows
+  }))
   take(1,get(supplement,ac.signal).then(value=>{
    const rows=readBoard(value)
    if(rows.some(r=>!r.folds))throw Error('缺少选段标记')

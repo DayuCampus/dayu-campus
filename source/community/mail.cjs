@@ -1,5 +1,7 @@
 'use strict'
 // 表单和收件箱只共享这些字段。校牌、照片、同学录和浏览器存档均不参加提交。
+const {decode}=require('../camera/negative.cjs')
+const photoTitle='在余中，按下快门。'
 const kinds={note:'校友留言',place:'共建提议'}
 const {noteLimit,measure,letters}=require('./grid.cjs')
 const {validDay}=require('./day.cjs')
@@ -28,6 +30,10 @@ function readContent(v){
   if(/[\n<>]/.test(title))throw Error('请用一行文字填写题目。')
   if(title)m.title=title
  }
+ if(v.shot!==undefined){
+  if(!note||!shared||!decode(v.shot))throw Error('只能附上校园相机保存的风景照。')
+  m.shot=v.shot
+ }
  if(note){
   if(v.writtenOn!==undefined&&v.writtenOn!==''){
    if(!validDay(v.writtenOn))throw Error('请检查信末的年月日。')
@@ -51,12 +57,12 @@ function readContent(v){
  return m
 }
 function publicEntry(m,id,date){
- const {type,site,spot,room,alias,year,title,body,guess,writtenOn}=readContent(m)
+ const {type,site,spot,room,alias,year,title,body,guess,writtenOn,shot}=readContent(m)
  if(typeof id!=='string'||typeof date!=='string'||!/^[0-9a-f]{32}$/.test(id)||!/^20\d\d-\d\d-\d\d$/.test(date))throw Error('收件编号或日期格式错误')
- return {id,date,type,...(site?{site,spot,room}:{}),alias,year,...(title?{title}:{}),...(writtenOn?{writtenOn}:{}),body,guess}
+ return {id,date,type,...(site?{site,spot,room}:{}),alias,year,...(title?{title}:{}),...(writtenOn?{writtenOn}:{}),...(shot?{shot}:{}),body,guess}
 }
 // 灰框是读信时的显示选项。只标注已可公开的原文，按 DOM 的 UTF-16 位置记录左闭右开区间。
-const boardAccept='application/vnd.dayu.board+json'
+const boardAccept='application/vnd.dayu.board-camera+json'
 function validatedFolds(row,folds){
  const invalid=()=>{throw Error('请在题目或正文中选取完整、互不重叠的文字。')}
  if(row.type!=='note'||!folds||typeof folds!=='object'||Array.isArray(folds)||!Object.keys(folds).length)invalid()
@@ -110,4 +116,4 @@ function parseIssue(text){
  if(!matches)throw Error('无有效密封投递')
  return checkSeal(matches[1])
 }
-module.exports={boardAccept,validatedFolds,readContent,readBoard,publicEntry,issueText,issueURL,parseIssue,readFile,checkSeal,kinds,noteLimit,placeLimit,titleLimit}
+module.exports={boardAccept,photoTitle,validatedFolds,readContent,readBoard,publicEntry,issueText,issueURL,parseIssue,readFile,checkSeal,kinds,noteLimit,placeLimit,titleLimit}

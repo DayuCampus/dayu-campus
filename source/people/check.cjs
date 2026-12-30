@@ -58,7 +58,23 @@ async function check(){
   assert(q.suggestedFilename().includes('校牌合影'));await q.saveAs(root+'card-photo-'+w+'.png')
   const data=fs.readFileSync(root+'card-photo-'+w+'.png')
   const aspect=await p.evaluate(()=>innerWidth/innerHeight)
-  assert(Math.abs(data.readUInt32BE(16)/data.readUInt32BE(20)-aspect)<.003,'合影宽高比应与转屏后的画面一致')
+  const width=data.readUInt32BE(16),height=data.readUInt32BE(20)
+  const photo=await p.evaluate(()=>new Promise((ok,no)=>{
+   const db=indexedDB.open('dayu.photographs')
+   db.onerror=no
+   db.onsuccess=()=>{
+    const r=db.result.transaction('cards').objectStore('cards').getAll()
+    r.onsuccess=()=>{ok(r.result[0]);db.result.close()}
+    r.onerror=no
+   }
+  }))
+  assert.deepEqual([photo.w,photo.h,photo.code],[width,height,''])
+  // 照片的取景比例保持不变，底部另有校徽、校名和网址。
+  const even=n=>Math.ceil(n*.5)*2
+  assert(Array.from({length:64},(_,i)=>8+i*2).some(pad=>{
+   const x=width-pad*2,y=height-pad-even(x*.084)
+   return pad===even(Math.max(8,Math.min(x,y)*.026))&&Math.abs(x/y-aspect)<.004
+  }),'相框内的合影比例应与转屏后的画面一致')
   await click('#changeHand');await click('#enlargeID');await shot('close')
   if(mobile)await click('#putAway')
   else await press('i')

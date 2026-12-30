@@ -2,6 +2,7 @@ import {campuses} from '../data.js'
 import {Plan} from '../map.js'
 import floors from './floors.json'
 import {grid,tint} from './fold.js'
+import {withFooter,readyPrint} from '../camera/print.js'
 import {download} from '../postcards/paper.js'
 import {selection,stock} from '../postcards/rack.js'
 import edition from '../postcards/edition.json'
@@ -224,7 +225,11 @@ export function souvenir(root){
  $('Save').onclick=()=>{
   if(!data)return
   const file='余中传笺 · '+(mode.value==='simple'?'第':'纪念版 · 第')+(data.index+1)+'张.png'
-  canvas.toBlob(b=>{if(b)download(b,file);else info('存图失败，请换浏览器重试。')},'image/png')
+  const key=data
+  readyPrint().then(()=>{
+   if(key!==data)return
+   withFooter(canvas).toBlob(b=>{if(b)download(b,file);else info('存图失败，请换浏览器重试。')},'image/png')
+  })
  }
  const close=()=>{
   request++;data=photo=uploaded=stamp=null

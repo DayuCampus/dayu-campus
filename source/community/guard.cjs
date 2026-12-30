@@ -1,7 +1,7 @@
 'use strict'
 // 浏览器先筛选，收件端用同一份规则独立复核。只有整段都能识别的校园短笺可以自动公开。
-const {readContent}=require('./mail.cjs')
-const fields=['body','title','alias','year','writtenOn']
+const {readContent,photoTitle}=require('./mail.cjs')
+const fields=['body','title','alias','year','writtenOn','shot']
 const consent='投递即同意审核后公开题目、正文、落款、昵称和其他信息，含公开仓库。主站可自动审核。未收到回执时，自动由 Formspree 转寄密文，交人工审核。联系方式不公开。'
 const flat=s=>s.normalize('NFKC').toLowerCase().replace(/[\p{Z}\p{P}\p{S}\p{C}\s]/gu,'')
 const privateInfo=/联系方式|手机号|电话|学号|微信|微[信芯]|[薇威][信芯]|[加留][微薇v]|扣扣|qq|q群|进群|群号|私[聊信]|邮箱|住址|身份证|地址|电话|联系我|门牌|[0-9]{5}|[零〇一二三四五六七八九幺两]{5}|[a-z]{5,}|https?|www|二维码|扫码|密钥|密码|抖音号|公众号|网盘|点击|链接/u
@@ -78,6 +78,8 @@ function classify(m){
  let value
  try{value=readContent(m)}catch{return 'invalid'}
  const {alias,year:y,title='',body}=value
+ // 纯相片的正文由程序固定。带文字投稿仍按原流程审核。
+ if(value.shot&&body===photoTitle&&!alias&&!y&&!title&&!value.writtenOn)return 'auto'
  const all=flat([alias,y,title,body].join(' '))
  if(ad.test(all)||hostile.test(all))return 'blocked'
  if(privateInfo.test(flat(alias+title+body))||/[<>@#\\/\u200b-\u200f\u2060\ufeff]/u.test(alias+y+title+body))return 'privacy'

@@ -28,6 +28,7 @@ async function run(browser,mobile){
    const r=route.request(),url=r.url()
    if(!url.startsWith('https:')||r.isNavigationRequest())return route.continue()
    if(r.method()==='GET'&&r.resourceType()==='font'&&url===origin+'fonts/dayu-fang-2d55eb51.woff2')return route.continue()
+   if(url===origin+'community-camera.json'&&r.method()==='GET')return mode==='offline'?route.abort():route.fulfill({json:{schema:'dayu.board.1',entries:[]},headers:{'Access-Control-Allow-Origin':'*'}})
    if(url===origin+'community-folded.json'&&r.method()==='GET')return mode==='offline'?route.abort():route.fulfill({json:{schema:'dayu.board.1',entries:mode==='empty'?[]:[folded]},headers:{'Access-Control-Allow-Origin':'*'}})
    network.push([r.method(),url])
    if(url!==origin+'community.json'||mode==='offline')return route.abort()

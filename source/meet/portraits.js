@@ -109,7 +109,7 @@ export function portraits(dirty,local){
   const direction=photo.start+photo.angle
   const sn=Math.sin(direction),cs=Math.cos(direction)
   const bound=Math.max(...group.map(p=>distance(p,center)))+.42
-  const fov=52,ratio=innerWidth/innerHeight
+  const fov=52,ratio=photo.aspect||innerWidth/innerHeight
   const span=Math.max(1.54,bound*.97/ratio)
   const target=clamp((span/Math.tan(Math.PI*fov/360)+bound*.68)*photo.zoom,1.5,17)
   const y=self.y+(self.mode===1||self.mode===2?.81:1.04)
@@ -133,7 +133,7 @@ export function portraits(dirty,local){
    let target=item.to,p=item.cur
    if(self)target=p=local()
    if(item.shadow)item.shadow.visible=false
-   if(!target?.site||target.site!==site||viewer.inStory||viewer.pass?.visible){
+   if(v.printOnly||!target?.site||target.site!==site||viewer.inStory||viewer.pass?.visible){
     if(item.figure)item.figure.root.visible=false
     if(item.label)item.label.visible=false
     continue
@@ -158,7 +158,8 @@ export function portraits(dirty,local){
     const {root,sit,locomotion,head}=item.figure
     const floor=p.mode===0?viewer.shoeFloor(p.x,p.z,p.y):p.y
     root.position.set(p.x,floor,p.z)
-    const front=v.faceLens&&p.mode===0&&distance(p,photo.me())<6
+    const moving=v.posed&&now-item.time<230&&item.speed>.15
+    const front=!moving&&v.faceLens&&p.mode===0&&(v.posed||distance(p,photo.me())<6)
     root.rotation.y=front?v.yaw:(seated?p.dir:p.yaw)+Math.PI
     if(p.mode<3){
      item.shadow.position.set(p.x,floor+.018,p.z)

@@ -660,7 +660,10 @@ export class Viewer{
   cam.rotation.set(position.pitch,position.yaw,0,'YXZ')
   // 步行时给远处薄层和砖缝留出深度精度。坐姿、跟拍和自由飞行仍要允许靠近物件。
   const near=view.ground||view.airborne ? (view.airborne||show ? .10 : .15) : clamp(view.y*.011,.32,2.9)
-  if(cam.fov!==view.fov||cam.near!==near){cam.fov=view.fov;cam.near=near;cam.updateProjectionMatrix()}
+  const aspect=this.finder?.aspect||innerWidth/innerHeight
+  if(cam.fov!==view.fov||cam.near!==near||cam.aspect!==aspect){
+   cam.aspect=aspect;cam.fov=view.fov;cam.near=near;cam.updateProjectionMatrix()
+  }
   this.sky.position.copy(cam.position)
   const skyU=this.sky.material.uniforms
   skyU.breeze.value=steady||this.reducedMotion?0:(t*.012)%4096
@@ -685,14 +688,15 @@ export class Viewer{
   this.context.fortDoor?.(view)
   if(this.festival?.visible)this.festival.userData.tick?.(steady?0:t)
   this.meet?.frame(this,view,t,steady)
-  this.friends?.frame(view,t,!this.pass?.visible&&!this.inStory)
-  this.neighbors?.frame(view,t,!this.pass?.visible&&!this.inStory,steady||this.stillFans)
+  this.friends?.frame(view,t,!view.printOnly&&!this.pass?.visible&&!this.inStory)
+  this.neighbors?.frame(view,t,!view.printOnly&&!this.pass?.visible&&!this.inStory,steady||this.stillFans)
   this.cats?.frame(view,t,!this.inStory&&!this.pass?.visible,this.reducedMotion||this.stillFans)
   this.station?.frame(position,t,this.illumination,steady||this.reducedMotion)
   this.cardCases?.(position,this.illumination.day)
   this.paper?.frame(cam)
-  this.r.render(this.scene,cam)
-  this.pass?.draw(this.r,t,this.time,steady)
+  if(this.finder)this.finder.draw(this.scene)
+  else this.r.render(this.scene,cam)
+  if(!view.printOnly)this.pass?.draw(this.r,t,this.time,steady)
  }
  project(p){
   let v=new V(...p).project(this.cam)

@@ -1,113 +1,373 @@
-const el=id=>document.getElementById(id)
-const html=`<section id="meetLens" aria-label="同游合影" hidden>
- <div id="mlStage" aria-hidden="true"></div>
- <div id="mlTop">
-  <button id="mlExit">‹ 返回漫游</button>
-  <select id="mlNames" aria-label="照片中的昵称"><option value="none">隐藏昵称</option><option value="all">全部昵称</option><option value="self">仅我的昵称</option><option value="others">仅同伴昵称</option></select>
- </div>
- <div id="mlBottom">
-  <div id="mlHint" role="status"></div>
-  <nav id="mlTools" aria-label="合影取景">
-   <select id="mlMode" aria-label="镜头位置"><option value="front">正面合影</option><option value="behind">第三人称</option><option value="peer">同伴视角</option></select>
-   <select id="mlPeer" aria-label="从谁的视角看" hidden></select>
-   <div id="mlAdjust">
-    <button id="mlFar" aria-label="拉远">−</button>
-    <button id="mlNear" aria-label="拉近">＋</button>
-    <button id="mlReset">复位</button>
-   </div>
-   <button id="mlSnap">拍照</button>
-  </nav>
- </div>
-</section>`
-export function lens(app,actors,players,me,names){
- document.body.insertAdjacentHTML('beforeend',html)
- let state,pointer,check,people='',msgTime=0,notice=''
- function hint(){
-  if(!state)return
-  const list=players().filter(p=>p.site===app.site())
+import {postPhoto} from '../community/deliver.js'
+import {panel} from '../camera/panel.js'
+import {album} from '../camera/album.js'
+import {glass} from '../camera/optics.js'
+import {film,listPhotos,takeFiles,video} from '../camera/media.js'
+import {readyPrint} from '../camera/print.js'
+import {controls,drawer} from '../camera/adjust.js'
+import {groups} from '../camera/group.js'
+import {limit,neutral,frame,pack,encode,types} from '../camera/negative.cjs'
+import {timeText} from '../sunlight.js'
+const $=k=>document.getElementById('ml'+k)
+const box=()=>document.getElementById('meetLens')
+const angle=p=>limit(p,-1.56,1.56)
+const pad=m=>String(m).padStart(2,'0')
+export function lens(app,actors,room){
+ document.body.insertAdjacentHTML('beforeend',panel)
+ const me=room.me,players=room.players,stage=$('Stage')
+ const down=new Set(),gallery=album()
+ const defaults=neutral()
+ let s,people='',pointer,notice='',messageUntil=0,toastUntil=0,latest,thumb,stick=null
+ const current=()=>s
+ const adjust=controls(app,current)
+ const group=groups(app,room,players,current,lock,adopt,inform,sync)
+ const permitted=()=>app.canPose()&&me().site===app.site()
+ function info(){
+  if(!s)return
+  const list=players().filter(p=>p.site===app.site()&&p.mode!==3)
   const key=JSON.stringify(list.map(p=>[p.id,p.name]))
   if(people!==key){
    people=key
-   const select=el('mlPeer')
+   const select=$('Peer')
    select.replaceChildren()
    for(const p of list)select.add(new Option(p.name,String(p.id)))
-   if(!list.some(p=>p.id===state.peer)){
-    state.peer=list[0]?.id
-    if(!list.length&&state.mode==='peer')state.mode=el('mlMode').value='front'
+   if(!list.some(p=>p.id===s.peer)){
+    s.peer=list[0]?.id
+    if(!list.length&&s.mode==='peer')s.mode=$('Mode').value='front'
    }
-   select.value=String(state.peer)
-   el('mlMode').options[2].disabled=!list.length
+   select.value=String(s.peer)
+   $('Mode').options[2].disabled=!list.length
    sync()
   }
-  const partner=list.find(q=>q.id===state.peer)
   const here=me()
   const near=list.filter(p=>Math.hypot(p.x-here.x,p.z-here.z)<6&&Math.abs(p.y-here.y)<1.9)
-  el('mlHint').textContent=Date.now()<msgTime?notice:state.mode==='peer'&&partner?
-   '从'+partner.name+'眼前看 · 让同学转身看你':
-   (near.length?'附近 '+(near.length+1)+' 人':'靠近同学一起入镜')+' · 拖动画面换角度'
+  const t=performance.now()
+  const detail=s.printOnly?'随信风景　·　可调整机位再拍':s.fixed?(s.trip?'用方向键或摇杆走位':'机位已固定')+(group.count?'　·　'+group.count+' 位同学已加入':''):
+   s.mode==='peer'?'从同伴眼前取景':s.mode==='walk'?'拖动换角度':(near.length?'附近 '+(near.length+1)+' 人　·　':'')+'拖动画面调整角度'
+  const msg=t<messageUntil?notice:detail+(s.pro&&!s.locked?'　·　点画面对焦':'')
+  $('Hint').textContent=msg
+  $('Hint').classList.toggle('fcMessage',t<messageUntil)
+  const r=s.film.recording,n=r?Math.floor((t-r.start)/1000):0
+  $('Status').textContent=r?r.ending?'保存中':'● REC　'+pad(Math.floor(n/60))+':'+pad(n%60):
+   timeText(s.sky.minute)+(s.pro?'　'+(s.edit.stop?(s.edit.focus>=160?'∞':s.edit.focus.toFixed(1)+' m'):'全景'):'')
+  $('Status').classList.toggle('fcRec',!!r)
+  $('Movie').setAttribute('aria-pressed',String(!!r))
+  $('Movie').querySelector('span').textContent=r?'停止':'录像'
+  $('Ratio').disabled=!!r||!!s.guest
+  for(const b of $('Cameras').children)b.disabled=!!r
+  $('Snap').disabled=!!r
+  $('Shelf').disabled=!!r
+  if(t>=toastUntil)$('Saved').hidden=true
+ }
+ function inform(msg){
+  if(!s){app.toast(msg);return}
+  notice=msg;messageUntil=performance.now()+3300;info()
+ }
+ function bounds(){
+  const w=innerWidth,h=innerHeight,a=s.aspect
+  const width=Math.min(w,h*a),height=Math.min(h,w/a)
+  Object.assign($('Bounds').style,{width:width+'px',height:height+'px'})
  }
  function sync(){
-  el('mlAdjust').hidden=state.mode==='peer'
-  el('mlPeer').hidden=state.mode!=='peer'
-  actors.setPhoto(state)
+  const fixed=!!s.fixed,guest=!!s.guest
+  $('Peer').hidden=fixed||s.mode!=='peer'
+  $('Mode').hidden=fixed||!s.trip
+  $('Names').hidden=s.printOnly||!s.trip&&!room.active()
+  $('Invite').hidden=guest||!room.active()||!s.trip
+  $('Tripod').hidden=guest||!s.trip
+  $('Tripod').setAttribute('aria-pressed',String(fixed))
+  $('Tripod').querySelector('span').textContent=fixed?'跟随':'固定'
+  $('Adjust').hidden=guest||!fixed&&s.mode==='peer'
+  $('Center').hidden=!fixed||guest||!s.trip
+  $('Break').hidden=!guest
+  $('Stick').hidden=!fixed||!s.trip
+  $('Ratio').disabled=!!s.motion||guest
+  const ratio=$('Ratio')
+  ratio.querySelector('[data-scene]')?.remove()
+  const preset=Array.from(ratio.options).find(o=>Math.abs(+o.value-s.ratio)<.0001)
+  if(preset||!s.ratio)ratio.value=preset?.value||'auto'
+  else{
+   const extra=new Option('随照片',String(s.ratio))
+   extra.dataset.scene='1';ratio.add(extra);ratio.value=extra.value
+  }
+  $('Reset').textContent=Number((1/s.zoom).toFixed(2))+'×'
+  for(const b of $('Cameras').children)b.setAttribute('aria-pressed',String(b.dataset.camera===s.model))
+  $('Spec').textContent=types[s.model]+'　'+({
+   ccd:'暖调、细颗粒，画面柔和。照片长边 1152 像素。',
+   phone:'通透、轻锐化，随手拍校园。照片长边最高 2448 像素。',
+   slr:'明暗层次丰富，细节更多。照片长边最高 3600 像素。'
+  })[s.model]
+  bounds()
+  actors.setPhoto(s)
+ }
+ function image(p){
+  latest=p
+  if(thumb)URL.revokeObjectURL(thumb)
+  thumb=p?URL.createObjectURL(p.thumb):null
+  $('Shelf').firstElementChild.style.backgroundImage=thumb?'url("'+thumb+'")':''
+  $('Shelf').classList.toggle('hasPhoto',!!thumb)
+ }
+ function saved(p,session){
+  if(!s||session!==s){app.toast(p.temporary?'保存空间不足，关网页前请从图库下载。':'已存进本机图库');return}
+  image(p)
+  const text=p.temporary?'空间不足，请先下载':(video(p)?'录像':'照片')+'已存入图库'
+  $('SavedText').textContent=text
+  $('Saved').hidden=false
+  toastUntil=performance.now()+(p.temporary?90000:6500)
+  info()
+  if($('Direct').checked&&!video(p))$('Download').click()
  }
  function reset(){
-  Object.assign(state,{angle:0,zoom:1,elevation:0,start:null})
+  Object.assign(s,{angle:0,zoom:1,elevation:0,start:null})
+  if(s.fixed&&!s.guest)Object.assign(s.fixed,s.tripod)
   sync()
  }
+ function view(v,site,world){
+  if(!s)return v
+  let result
+  if(s.fixed)result={...s.fixed,meetShot:s.trip,faceLens:s.trip,posed:true,printOnly:s.printOnly}
+  else if(s.mode!=='walk')result=actors.camera(v,site,world)
+  else{
+   result={...v,fov:limit(v.fov*s.zoom,12,112)}
+   const p=v.follow||v
+   const yaw=p.yaw+s.angle,pitch=angle(p.pitch+s.elevation)
+   if(v.follow)result.follow={...v.follow,yaw,pitch}
+   else Object.assign(result,{yaw,pitch})
+  }
+  s.last=result
+  return result
+ }
+ function code(state){
+  return state.last?encode(pack(app.site(),state.fixed||state.last,state.aspect,state.sky,state.model,state.pro?state.edit:defaults)):''
+ }
+ function lock(on){
+  if(s.guest)return
+  if(on){
+   if(!s.trip||!permitted()){inform('先在校园公共区域落地，再固定机位。');return}
+   if(!s.last||s.mode==='walk'&&!s.last.follow){
+    // 第一人称把机位放在眼前。想直接入镜时，在正面合影里放下三脚架。
+    app.render()
+   }
+   s.fixed=frame(s.last);s.tripod={...s.fixed}
+  }else{
+   group.clear(s)
+   s.fixed=null
+   relax()
+  }
+  drawer();reset();info()
+ }
  function start(){
-  app.prepare()
-  state={mode:'front',me,names:names()}
-  people='';msgTime=0
-  el('mlNames').value=state.names;el('mlMode').value='front'
-  el('meetLens').hidden=false;document.body.classList.add('meetFraming')
-  reset();hint();clearInterval(check);check=setInterval(hint,400)
-  el('mlSnap').focus({preventScroll:true})
+  if(s||!app.viewer())return
+  const viewer=app.viewer()
+  app.prepare(true)
+  const trip=permitted(),origin=app.sky(),optics=glass(viewer),active=room.active()
+  const state=s={mode:trip&&active?'front':'walk',me,trip,model:'phone',names:active?room.names():'none',
+   origin,sky:{...origin},pro:false,locked:false,edit:neutral(),glass:optics,dirty:app.dirty,
+   motion:false,ended:false,ratio:0,ring:0,clock:0,sent:0,count:0,code:()=>code(state),
+   get aspect(){return this.motion?this.frozen:limit(this.ratio||innerWidth/innerHeight,.2,5)}}
+  state.film=film(app,optics,inform,p=>saved(p,state))
+  if(!active&&trip)actors.update(new Map([[0,room.sample()]]),0)
+  viewer.finder={
+   get aspect(){return state.aspect},
+   draw(scene){
+    try{optics.draw(scene,state,state.pro?state.edit:defaults)}
+    catch(e){
+     console.warn('相机特效',e)
+     inform('这台设备暂时只能用普通画面拍照。')
+    }
+   }
+  }
+  people='';messageUntil=toastUntil=0
+  $('Names').value=s.names;$('Mode').value=s.mode
+  $('Movie').disabled=!s.film.available
+  $('Movie').title=s.film.available?'录制无声视频':'当前浏览器不支持录像'
+  $('Saved').hidden=$('Focus').hidden=$('Count').hidden=true
+  $('Grid').hidden=!$('Thirds').checked
+  $('Ratio').value='auto'
+  box().hidden=false;document.body.classList.add('meetFraming')
+  reset();drawer();adjust.tune();adjust.sky();info()
+  readyPrint()
+  listPhotos().then(list=>{if(s===state&&!latest)image(list[0])}).catch(()=>{})
+  $('Snap').focus({preventScroll:true})
+ }
+ function adopt(q,guest){
+  if(!s)start()
+  if(!s||s.motion||s.film.busy)return null
+  s.printOnly=!guest
+  if(s.printOnly){
+   app.scenery()
+   s.trip=false
+   s.names=$('Names').value='none'
+  }
+  Object.assign(s,{fixed:{...q.view},tripod:{...q.view},guest,model:q.model,edit:q.edit,ratio:q.aspect,sky:q.sky,
+   pro:Object.keys(q.edit).some(k=>k!=='focus'&&q.edit[k]!==defaults[k]),zoom:1})
+  s.count=0;$('Count').hidden=true
+  relax()
+  drawer();adjust.tune();adjust.sky();sync();info()
+  return s
  }
  function end(){
-  if(!state)return
-  clearInterval(check);state=null;pointer=null;actors.setPhoto(null)
-  el('meetLens').hidden=true;document.body.classList.remove('meetFraming')
+  if(!s)return
+  s.film.stop()
+  s.ended=true
+  relax();group.clear(s);pointer=null
+  const viewer=app.viewer()
+  if(viewer)viewer.finder=null
+  s.glass.dispose()
+  s=null
+  actors.setPhoto(null)
+  if(!room.active())actors.clear()
+  box().hidden=true;document.body.classList.remove('meetFraming')
+  if(gallery.visible)gallery.close()
+  app.light(null)
   app.finish()
  }
  function zoom(scale){
-  state.zoom=Math.min(2.5,Math.max(.5,state.zoom*scale));app.dirty()
+  if(s.guest||s.mode==='peer'&&!s.fixed)return
+  s.zoom=limit(s.zoom*scale,.34,2.6)
+  if(s.fixed)s.fixed.fov=limit(s.tripod.fov*s.zoom,12,112)
+  sync()
  }
- const stage=el('mlStage')
  stage.onpointerdown=e=>{
-  if(!state||pointer||state.mode==='peer')return
-  pointer={id:e.pointerId,x:e.clientX,y:e.clientY,angle:state.angle,h:state.elevation}
+  if(!s||pointer||e.button!==0)return
+  pointer={id:e.pointerId,x:e.clientX,y:e.clientY,angle:s.fixed?.yaw??s.angle,h:s.fixed?.pitch??s.elevation}
   stage.setPointerCapture(e.pointerId)
  }
  stage.onpointermove=e=>{
-  if(!pointer||pointer.id!==e.pointerId||!state)return
-  state.angle=pointer.angle+(pointer.x-e.clientX)*Math.PI*2/innerWidth
-  state.elevation=Math.max(-.95,Math.min(1.3,pointer.h+(e.clientY-pointer.y)*3/innerHeight))
+  if(!pointer||pointer.id!==e.pointerId||!s||s.guest||!s.fixed&&s.mode==='peer')return
+  const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y
+  if(!pointer.drag&&Math.hypot(dx,dy)<5)return
+  pointer.drag=true
+  if(s.fixed||s.mode==='walk'){
+   const k=(s.fixed||s.last)?.fov*Math.PI/180/$('Bounds').offsetHeight||.002
+   if(s.fixed){
+    s.fixed.yaw=pointer.angle+dx*k;s.fixed.pitch=angle(pointer.h+dy*k)
+   }else{
+    s.angle=pointer.angle+dx*k;s.elevation=angle(pointer.h+dy*k)
+   }
+  }else{
+   s.angle=pointer.angle-dx*Math.PI*2/innerWidth
+   s.elevation=limit(pointer.h+dy*3/innerHeight,-.95,1.3)
+  }
   app.dirty()
  }
+ stage.onpointerup=e=>{
+  if(!pointer||pointer.id!==e.pointerId||!s||pointer.drag)return
+  const r=$('Bounds').getBoundingClientRect()
+  const x=(e.clientX-r.x)/r.width,y=(e.clientY-r.y)/r.height
+  if(x>=0&&x<=1&&y>=0&&y<=1)adjust.focus(x,y)
+  drawer()
+ }
  stage.onlostpointercapture=()=>{pointer=null}
- stage.onwheel=e=>{if(state&&state.mode!=='peer'){e.preventDefault();zoom(Math.exp(e.deltaY*.001))}}
- el('mlExit').onclick=end
- el('mlMode').onchange=e=>{state.mode=e.target.value;reset();hint()}
- el('mlPeer').onchange=e=>{state.peer=Number(e.target.value);sync();hint()}
- el('mlNames').onchange=e=>{state.names=e.target.value;sync()}
- el('mlReset').onclick=reset
- el('mlNear').onclick=()=>zoom(.85);el('mlFar').onclick=()=>zoom(1/.85)
- el('mlSnap').onclick=()=>app.save()
+ stage.onwheel=e=>{if(s){e.preventDefault();zoom(Math.exp(e.deltaY*.001))}}
+ $('Exit').onclick=end
+ $('Mode').onchange=e=>{s.mode=e.target.value;reset();info()}
+ $('Peer').onchange=e=>{s.peer=Number(e.target.value);sync();info()}
+ $('Names').onchange=e=>{s.names=e.target.value;sync()}
+ $('Timer').onchange=()=>{s.count=0;$('Count').hidden=true}
+ $('Reset').onclick=reset
+ $('Near').onclick=()=>zoom(.85);$('Far').onclick=()=>zoom(1/.85)
+ $('Ratio').onchange=e=>{s.ratio=Number(e.target.value)||0;sync()}
+ $('Thirds').onchange=e=>{$('Grid').hidden=!e.target.checked}
+ for(const b of $('Cameras').children)b.onclick=()=>{s.model=b.dataset.camera;sync()}
+ $('Tripod').onclick=()=>lock(!s.fixed)
+ $('Center').onclick=()=>{
+  const p=me(),v=s.fixed
+  if(!v||!p?.site)return
+  const dx=v.x-p.x,dz=v.z-p.z
+  v.yaw=Math.atan2(dx,dz);v.pitch=angle(Math.atan2(p.y+1.03-v.y,Math.hypot(dx,dz)))
+  s.tripod={...v};reset();drawer()
+ }
+ $('Download').onclick=()=>{
+  if(latest)takeFiles([latest],inform).catch(e=>inform(e.message))
+ }
+ $('Shelf').onclick=()=>{
+  if(s.motion)return
+  relax();s.count=0;$('Count').hidden=true;$('Saved').hidden=true
+  gallery.open({post:postPhoto,change:image})
+ }
+ $('Snap').onclick=()=>{
+  const n=+$('Timer').value
+  if(s.film.busy)return
+  $('Saved').hidden=true
+  if(!n)s.film.snap(s)
+  else if(s.count){s.count=0;$('Count').hidden=true}
+  else{s.count=performance.now()+n*1000;$('Count').hidden=false;$('Count').textContent=n;drawer()}
+ }
+ $('Movie').onclick=async()=>{
+  const old=s
+  s.count=0;$('Count').hidden=true
+  $('Saved').hidden=true
+  if(!s.motion)s.frozen=s.aspect
+  await s.film.record(s)
+  if(s===old){info();sync()}
+ }
+ function relax(){
+  down.clear();stick=null
+  $('Stick').firstElementChild.style.transform=''
+ }
+ function hold(e){
+  if(stick?.id!==e.pointerId)return
+  const b=$('Stick').getBoundingClientRect()
+  const dx=e.clientX-b.x-b.width/2,dz=e.clientY-b.y-b.height/2,m=Math.max(b.width*.32,Math.hypot(dx,dz))
+  stick.x=dx/m;stick.z=dz/m
+  $('Stick').firstElementChild.style.transform='translate('+stick.x*b.width*.32+'px,'+stick.z*b.height*.32+'px)'
+ }
+ $('Stick').onpointerdown=e=>{
+  if(!s||stick)return
+  $('Stick').setPointerCapture(e.pointerId)
+  stick={id:e.pointerId};hold(e)
+ }
+ $('Stick').onpointermove=hold
+ $('Stick').onlostpointercapture=relax
+ addEventListener('blur',relax)
+ addEventListener('resize',()=>{if(s){bounds();app.dirty()}})
+ function step(dt,now){
+  if(gallery.visible)return
+  if(s.count){
+   const n=Math.ceil((s.count-now)/1000)
+   if(n<=0){s.count=0;$('Count').hidden=true;s.film.snap(s)}
+   else $('Count').textContent=n
+  }
+  if(s.fixed&&s.trip){
+   const press=(a,b)=>Number(down.has('Key'+a)||down.has('Arrow'+b))
+   const x=press('D','Right')-press('A','Left')+(stick?.x||0)
+   const z=press('S','Down')-press('W','Up')+(stick?.z||0)
+   app.move(x,z,s.fixed.yaw,dt)
+   if((x||z)&&!room.active())actors.update(new Map([[0,room.sample()]]),0)
+  }
+  if(s.motion)app.dirty()
+  if(now>s.ring)$('Focus').hidden=true
+  if(now>s.clock+190){info();s.clock=now}
+  group.tick(s,now)
+ }
  function key(e){
-  if(!state)return false
-  if(!e.repeat&&(e.code==='KeyP'||e.code==='Escape')){
+  if(!s)return false
+  if(gallery.visible||e.isComposing||e.ctrlKey||e.altKey||e.metaKey)return true
+  if(!e.repeat&&e.code==='Escape'){
    e.preventDefault()
-   if(e.code==='Escape')end()
-   else app.save()
-  }else if(e.target?.tagName!=='SELECT'&&state.mode!=='peer'&&e.code.startsWith('Arrow')){
-   e.preventDefault()
-   if(e.code==='ArrowLeft'||e.code==='ArrowRight')state.angle+=e.code==='ArrowLeft'?.12:-.12
-   else zoom(e.code==='ArrowUp'?.94:1.06)
-   app.dirty()
+   if(box().querySelector('.fcPanel:not([hidden])'))drawer()
+   else if(s.count){s.count=0;$('Count').hidden=true}
+   else if(s.motion)s.film.stop()
+   else end()
+  }else if(!e.repeat&&e.code==='KeyP'){e.preventDefault();$('Snap').click()}
+  else if(!e.target.matches?.('input,textarea')&&/^(Key[WASD]|Arrow(Up|Down|Left|Right))$/.test(e.code)){
+   if(s.fixed){
+    e.preventDefault();down.add(e.code)
+   }else if(!e.target.matches?.('select')&&s.mode!=='peer'&&e.code.startsWith('Arrow')){
+    e.preventDefault()
+    if(e.code==='ArrowLeft'||e.code==='ArrowRight')s.angle+=e.code==='ArrowLeft'?.12:-.12
+    else zoom(e.code==='ArrowUp'?.94:1.06)
+    app.dirty()
+   }
   }
   return true
  }
- return {start,end,key,active:()=>!!state,
-  notice(message){notice=message;msgTime=Date.now()+2600;hint()}}
+ addEventListener('keyup',e=>down.delete(e.code))
+ function scenery(q){
+  if(s||!app.allowed()||q.site!==app.site())return
+  if(adopt(q,null))inform('已重绘随信风景。按快门可保存到本机。')
+ }
+ return {start,end,key,scenery,active:()=>!!s,view,step,painted:()=>s?.film.paint(),gallery,
+  receive:group.receive,clear:()=>{end();group.cancel()},notice:inform}
 }
