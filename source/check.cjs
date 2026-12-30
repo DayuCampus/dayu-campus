@@ -1,5 +1,6 @@
 const esbuild=require('esbuild'),fs=require('node:fs')
 const src=`import {campuses,len,ground,pingSite} from './data.js'
+import {lanes} from './newPlan.js'
 import {courtRoad,academyRoad} from './academyRoad.js'
 import {use} from './world.js'
 import {Navigator,guidePath,BODY} from './nav.js'
@@ -36,18 +37,18 @@ for(let id of ['old','new']){
  check(Object.values(w.faces).every(f=>ok(f.p)&&ok(f.u)),id,'faces')
  check(w.plan.every(t=>!t.x||ok([...t.x,t.w,t.d,t.r])&&t.w>0&&t.d>0),id,'plan')
  if(id==='new'){
-  for(const p of [[-199,-62],[-199,-152],[-199,28],[-247,-62],[-149.8,-62]])
+  for(const p of [[-191.2,-62],[-191.2,-152],[-191.2,28],[-239.2,-62],[-142,-62]])
    check(w.height(...p)===-.5,'操场与看台底标高',p)
   for(const z of [-98,-34,-75]){
-   check(w.clear([-149,z],[-139,z],BODY),'台阶、塑胶坡和草坡通行',z)
-   for(let i=0;i<=16;i++)check(Math.abs(w.height(-148.74+1.5*i/16,z)-(-.5+i/32))<.08,'东侧坡面高度',z,i)
+   check(w.clear([-141.2,z],[-135,z],BODY),'台阶、塑胶坡和草坡通行',z)
+   for(let i=0;i<=16;i++)check(Math.abs(w.height(-140.94+1.5*i/16,z)-(-.5+i/32))<.08,'东侧坡面高度',z,i)
   }
   for(const s of [-1,1]){
-   check(w.solid(-199+3.66,-62+s*49.6)&&!w.solid(-199+3.66,-62+s*52),'球门内收',s)
+   check(w.solid(-191.2+3.66,-62+s*49.6)&&!w.solid(-191.2+3.66,-62+s*52),'球门内收',s)
   }
-  check(w.solid(-199,-4)&&w.clear([-203,-7],[-195,-7],BODY),'南侧器材室与球网间通道')
+  check(w.solid(-191.2,-4)&&w.clear([-195.2,-7],[-187.2,-7],BODY),'南侧器材室与球网间通道')
   for(const s of [-1,1]){
-   const from=[-199+s*23.6,-117.95],to=[-199+s*10,-120]
+   const from=[-191.2+s*23.6,-117.95],to=[-191.2+s*10,-120]
    check(w.plan.some(p=>p.round>0&&p.w===2*p.round&&p.d===p.w&&len(p.x,from)<.01),'铅球圆形水泥地',s)
    check(w.clear(from,to,BODY)&&w.height(...from)===w.height(...to),'北侧铅球平台与沙地齐平',s)
   }
@@ -55,14 +56,15 @@ for(let id of ['old','new']){
   const local=(u,v)=>[x+u*Math.cos(a)+v*Math.sin(a),z-u*Math.sin(a)+v*Math.cos(a)]
   const tables=w.plan.filter(p=>p.w===2.74&&p.d===1.525)
   check(tables.length===6&&tables.every(p=>w.solid(...p.x)),'六张乒乓球桌')
+  for(const u of [-4.2,4.2])for(const v of [-5.3,0,5.3])check(w.solid(...local(u,v)),"球桌中心",local(u,v))
   for(let i=0;i<=80;i++){
-   const v=i*(d/2+ramp+2)/80,p=local(2.5,v)
-   check(w.walk(...p)&&Math.abs(w.height(...p)-Math.max(ground(...p,id),h*Math.min(1,1-(v-d/2)/ramp)))<.001,'乒乓区草坡',p)
+   const v=(2*i/80-1)*(d/2+ramp+2),p=local(0,v)
+   check(w.walk(...p)&&Math.abs(w.height(...p)-Math.max(ground(...p,id),h*Math.min(1,1-(Math.abs(v)-d/2)/ramp)))<.001,'乒乓区草坡',p)
   }
   check(w.plan.filter(p=>p.w===7.8&&p.d===17).length===2,'网球场数量')
-  // 泳馆前、食堂侧面及后方的路口必须能连续步行。
-  for(const road of [[[-223,-244],[-158,-244],[-144,-246],[-132,-249]],[[-144,-246],[-149,-258],[-166,-283],[-188,-314],[-164,-329],[-116,-358],[-103,-363],[-89,-362],[-74,-358]]]){
-   for(let i=1;i<road.length;i++)check(w.clear(road[i-1],road[i],BODY),'食堂和泳馆道路',road[i])
+  // 按当前蓝线核对，包含泳馆、食堂与各排宿舍。
+  for(const road of lanes){
+   for(let i=1;i<road.length;i++)check(w.clear(road[i-1],road[i],BODY),'蓝线道路',road[i])
   }
   const apron=w.plan.find(p=>p.w===18.64)
   check(apron&&Math.abs(apron.x[1]+apron.d/2+170.55)<1e-6&&w.solid(-223,-169.36)&&w.walk(-223,-166.1),'球场南沿齐平')

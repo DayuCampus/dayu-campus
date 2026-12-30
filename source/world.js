@@ -1,6 +1,6 @@
 import {wrongSide} from './washroomPlan.js'
 import {ceremonyBlocked} from './ceremonyPlan.js'
-import {PI,TAU,clamp,inside,ground,pingSite,len,rng,oldWalkEdge} from './data.js'
+import {PI,TAU,clamp,inside,ground,pingHeight,len,rng,oldWalkEdge} from './data.js'
 import {oldHalls} from './dimensions.js'
 export let W
 export function use(name){W=new World(name);return W}
@@ -205,12 +205,7 @@ class World {
  }
  height(x,z) {
   let h=ground(x,z,this.data.id)
-  if(this.data.id==='new'&&Math.abs(x-pingSite.x)<16&&Math.abs(z-pingSite.z)<16){
-   const {x:cx,z:cz,a,w,d,ramp,h:top}=pingSite,c=Math.cos(a),s=Math.sin(a)
-   const u=(x-cx)*c-(z-cz)*s,v=(x-cx)*s+(z-cz)*c
-   const edge=Math.max(0,Math.abs(u)-w/2,Math.abs(v)-d/2)
-   h=Math.max(h,top*(1-edge/ramp))
-  }
+  if(this.data.id==='new'&&x< -229&&z< -107&&z> -152)h=pingHeight(x,z,h)
   for(let s of this.steps){
    let dx=x-s.p[0],dz=z-s.p[1],u=dx*s.c-dz*s.s,v=dx*s.s+dz*s.c
    if(Math.abs(u)<=s.w/2&&Math.abs(v)<=s.d/2)h=Math.max(h,s.low+(s.high-s.low)*(.5-(s.axis?u/s.w:v/s.d)))

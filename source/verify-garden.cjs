@@ -26,7 +26,7 @@ import {arrive,groupNames} from './rooms/doors.js'
 import {byCode} from './rooms/catalog.js'
 import {recollections} from './rooms/memories.js'
 import {stepY,floorY,route3,stairFlight,inspectFloor,roomRay} from './storey.js'
-import {yardLevel,yardRoads,yardXY,roadAxes,lot,outsideParking} from './fitnessPlan.js'
+import {yardLevel,yardRoads,yardXY,roadAxes,lot,splitRoadBanks,roadX} from './fitnessPlan.js'
 import {roomFront,officeDoor} from './libraryPlan.js'
 import {homeY,roomPose,bearSpot} from './decks.js'
 let failures=[]
@@ -105,7 +105,7 @@ function test(id){
    for(const [a,b] of [[v0,v1],[v3,v2]])for(let j=0;j<=10;j++)
     assert(Math.abs(at(u,a+(b-a)*j/10)-(yardLevel-depth*j/10))<1e-5,'车道坡面须与行走高度一致')
   }
-  traverse([[-34,7],[-12,7],[-12,38],[-34,27],[-34,7]].map(p=>yardXY(...p)),'健身操场')
+  traverse([[-34,7],[-12,7],[-12,38],[-34,27],[-34,7]].map(p=>yardXY(...p)),'上层空地')
   for(let v=v0+.1;v<v3;v+=.51){
    assert(!w.walk(...yardXY(u0-.24,v),BODY),'不能穿过护栏')
    assert(w.walk(...yardXY(u0-1.28,v),GUARD),'护栏内侧应能通行')
@@ -114,18 +114,32 @@ function test(id){
   assert(Math.abs(at(mid,0)-at(0,0)+depth)<1e-6)
   const area=p=>Math.abs(p.reduce((s,[x,z],i)=>{const [u,v]=p[(i+1)%p.length];return s+x*v-z*u},0)/2)
   const tile=[[28,-370],[28,-246],[125,-246],[125,-370]]
-  const kept=outsideParking(tile).reduce((s,p)=>s+area(p),0)
+  const kept=splitRoadBanks(tile).reduce((s,p)=>s+area(p),0)
   assert(Math.abs(area(tile)-kept-(u3-u0)*(v3-v0))<1e-6,'停车场上方不能残留草地')
   assert(w.nav.route(yardXY(0,0),yardXY(mid,0))?.length>2,'步行导航应绕过护栏')
-  assert.equal(homeRooms.length,96)
-  assert.equal(new Set(homeRooms.map(r=>r.room)).size,96)
-  assert.equal(new Set(homeRooms.map(r=>r.label)).size,96)
-  assert.equal(homeRooms.find(r=>r.room==='XA305').label,'高二（8）班')
+  // 大台阶保持原位，从顶部横路经三十级水泥梯走到五米下方的荣兴路。
+  const z=-410,x=roadX(z)-18,a=Math.atan((roadX(z+1)-roadX(z-1))/2),c=Math.cos(a),s=Math.sin(a)
+  const point=(u,v)=>[x+c*u+s*v,z-s*u+c*v]
+  for(const v of [-11,0,11]){
+   const path=[point(-10,v),point(-6*c,v),point(6*c,v),point(18*c,v)]
+   traverse(path,'荣兴路大台阶 '+v,.055)
+   assert(Math.abs(w.height(...path[0])-w.height(...path.at(-1))-5)<1e-6)
+  }
+  for(const b of w.buildings.filter(b=>b.modern))for(const l of b.levels){
+   const row=l.cells.map(r=>r.unit?.slice(-1)||r.label)
+   if(b.x>0)row.reverse()
+   assert.deepEqual(row,['女厕','无障碍卫生间','男厕',b.x<0?'西梯':'东梯','3','2','1','办公室',b.x<0?'东梯':'西梯'])
+   assert(Math.abs(l.cells.at(-1).r-b.right)<1e-6)
+  }
+  assert.equal(homeRooms.length,90)
+  assert.equal(new Set(homeRooms.map(r=>r.room)).size,90)
+  assert.equal(new Set(homeRooms.map(r=>r.label)).size,90)
+  assert.equal(homeRooms.find(r=>r.room==='XA302').label,'高二（8）班')
   for(const item of homeRooms)assert(byCode(item.room)?.building.site==='new',item.room)
   const total=desk=>ceremonySeats.filter(q=>q.desk===desk).reduce((n,t)=>n+t.rows*t.cols,0)
   assert.deepEqual([total(false),total(true)],[3426,16])
   w.celebration=true
-  for(let i=0;i<1760;i++)check(w.walk(-236.79+i*.05,fieldZ,GUARD),'central aisle',i)
+  for(let i=0;i<1760;i++)check(w.walk(-228.99+i*.05,fieldZ,GUARD),'central aisle',i)
   for(const s of ceremonySeats)check(!w.walk(s.x,s.z,BODY),'seating block',s.x,s.z)
   w.celebration=false
   for(const s of ceremonySeats)check(w.walk(s.x,s.z,BODY),'stale seating block',s.x,s.z)
@@ -707,6 +721,6 @@ function test(id){
 }
 test('old');test('new')
 if(failures.length){console.log(failures.slice(0,28));throw Error(failures.length+' failures')}
-console.log('PASS rear, steps, ramp, bastion, river, dorm, arch, library, flags, trees, desks, memories, balconies, fitness yard and parking')
+console.log('PASS rear, steps, ramp, bastion, river, dorm, arch, library, flags, trees, desks, memories, balconies, Rongxing Road, stairs and parking')
 `
 eval(esbuild.buildSync({stdin:{contents:src,resolveDir:process.cwd()},bundle:true,write:false,format:'iife',platform:'node'}).outputFiles[0].text)

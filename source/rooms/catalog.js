@@ -49,7 +49,7 @@ for(let [code,label,location,n,f] of [['K','中排','与东侧短楼平齐',6,4]
 }
 add('P','校门和附属空间',1,()=>[{n:1,label:'东大门'},{n:2,label:'南大门'},{n:3,label:'球场边'},{n:4,label:'食堂东'},{n:5,label:'车棚边'},{n:6,label:'其他'}],'建桂街 · 按地标找位置','本页按地标分区，不按东西排列。请写靠哪一面、离哪个门或拐角最近。',{point:'east'})
 for(let [code,n,id] of [['XA','萤竹楼 · 南楼','westclass'],['XB','萤竹楼 · 北楼','westclassN'],['XC','丽泽楼 · 南楼','eclass'],['XD','丽泽楼 · 北楼','eclassN'],['XE','梅国楼 · 南楼','emei'],['XF','梅国楼 · 北楼','emeiN']]){
- add(code,n,5,()=>['s',1,2,3,4,5,6,'s'],(code==='XA'||code==='XB'?'校前广场西侧教学区':code==='XC'||code==='XD'?'钟楼北面的教学区':'道源书院东侧教学区')+' · 先辨南北楼','楼层和每层六格取自漫游模型。真实分间尚待补充，南楼指同组中较靠大门的一排。',{point:id.replace(/N$/,''),wing:id})
+ add(code,n,5,()=>{const row=[{n:5,label:'女厕'},{n:7,label:'无障碍卫生间'},{n:6,label:'男厕'},'s',3,2,1,{n:4,label:'办公室'},'s'];return id.startsWith('west')?row:row.reverse()},(code==='XA'||code==='XB'?'校前广场西侧教学区':code==='XC'||code==='XD'?'钟楼北面的教学区':'道源书院东侧教学区')+' · 先辨南北楼','每层三间教室，办公室靠近中轴，卫生间在外端。尺寸按手绘图估算，南楼指同组中较靠大门的一排。',{point:id.replace(/N$/,''),wing:id})
 }
 for(let [code,n,h,z,desc,point] of [['XG','光华楼',4,6,'校前广场西侧','west'],['XH','东风楼',4,6,'校前广场东侧，旁边是钟楼','eastwing'],['XJ','办公楼',6,6,'芷宾楼，正对大门和校训石','office'],['XK','道源书院',2,3,'正厅和东西厢房分别补记','academy'],['XL','食堂',3,4,'圆弧立面一端可作参照','food']]){
  add(code,n,h,code==='XK'?f=>f===2?['-',2,'-']:[{n:1,label:'西厢'},{n:2,label:'正厅'},{n:3,label:'东厢'}]:z,'新校区 · '+desc,'按建筑外观划段。前后有两排时请注明靠哪一面，楼层、楼名及隔墙均可修正。',{point})

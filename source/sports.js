@@ -1,3 +1,4 @@
+import {lanes} from './newPlan.js'
 import {steps} from './architecture.js'
 import {pingPong} from './tableTennis.js'
 import {W,random as R,choose,loc,pos,at,mark,polyMark,lineMark,block,stair,item,box,ell,cyl,beam,face,sign,seg,strip,arc,rounded,pad,shadow,zone} from './world.js'
@@ -354,8 +355,16 @@ export function stadium(x,z,angle,modern){
   at(mid,stairs,-PI/2,()=>steps(0,0,width,run,drop,4,.07-drop,'#b9b9b3'))
   // 塑胶穿过灰色环带，直接接到跑道。
   for(const [z,c,m] of [[stairs,'#b9b9b3','stone'],[ramp,'#c2594b','sport']]){
-   const apron=z===ramp?2.52:0
-   if(apron)pad(toe-apron/2,z,apron,width,.071-drop,c,m)
+   // 沿教学区西路的斜边收口，铺面伸入路缘下方。
+   const road=lanes[1],i=road.findIndex(p=>p[1]<z)
+   const [x0,z0]=road[i-1],[x1,z1]=road[i],slope=(x1-x0)/(z1-z0)
+   const edge=v=>x0+(v-z0)*slope-2.8*Math.hypot(1,slope)+.18
+   const lo=z-width/2,hi=z+width/2
+   const landing=[[toe+run,lo],[toe+run,hi],[edge(hi),hi],[edge(lo),lo]]
+   face(landing.map(([u,v],j)=>[u,j<2?.07:.108,v]),c,m)
+   polyMark(landing,c,3.1)
+   const apron=2.52
+   pad(toe-apron/2,z,apron,width,.071-drop,c,m)
    mark(mid-apron/2,z,run+apron,width,c,3.1)
   }
   const a=ramp-width/2,b=ramp+width/2
@@ -389,9 +398,7 @@ export function pingYard(){
    face([[-u,h,v],[-u-toe,bottom,v+toe],[u+toe,bottom,v+toe],[u,h,v]],'#86b955','grass')
   })
   at(0,0,0,()=>{
-   // 球桌长轴沿场地纵向，按桌沿留前后 3 米、左右 2 米。
-   const pitch=2.74+3,side=(1.525+2)/2
-   for(const u of [-pitch,0,pitch])for(const v of [-side,side]){
+   for(const u of [-4.2,4.2])for(const v of [-5.3,0,5.3]){
     at(u,v,PI/2,()=>pingPong(0,0))
     mark(u,v,2.74,1.525,'#466194',3.3)
    }

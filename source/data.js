@@ -28,8 +28,13 @@ export const oldEdge=[...oldWalls.river,...oldWalls.bank.slice(1),...oldWalls.so
 export const oldWalkEdge=[[-81,-337],[-74.7,-341],[-60.1,-310],[-38.5,-265.9],[-5.55,-200.4],[34.6,-133.1],[46.2,-116.4],[57.3,-102.5],[76.4,-89.9],[90,-81.1],[119,-72.1],[139,-61.7],[156,-56.5],[184,-50.9],[195,-49.6],[210.24,-48.9],[210.24,-21],[216,-21],[216,2],[210.24,2],[210.24,43],[195,44.86],
  ...oldWalls.south.slice(eastReturn.length-2),[-35,86],[-35,101],[-50,101],[-50,86],...oldWalls.west,...oldWalls.bend.slice(1,-1)]
 // 看台北端，长边顺着跑道弯道。尺寸与坡长按卫星图估算。
-export const pingSite={x:-253+1.5*Math.cos(1.22),z:-125.5-1.5*Math.sin(1.22),a:1.22,w:18,d:7.4,ramp:2.6,h:1}
-export const newEdge=[[-271,38],[-269,-106],[-260,-140],[-250,-151],[-241,-230],[-228,-286],[-207,-320],[-192,-372],[-151,-389],[-184,-527],[-167,-557],[-95,-569],[-49,-562],[23,-462],[57,-435],[83,-388],[83,-337],[162,-174],[173,-96],[168,55],[-265,55]]
+export const pingSite={x:-249,z:-129.4,a:1.22,w:20,d:18,ramp:2.6,h:1}
+export function pingHeight(x,z,base){
+ const {x:cx,z:cz,a,w,d,ramp,h}=pingSite,c=Math.cos(a),s=Math.sin(a)
+ const u=(x-cx)*c-(z-cz)*s,v=(x-cx)*s+(z-cz)*c
+ return Math.max(base,h*(1-Math.max(0,Math.abs(u)-w/2,Math.abs(v)-d/2)/ramp))
+}
+export const newEdge=[[-271,38],[-269,-94],[-275,-117],[-271,-142],[-250,-169],[-241,-230],[-228,-286],[-207,-320],[-192,-372],[-151,-389],[-184,-527],[-167,-557],[-95,-569],[-12,-562],[38,-470],[75,-407],[119,-331],[179,-219],[201,-160],[172,-144],[171,-96],[168,55],[-265,55]]
 // 校园局部坐标，以米为近似单位。正 x 轴沿主干道或校前大道，正 z 轴指向校园图的下方。
 // 由旋转后的卫星影像弯道和直段拟合，保留搬迁前视频中的场内草地。
 export const trackSite={x:-77.9,z:-216.7,angle:26.1*D,r:29.6,L:59.1}
@@ -87,18 +92,19 @@ export function courtHeight(x,z){
  return -drop*depth
 }
 // 局部地形断面与台阶共用折点，走过两处平台时不越过中间斜墙。
-const ridge=[[135.8,0],[145,.324],[158,1.087],[174,3.743],[177,3.743],[192,6.942],[195.5,6.942],[203,9.571],[211,9.571]]
+const ridge=[[149,0],[153,.324],[158,1.087],[174,3.743],[177,3.743],[192,6.942],[195.5,6.942],[203,9.571],[211,9.571]]
 export const terraceKnots=[-249,-247,-245,...ridge.map(p=>-p[0]).reverse()].concat(Array.from({length:76},(_,i)=>-134-i*2))
 export const terraceBanks=[-86,-81,-77,-70,-53,-38,-37,-36,-29,-25,-20].concat(Array.from({length:76},(_,i)=>-144+i*2))
+import {stairCut} from './newPlan.js'
 import {yardHeight,roadCut} from './fitnessPlan.js'
 // 跑道外沿、旗台和西看台共用低坪。东侧坡道和草坡共用同一断面。
-export const fieldBank={drop:.5,toe:-148.74,run:1.5,stairs:-98,ramp:-34,width:9}
+export const fieldBank={drop:.5,toe:-140.94,run:1.5,stairs:-98,ramp:-34,width:9}
 function fieldHeight(x,z){
- const {drop,toe,run}=fieldBank,u=x+199,v=Math.abs(z+62)
+ const {drop,toe,run}=fieldBank,u=x+191.2,v=Math.abs(z+62)
  const oval=Math.hypot(u,Math.max(0,v-42.7))-50.6
- const stand=Math.max(-262-x,x+245,v-51)
+ const stand=Math.max(-254.2-x,x+237.2,v-51)
  // 东直道收坡至教学区路边，其余弯道保留四米草坡。
- const bank=Math.min(oval,stand,Math.max(x-toe,-160-x,v-45))/4
+ const bank=Math.min(oval,stand,Math.max(x-toe,-152.2-x,v-45))/4
  return -drop*clamp(1-Math.max(bank,(x-toe)/run),0,1)
 }
 export function ground(x,z,which) {
@@ -106,37 +112,39 @@ export function ground(x,z,which) {
   if(x>=labCourt.west&&x<113&&z>=labCourt.north&&z<58&&inside(labCourt.outline,x,z))return labCourt.rise
   return courtHeight(x,z)
  }
- return campusLevel(x,z)-roadCut(x,z)
+ return stairCut(x,z,campusLevel(x,z))-roadCut(x,z)
 }
 function campusLevel(x,z){
  const edge=smooth((-x-137.7)/13), center=1-smooth((Math.abs(x)-16)/14)
  const top=mix(2.4+10.6*center,34,edge),bottom=mix(10+20*center,51,edge)
  const entry=-3.6*clamp((z-top)/(bottom-top),0,1)
  const d=-z
- if(x>=-266&&x<=-142&&z>=-160&&z<=36)return entry+fieldHeight(x,z)
+ if(x>=-266&&x<=-139&&z>=-160&&z<=36)return entry+fieldHeight(x,z)
  if(x>147&&x<202&&d>17&&d<147){
   const bank=clamp((x-147)/6,0,1)*clamp((202-x)/20,0,1)*clamp((d-17)/23,0,1)*clamp((147-d)/23,0,1)
   return entry-2.114*bank
  }
- if(x<=-126||x>=30||d<=132||d>=265)return entry+yardHeight(x,d,0)
+ if(x<=-111||x>=8||d<=132||d>=265)return entry+yardHeight(x,d,0)
  // 书院是独立山包。中轴按台阶断面升到院基，北侧在食堂横路前收坡。
  let j=1
  while(j+1<ridge.length&&ridge[j][0]<d)j++
  const [a,u]=ridge[j-1],[b,v]=ridge[j]
  const crest=mix(u,v,clamp((d-a)/(b-a),0,1))
  const road=roadSection(x,z,1)
- const east=smooth((30-x)/59)
+ const east=smooth((8-x)/32)
  const toe=265-6.5*smooth((x+32)/16)
- const core=crest*east*smooth((x+102)/25)*smooth((toe-d)/20)
+ const core=crest*east*smooth((x+96)/13)*smooth((toe-d)/20)
  // 路肩以内接山顶，外侧直接落至平地，避免沿路挖出一道沟。
- const westBank=smooth((x+126)/19)
- const northBank=smooth((toe-d)/7)
- const eastBank=smooth((30-x)/35)
+ const westBank=smooth((x+111)/9)
+ // 两条蓝线短接路在环路外缘开始降坡。保持环路净宽内的高度。
+ const apron=smooth((x+64)/6)*smooth((-36-x)/6)
+ const northBank=mix(smooth((toe-d)/7),clamp((265-d)/7,0,1),apron)
+ const eastBank=smooth((8-x)/13)
  const shoulder=road.h*westBank*northBank*eastBank
  // 北墙和环路间只有几米，山体在院基下收紧，不能让墙脚悬空。
  const foundation=Math.hypot(Math.max(0,Math.abs(x+53)-23.5),Math.max(0,d-245))
  const support=smooth((d-224)/16)*(1-smooth(foundation/5))
- const join=smooth((road.distance-5)/mix(12,1.4,support))*(1-.25*support*smooth((d-239)/6))
+ const join=smooth((road.distance-5)/mix(8+4*smooth((d-234)/10),1.4,support))*(1-.25*support*smooth((d-239)/6))
  const landing=1-smooth((x+60)/10)*(1-smooth((x+36)/2))*(1-smooth((d-205)/10))
  // 阶席下方保持与中梯同坡，东端在环路南缘前接平。
  const seats=smooth(x+38)*(1-smooth((x+23)/4))*smooth((d-171)/5)*(1-smooth((d-190)/1.8))
@@ -145,7 +153,7 @@ function campusLevel(x,z){
  // 东北弯外侧按弧形路肩向下收坡，避免在草地上再次隆起。
  const bend=Math.hypot(Math.max(0,x+38),Math.max(0,d-225))-28
  if(bend<=5)return hill
- const outside=shoulder*(1-smooth((bend-5)/28))
+ const outside=shoulder*(1-smooth((bend-5)/19))
  return mix(hill,outside,smooth((x+38)/12)*smooth((d-225)/12))
 }
 function place(id,name,x,z,h,vx,vz,tx,tz,pitch,desc,rank=3) {
@@ -208,17 +216,17 @@ export const campuses={
    p('clock','钟楼',courtFront.east.x,courtFront.towerZ,28,27,-16,courtFront.east.x,courtFront.towerZ,20,'钟楼竖在东侧楼群的转角。红砖墙面上嵌着竖向长窗，白色钟室上覆灰色坡屋顶。',0),
    p('office','办公楼',0,-118,24,0,-74,0,-118,13,'芷宾楼一层东西侧门分别正对丽泽楼北楼和萤竹楼北楼的走廊。三层内廊连通两栋北楼。',0),
    p('west','光华楼',-94,-34,17,-66,-15,-94,-33,14,'从正门向左望，光华楼在广场西南侧，再往西就是田径场。',1),
-   p('westclass','萤竹楼',-96,-94,21,-65,-62,-96,-82,12,'沿三层环廊走进北楼楼厅，北侧是办公室，向东通芷宾楼。',2),
+   p('westclass','萤竹楼',-94,-94,21,-65,-62,-94,-82,12,'沿三层环廊走进北楼楼厅，北侧是办公室，向东通芷宾楼。',2),
    p('room','萤竹楼教室',-91,-79,4,-94.97,-79.505,-86.447,-79.505,-3,'萤竹楼南北两栋的教室都朝东，黑板在东墙，南侧外廊通往前后门。课桌尺寸和室内陈设为推演。',4),
-   p('eastwing','东风楼',95,-34,18,73,-13,95,-34,14,'东风楼与光华楼分列在入口广场两侧，靠广场的一端与钟楼相邻。',2),
-   p('eclass','丽泽楼',94,-92,20,66,-61,91,-79,13,'三层环廊经过北楼办公室，向西通芷宾楼。去梅国楼要先下到地面。',1),
-   p('emei','梅国楼',91,-189,20,63,-149,94,-172,13,'南北两栋梅国楼之间有独立的三层环廊。从这里往西看，可以望见坡上的道源书院。',2),
+   p('eastwing','东风楼',94,-34,18,73,-13,94,-34,14,'东风楼与光华楼分列在入口广场两侧，靠广场的一端与钟楼相邻。',2),
+   p('eclass','丽泽楼',94,-92,20,66,-61,94,-79,13,'三层环廊经过北楼办公室，向西通芷宾楼。去梅国楼要先下到地面。',1),
+   p('emei','梅国楼',87,-189,20,63,-149,87,-172,13,'南北两栋梅国楼之间有独立的三层环廊。从这里往西看，可以望见坡上的道源书院。',2),
    p('academy','道源书院',-53,-222,13,-53,-193.6,-53,-220,11,'沿台阶走到白色斜墙前，从左、右任一侧上行。回到中间再上最后一段石阶，门廊后就是内庭。',0),
-   p('sports','田径场',-199,-62,3,-194,-60,-252,-62,5,'田径场位于校区西侧，跑道内是条纹草坪。西侧看台中部有四个白色膜顶，两侧台阶可以走上去。',0),
-   p('stand','西看台',-253,-62,9,-237,-31,-252,-59,10,'从砖红色主席台两侧的台阶登上平台，头顶是白色桁架和四个膜顶。',3),
-   p('court','篮球场',-187,-207,3,-142,-181,-192,-215,0,'田径场北面有八个篮球场，最西侧是两个网球场。沿弯道往看台走，草坡上有六张乒乓球桌。',2),
-   p('food','食堂',-132,-312,14,-67,-317,-99,-332,7,'食堂在书院后方偏西，沿弯道靠近就能看见圆弧形的外墙和连续的窗带。',2),
-   p('res','生活区',-40,-398,23,54,-309,-28,-374,10,'宿舍沿山谷向北依次错开。沿东侧道路往南是健身操场，银色护栏外的坡下是停车场。',1),
+   p('sports','田径场',-191.2,-62,3,-186.2,-60,-244.2,-62,5,'田径场位于校区西侧，跑道内是条纹草坪。西侧看台中部有四个白色膜顶，两侧台阶可以走上去。',0),
+   p('stand','西看台',-245.2,-62,9,-229.2,-31,-244.2,-59,10,'从砖红色主席台两侧的台阶登上平台，头顶是白色桁架和四个膜顶。',3),
+   p('court','篮球场',-187,-207,3,-142,-181,-192,-215,0,'田径场北面有八个篮球场，最西侧是两个网球场。沿弯道往看台走，矩形塑胶场上有两排乒乓球桌，每排三张。',2),
+   p('food','食堂',-124,-312,14,-67,-317,-99,-332,7,'食堂在书院后方偏西，沿弯道靠近就能看见圆弧形的外墙和连续的窗带。',2),
+   p('res','生活区',-40,-398,23,54,-309,-28,-374,10,'宿舍沿山谷向北依次错开。东侧校道旁的大台阶通往荣兴路，沿银色护栏可看到下沉停车场。',1),
    p('courtHall','书院内庭',-53,-231,5,-53,-213,-53,-233,13,'从道源书院门廊向内走，正厅的重檐在前方，两侧是木色立柱和白墙灰瓦的厢房。内庭陈设与绿化参考传统院落推演。',3)
   ],
   tour:['main','rock','clock','office','westclass','sports','court','academy','courtHall','food','res']

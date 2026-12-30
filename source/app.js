@@ -590,10 +590,10 @@ async function loadSite(id,opening=null,resume=null){
    else if(block==='walk'&&id==='old'&&Object.prototype.hasOwnProperty.call(campusWalks,f))startWalk(f,unit)
    else if(id==='new'&&block==='office'&&+f===skyFloor+1)jump(officePassage(w),false)
    else if(b&&b.levels[+f-1]){
-    let r=b.levels[f-1].rooms.find(o=>o.index+1===+unit)
+    let r=b.levels[f-1].cells.find(o=>(o.open||b.modern&&o.kind==='W')&&o.index+1===+unit)
     const east=b.id==='ying'&&+f===5&&unit==='east'
     const gallery=galleryDestinations(w,b,f-1).find(p=>p.key===unit)
-    const dest=gallery||(r?roomPose(b,f-1,r):hallPose(b,f-1,east?b.stairs[1].x:b.x))
+    const dest=gallery||(r?.kind==='W'?washApproach(w,b,f-1,r):r?roomPose(b,f-1,r):hallPose(b,f-1,east?b.stairs[1].x:b.x))
     if(east){
      const x=b.stairs[1].x-.83
      Object.assign(dest,{vx:x,vz:b.F-.60,tx:x+7.26,tz:b.F+6.27,pitch:.021,fy:b.y(4)})
@@ -1578,7 +1578,7 @@ function findCode(){
  el('levels').close()
  travelTo(code.building.site,()=>{
   const info=cellInfo(w,code)
-  const label=info?.r.kind==='W'?(!info.f?'一楼均为女厕':(washNames[w.washStyle]||'卫生间')+'入口'):code.b==='F'?'馆内':info?info.r.kind==='O'?'办公室内':info.r.open?'教室内':'门口':'附近地标'
+  const label=info?.r.kind==='W'?info.b.modern?info.r.label+'入口':(!info.f?'一楼均为女厕':(washNames[w.washStyle]||'卫生间')+'入口'):code.b==='F'?'馆内':info?info.r.kind==='O'?'办公室内':info.r.open?'教室内':'门口':'附近地标'
   const name=companions?.usage(code.id)
   toast([code.id,code.building.name,name,label].filter(Boolean).join(' · '),3000)
   return arrive(w,code)
@@ -1679,7 +1679,7 @@ function buildLevel(){
   e.className='unit kind'+r.kind.replace('-','Void')
   e.style.flexGrow=(r.kind==='R'?l.rooms.length:1)*(r.w<6?.62:1)
   e.id='unit'+i;e.dataset.unit=r.unit;e._room=r
-  let label=b.lab&&r.kind==='X'?r.label:r.kind==='R'?'公共阅览室':r.kind==='W'?'卫':r.kind==='-'?'退台':r.kind==='X'?'—':r.short
+  let label=b.lab&&r.kind==='X'?r.label:r.kind==='R'?'公共阅览室':r.kind==='W'?b.modern?r.key==='a'?'无障碍':r.label:'卫':r.kind==='-'?'退台':r.kind==='X'?'—':r.short
   e.innerHTML=(stair?icon('stairs'):'')+'<b>'+label+'</b>'+(r.exam?'<small>考 '+r.exam+'</small>':r.unit?'<small>'+(r.kind==='B'?'备用':'教室')+'</small>':'')
   e.title=stair?r.label+'口':r.unit?r.unit+' '+r.label+(r.exam?' · 2024 年考场 '+r.exam:''):r.label
   const roomId=codeOf(b,f,r),name=companions?.usage(roomId)

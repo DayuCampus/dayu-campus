@@ -45,7 +45,7 @@ export function indoor(w){
     float outside = smoothstep(.13,7.71,distAway);
     float rafter = 0.64+0.36*smoothstep(0.,1.06,${num(H)}-shY);
     float shadeLevel = clamp((.63+.173*indoors.g)*rafter,.47,.98);
-    vec3 localLamp=vec3(0.475,0.39,0.282)*nightFactor*halo;
+    vec3 localLamp=lampColor*nightFactor*halo;
     outgoingLight *= mix(vec3(1.),vec3(.896,.971,1.04)*shadeLevel,rim*(.41+.59*outside));
     outgoingLight += diffuseColor.rgb*(vec3(sideLight)*vec3(.96,1.,1.11)*(1.-.68*outside)+localLamp)*rim;
     float contact=(1.0-smoothstep(0.11,0.86,shY))*indoors.r;

@@ -57,11 +57,12 @@ export function wing(id,name,x,z,width,keys,modern=false){
  let modules=[],stairs=[],slots=[],roomCount=keys.filter(k=>k==='r').length
  const wash=config.washWidth||0
  const roomSpace=width-keys.reduce((t,k)=>t+(k==='s'?stair:k==='w'?wash:0),0)
- const weights={s:stair,w:wash,r:outer?(roomSpace-2*outer)/(roomCount-2):roomSpace/roomCount}
+ const weights={g:4.2,a:2.8,m:4.2,s:stair,w:wash,r:outer?(roomSpace-2*outer)/(roomCount-2):roomSpace/roomCount}
  // 梅国楼西端收进一跨的部分宽度，保留两处梯井与车棚推车道的对位。
  if(config.westRoom)weights.r=(roomSpace-config.westRoom)/(roomCount-1)
  // 丽泽楼的双梯围着中间一跨，顶层退台下三跨不变。
  if(config.centre)weights.r=(roomSpace-2*outer-config.centre)/(roomCount-3)
+ if(modern)weights.r=(roomSpace-11.2)/4
  let t=x-width/2
  const b={id,name,x,z,width,n,d,H,F,N,front,hall,B,T,steps,modules,stairs,slots,modern,left:t,right:t+width,group:['mei','ying'].includes(id)?'east':id}
  // 高差全部留在首层层高里，二层及以上逐层保持相同的两级差。
@@ -88,7 +89,11 @@ export function wing(id,name,x,z,width,keys,modern=false){
    }
    stairs.push(o)
   }
-  if(key==='r'){o.index=slots.length;slots.push(o)}
+  if(key==='r'){
+   // 由办公室向外依次为 01、02、03，办公室沿用第四格。
+   o.index=modern?(x<0?[2,1,0,3]:[3,0,1,2])[slots.length]:slots.length
+   slots.push(o)
+  }else if(modern&&key!=='s')o.index=({g:4,m:5,a:6})[key]
   modules.push(o);t+=w
  }
  if(id==='ying'){
@@ -96,11 +101,12 @@ export function wing(id,name,x,z,width,keys,modern=false){
   b.roof=roofPlan(b)
  }
  b.levels=Array.from({length:n},(_,f)=>{
-  let row=modern?slots.map(()=>'C'):rows[id][f],room=0
+  let row=modern?['C','C','C','O']:rows[id][f],room=0
   let cells=modules.map(m=>{
    let code=m.key==='r'?row[m.index]:m.key==='s'?'S':'W'
    let kind=typeof code==='number'?'C':code
    let label=({S:m.index?'东梯':'西梯',W:'卫生间',O:'办公室',P:'穿堂',X:'未标注',C:'教室',B:'备用教室',R:'阅览室','-':'屋面'})[kind]
+   if(modern&&kind==='W')label=({g:'女厕',a:'无障碍卫生间',m:'男厕'})[m.key]
    let open='CBRPO'.includes(kind)
    let serial=kind==='C'||kind==='B'?++room:0
    let unit=serial?(f+1)+'0'+(m.index+1):''
@@ -130,6 +136,7 @@ export function wing(id,name,x,z,width,keys,modern=false){
  return b
 }
 const A=['r','s','r','r','r','s','r'],B=['s','r','r','r','r','r','r','s']
+const modernRow=['g','a','m','s','r','r','r','r','s']
 function oldWing(id,name,keys){
  const {x,z,width}=dimensions[id]
  return wing(id,name,x,z,width,keys)
@@ -141,14 +148,14 @@ export const oldBlocks=[
  oldWing('mei','梅国楼',['r','s','r','r','s','r'])
 ]
 const modern=(id,name,x,z,north=false)=>{
- const b=wing(id+(north?'N':''),name+(north?'北楼':'南楼'),x,z,68,B,true)
+ const b=wing(id+(north?'N':''),name+(north?'北楼':'南楼'),x,z,64,x<0?modernRow:[...modernRow].reverse(),true)
  b.mapId=id
  return b
 }
 export const newBlocks=[
- modern('westclass','萤竹楼',-96,-78),modern('westclass','萤竹楼',-96,-117,true),
- modern('eclass','丽泽楼',96,-78),modern('eclass','丽泽楼',96,-117,true),
- modern('emei','梅国楼',89,-174),modern('emei','梅国楼',89,-218,true)
+ modern('westclass','萤竹楼',-94,-78),modern('westclass','萤竹楼',-94,-117,true),
+ modern('eclass','丽泽楼',94,-78),modern('eclass','丽泽楼',94,-117,true),
+ modern('emei','梅国楼',87,-174),modern('emei','梅国楼',87,-218,true)
 ]
 export const allWings={old:oldBlocks,new:newBlocks}
 export function roomPose(b,f,r){

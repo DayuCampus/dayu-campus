@@ -1,22 +1,23 @@
+import {lanes,dormRows,academyStairs} from './newPlan.js'
 import {noticeCourt,readingPorches} from './campusDetails.js'
 import {courtRoad,academyRoad,roadSection} from './academyRoad.js'
 import {W,random as R,choose,loc,pos,at,mark,polyMark,lineMark,block,curb,item,box,ell,cyl,beam,face,sign,seg,strip,arc,rounded,pad,shadow,wall,zone,floorplan,stair,dial} from './world.js'
-import {TAU,PI,D,clamp,mix,rng,inside,ground,fieldBank} from './data.js'
+import {TAU,PI,D,clamp,mix,rng,inside,ground,pingHeight,fieldBank} from './data.js'
 import {academyFlowers} from './flowerBeds.js'
 import {orangeSpot,courtFront} from './dimensions.js'
 import {gateCats} from './people/catPaths.js'
 import {gate,flagIsland} from './newGate.js'
 import {inscription as script} from './art/inscription.js'
 import {officeLetters} from './art/office.js'
-import {tree,smallTree,planter,hedge,bench,flowerbed,lamp,flag,fence,street,rowTrees,parking} from './landscape.js'
-import {terrace,northEastStairs,eastGate} from './terrace.js'
+import {tree,smallTree,planter,hedge,bench,flowerbed,lamp,flag,fence,rowTrees,parking} from './landscape.js'
+import {terrace,academySteps} from './terrace.js'
 import {links,officeCore,skyFloor} from './skyway.js'
 import {schoolBlocks} from './school.js'
 import {classroom,utilWing,steps,balustrade,glass,windowRow,paneDoor,pitched,arch,ivory,white,blue,tile,gold,roof,iron,footing} from './architecture.js'
 import {inscription,busStop} from './arrival.js'
 import {stadium,basketball,tennis,pingYard,ballFence} from './sports.js'
 import {fitness} from './fitness.js'
-import {yardLevel,yardRoads,rongxing,roadX} from './fitnessPlan.js'
+import {yardLevel,rongxing,roadX,roadAxes,yardRoads} from './fitnessPlan.js'
 const brick='#b4614c',brickDeep='#9e4636',pearl='#f7f4ec',gray='#c2c4c0',pave='#ebe6d8',slate='#525c67'
 const gh=(x,z)=>ground(x,z,'new')
 function pillar(x,z,w,d,h,b=0){
@@ -26,13 +27,32 @@ function pillar(x,z,w,d,h,b=0){
  }
  if(b<.56)block(x,z,w,d,h+b)
 }
+const westExit=[[-137,-6],[-138,30],[-136,53],[-135,59]]
+// 路口留净空，路缘石不能拦腰穿过另一条路。
+const academyLines=new Map([courtRoad,academyRoad].map(path=>[path,path.map(p=>[p.x,p.z])]))
+const roadEdges=[...lanes,...academyStairs.map(s=>s.path),...Object.values(yardRoads),westExit,...academyLines.values()].flatMap(path=>
+ path.slice(1).map(([u,v],i)=>{
+  const [x,z]=path[i],dx=u-x,dz=v-z
+  return {path,x,z,dx,dz,inv:1/(dx*dx+dz*dz)}
+ }))
+function junction(path,a,b){
+ const x=(a[0]+b[0])/2,z=(a[2]+b[2])/2
+ if(path===lanes[1]&&x< -136&&[fieldBank.stairs,fieldBank.ramp].some(v=>Math.abs(z-v)<fieldBank.width/2+.55))return true
+ return roadEdges.some(e=>{
+  if(path===e.path)return false
+  const u=x-e.x,v=z-e.z,t=clamp((u*e.dx+v*e.dz)*e.inv,0,1)
+  return (u-t*e.dx)**2+(v-t*e.dz)**2<13
+ })
+}
 function hillsideRoad(pts,width=7,tone='#787f7a',mat='asphalt') {
+ const lift=width>=13?.243:.111,axes=roadAxes(pts)
  lineMark(pts,width,'#faf6e9',2)
  for(let i=1;i<pts.length;i++){
-  let a=pts[i-1],b=pts[i],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),count=Math.ceil(l/2.4)
+  let a=pts[i-1],b=pts[i],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),count=Math.ceil(l/(width>=13?2.4:1.2))
   const pt=(t,s)=>{
-   let x=mix(a[0],b[0],t)-dz/l*s,z=mix(a[1],b[1],t)+dx/l*s
-   return [x,gh(x,z)+.243,z]
+   const left=axes[i-1],right=axes[i]
+   let x=mix(a[0]+left[0]*s,b[0]+right[0]*s,t),z=mix(a[1]+left[1]*s,b[1]+right[1]*s,t)
+   return [x,pingHeight(x,z,gh(x,z))+lift,z]
   }
   for(let k=0;k<count;k++){
    let p=k/count,q=(k+1)/count
@@ -40,7 +60,7 @@ function hillsideRoad(pts,width=7,tone='#787f7a',mat='asphalt') {
     face([pt(p,0),pt(p,width/2*j),pt(q,width/2*j),pt(q,0)],tone,mat)
     let x=pt(p,width/2*j),y=pt(q,width/2*j)
     for(let u of [x,y])u[1]+=.053
-    beam(x,y,.115,'#e3dccb','stone',5)
+    if(width>=13||!junction(pts,x,y))beam(x,y,.115,'#e3dccb','stone',5)
     if(width>=13){
      const stripe=(offset,w,c)=>{
       let p1=[pt(p,offset),pt(p,offset+w),pt(q,offset+w),pt(q,offset)]
@@ -53,15 +73,12 @@ function hillsideRoad(pts,width=7,tone='#787f7a',mat='asphalt') {
     }
    }
   }
-  if(i<pts.length-1)for(let t=0;t<18;t++) {
-   const end=j=>{let x=b[0]+Math.cos(j*TAU/18)*width/2,z=b[1]+Math.sin(j*TAU/18)*width/2;return [x,gh(x,z)+.212,z]}
-   face([[b[0],gh(...b)+.212,b[1]],end(t),end(t+1)],tone,mat)
-  }
+
  }
 }
 function academyDrive(path){
  const width=7.2
- lineMark(path.map(p=>[p.x,p.z]),width,'#faf6e9',2)
+ lineMark(academyLines.get(path),width,'#faf6e9',2)
  const edge=(p,k)=>{
   const half=p.half
   return [p.x+k*p.nx*half,p.h+.108,p.z+k*p.nz*half]
@@ -70,17 +87,18 @@ function academyDrive(path){
   const a=path[i-1],b=path[i]
   face([edge(a,-1),edge(a,1),edge(b,1),edge(b,-1)],'#787f7a','asphalt')
   for(const k of [-1,1]){
-   // 北侧横路和球场西路交汇处不设横穿车道的路缘。
-   const start=edge(a,k)
-   if(path===courtRoad&&i===1)start[2]=k<0?-155.34:-135.707
-   if(path===academyRoad&&i===1)continue
-   beam(start,edge(b,k),.09,'#e3dccb','stone',5)
+   const start=edge(a,k),end=edge(b,k),n=Math.ceil((b.s-a.s)/1.5)
+   const sample=j=>start.map((v,i)=>mix(v,end[i],j/n))
+   for(let j=0;j<n;j++){
+    const p=sample(j),q=sample(j+1)
+    if(!junction(academyLines.get(path),p,q))beam(p,q,.09,'#e3dccb','stone',5)
+   }
   }
  }
 }
 // 卫星图蓝色大跨屋面、临球场的低附房和东侧窄翼。高度与窗格暂按外轮廓推演。
 function swimmingHall(){
- at(-196,-267,0,()=>{
+ at(-192,-270,0,()=>{
   W.part='游泳馆'
   pad(0,0,46,35,.065,'#c8c5b9','paving')
   wall(-6,-4,31,24,6.8,'#ede6d3','cream')
@@ -129,29 +147,17 @@ function dormConnection(){
 function backCampus(){
  dormConnection()
  W.part='生活区道路与绿化'
- // 楼群随地块依次退让。
- let rows=[[-14,-303,51],[-12,-342,86],[-18,-383,100],[-41,-422,93],[-66,-461,91],[-91,-501,83],[-115,-532,66]]
- for(let [i,[x,z,w]] of rows.entries()){
-   utilWing(x,z,w,13.856,i===0?6:7,0,'res','','new',yardLevel)
-   at(x,z+16,0,()=>{
-    street([[-w/2-3,0],[w/2+4,0]],7.66)
-    for(let j=-w/2;j<w/2;j+=12){tree(j,7.34,7.52);lamp(j,-5,4.76)}
-    for(let j=-w/2;j<w/2-5;j+=20)planter(j,-7.99,10.2,3.85,1.12)
-   },yardLevel)
+ // 按卫星图的屋面轮廓，由南向北先加长再向西退收。保留两侧山路和横路落脚面。
+ for(const [i,[x,z,w]] of dormRows.entries()){
+  utilWing(x,z,w,13.856,i===0?6:7,0,'res','学生宿舍 · '+(i===6?'第六排西楼':'第'+(i===7?7:i+1)+'排'),'new',yardLevel)
+  for(let u=x-w/2+5;u<x+w/2-2;u+=13){
+   tree(u,z+10,6.4);lamp(u-3,z+9,4.76)
+  }
  }
- fitness()
- hillsideRoad([yardRoads.dorm[0],[34,-392],[10,-433],[-17,-474],[-41,-513],[-57,-548]],8)
- hillsideRoad([[-47,-269],[-47,-276],[-48,-317],[-74,-358],[-86,-400],[-115,-443],[-140,-487],[-158,-530],[-155,-546],[-55,-547]],7)
- // 球场北路绕过泳馆，西支沿食堂后墙接宿舍路。
- street([[-223,-244],[-158,-244],[-144,-246],[-132,-249]],6.4,.112)
- street([[-144,-246],[-149,-258],[-166,-283],[-188,-314],[-164,-329],[-116,-358],[-103,-363],[-89,-362],[-74,-358]],6.6,.116)
- hillsideRoad([[-47,-269],[-28,-269],[-16,-263],yardRoads.west[0]],7.56)
- hillsideRoad([[-85,-336],[-61,-324],[-46,-323],yardRoads.cross[0]])
- hillsideRoad([[-76,-366],[-16,-366],yardRoads.dorm[0]])
+ fitness(hillsideRoad)
  academyDrive(courtRoad)
  academyDrive(academyRoad)
- hillsideRoad([[-53,-133],[-53,-145],[-53,-158]],9.61,'#ddd4c3','paving')
- at(-132,-312,2.12,()=>{
+ at(-124,-312,2.12,()=>{
   W.part='学生食堂'
   utilWing(0,0,65,39,3,PI/2,'food','','dining')
   at(0,-32.6,PI,()=>{
@@ -181,12 +187,12 @@ function backCampus(){
    sign('食　堂',0,4.231,20.457,5.257,1.043,gold)
   })
  },yardLevel)
- for(let i=0;i<4;i++)rowTrees([[-167+i*30,-385-i*42],[-180+i*23,-493-i*18]],13,9,'regular',yardLevel)
+ for(let i=0;i<2;i++)rowTrees([[-167+i*30,-385-i*42],[-180+i*23,-493-i*18]],13,9,'regular',yardLevel)
  for(let i=0;i<95;i++){
    let x=R(-164,17),z=R(-256,-142),h=gh(x,z)
    if(Math.abs(x+53)<32.48||(x<-132&&z>-230)||roadSection(x,z,0).distance<6||roadSection(x,z,1).distance<6||x>15)continue
    if(x<-137&&z<-237){x=-159+(x+150)*.4;z=-254}
-   // 把原来落在折梯上的树移到坡边，保持后续植被的随机序列。
+   // 东坡低处的树留在坡边。
    if(x>-22&&z>-241&&z<-221){
     z=x<0||z>-231?-218:-244
     h=gh(x,z)
@@ -221,38 +227,29 @@ function edges(){
   if(Math.abs(x)>39)smallTree(x,55.96,6.8,-3.627)
   smallTree(x,89,R(7.4,11),-3.694)
  }
- for(let k=0;k<26;k++)smallTree(k<12?-270.7:-263,-6-k*9.54,R(5,9.8))
+ for(let k=0;k<26;k++)smallTree(k<11?-270.7:k<16?-275:-263,-6-k*9.54,R(5,9.8))
  for(let k=0;k<17;k++)smallTree(158,-14-k*10.65,R(4.27,8.8),gh(158,-14-k*10.65))
- if(!W.collect){
-  hillsideRoad(rongxing,17.87)
-  flank()
- }
+ W.part='荣兴路'
+ hillsideRoad(rongxing,17.87)
+ if(!W.collect)flank()
  for(let i=0;i<3;i++)for(let j=0;j<20;j++){
    let z=-224-j*14.66,x=-253+i*9+R(-4,4)
    smallTree(x,z,R(5,11),gh(x,z))
  }
- for(let i=0;i<37;i++){let z=R(-193,20);smallTree((z>-121?-272.6:-268)+R(-2,5),z,R(5,9),gh(-268,z))}
+ for(let i=0;i<37;i++){let z=R(-193,20);smallTree((z>-99?-272.6:z>-152?-279:-268)+R(-2,5),z,R(5,9),gh(-268,z))}
  // 西围墙与南围墙在草坡处露出砖基。
- box(-260,-.29,-62,.4,.62,112,'#ab603f','brick')
- box(-199,-.29,33,46,.62,.4,'#ab603f','brick')
- fence([[-260,-156],[-260,33],[-151,33],[-145,14]],2.2,'#496153','#ab603f')
+ box(-252.2,-.29,-54,.4,.62,96,'#ab603f','brick')
+ box(-191.2,-.29,33,46,.62,.4,'#ab603f','brick')
+ fence([[-248.2,-156],[-262.2,-141],[-266.2,-117],[-252.2,-102],[-252.2,33],[-144,33],[-140,14]],2.2,'#496153','#ab603f')
 }
 import {letterboxes} from './community/letterboxes.js'
 import {observationPlot,eastWalk,eastStepZ} from './stationSites.js'
 export function newSite(){
  W.part='教学区与连廊'
  quadrangle();W.part='正大门';gate();letterboxes('new');W.part='场地'
- stadium(-199,-62,0,true)
- street([[-146,-152.79],[-190,-162],[-215,-162],[-229,-156],[-236,-150],[-242,-143],[-246.8,-135.2]],5.2,.092)
- // 西路整幅铺沥青，向北接通篮球场与教学区横路。
- const west=fieldBank.toe+fieldBank.run
- function asphalt(east,north,south,y){
-  const x=(west+east)/2,z=(north+south)/2
-  pad(x,z,east-west,south-north,y,'#797c7a','asphalt')
-  mark(x,z,east-west,south-north,'#faf6e9',2)
- }
- asphalt(-132.374,-128.293,2,.089)
- asphalt(-128.4,-155.34,-128.293,.116)
+ stadium(-191.2,-62,0,true)
+ W.part='校内道路'
+ for(const path of lanes)hillsideRoad(path,5.6)
  pingYard()
  W.part='篮球场'
  // 网球场北端内收，南端与篮球场共用面层边线和围网。
@@ -273,9 +270,14 @@ export function newSite(){
  }
  zone('court',-186,-204,92,64,.4)
  for(let i=0;i<6;i++)lamp(-232+18.442*i,-202.95,7.737)
- for(let i=0;i<3;i++)tree(-212+i*26,i<2?-165.5:-161,6.28)
+ for(let i=0;i<3;i++)tree(-204.2+i*26,i<2?-165.5:-165,6.28)
  swimmingHall()
- academy();backCampus();edges();academyFlowers();noticeCourt();observationPlot('new');eastWalk();W.seal()
+ academy();backCampus();edges();academyFlowers();noticeCourt();observationPlot('new');eastWalk()
+ W.part='教学区花圃'
+ for(const x of [-94,94])flowerbed(x,-62,16,1.65,'#d45163',.19)
+ for(const x of [-94,79,111])flowerbed(x,-104,7,1.65,'#ef9664',.19)
+ for(const z of [-184,-207])flowerbed(87,z,20,1.7,'#d45163',.19)
+ W.seal()
 }
 function chineseRoof(w,d,y,h,lift=1.74){
  const s='#424b4e',wd=w/2,dep=d/2
@@ -449,7 +451,7 @@ function academy(){
    })
    sign('道源书院',0,4.37,15.446,3.65,.84,'#e7c884','#462e28')
    // 东园外缘按东侧航拍拟合。弧段由同一条折线生成挡土墙、护栏和地图。
-   const rim=[[23.5,-21],[26,-17],...eastGate,[31,-7],[32.5,-1],[33,5],[32.5,10],[31,14],[28,18],[23.5,21]]
+   const rim=[[23.5,-21],[26,-17],[28,-12],[31,-7],[32.5,-1],[33,5],[32.5,10],[31,14],[28,18],[23.5,21]]
    polyMark([[21,-20],...rim,[21,21]],'#a2b772',3)
    lineMark(rim,1.6,'#706e68',3)
    for(let i=1;i<rim.length;i++){
@@ -459,8 +461,8 @@ function academy(){
      face([bed(a,l,y),bed(a,r,y),bed(b,r,y),bed(b,l,y)],color,mat)
     }
     face([[21,.092,a[1]],bed(a,2.1,.092),bed(b,2.1,.092),[21,.092,b[1]]],'#91a961','grass')
-    // 楼梯接平台处不封墙，栏杆止于两边门柱。
-    if(a!==eastGate[0])seg(a,b,l=>{
+    // 原东梯已拆，东园挡墙与护栏沿弧线连续收口。
+    seg(a,b,l=>{
      box(0,-1.84,0,l+.12,3.89,.24,'#9c7866','block')
      box(0,.213,0,l+.09,.21,.32,stone,'stone')
      for(let y of [.44,1.06])box(0,y,0,l+.09,.08,.1,timber,'wood')
@@ -509,19 +511,27 @@ function academy(){
  })
  block(orangeSpot.x,orangeSpot.z,.602,.615,orangeSpot.y+1.407,orangeSpot.y)
  terrace()
- northEastStairs(B)
+ academySteps()
+}
+function marbleCourts(){
+ // 保留两侧机动车道，从路边铺至对侧，花圃靠原有树池布置。
+ for(const [left,right,z,d] of [[-134,-46.6,-53,32],[-132.3,-46.6,-97.5,25],[46.6,133.4,-53,32],[44,133.4,-97.5,25],[38.6,132.6,-196,29.8]]){
+  const x=(left+right)/2,w=right-left
+  pad(x,z,w,d,.064,'#fffefa','marbleTile')
+  mark(x,z,w,d,'#f6f3ea',1.5)
+ }
 }
 function quadrangle(){
- pad(2.5,-62,289,144,.032,'#b7c38c','grass',6)
+ pad(4,-62,286,144,.032,'#b7c38c','grass',6)
+ marbleCourts()
  pad(0,-66,115,132,.054,pave,'paving',4)
  mark(0,-63,110,127,'#f4ebdb',1,2)
  for(let i of [-1,1]){
-  street([[i*44,-5],[i*44,-116],[i*45,-141]],8.68,.086,false,true)
-  if(i>0)street([[i*136,2],[i*136,-128]],7.252,.089,false,true)
-  for(let z of [-55,-98]) {
-   pad(i*96,z,67,23,.054,'#d4ccba','paving',1)
-   planter(i*95,z,45,9,3.48,0,false)
-   for(let j of [-1,1]){tree(i*95+j*15,z,6.9);bench(i*95+j*8,z+4.9)}
+  for(const z of [-62,-104]){
+   if(i>0&&z===-104){
+    for(const x of [79,111])planter(x,z,13,3.4,1.65,0,false)
+   }else planter(i*94,z,45,3.4,1.65,0,false)
+   for(const j of [-1,1]){tree(i*94+j*15,z,6.9);bench(i*94+j*8,z+2.2)}
   }
   for(let j of [-34,-60]){
     planter(i*25,j,24.16,14.43,6.31,0,false)
@@ -529,8 +539,8 @@ function quadrangle(){
     hedge(i*25,j-5.333,10.8,.74,.49)
     bench(i*25,j+7.58)
   }
-  planter(i*27,-85.238,21,18.443,3.167,0,false)
-  tree(i*29,-83,7.392)
+  planter(i*27,-91,21,12,3.167,0,false)
+  tree(i*29,-91,7.392)
   hedge(i*27,-89.5,18,1.443,.53)
   for(let j=0;j<4;j++){
    let z=-19-j*15.2
@@ -539,24 +549,18 @@ function quadrangle(){
   for(let x of [7.17,11.64,38.77])pad(i*x,-44,.238,51.18,.077,'#c4ae96','stone')
   for(let z of [-10,-46,-69,-84,-122])lamp(i*39,z,4.6)
  }
- street([[-133,-10],[-55,-10],[-39,-8],[40,-8],[60,-10],[138,-10]],7.94,.094,false,true)
- street([[-44,-72],[44,-72]],7.46,.097,false,true)
- street([[-137,-132],[135,-132]],7.414,.087)
  edgeDrive()
  schoolBlocks()
  links()
  academic(0,-117.9,courtFront.officeWidth,23.6,6,'office','',{office:true})
  for(let i of [-1,1]){
-  academic(i*96,courtFront.z,68,courtFront.depth,4,i===1?'eastwing':'west',i===1?'东风楼':'光华楼',{front:true})
+  academic(i*94,courtFront.z,64,courtFront.depth,4,i===1?'eastwing':'west',i===1?'东风楼':'光华楼',{front:true})
   // 南端塔楼贴着前排山墙，三层环廊直接收在塔楼北面。
   const {x,w,d,h}=i>0?courtFront.east:courtFront.west
   tower(x,courtFront.towerZ,w,d,h,i>0?'东风楼':'',i>0)
-  for(let k=0;k<5;k++)tree(i*(68+k*13),-18.692,5.24)
+  for(let k=0;k<5;k++)tree(i*(68+k*11),-18.692,5.24)
  }
- street([[136,-128],[135,-212]],7.25,.084,false,true)
- pad(90,-195,71,24,.036,'#d6d0bb','paving')
- planter(90,-195,48,12,4.35)
- for(let k=-2;k<=2;k++)tree(92+k*9,-195,R(5,8))
+ for(const z of [-184,-207])planter(87,z,44,3.4,1.65,0,false)
  flagIsland()
  // 校训石朝向门外。
  inscription()
@@ -820,7 +824,7 @@ function entranceParking(){
     }
   }
  },-3.55)
- hillsideRoad([[-136,0],[-136,44],[-131,53],[-125,59]],6.33)
+ hillsideRoad(westExit,5.6)
  for(let i=0;i<18;i++){
    let x=-251+i*5.463,z=36.4
    smallTree(x,z,R(4.22,7.91),gh(x,z))
@@ -849,7 +853,7 @@ function flank(){
  }
  for(let i=0;i<7;i++){
   let z=-32-i*16.9,x=231-i*8.61+R(-1.2,1.2)
-  if(x<182)x=182
+  if(x<192)x=192
   let h=R(3,5)|0,H=h*3.3,d=R(10.5,15.3),w=R(16,23)
   at(x,z,.09,()=>{
    let base=choose(['#e0d6bf','#fbf2df','#d6b08c','#d2d2cc','#ddd4c0'])
@@ -864,7 +868,6 @@ function flank(){
    else box(w*.184,H+1.52,0,w*.46,2.46,d*.74,base,'block')
   },gh(x,z))
  }
- hillsideRoad([[272,19],[189,19],[180,5],[157,-45],[156,-124],[144,-181],[137,-209]],4.4,'#a3a495')
  // 围墙外小街与绿带。
  for(let j=0;j<56;j++){
   let z=R(-181,-2),x=R(145,182)
@@ -879,7 +882,7 @@ function flank(){
 }
 
 function edgeDrive(){
- const yellow='#efd08b',white='#f4f2e7',y=.106
+ const yellow='#efd08b',white='#f4f2e7',y=.123
  at(136,0,0,()=>{
   const line=(a,b,color=white,w=.096)=>seg(a,b,l=>box(0,y,0,l,.007,w,color,'line'))
   for(let z=-18;z>=-126;z-=4)if(z!==-42&&z!==-98)line([0,z-.89],[0,z+.89],yellow,.132)

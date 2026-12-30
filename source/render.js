@@ -143,7 +143,7 @@ function geom(tag) {
  b.setAttribute('color',new T.Float32BufferAttribute(cv,3))
  return b
 }
-const staticMat=['veil','ground','line','paving','asphalt','sport','paint','floor','terrazzo','grass','water','trim','canopy']
+const staticMat=['veil','ground','line','paving','marbleTile','asphalt','sport','paint','floor','terrazzo','grass','water','trim','canopy']
 export function surface(w,group) {
  // 离线模型一次性展开全部物件。
  const build=layers(w,group)
@@ -181,7 +181,7 @@ function* layers(w,group) {
  for(let [key,all] of Object.entries(w.batches)){
   let [tag,type]=key.split(':'),g=geos[tag]??=geom(tag)
   let chunks={},near={},dim=all.length>2500?150:all.length>650?250:1e4
-  const small=!w.collect&&all.length>325&&!['leaves','canopy','bark','glass','lampglass','veil','paving','ground','grass','line','paint'].includes(type)
+  const small=!w.collect&&all.length>325&&!['leaves','canopy','bark','glass','lampglass','veil','paving','marbleTile','ground','grass','line','paint'].includes(type)
   for(let o of all){
    let [p,size]=o
    if(small&&!o[5]&&Math.max(size[0],size[1],size[2])<(tag==='box'?1.07:.54)){

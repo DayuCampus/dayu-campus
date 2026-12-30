@@ -320,6 +320,17 @@ function academicRoom(b,r,f){
    }
    return
  }
+ if(modern&&r.kind==='W'){
+   // 三间独立入口，隔墙沿用楼层模块边界。
+   wall(b,f,x,N,w,.21,brick)
+   lineWall(b,f,r.l,x-.71,F,.2)
+   lineWall(b,f,x+.71,r.r,F,.2)
+   box(x,y+3.26,F,1.43,1.52,.2,tile)
+   sign(r.label,x,y+2.93,F+.12,Math.min(2.28,w-.3),.42,white,r.key==='g'?'#954e54':'#346376')
+   wall(b,f,x,N+1.48,w-1,.74,white,.82)
+   box(x,y+1.59,N+.14,w-1,.93,.06,'#a1c4ce','glass')
+   return
+ }
  if(r.kind==='W')return washroom(b,r,f)
  if(r.kind==='X'){
    wall(b,f,x,(N+F)/2,w,F-N,modern?brick:tile,H,modern?'brick':'cream')

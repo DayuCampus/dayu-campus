@@ -4,7 +4,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {campuses,ground,inside,PI,mix,terraceBanks,terraceKnots} from './data.js'
 import {use,face,box,W} from './world.js'
 import {groundBase} from './landscape.js'
-import {yardBanks,yardKnots,outsideParking} from './fitnessPlan.js'
+import {yardBanks,yardKnots,splitRoadBanks} from './fitnessPlan.js'
 import {oldSite} from './old.js'
 import {newSite} from './new.js'
 import {drainCovers} from './coverScene.js'
@@ -48,7 +48,7 @@ function plinth(id){
   for(let j=1;j<zs.length;j++){
    let p=clip(clip(row,1,zs[j-1],true),1,zs[j],false)
    if(p.length<3)continue
-   for(const poly of id==='new'?outsideParking(p):[p])face(poly.map(point),col,'grass')
+   for(const poly of id==='new'?splitRoadBanks(p):[p])face(poly.map(point),col,'grass')
    for(let k=0;k<p.length;k++){
     let a=p[k],b=p[(k+1)%p.length],h=Math.hypot(a[0]-b[0],a[1]-b[1])
     if(h<.0001)continue

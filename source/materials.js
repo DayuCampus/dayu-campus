@@ -71,7 +71,8 @@ function makeTile(key,paper,rng){
   return
  }
  rect(0,0,N,N,'#f7f7f7')
- if(key==='marble'){
+ if(key==='marble'||key==='marbleTile'){
+  const tiled=key==='marbleTile'
   // 多层平滑噪声弯折矿物条带，整块景石共享同一片纹理坐标。
   const patch=Float32Array.from({length:65536},()=>seed()*2-1)
   function noise(x,y){
@@ -81,11 +82,17 @@ function makeTile(key,paper,rng){
   }
   const surface=g.createImageData(N,H),d=surface.data
   for(let i=0;i<N*H;i++){
-   let x=(i%N)*15/N,y=Math.floor(i/N)*2.81/H
+   let x=(i%N)*15/N,y=Math.floor(i/N)*(tiled?15:2.81)/H
    const u=x+.615*noise(x,y)+.089*noise(3*x,4*y)
    const v=y+.49*noise(.84*x,.95*y+8.6)+.069*noise(3*x+3.1,4*y)
    const vein=4.38*u-2.83*v+1.83*noise(u*2.37,v*2.11)+.188*noise(x*13,y*19)
    const c=212+33*noise(u,v)+13*noise(x*14,y*19)+8*noise(x*53,y*54)+12*Math.sin(vein*3.61)+21*Math.sin(vein)-47*Math.pow(Math.abs(Math.cos(vein*1.98)),17)+rnd(-14,14)
+   if(tiled){
+    const joint=(i%N)%128<2||Math.floor(i/N)%128<2
+    const white=joint?190:248+(c-212)*.29
+    d.set([white,white,white-2,255],i*4)
+    continue
+   }
    d[i*4]=c;d[i*4+1]=c-.5;d[i*4+2]=c+3;d[i*4+3]=255
   }
   g.putImageData(surface,0,0)
@@ -383,7 +390,7 @@ export function beginTextures(){
  return backgroundTask
 }
 export function makeMat(key,meshFaces=false,outdoor=null) {
- let metre={yingTile:2.4,galleryTile:2.5,labStone:4.8,ringTile:1.28,crag:1.095,strips:1.48,pebble:3.34,board:3,brick:2,greyBrick:2.36,agedBrick:3.54,cream:2.4,block:3.4,paving:3.1,floor:2.5,terrazzo:2.4,slate:4.2,bark:2.9,wood:3.4,grass:5.2,canopy:5.2,hedge:2.5,asphalt:6.1,sport:6.8,stone:3.2,water:18,worn:9.82,tar:7.89}[key]
+ let metre={yingTile:2.4,galleryTile:2.5,labStone:4.8,ringTile:1.28,crag:1.095,strips:1.48,pebble:3.34,board:3,brick:2,greyBrick:2.36,agedBrick:3.54,cream:2.4,block:3.4,marbleTile:3.1,paving:3.1,floor:2.5,terrazzo:2.4,slate:4.2,bark:2.9,wood:3.4,grass:5.2,canopy:5.2,hedge:2.5,asphalt:6.1,sport:6.8,stone:3.2,water:18,worn:9.82,tar:7.89}[key]
  let flat=['towerGold','towerWall','towerStone','blade','backboard','veil','clearPane','flat','trim','petal','metal','stainless','unlit','light','tube','coolLight','paint','ground','line','flag','silk','brass'].includes(key)
  let opt={side:meshFaces||key==='leaves'||key==='petal'?T.DoubleSide:T.FrontSide}
  if(!flat)opt.map=tile(key==='galleryTile'?'floor':key)
@@ -459,7 +466,7 @@ export function makeMat(key,meshFaces=false,outdoor=null) {
    }
  }
  // 斜视地面和薄砖缝按屏幕像素的两个梯度过滤，保留各向异性过滤，避免细线在相邻帧间明暗跳动。
- const filter=['cream','brick','floor','paving','asphalt','stone','terrazzo','labStone','ringTile','yingTile','galleryTile','worn','slate','block','agedBrick','greyBrick','strips','sport','tar'].includes(key)
+ const filter=['marbleTile','cream','brick','floor','paving','asphalt','stone','terrazzo','labStone','ringTile','yingTile','galleryTile','worn','slate','block','agedBrick','greyBrick','strips','sport','tar'].includes(key)
  if(filter){
   const compile=mat.onBeforeCompile
   mat.onBeforeCompile=function(shader,renderer){
@@ -469,6 +476,6 @@ export function makeMat(key,meshFaces=false,outdoor=null) {
   }
  }
  mat.customProgramCacheKey=()=>filter?(meshFaces?'filtered-face':'filtered-instance'):key==='veil'||key==='blade'||key==='stainless'?key:metre&&!meshFaces?'scaled':'plain'
- mat.userData.key=key;mat.userData.period=metre
+ mat.userData.key=key==='marbleTile'?'paving':key;mat.userData.period=metre
  return mat
 }

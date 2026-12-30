@@ -69,60 +69,51 @@ export function terrace(){
  })
 }
 
-// 从东面向西看，坡中向右（北）折，再折向西。折点、级数按航拍与现有环路标高估算。
-// 门柱用书院局部坐标，梯段用校园坐标。三米净开口和东园挡墙共用两端点。
-const half=1.5,upperZ=-236,lowerZ=-226,turnX=6.5
-export const eastGate=[-half,half].map(d=>[28,upperZ+224+d])
-export function northEastStairs(top){
- W.part='道源书院 · 东北折梯'
- const gateX=eastGate[0][0]-53
+
+import {academyStairs,stairHalf as half} from './newPlan.js'
+import {roadAxes} from './fitnessPlan.js'
+export function academySteps(){
  const stone='#d9d2bf',brick='#996855',cap='#f0e9d9',metal='#53483f'
  function rail(a,b,low,high=low){
   seg(a,b,l=>{
    // 侧墙下埋到草坡，石压顶与扶手沿踏步坡度连续上升。
    const p=-l/2,q=l/2
-   face([[p,low-3,0],[q,high-3,0],[q,high+.23,0],[p,low+.23,0]],brick,'block')
+   face([[p,low-6,0],[q,high-6,0],[q,high+.23,0],[p,low+.23,0]],brick,'block')
    for(const [h,r,c] of [[.24,.105,cap],[.57,.024,metal],[1.01,.047,metal]]){
     beam([p,low+h,0],[q,high+h,0],r,c,'metal',8)
    }
    const n=Math.ceil(l/1.26)
    for(let k=0;k<=n;k++)box(p+l*k/n,low+(high-low)*k/n+.62,0,.057,.81,.057,metal,'metal')
-   block(0,0,l,.18,high+1.06,low-3)
+   block(0,0,l,.18,high+1.06,low-6)
   })
  }
- function flight(x,z,run,rise,count,y,north=false){
-  at(x,z,north?0:Math.PI/2,()=>{
-   steps(0,-run/2,half*2-.08,run,rise,count,y,stone)
-   for(const s of [-half,half])rail([s,0],[s,-run],y,y+rise)
-  })
+ for(const {name,path,runs} of academyStairs){
+  W.part='道源书院 · '+name
+  const axes=roadAxes(path)
+  for(const r of runs.slice(1))stair(r.x,r.z,3,3,r.top,r.top)
+  lineMark(path,half*2,'#ddd1bd',3)
+  for(const [i,r] of runs.entries()){
+   const {dx,dz,top,base,start,end,length,point}=r
+   const angle=Math.atan2(dx,dz)
+   // 局部 +Z 指向下坡，踏步与碰撞使用同一段净长度。
+   at(...point((start+end)/2),angle,()=>{
+    steps(0,0,half*2-.08,end-start,top-base,Math.ceil((top-base)/.16),base,stone)
+    box(0,base-3,0,half*2-.08,6,end-start,brick,'block')
+   })
+   for(const sign of [-1,1])rail(point(start,sign*half),point(end,sign*half),top,base)
+   // 两段扶手在角平分线上相接，平台中间不设横栏。
+   for(const upper of [true,false]){
+    const j=i+(upper?0:1),turn=j>0&&j<path.length-1
+    const a=upper?start:end,b=turn?(upper?0:length):(upper?3.55:length-2.7)
+    const h=upper?top:base
+    const edge=s=>turn?path[j].map((v,k)=>v+s*half*axes[j][k]):point(b,s*half)
+    const xyz=([x,z])=>[x,h,z]
+    face([point(a,-half),point(a,half),edge(1),edge(-1)].map(xyz),stone,'stone')
+    // 下端铺石搭到路边，碰撞止于路肩，主路保持原有标高。
+    const stop=!turn&&!upper?length-4.15:b
+    at(...point((a+stop)/2),angle,()=>stair(0,0,half*2,Math.abs(a-stop)+.01,h,h))
+    for(const s of [-1,1])rail(point(a,s*half),edge(s),h,h)
+   }
+  }
  }
- function turn(z,y,dir){
-  at(turnX,z,0,()=>{
-   box(0,y-1.5,0,2.92,3,2.92,brick,'block')
-   pad(0,0,2.92,2.92,y+.016,stone,'stone')
-   stair(0,0,3,3,y,y)
-   mark(0,0,3,3,stone,3)
-   rail([-dir*half,-half],[-dir*half,half],y)
-   rail([-half,dir*half],[half,dir*half],y)
-  })
- }
- const foot=28,first=3.98,second=4.95
- const outer=-6,inner=-18
- const roadEast=ground(outer,upperZ,'new')+.066,roadWest=ground(inner,upperZ,'new')+.068
- pad(34,lowerZ,12,3,.104,stone,'stone')
- flight(foot,lowerZ,foot-turnX-half,first-.07,26,.07)
- turn(lowerZ,first,1)
- flight(turnX,lowerZ-half,lowerZ-upperZ-2*half,second-first,7,first,true)
- turn(upperZ,second,-1)
- flight(turnX-half,upperZ,turnX-half-outer,roadEast-second,9,second)
- // 环路本身保持原有横坡和车道净宽，两侧踏步止于路肩。
- // 石铺路肩贴着地形收进沥青面下，避免梯口与路缘之间露出草地。
- const edge=(x,d)=>[x,ground(x,upperZ+d,'new')+.078,upperZ+d]
- for(let x=inner;x<outer;x+=.5){
-  for(const d of [-half,half])face([edge(x,0),edge(x,d),edge(x+.5,d),edge(x+.5,0)],stone,'stone')
- }
- flight(inner,upperZ,inner-gateX,top-roadWest,23,roadWest)
- // 收口石遮住步道面层与末级之间的高差。
- box(gateX,top+.054,upperZ,.14,.132,half*2,cap,'stone')
- lineMark([[42,lowerZ],[turnX,lowerZ],[turnX,upperZ],[gateX-1,upperZ]],3,'#eee3d0',3)
 }

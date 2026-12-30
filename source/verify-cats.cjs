@@ -182,7 +182,7 @@ async function test({page,call,shot,wait,ready}){
  }
  await aim(0,0,0,-10,.52)
  assert(!(await state()).line)
- const rooms=await page.evaluate(()=>art.session().buildings.filter(b=>['westclass','eclass'].includes(b.id)).flatMap(b=>b.levels[1].rooms.filter(r=>['202','204','205'].includes(r.unit)).map(r=>[b.id,+r.unit%100,r.x+r.axis*(r.w/2-.68),b.N+.68,b.y(1)])))
+ const rooms=await page.evaluate(()=>art.session().buildings.filter(b=>['westclass','eclass'].includes(b.id)).flatMap(b=>b.levels[1].rooms.filter(r=>['202','201','203'].includes(r.unit)).map(r=>[b.id,+r.unit%100,r.x+r.axis*(r.w/2-.68),b.N+.68,b.y(1)])))
  let found=false
  for(const [id,no,x,z,y] of rooms){
   await call('jump',id,2,no)

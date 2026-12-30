@@ -54,5 +54,5 @@ if(require.main===module)run(async({page,shot,call,click,wait,ready})=>{
  await call('jump','mei',4);await shot('hall')
  let s=await page.evaluate(()=>{let b=art.session().buildings[0];return [b.stairs[0].x-1.06,b.hall]})
  await call('view',...s,0,.093);await shot('stairs')
- await call('site','new');await ready();await call('jump','westclass',3,4);await shot('modern')
+ await call('site','new');await ready();await call('jump','westclass',3,2);await shot('modern')
 }).catch(e=>{console.error(e);process.exitCode=1})

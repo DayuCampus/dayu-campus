@@ -21,7 +21,7 @@ export function initDecks(){
  W.buildings=campus==='old'?[...allWings.old,libraryWing(homeY),diningWing(homeY),labWing()]:allWings[campus]
  W.washWing=W.buildings.find(b=>b.id==='ying')
  W.decks=W.buildings.map(b=>({b,levels:b.levels.map(l=>({...l,obs:[],spatial:{}}))}))
- if(campus==='old')for(let [point,wing,slot] of [['class','guang',3],['study','ying',2]]){
+ for(let [point,wing,slot] of campus==='new'?[['room','westclass',1]]:[['class','guang',3],['study','ying',2]]){
   let v=W.data.points.find(a=>a.id===point),b=W.buildings.find(t=>t.id===wing)
   const {x,z,vx,vz,tx,tz,block,f,fy}=roomPose(b,0,b.levels[0].rooms.find(k=>k.index===slot))
   Object.assign(v,{x,z,vx,vz,tx,tz,block,f,fy,slot})

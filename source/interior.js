@@ -162,9 +162,11 @@ export function office(b,r,f,front){
      for(let k=0;k<4;k++)box(a+j*(.397+.05*k),.933,-.127,.047,.292,.247,pages[k])
     }
    })
-   barrier(b,f,x+u,z+v-side*.198,2.684,1.193)
+   if(!b.modern)barrier(b,f,x+u,z+v-side*.198,2.684,1.193)
   }
  },y)
+ // 首层 block 使用当前局部坐标，在退出办公室变换后登记全局工位。
+ if(b.modern)for(const u of desks)for(const side of [-1,1])barrier(b,f,x+u,z+side*(span*.836-.198),2.684,1.193)
  barrier(b,f,r.l+(compact?.96:1.28),z,.67,compact?1.17:1.52)
 }
 export function classroom(b,r,f){

@@ -46,7 +46,9 @@ export function lightfield(w){
  const walker={value:new T.Vector4(0,0,0,0)}
  function shade(m){
   let k=m.userData.key
-  if(!keys.has(k))return
+  // 新校区教室与外廊共用水磨石，夜间按所在楼层采样灯光和桌椅阴影。
+  const tile=k==='terrazzo'&&w.data.id==='new'
+  if(!tile&&!keys.has(k))return
   let on=m.onBeforeCompile,prev=m.customProgramCacheKey
   const lawn=k==='grass'||k==='canopy'||k==='hedge',ground=['floor','paving','asphalt','grass','stone','sport','ground'].includes(k),window=k==='glass'||k==='lampglass'
   const atGrade=ground&&!['floor','stone'].includes(k)
@@ -65,6 +67,7 @@ export function lightfield(w){
      'vField=(modelMatrix*tmpFI).xyz;'
     ].join('\n'))
     shader.fragmentShader='uniform sampler2D lightfield;uniform sampler2D deskMap;uniform float nightFactor;uniform float fairNight;uniform vec4 walker;varying vec3 vField;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',[
+      tile?'vec3 originalTile=outgoingLight;':'',
       'vec2 mUv=(vField.xz-vec2('+x0+'.0,'+z0+'.0))/'+width+'.0;',
       'vec3 bounce=texture2D(lightfield,mUv).rgb;',
       'float heightFactor=1.-smoothstep(.5,7.,vField.y);',
@@ -73,7 +76,9 @@ export function lightfield(w){
       lawn?'outgoingLight*=mix(vec3(.78,.84,.85),vec3(1.21,1.12,.98),smoothstep(.341,.87,bounce.b));':'',
       k==='water'?'outgoingLight*=.88+.25*bounce.b;':'',
       window?'':'outgoingLight+=diffuseColor.rgb*vec3(.67,.401,.164)*nightFactor*bounce.g*(.2+.8*groundFactor);',
+      tile?'vec3 lampColor=vec3(.60,.56,.51);':'vec3 lampColor=vec3(.475,.39,.282);',
       interior?rooms.terms:'',
+      tile?'outgoingLight=mix(originalTile,outgoingLight,nightFactor);':'',
       ground?`if(walker.w>0.){
         vec3 offset=vField-walker.xyz;
         offset.y*=1.8;
@@ -94,7 +99,7 @@ export function lightfield(w){
       '#include <opaque_fragment>'
     ].join('\n'))
   }
-  const variant=[prev(),'field',w.data.id,+atGrade,+ground,+lawn,+(k==='water'),+window,+interior].join('_')
+  const variant=[prev(),'field',w.data.id,+atGrade,+ground,+lawn,+(k==='water'),+window,+interior,+tile].join('_')
   m.customProgramCacheKey=()=>variant
  }
  return {shade,map,dark,party,rooms,walker}

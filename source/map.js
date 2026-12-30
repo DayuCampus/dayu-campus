@@ -1,3 +1,4 @@
+import {rongxing} from './fitnessPlan.js'
 import {clamp,PI,TAU,len} from './data.js'
 const sq=(p,x,y,w,h,r=0)=>{
  r=Math.min(w/2,h/2,r)
@@ -35,7 +36,7 @@ export class Plan{
    path(g,[[-198,-198],[-164,-95],[-167,39],[-142,97]],'#fffdf6',7)
   }else{
    path(g,[[-250,67],[218,67]],'#fffcf2',26)
-   path(g,[[210,15],[189,-148],[-40,-562]],'#fffdf8',14)
+   path(g,rongxing,'#fffdf8',14)
    path(g,[[-320,-36],[-290,-202],[-223,-286],[-202,-457],[-250,-587],[-330,-584]],'#d8e0ca')
   }
   path(g,w.data.edge,'#d6e4c7')
