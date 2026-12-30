@@ -272,7 +272,12 @@ export function newSite(){
  for(let i=0;i<6;i++)lamp(-232+18.442*i,-202.95,7.737)
  for(let i=0;i<3;i++)tree(-204.2+i*26,i<2?-165.5:-165,6.28)
  swimmingHall()
- academy();backCampus();edges();academyFlowers();noticeCourt();observationPlot('new');eastWalk();W.seal()
+ academy();backCampus();edges();academyFlowers();noticeCourt();observationPlot('new');eastWalk()
+ W.part='教学区花圃'
+ for(const x of [-94,94])flowerbed(x,-62,16,1.65,'#d45163',.19)
+ for(const x of [-94,79,111])flowerbed(x,-104,7,1.65,'#ef9664',.19)
+ for(const z of [-184,-207])flowerbed(87,z,20,1.7,'#d45163',.19)
+ W.seal()
 }
 function chineseRoof(w,d,y,h,lift=1.74){
  const s='#424b4e',wd=w/2,dep=d/2
@@ -508,8 +513,17 @@ function academy(){
  terrace()
  academySteps()
 }
+function marbleCourts(){
+ // 保留两侧机动车道，从路边铺至对侧，花圃靠原有树池布置。
+ for(const [left,right,z,d] of [[-134,-46.6,-53,32],[-132.3,-46.6,-97.5,25],[46.6,133.4,-53,32],[44,133.4,-97.5,25],[38.6,132.6,-196,29.8]]){
+  const x=(left+right)/2,w=right-left
+  pad(x,z,w,d,.064,'#fffefa','marbleTile')
+  mark(x,z,w,d,'#f6f3ea',1.5)
+ }
+}
 function quadrangle(){
  pad(4,-62,286,144,.032,'#b7c38c','grass',6)
+ marbleCourts()
  pad(0,-66,115,132,.054,pave,'paving',4)
  mark(0,-63,110,127,'#f4ebdb',1,2)
  for(let i of [-1,1]){

@@ -10,7 +10,7 @@ export function surfaceWeather(){
  function shade(mat){
   const key=mat.userData.key
   const foliage=['canopy','leaves','hedge'].includes(key)
-  const ground=['grass','ground','line','paint','paving','asphalt','sport','worn','pebble','labStone','ringTile'].includes(key)
+  const ground=['grass','ground','line','paint','paving','marbleTile','asphalt','sport','worn','pebble','labStone','ringTile'].includes(key)
   if(!foliage&&!ground&&!['metal','flat','slate','tar','block','stone','brick','cream','floor','greyBrick','agedBrick','trim','strips','wood','terrazzo','galleryTile','tile','bark'].includes(key))return
   const prev=mat.onBeforeCompile,base=mat.customProgramCacheKey()
   const kind=key==='leaves'?'tips':foliage?'leaf':ground?'ground':'solid'
@@ -141,7 +141,7 @@ function snowfall(lite){
 export function winter(viewer){
  const {r,scene}=viewer
  let flakes,rain
- const support=new Set(['grass','ground','asphalt','paving','sport','stone','worn','tar','slate','pebble','ringTile','labStone','hedge'])
+ const support=new Set(['grass','ground','asphalt','paving','marbleTile','sport','stone','worn','tar','slate','pebble','ringTile','labStone','hedge'])
  const mask=color=>{
   const m=new T.MeshBasicMaterial({side:T.DoubleSide,color,fog:false})
   // R 表示可承雪的平面，GB 记录不含树冠的 16 位深度。最后单独写入树冠深度。
