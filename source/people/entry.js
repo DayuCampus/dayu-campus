@@ -19,7 +19,9 @@ const opening=enabled?personal().then(async state=>{
  if(resume)album.select(resume.site)
  const invited=!replay&&/^(?:old|new)\/meet(?:\/[a-f0-9]{48})?$/.test(route)
  const guest=()=>({person:{name:'',look:{}},guest:true})
- const ticket=invited?(signed(state.student)?prepareCard(state.student).catch(guest):Promise.resolve(guest())):
+ // 更新时只续接同一张已签收校牌的当前位置。正常回访仍保留签收单。
+ const updating=resume&&signed(state.student)&&meta('dayu-handoff')==='1'
+ const ticket=updating?prepareCard(state.student):invited?(signed(state.student)?prepareCard(state.student).catch(guest):Promise.resolve(guest())):
   startVisit(resume?.site||site,state,replay,undefined,state.receipt,resume)
  ticket.then(()=>{
   performance.mark('admission-issued')

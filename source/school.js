@@ -8,6 +8,7 @@ import {roomKey} from './rooms/catalog.js'
 import {modernDoor} from './classFurniture.js'
 import {stairWindow,frontStairWindow} from './stairGlass.js'
 import {porch,porchGalleries,galleryPiers} from './lizePorch.js'
+import {readingFront} from './readingFront.js'
 import {westTerrace} from './westTerrace.js'
 import {W,at,cyl,box,ell,item,beam,face,sign,zone,floorplan,block,pad,shadow,mark,loc} from './world.js'
 import {PI,TAU,mix,clamp,rng} from './data.js'
@@ -250,7 +251,7 @@ export function landing(b,s,f){
 }
 // 教室和办公室共用两端门洞、中间窗带。圆窗办公室在走廊南侧，门牌朝北。
 function corridorWall(b,r,f,F){
- const {modern}=b,{x,w}=r,y=b.y(f),H=b.y(f+1)-y,reading=r.kind==='R'
+ const {modern}=b,{x,w}=r,y=b.y(f),H=b.y(f+1)-y
  const pitch=r.door,side=r.round?-1:1
  for(let s of [-1,1]){
   const p=x+pitch*s
@@ -260,21 +261,21 @@ function corridorWall(b,r,f,F){
   box(p,y+(2.892+H)/2,F,1.62,H-2.892,.221,tile)
   for(let j of [-1,1])box(p+j*.722,y+1.286,F+side*.071,.074,2.539,.14,modern?'#37454b':b.id==='guang'&&!f?'#4b3c36':'#465d51')
   box(p,y+2.473,F,1.536,.079,.282,metal)
-  if(b.id==='ying'&&!reading){
+  if(b.id==='ying'){
    for(let k=-3;k<=3;k++)box(p+k*.241,y+2.692,F,.032,.409,.141,'#254942','metal')
    box(p,y+2.896,F,1.556,.063,.147,'#254942','metal')
   }
   box(p,y+.018,F,1.46,.029,.299,gray)
  }
  windowBand(b,f,r.l+1.819,r.r-1.819,F,'front')
- const t=reading?'阅览区':r.kind==='O'?'办公室':r.unit
+ const t=r.kind==='O'?'办公室':r.unit
  if(modern){
   const plateX=x-pitch-.924
   modernDoor(plateX,y,F,r.plate?.label||t,roomKey(b.id,f,r.index))
   // 班牌从墙面伸进走廊，转向西侧后门时也要避开楔形挂架。
   barrier(b,f,plateX,F+.251,.274,.268)
  }
- if(!reading)sign(t,x-pitch,y+2.694,F+side*.128,.746,.293,'#fef7d8','#23665d',r.round?PI:0,'sans')
+ sign(t,x-pitch,y+2.694,F+side*.128,.746,.293,'#fef7d8','#23665d',r.round?PI:0,'sans')
  for(let j of [-1,1]){
    let u=x+j*(r.w/2-1.878)
    if(modern)continue
@@ -359,9 +360,9 @@ function academicRoom(b,r,f){
  }
  if(modern)gardenWindows(b,r,f)
  else windowBand(b,f,r.l,r.r,N+.046)
+ if(reading)return stacks(b,r,f)
  corridorWall(b,r,f,F)
- if(reading)stacks(b,r,f)
- else if(r.kind==='O')office(b,r,f,F)
+ if(r.kind==='O')office(b,r,f,F)
  else classroom(b,r,f)
 }
 // 萤竹楼全景仰视：楼梯间逐层外凸。卫生间前是留横窗的实墙，桥身位于墙后。
@@ -503,7 +504,7 @@ function frontModule(b,r,f){
     box(t,y+.612,z,.369,1.224,.408,gray)
    }
   }
-  if(mei||ying)box(x,y+H-.545,b.front+.042,w,.337,.233,tile)
+  if(mei||ying&&r.kind!=='R')box(x,y+H-.545,b.front+.042,w,.337,.233,tile)
   if(m){
     wall(b,f,l,z,.413,.418,white)
     box(l,y+.483,z,.602,.967,.55,'#bfbbae','block')
@@ -599,26 +600,23 @@ function cabinet(b,f){
  if(b.id==='ying'){
    westTerrace(b,f)
    if(f===0){
+    readingFront(b)
     for(let k of [-1,1]){
      let u=x+k*2.149
      for(let s of [-1,1]){
-       wall(b,f,u+s*1.383,z,.358,.437,tile)
-       box(u+s*1.383,y+.596,z,.363,1.19,.471,gray)
        box(u+s*1.289,y+1.4,z+.168,.079,2.81,.139,metal)
      }
      box(u,y+2.969,z,2.569,.326,.157,'#607476','glass')
      box(u,y+3.12+(b.y(1)-y-3.12)/2,z,2.659,b.y(1)-y-3.12,.257,tile)
     }
     for(let a of [-1,1]){
-     wall(b,f,x+a*4.582,z,2.194,.385,tile)
-     box(x+a*4.582,y+.518,z,2.205,1.02,.397,gray)
+     wall(b,f,x+a*4.518,z,2.322,.385,tile)
+     box(x+a*4.518,y+.51,z,2.322,1.02,.397,'#65696c','stone')
     }
     // 阅览室入口的浅绿玻璃雨棚，分片落在深色方管上。
     for(let i=-4;i<4;i++)box(x+(i+.5)*1.452,y+3.225,z+.906,1.432,.046,1.813,'#90a59f','clearPane')
     for(let i=-4;i<=4;i++)box(x+i*1.452,y+3.148,z+.907,.056,.106,1.825,'#3b4745','metal')
     for(const v of [.099,.938,1.79])box(x,y+3.151,z+v,11.701,.113,.077,'#3a4543','metal')
-    for(const side of [-1,1])for(const v of [-1,1])
-     box(x+side*2.149+v*.092,1.447,z+.173,.047,.799,.104,'#b5b8b2','metal')
     yingDetail(b)
    }
    if(f>0&&f<5){
@@ -729,7 +727,9 @@ function build(b){
   const cells=l.cells.filter(q=>!q.round&&q.kind!=='-')
   if(b.id==='li'&&f===4){
    for(let r of [l.cells[0],l.cells.at(-1)]){
-    slab(r.l,r.r,b.N,b.F,y,.211,'#767877','stone')
+    // 露台保留深灰石面，四楼教室的顶棚延续相邻开间的浅色。
+    slab(r.l,r.r,b.N,b.F,y,.194,'#767877','stone')
+    slab(r.l,r.r,b.N,b.F,y-.194,.017,'#d3d2ca','floor')
     for(let v of [b.N,b.F])box(r.x,y+.308,v,r.w,.615,.212,tile,'cream')
     box(r.x>0||r.x>b.x?r.r:r.l,y+.308,b.z,.21,.615,b.d,tile,'cream')
    }
@@ -744,7 +744,7 @@ function build(b){
     }
     if(r.kind==='R'&&r.index>0){
      wall(b,f,r.l,b.N+.53,.36,1.07,tile)
-     wall(b,f,r.l,b.front-.406,.36,.84,tile)
+     wall(b,f,r.l,b.front-.134,.36,.36,tile)
     }
   }
   for(let k of [-1,1]){

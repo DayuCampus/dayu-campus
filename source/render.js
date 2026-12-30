@@ -498,7 +498,7 @@ export class Viewer{
   }
   await this.context.assetsReady
   this.scene.add(this.model)
-  this.neighbors=neighbors(w,this.model)
+  this.neighbors=neighbors(w,this.model,this.context.field.actor)
   this.shoeFloor.prepare()
   this.cats=cats(w,this.model,this.shoeFloor)
   this.station=localStation(this.model,w.data.id)
@@ -656,6 +656,7 @@ export class Viewer{
    root.rotation.y=view.yaw+Math.PI+follow.turn
    locomotion(t,follow)
   }
+  if(show)this.context.field.actor(this.avatar.root)
   cam.position.set(position.x,position.y,position.z)
   cam.rotation.set(position.pitch,position.yaw,0,'YXZ')
   // 步行时给远处薄层和砖缝留出深度精度。坐姿、跟拍和自由飞行仍要允许靠近物件。

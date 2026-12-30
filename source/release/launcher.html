@@ -37,6 +37,11 @@ svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-linecap:round;st
 #expand{position:fixed;left:50%;top:max(0px,env(safe-area-inset-top));z-index:4;transform:translateX(-50%);height:19px;width:46px;display:flex;align-items:center;justify-content:center;padding:0;background:#fffef0c9;border-radius:0 0 12px 12px;box-shadow:0 1px 4px #19453718}
 main{position:relative;display:flex;flex-direction:column;flex:1;min-height:0}
 iframe{position:absolute;inset:0;border:none;width:100%;height:100%;display:block;flex:1;background:#f1f4ed}
+#updating{position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:8px 13px;border-radius:20px;white-space:nowrap;font:600 12px system-ui;color:#f9fffc;background:#123e39ed;box-shadow:0 3px 12px #112a2124;pointer-events:none;z-index:31}
+#updating::before{content:"";display:block;width:10px;height:10px;border:2px solid #a9d4c873;border-top-color:#fff;border-radius:50%;animation:receive .9s linear infinite}
+#updating.complete::before{width:5px;height:9px;border:solid #c0f4cd;border-width:0 2px 2px 0;border-radius:0;animation:none;transform:rotate(45deg) translateY(-1px)}
+@keyframes receive{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#updating::before{animation:none}}
 #standby{position:absolute;inset:0;display:grid;place-content:center;gap:17px;padding:22px;background:#f0f4ed;color:var(--pine);text-align:center}
 #standby img{width:70px;height:70px;border-radius:50%;margin:0 auto;box-shadow:0 8px 23px #1652481a}
 #standby .schoolInk{width:min(382px,80vw,89vh);margin:auto}
@@ -107,6 +112,7 @@ dialog .quiet{font-size:12px;font-weight:500;background:none;color:#556e62;text-
 </div>
 </div>
 <button id="expand" aria-label="显示导航栏" title="显示导航栏" hidden><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></button>
+<div id="updating" role="status" hidden></div>
 <main id="pages">
 <div id="streamGate"></div>
 <script>/*GATE*/</script>
@@ -118,8 +124,9 @@ dialog .quiet{font-size:12px;font-weight:500;background:none;color:#556e62;text-
 <section>
 <div id="changes" hidden><h3 id="nextTitle"></h3><p id="nextNotes"></p><p id="nextAction"></p></div>
 <div class="releaseRow"><h3 id="release"></h3><a id="historyLink" target="_blank" rel="noopener noreferrer">历次更新 ↗</a></div><p id="build"></p>
+<p>联网时自动更新。写信、拍照和联机时，等你回到漫游再启用。</p>
 <p id="log" role="status"></p>
-<div class="line"><button id="switch" class="strong" hidden>立即切换新版</button><button id="check">检查更新</button><button id="previous" hidden>使用上一版</button><button id="follow" hidden>恢复自动切换</button></div>
+<div class="line"><button id="switch" class="strong" hidden>现在重新进校</button><button id="check">检查更新</button><button id="previous" hidden>使用上一版</button><button id="follow" hidden>恢复自动更新</button></div>
 </section>
 <section>
 <div class="releaseRow"><h3>校园素材</h3><div id="assetTools"><button class="quiet" id="assetStop" hidden>停止下载</button><button class="quiet" id="assetRetry" hidden>重试</button><button class="quiet" id="clearGuide" hidden></button></div></div>

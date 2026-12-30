@@ -567,6 +567,18 @@ function test(id){
    check(stepY(w,x,z,floorY(w,x,z),BODY)!=null,'library cross aisle',x,z)
   }
  }
+ // 小亭前不设石桌，西边老樟树下仍有一桌四凳。模型与碰撞要一同变化。
+ for(const [x,z,open] of [[-28.9,54.1,true],[-55.5,56.9,false]]){
+  const table=Object.entries(w.batches).some(([key,items])=>key.startsWith('box:')&&
+   items.some(([[u,y,v],[width]])=>Math.hypot(u-x,v-z)<.05&&y>.8&&y<1.02&&width>1.4))
+  assert.equal(table,!open,'图书馆前石桌位置 '+x)
+  assert.equal(!!w.walk(x,z,BODY),open,'石桌碰撞 '+x)
+  for(let i=0;i<4;i++){
+   const a=.36+i*1.57
+   assert.equal(!!w.walk(x+1.26*Math.cos(a),z+1.26*Math.sin(a),BODY),open,'石凳碰撞 '+[x,i])
+  }
+ }
+ traverse([[-30.9,54.1],[-26.9,54.1]],'校园平面图与小亭前的横向通道')
  const lib=w.buildings.find(b=>b.id==='library')
  for(const x of [dormAxis-9,dormAxis-15]){
   pass(x,30.7,34.77,'library interior')

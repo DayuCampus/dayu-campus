@@ -38,6 +38,38 @@ async function visit(browser,phone){
  try{
   await p.goto(school+'?walk=1#old/east',{waitUntil:'domcontentloaded',timeout:75000})
   await wait('body[data-pk=quick] #pkPhone')
+  await wait('#pkTime')
+  const synchronized=async value=>p.waitForFunction(tag=>document.querySelector('#pkSync').textContent===tag,value)
+  await synchronized('同步')
+  if(phone)assert(!await $('#pkHints').isVisible())
+  else{
+   for(const width of [640,874,875,990,1300]){
+    await p.setViewportSize({width,height:780})
+    await wait('#pkHints')
+    const hints=await p.evaluate(()=>{
+     const el=document.getElementById('pkHints'),box=el.getBoundingClientRect()
+     const line=Array.from(el.querySelectorAll('span')).filter(s=>s.offsetWidth)
+     const dock=document.getElementById('pkDock').getBoundingClientRect()
+     return {inside:box.left>=0&&box.right<=innerWidth&&box.bottom<=innerHeight&&box.top>dock.bottom,
+      transparent:getComputedStyle(el).backgroundColor==='rgba(0, 0, 0, 0)',
+      rows:new Set(line.map(s=>Math.round(s.getBoundingClientRect().y))).size,
+      keys:line.map(s=>s.firstElementChild.textContent)}
+    })
+    assert(hints.inside&&hints.rows===1&&hints.transparent&&hints.keys.includes('?'),JSON.stringify({width,hints}))
+   }
+  }
+  if(phone)await tap('#pkTime')
+  else await press('t')
+  await wait('#clockLive')
+  await tap('#clockPresets [data-phase="0"]')
+  await synchronized('手动')
+  await tap('#clockClose')
+  await wait('#pkTime')
+  await tap('#pkTime')
+  await tap('#clockLive')
+  await synchronized('同步')
+  await tap('#clockClose')
+  await wait('#pkTime')
   await save('walk')
   if(!phone){
    await $('#view').click({position:{x:462,y:455}})

@@ -1,4 +1,5 @@
 import {icon} from './icons.js'
+import {paintVista} from './vista.js'
 import {atmosphere,skies,weathers,civilDay,cssColor} from './atmosphere.js'
 import {observingLevel} from './nightZones.js'
 import {dayIndex,localMinute,presetMinute,timeText} from './sunlight.js'
@@ -54,11 +55,23 @@ export function campusClock(change,release,watch){
  let calendar=null,chart=false,localGlow=0
  const dayOf=now=>calendar?new Date(calendar+'T12:00:00'):now
  let manual=null,override=null,current=null,angle=0,lastTick=-Infinity,zoneKey='',dragging=false
+ // 仅在同一窗口更新交接时使用，不改变下一次返校的同步规则。
+ const prior=document.querySelector('meta[name="dayu-clock"]')?.content
+ if(prior)try{
+  const x=JSON.parse(decodeURIComponent(prior))
+  if(Number.isFinite(x.manual)&&x.manual>=0&&x.manual<1440)manual=x.manual
+  if(/^\d{4}-\d{2}-\d{2}$/.test(x.calendar)&&Number.isFinite(Date.parse(x.calendar)))calendar=x.calendar
+  if(weatherChoices.some(b=>b.dataset.weather===x.weather))weather=x.weather
+  if(skies.some(s=>s.id===x.palette))palette=x.palette
+  stars=x.stars!==false;chart=x.chart===true
+ }catch{}
  function draw(now){
-  const {minute,name,phase,dayOfYear:day,sky,fog,sun}=current
+  const {minute,name,phase,dayOfYear:day}=current
   const text=timeText(minute),automatic=manual===null&&override===null
   const label=name
   const title=label+' '+text+(label==='晴日'&&current.weather==='sunny'?'':' '+weathers[current.weather])
+  const liveTime=String(automatic&&!calendar)
+  if(button.dataset.live!==liveTime)button.dataset.live=liveTime
   if(button.dataset.clock!==title){
    const glyph=current.weather==='sunny'?['sun','sunset','moon'][phase]:current.weather
    button.innerHTML=icon(glyph)+'<span>'+label+'<small>'+text+'</small></span><b class="clockShort">时间</b>'
@@ -88,10 +101,10 @@ export function campusClock(change,release,watch){
   vista.dataset.weather=current.weather
   range.value=String(minute)
   range.setAttribute('aria-valuetext',title)
-  live.setAttribute('aria-checked',String(automatic))
+  live.setAttribute('aria-checked',liveTime)
   const key=now.getTimezoneOffset()+'_'+day
   if(zoneKey!==key){el('clockZone').textContent=zoneLabel(now);zoneKey=key}
-  el('clockCaption').textContent=name+' · '+weathers[current.weather]+' · '+(automatic?'同步中':override!==null?'取景':'手动')
+  el('clockCaption').textContent=name+' · '+weathers[current.weather]+' · '+(automatic&&!calendar?'同步中':override!==null?'取景':'手动')
   el('starNote').textContent=!stars?'已关闭星空。开启后，入夜就能看见星星。':current.overcast>.55?'云层遮住了星空。去操场观星会切到晴夜。':current.stars<.2?'天还亮着。去操场观星会切到晴夜。':'朝天空抬头看，灯光越少的地方越容易看见银河。'
   presets.forEach(b=>{
    const m=hourFor(b)
@@ -100,11 +113,7 @@ export function campusClock(change,release,watch){
    if(!b.lastElementChild)b.append(document.createElement('small'))
    b.lastElementChild.textContent=timeText(m)
   })
-  vista.style.setProperty('--zenith',cssColor(sky));vista.style.setProperty('--horizon',cssColor(fog))
-  const past=minute>current.set,night=past||minute<current.rise
-  const fraction=night?((past?minute:minute+1440)-current.set)/(1440+current.rise-current.set):(minute-current.rise)/(current.set-current.rise)
-  el('clockStars').setAttribute('opacity',stars?current.stars*(1-.83*localGlow):0)
-  el('clockOrb').setAttribute('transform','translate('+(167+113*fraction)+' '+(60-36*Math.abs(sun[1]))+') scale('+(night?.64:1)+')')
+  paintVista(vista,current,stars,localGlow)
  }
  function update(force=false,preview=false,notify=true){
   const date=new Date(),chosen=dayOf(date),day=dayIndex(chosen),year=chosen.getFullYear()
@@ -158,7 +167,12 @@ export function campusClock(change,release,watch){
  entry.addEventListener('input',enter)
  entry.addEventListener('change',()=>{if(!entry.value)entry.value=timeText(current.minute)})
  entry.addEventListener('blur',()=>{if(!entry.value)entry.value=timeText(current.minute)})
- live.addEventListener('click',()=>select(manual===null&&override===null?current.minute:null))
+ live.addEventListener('click',()=>{
+  if(manual===null&&override===null&&!calendar)return select(current.minute)
+  calendar=null
+  if(weather==='snow'&&![11,0,1].includes(new Date().getMonth()))weather='auto'
+  select(null)
+ })
  presets.forEach(b=>b.addEventListener('click',()=>select(hourFor(b))))
  function chooseDate(value){
   keepMinute()
@@ -206,7 +220,7 @@ export function campusClock(change,release,watch){
   close();watch()
  })
  el('clockClose').addEventListener('click',close)
- const outside=e=>{if(!panel.hidden&&!panel.contains(e.target)&&!button.contains(e.target))close()}
+ const outside=e=>{if(!panel.hidden&&!panel.contains(e.target)&&!button.contains(e.target)&&!e.target.closest?.('#pkTime'))close()}
  document.addEventListener('pointerdown',outside,true)
  document.addEventListener('focusin',outside,true)
  return {
@@ -223,6 +237,7 @@ export function campusClock(change,release,watch){
    return {date:date.getFullYear()+'-'+pad(date.getMonth()+1)+'-'+pad(date.getDate()),minute:current.minute,
     weather:override===null?weather:'sunny',palette,stars,chart}
   },
+  handoff:()=>({manual,calendar,weather,palette,stars,chart}),
   sceneTime:()=>override,
   special(setting){
    if(override===setting)return
@@ -231,8 +246,13 @@ export function campusClock(change,release,watch){
   setPreset,open,close,
   shortcut(e){
    if(panel.hidden)return false
-   if(e.code==='Escape'){e.preventDefault();close();button.focus({preventScroll:true});return true}
-   if(panel.contains(e.target)&&e.code!=='KeyT'&&e.code!=='KeyH')return true
+   if(e.code==='Escape'||(e.code==='KeyT'&&!e.shiftKey&&!e.target.matches?.('input,textarea,select'))){
+    e.preventDefault();close()
+    const quick=el('pkTime')
+    ;(quick?.offsetWidth?quick:button).focus({preventScroll:true})
+    return true
+   }
+   if(panel.contains(e.target)&&(e.target.matches?.('input,textarea,select')||e.code!=='KeyT'&&e.code!=='KeyH'))return true
    if(e.code!=='Tab')close()
    return false
   }

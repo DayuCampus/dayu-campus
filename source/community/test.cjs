@@ -95,7 +95,7 @@ async function draft(page,source,kind,mail){
 async function paired(browser){
  const tab=await browser.newPage({viewport:{width:320,height:680}})
  try{
-  const code=require('esbuild').buildSync({stdin:{
+  const code=require('esbuild').buildSync({loader:{'.svg':'text'},stdin:{
    contents:`import {specialLetters} from './special.js'
     import issue from './special.json'
     const mail=specialLetters(document.querySelector('section'),{desk:true,letters:{...issue,
@@ -311,8 +311,11 @@ async function run(){
   await photos.locator('summary').click()
   assert.equal(await page.locator('input:visible,textarea:visible,[contenteditable]:visible').count(),0)
   assert.equal(await paper.locator('.modelLabel').innerText(),'GPT-6.3 Astra Persistent')
-  assert.equal(await paper.locator('.fileSave[download]').count(),3)
-  assert.equal(await paper.locator('.northSheet').getAttribute('href'),host+'print/north-a4.pdf')
+  assert.equal(await paper.locator('.fileSave[download]').count(),4)
+  assert.deepEqual(await paper.locator('.filePreview').evaluateAll(links=>links.map(a=>a.href)),
+   ['home-old.pdf','home-new.pdf','scale-a4.pdf','checklist.xlsx'].map(f=>host+'field/'+f))
+  assert.equal(await paper.locator('.pointGuide').getAttribute('href'),host+'field/')
+  await paper.locator('.bookCover').evaluateAll(all=>Promise.all(all.map(img=>img.decode())))
   assert.deepEqual(await photos.locator('h3').allTextContents(),['老校区 · 建桂街','新校区 · 庾岭大道'])
   assert.equal(await photos.locator('dd').count(),issue.chatgpt.photoGuide.sections.flatMap(s=>s.shots).length)
   for(const width of [320,390,768,1024,1280]){

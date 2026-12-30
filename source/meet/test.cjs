@@ -30,6 +30,7 @@ try{
 const wait=t=>new Promise(r=>setTimeout(r,t))
 const open=async(i,width=1130,height=717,hash='old/east',fixture=true)=>{
  const ctx=await browser.newContext({viewport:{width,height},acceptDownloads:true})
+ await require('../camera/test-pose.cjs').observe(ctx)
  if(fixture)await require('../people/fixture.cjs')(ctx)
  const p=await ctx.newPage()
  p.on('pageerror',e=>{console.log('page error',i,e.message.slice(0,150),e.stack?.slice(0,222));err.push(e.message)})

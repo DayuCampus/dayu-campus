@@ -22,6 +22,7 @@ async function run(){
  const errors=[]
  try{
   const ctx=await browser.newContext({viewport:small?{width:390,height:844}:{width:1230,height:760},acceptDownloads:true,hasTouch:small})
+  await require('./test-pose.cjs').observe(ctx)
   await require('../people/fixture.cjs')(ctx)
   const p=await ctx.newPage()
   const wait=t=>p.waitForTimeout(t),click=id=>p.click('#'+id),pick=(id,k)=>p.selectOption('#'+id,k)
@@ -48,10 +49,16 @@ async function run(){
   await click('shot')
   const photos=[]
   const download=async(id,name)=>{
-   const pending=p.waitForEvent('download')
-   await click(id)
-   if(small&&name!=='album')await require('../check-media.cjs')(p,name==='motion')
-   const dl=await pending
+   if(name==='motion'){
+    await p.waitForFunction(()=>!document.getElementById('mlSaved').hidden&&
+     document.getElementById('mlSavedText').textContent.includes('录像'),null,{timeout:22000}).catch(async e=>{
+     console.log('录像状态',await p.locator('#mlHint,#mlStatus,#mlSavedText').allTextContents());throw e
+    })
+   }
+   const [dl]=await Promise.all([p.waitForEvent('download'),(async()=>{
+    await click(id)
+    if(small&&name!=='album')await require('../check-media.cjs')(p,name==='motion')
+   })()])
    const ext=path.extname(dl.suggestedFilename())
    const file=out+(small?'mobile-':'')+name+ext
    await dl.saveAs(file)
@@ -73,6 +80,7 @@ async function run(){
   await p.click('[data-camera=slr]')
   await pick('mlMode','front')
   await click('mlTripod')
+  await require('./test-pose.cjs').solo(p,small)
   await click('mlPro')
   await p.locator('#mlStop').evaluate(el=>{el.value=7;el.dispatchEvent(new Event('input'))})
   await shot('pro')
@@ -85,9 +93,13 @@ async function run(){
   await snap('dof')
   await click('mlWeather')
   await p.click('[data-season="12-22"]');await p.click('[data-hour="1320"]')
-  await pick('mlClimate','snow')
+  await p.click('#mlClimate [data-climate=snow]')
+  assert.equal(await p.locator('#mlClimate [aria-pressed=true]').innerText(),'下雪')
   await shot('snow')
-  await pick('mlPalette','rose')
+  await p.click('#mlPalette [data-palette=rose]')
+  assert.equal(await p.locator('#mlPalette [aria-pressed=true]').innerText(),'蔷薇红')
+  assert.match(await p.locator('#mlLight').textContent(),/晴天.*日落前12 分钟/)
+  assert.equal(await p.locator('#mlHours small').count(),5)
   await shot('rose')
   await p.locator('#mlSky .fcClose').click()
   await click('mlOptions');await pick('mlRatio','1.5')

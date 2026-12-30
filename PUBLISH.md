@@ -4,7 +4,7 @@
 
 手机和电脑都从 [dayucampus.github.io](https://dayucampus.github.io/) 进入标准版。等候签收单、人物或校园超过 8 秒时，可选择继续等待或使用轻量版。阅读录取通知书的时间不计入等候时间。轻量版按段加载，浏览器允许缓存时，刷新后可以复用核验过的分段。
 
-选择轻量版后，原页面继续加载标准版。出现「标准版已就绪」时，点「启用标准版」即可在原来的位置继续漫游，使用下文的版本菜单和离线下载。选择「稍后」可以先收起通知。
+选择轻量版后，原页面继续加载标准版。资源通过校验后，标准版在原场景自动启用，保留当前位置和视角。
 
 直接[打开校园](https://dayucampus.github.io/dayu-campus/)。容易晕 3D 的同学可以从[定点看景](https://dayucampus.github.io/dayu-campus/?still=1#old/view/archway)或[静态影像](https://dayucampus.github.io/dayu-campus/guide.html#look)开始。
 
@@ -12,7 +12,7 @@
 
 在 `source` 下更新拍立得所用的视点后，先运行 `node release/previews.cjs`。再按下文执行 `npm run build` 和 `npm run release:stage`，一起部署以下文件。
 
-- `docs/index.html` 先显示签收单，等待时按需读取 `docs/mobile/album/` 的相册预览。网页按优先级读取 `docs/mobile/standard-*.bin`，进度只统计已校验的分段。主站传输缓慢时可从同一仓库的公开原始文件补齐。两种来源和本机缓存均核对文件长度与 SHA-256，完整内容再走原有签名校验。选择轻量版后，人物和校园优先下载，标准版保留已收好的部分，进校后恢复并行下载。
+- `docs/index.html` 先显示签收单，等待时按需读取 `docs/mobile/album/` 的小图，离线入口自带精选图。更新《回家》插画后先用 `node release/previews.cjs --cards` 生成等候小图，再构建网页。网页按优先级读取 `docs/mobile/standard-*.bin`，进度只统计已校验的分段。主站传输缓慢时可从同一仓库的公开原始文件补齐。两种来源和本机缓存均核对文件长度与 SHA-256，完整内容再走原有签名校验。选择轻量版后，人物和校园优先下载，标准版保留已收好的部分，进校后恢复并行下载。
 - 默认进校使用清单中单独签名核验的 `preview` 场景。`mobile/standard-*.bin` 在相册首尾分段，先取校园所需的头尾，按偏好在进校后低优先级补全。补齐时再核对完整文件。改动构建顺序时保留相册标记与末尾闭合标签，检查 `npm run test:near`。用 `?full=1` 验证一次性加载，`?lite=1` 验证轻量入口。
 - `docs/dayu-campus.html` 是可下载的自包含文件，也是离线缓存的完整内容。用这个文件核对发行包的 `dayu-campus.html` 和 `docs/SHA256SUMS.txt`。`docs/sw.js` 会再核对完整文件的 SHA-256，浏览器已存好时无需再次下载。
 - `docs/fonts/dayu-fang-2d55eb51.woff2` 是作文纸按需加载的补充字库。字库更名时同步核对 `source/community/grid-fang.css`、`source/release/legacy.cjs`、漫游和共建簿的字体加载策略及测试样例。离线页使用内嵌字库和设备字体。
@@ -23,7 +23,7 @@
 
 首次签收后进入校园，右上角显示版本号。选择“保存自动更新版”，即可把当前漫游、楼距图和校园角色卡带走。单文件可在断网时打开，首次查看完整的影像册需要联网，也可下载对照册。浏览器清除网站数据或处于无痕模式时，本地存档与离线缓存可能不会保留。
 
-主页和自动更新文件在打开、恢复联网或长时间停留时检查版本。完整网页需要通过项目签名和散列校验后才能作为新版启用。下载时不会打断当前漫游，重新打开时切换。版本菜单里可以提前切换、回到已保留的上一版或恢复自动切换。旧版只有在本机已有存档时才可回退。浏览器不支持更新所需的接口时仍可使用文件内置版。
+主页和自动更新文件在打开、恢复联网或长时间停留时检查版本。完整网页需要通过项目签名和散列校验后才能作为新版启用。校验完成后自动启用，慢网下先用本机版本。已进校的等到漫游空闲再接续，联机、写信、取景时不打断。版本菜单可以提前重新进校、回到已保留的上一版或恢复自动更新。旧版只有在本机已有存档时才可回退。浏览器不支持更新所需的接口时仍可使用文件内置版。
 
 独立的 `scene.html` 只包含漫游。校牌使用浏览器的本地存储，与更新包分开。每台设备和浏览器各有自己的存档。角色可以自行导出，房间标注请保留 JSON 备份。更新服务只读取站点的版本清单和对应页面。
 
@@ -174,6 +174,7 @@ ffmpeg -i dayu-walk.mp4 -an -vf "scale=1280:720:flags=lanczos,format=yuv420p" -c
    - 维护 [GitHub 贡献记录](CONTRIBUTORS.md) 时，先在 `source/release/credits-data.cjs` 里按贡献者和改动主题补上普通提交，合并提交与同步记录由脚本单列。只概括公开的常规变化。到 `source` 下用已登录的 GitHub CLI 运行 `node release/credits.cjs --refresh <主线完整提交号>`，核对提交、PR、正式审阅与合入人。`docs/contributions.json` 保存本次核对所用的公开字段，日期按北京时间显示。在本地运行 `node release/credits.cjs` 即可从这份记录重新生成网页和仓库文字版。
 3. 更新房间数据时，运行 `npm run rooms:stage`，将标注成品分别更新到 `docs/rooms.html` 和 `docs/new-rooms.html`，同步对应的印刷图、PDF 与表格。它们可独立访问，另行维护。
    - 画笺的独立页面和画稿在 `docs/postcards/`。在 `source` 依次运行 `npm run resources`、`npm run postcards`、`npm run test:resources`、`npm run test:postcards`。将 `outputs/distribution/` 的 `dayu-postcards.zip`、`dayu-card-models.zip` 随版本发布并纳入校验清单。换画请看[画笺说明](source/postcards/README.md)，避免将本机照片或个人文字写进公共素材。
+   - 《回家》的老校区册、新校区册、单独的 A4 实物标尺、采集登记表和手机查点页放在 `docs/field/`。维护时核对 `source/community/special.js` 的下载路径、`home-covers.json` 的封面和文件格式。线上表格的共享地址等校友提供后再写入，保留可上传的空白 Excel。迁移兼容站只保留入口，不再复制体积较大的采影文件。
 4. 运行 `npm run test:pages`。先检查差异，确认没有个人资料、相册、原始影像、访问凭据和临时文件。将对应的源码、许可和静态文件一次提交到发布分支。Pages 使用 `main` 的 `/docs`。发布后运行 `node release/smoke.cjs --live`，用临时浏览器打开正式网址，核对版本与离线重开。
 5. 完整 GLB、视频和离线合集通过 GitHub Releases 分发。对每个下载文件计算 SHA-256，核对平台回报的摘要，随发布附件和 `docs/SHA256SUMS.txt` 各保留一份清单。网页另保留一份 720p 影片供点播。与本版本相同的源码和渲染资源遵守项目许可。第三方标识和校友保存在本机的资料不在开放许可内。
 

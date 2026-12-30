@@ -17,6 +17,32 @@ for(let i=0;i<leaves.length;i++){
  const leaf=leaves[i]
  if(!leaf.ai)assert.equal(leaf.body,require('./community/memoir.json').find(row=>row.key===leaf.key).body)
 }
+// 每次恢复都从浏览器可存的 JSON 接着抽。跨校共用文字进度，画面分别记忆。
+const {turn,validDraw}=require('./people/turn.cjs')
+for(const [site,pictures] of [['old',137],['new',127],['old',11],['new',9]]){
+ let state={}
+ const draw={site,pictures,tips:5,groups}
+ assert(validDraw(draw))
+ assert(!validDraw({...draw,site:'__proto__'}))
+ assert(!validDraw({...draw,groups:1.2}))
+ assert(!validDraw({...draw,pictures:65536}))
+ const picks=Array.from({length:leaves.length*2},(_,i)=>{
+  state=JSON.parse(JSON.stringify(state))
+  const item=turn(state,i,draw)
+  assert.equal(state.last.leaf,item.leaf)
+  assert.equal(state.last.count,i+1)
+  return item
+ })
+ for(const [key,n] of [['image',pictures],['leaf',leaves.length],['tip',draw.tips]]){
+  const seq=picks.map(row=>row[key])
+  for(let start=0;start<seq.length;start+=n){
+   const cycle=seq.slice(start,start+n)
+   assert.equal(new Set(cycle).size,cycle.length,key+' 每轮不重样')
+   if(start)assert.notEqual(seq[start-1],seq[start],key+' 换轮不连抽')
+  }
+ }
+ for(let i=0;i+7<=picks.length;i++)assert.equal(picks.slice(i,i+7).filter(row=>leaves[row.leaf].ai).length,2)
+}
 const widths=[[390,844],[320,568],[844,390],[640,320],[1366,768],[1280,620],[768,1024]]
 fs.mkdirSync('test-images',{recursive:true})
 ;(async()=>{
@@ -57,7 +83,13 @@ fs.mkdirSync('test-images',{recursive:true})
   await find('#waitAlbum .snapImage img').waitFor()
   await click('#waitAlbum .snapPause')
   assert.match(await find('.snapPause').textContent(),/继续/)
-  assert.equal(await find('#waitAlbum .dayuLeaf').getAttribute('data-key'),leaves[0].key)
+  const atWait=async()=>{
+   const id=await find('#waitAlbum .dayuLeaf').getAttribute('data-key')
+   return leaves.find(row=>row.key===id)
+  }
+  const first=await atWait()
+  assert(first&&!first.ai)
+  assert.equal(await p.evaluate(()=>JSON.parse(document.getElementById('album-slides').textContent).reading.views.length),256)
   await shot('first')
   await click('.snapTurn')
   assert.equal(await find('.snapTurn').getAttribute('aria-pressed'),'true')
@@ -65,7 +97,7 @@ fs.mkdirSync('test-images',{recursive:true})
   await click('.snapFlip')
   await click('.snapNext');await click('.snapNext')
   await find('#waitAlbum .dayuLeaf.fromGPT img').evaluate(e=>e.decode())
-  assert.equal(await find('#waitAlbum .dayuLeaf').getAttribute('data-key'),leaves[2].key)
+  const third=await atWait();assert(third.ai)
   const inspect=async (place,width)=>{
    const problems=await find(place).evaluate(box=>{
     const parts=[]
@@ -90,7 +122,7 @@ fs.mkdirSync('test-images',{recursive:true})
   const cdp=await ctx.newCDPSession(p)
   await cdp.send('DOM.enable');await cdp.send('CSS.enable')
   const doc=await cdp.send('DOM.getDocument',{depth:-1,pierce:true})
-  const texts=await cdp.send('DOM.performSearch',{query:leaves[2].body.slice(0,8),includeUserAgentShadowDOM:true})
+  const texts=await cdp.send('DOM.performSearch',{query:third.body.slice(0,8),includeUserAgentShadowDOM:true})
   if(texts.resultCount){
    const [id]=(await cdp.send('DOM.getSearchResults',{searchId:texts.searchId,fromIndex:0,toIndex:1})).nodeIds
    const info=await cdp.send('DOM.describeNode',{nodeId:id})
@@ -98,7 +130,7 @@ fs.mkdirSync('test-images',{recursive:true})
   }
   await cdp.detach()
   await find('#streamGate #choose').waitFor()
-  // 选最长的多段回忆，检查上方署名和下方候选按钮都可读。
+  // 换一张校友回忆，核对署名和按钮。后面逐张检查最长的文字。
   for(let j=0;j<2;j++)await click('.snapNext')
   for(const win of widths){
    await size(win)
@@ -110,13 +142,16 @@ fs.mkdirSync('test-images',{recursive:true})
   await click('.snapNext')
   await inspect('#waitAlbum',widths[0])
   assert.equal(await p.evaluate(()=>localStorage.getItem('dayu-reading-v1')),'6')
+  const sixth=await atWait()
+  assert(sixth.ai&&sixth!==third)
+  const sixthIndex=leaves.indexOf(sixth)
   await p.goto(site+'postcards/#read',{waitUntil:'domcontentloaded'})
   const card=find('#leafReader .dayuLeaf')
   await card.waitFor()
-  assert.equal(await card.getAttribute('data-key'),leaves[5].key)
+  assert.equal(await card.getAttribute('data-key'),sixth.key)
   await key('ArrowRight')
-  assert.equal(await card.getAttribute('data-key'),leaves[6].key)
-  await click('.leafLast');assert.equal(await card.getAttribute('data-key'),leaves[5].key)
+  assert.equal(await card.getAttribute('data-key'),leaves[(sixthIndex+1)%leaves.length].key)
+  await click('.leafLast');assert.equal(await card.getAttribute('data-key'),sixth.key)
   await find('.leafMenu button').nth(2).click()
   assert.ok((await find('.leafCount').textContent()).endsWith('/ '+aiCount))
   await shot('reader')
@@ -129,6 +164,7 @@ fs.mkdirSync('test-images',{recursive:true})
    await shot('read-'+win[0])
   }
   await size(widths[1])
+  await find('#leafReader .leafGroup').selectOption('0')
   for(const row of leaves){
    assert.equal(await card.getAttribute('data-key'),row.key)
    assert.equal(await card.locator('p').textContent(),row.body)
@@ -150,7 +186,7 @@ fs.mkdirSync('test-images',{recursive:true})
   await card.waitFor()
   assert.equal(await card.getAttribute('data-key'),'snow-rush')
   await click('.leafLast')
-  assert.equal(await card.getAttribute('data-key'),leaves[5].key)
+  assert.equal(await card.getAttribute('data-key'),sixth.key)
   await key('Escape');await find('#leafReader').waitFor({state:'hidden'})
   await click('#readLeaves');await card.waitFor()
   assert.equal(await p.evaluate(()=>localStorage.getItem('dayu-reading-v1')),'6')

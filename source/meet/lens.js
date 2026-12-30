@@ -49,7 +49,7 @@ export function lens(app,actors,room){
   const here=me()
   const near=list.filter(p=>Math.hypot(p.x-here.x,p.z-here.z)<6&&Math.abs(p.y-here.y)<1.9)
   const t=performance.now()
-  const detail=s.printOnly?'随信风景　·　可调整机位再拍':s.fixed?(s.trip?'用方向键或摇杆走位':'机位已固定')+(group.count?'　·　'+group.count+' 位同学已加入':''):
+  const detail=s.printOnly?'随信风景　·　可调整机位再拍':s.fixed?(s.trip?'方向键或摇杆走位，停下保留朝向':'机位已固定')+(group.count?'　·　'+group.count+' 位同学已加入':''):
    s.mode==='peer'?'从同伴眼前取景':s.mode==='walk'?'拖动换角度':(near.length?'附近 '+(near.length+1)+' 人　·　':'')+'拖动画面调整角度'
   const msg=t<messageUntil?notice:detail+(s.pro&&!s.locked?'　·　点画面对焦':'')
   $('Hint').textContent=msg
@@ -90,7 +90,7 @@ export function lens(app,actors,room){
   $('Adjust').hidden=guest||!fixed&&s.mode==='peer'
   $('Center').hidden=!fixed||guest||!s.trip
   $('Break').hidden=!guest
-  $('Stick').hidden=!fixed||!s.trip
+  $('Pose').hidden=$('Stick').hidden=!fixed||!s.trip
   $('Ratio').disabled=s.opening||s.film.busy||guest
   const ratio=$('Ratio')
   ratio.querySelector('[data-scene]')?.remove()
@@ -135,7 +135,7 @@ export function lens(app,actors,room){
  function view(v,site,world){
   if(!s)return v
   let result
-  if(s.fixed)result={...s.fixed,meetShot:s.trip,faceLens:s.trip,posed:true,printOnly:s.printOnly}
+  if(s.fixed)result={...s.fixed,meetShot:s.trip,printOnly:s.printOnly}
   else if(s.mode!=='walk')result=actors.camera(v,site,world)
   else{
    result={...v,fov:limit(v.fov*s.zoom,12,112)}
@@ -295,6 +295,19 @@ export function lens(app,actors,room){
  $('Thirds').onchange=e=>{$('Grid').hidden=!e.target.checked}
  for(const b of $('Cameras').children)b.onclick=()=>{s.model=b.dataset.camera;sync()}
  $('Tripod').onclick=()=>lock(!s.fixed)
+ // 固定机位后只调整自己的朝向，房主与入镜同学各自控制。取景方向由相机独立保存。
+ function turn(side){
+  if(!s?.fixed||!s.trip)return
+  const p=me(),v=s.fixed
+  if(!p?.site)return
+  if(p.mode===1||p.mode===2){inform('先走一步起身，再转身。');return}
+  if(!side&&Math.hypot(p.x-v.x,p.z-v.z)<.15){inform('先往前走几步，站进画面里。');return}
+  app.turn(side?p.yaw+side*Math.PI/12:Math.atan2(p.x-v.x,p.z-v.z))
+  if(!room.active())actors.update(new Map([[0,room.sample()]]),0)
+ }
+ $('TurnLeft').onclick=()=>turn(1)
+ $('TurnRight').onclick=()=>turn(-1)
+ $('Face').onclick=()=>turn(0)
  $('Center').onclick=()=>{
   const p=me(),v=s.fixed
   if(!v||!p?.site)return
@@ -386,6 +399,10 @@ export function lens(app,actors,room){
    else if(s.motion)s.film.stop()
    else end()
   }else if(!e.repeat&&e.code==='KeyP'){e.preventDefault();$('Snap').click()}
+  else if(s.fixed&&s.trip&&!e.target.matches?.('input,textarea,select')&&['KeyZ','KeyX','KeyY'].includes(e.code)){
+   e.preventDefault()
+   if(!e.repeat)turn(e.code==='KeyY'?0:e.code==='KeyZ'?1:-1)
+  }
   else if(!e.target.matches?.('input,textarea')&&/^(Key[WASD]|Arrow(Up|Down|Left|Right))$/.test(e.code)){
    if(s.fixed){
     e.preventDefault();down.add(e.code)

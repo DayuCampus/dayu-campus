@@ -162,3 +162,58 @@
  #mlSaved{position:fixed;top:calc(var(--top) + 48px);right:var(--right)}
  #meetLens:has(.fcPanel:not([hidden])) #mlBottom{visibility:hidden}
 }
+
+/* 相机与漫游时钟共用当天的时刻、山景及晚霞色表。 */
+#mlSky,#mlTune{width:min(354px,calc(100vw - var(--left) - var(--right)))}
+#mlVista{height:57px;position:relative;overflow:hidden;border-radius:11px;background:linear-gradient(var(--zenith),var(--horizon))}
+#mlVista svg{width:100%;height:100%;display:block}
+#mlLight{position:absolute;bottom:0;left:0;right:0;padding:14px 10px 7px;background:linear-gradient(0deg,#0b202ad9,transparent);font:600 13px/1.25 var(--ui);text-shadow:0 1px 2px #182b39aa}
+#mlSky .fcPair,#mlTune .fcPair{gap:5px}
+#meetLens #mlHours button,#meetLens #mlClimate button,#meetLens #mlSeasons button,#meetLens #mlRecipes button{display:flex;flex-direction:column;gap:1px;line-height:1.18;padding:5px 1px}
+#mlHours small{display:block;font:500 11px/1.35 var(--ui);font-variant-numeric:tabular-nums}
+#meetLens .fcPanel button[aria-pressed=true]{border-color:var(--sun);background:#fdd68717;color:#ffe39a}
+#mlSky .fcTwilight{font-size:13px;gap:8px;margin:10px 0 6px}
+#mlSunset{color:#c9dbd4;font-size:12px;flex:1}
+#meetLens #mlSkyAuto{flex:none;min-height:30px;padding:3px 12px}
+#mlPalette{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#meetLens #mlPalette button{font-size:12px;display:block;padding:3px 3px 4px;white-space:nowrap}
+#mlPalette button:before{content:"";display:block;height:19px;margin:0 auto 3px;border-radius:7px 7px 3px 3px;background:radial-gradient(ellipse at 70% 67%,var(--lit) 0%,transparent 52%),linear-gradient(168deg,var(--top) 16%,var(--rim) 72%,var(--lit))}
+#mlSky label,#mlTune label{margin-top:10px}
+#mlSky p,#mlTune p{line-height:1.5;margin-top:8px}
+#mlTune #mlAdvice{color:#e5eae3}
+#mlTune #mlDistance{font-variant-numeric:tabular-nums;color:var(--sun)}
+.fcScale .fcEnds{display:flex;justify-content:space-between;grid-column:1/-1;color:#d3e0da;font:500 11px/1.2 var(--ui);margin-top:-2px;position:relative}
+#mlTune .fcEnds span:nth-child(2){position:absolute;left:50%;transform:translateX(-50%)}
+#mlTune [data-dial=Stop] .fcEnds span:nth-child(2){left:43%}
+#mlWarmth{--band:linear-gradient(90deg,#6793ff,#c0f0ff,#f8f4e8,#ffe299,#ee9e55)}
+#mlColor{--band:linear-gradient(90deg,#acb4b4,#9bc6bd,#68dec4,#20fad6)}
+#mlExposure{--band:linear-gradient(90deg,#516071,#cad2cc,#fff)}
+#mlContrast{--band:linear-gradient(90deg,#899895,#c9d6d1,#fff)}
+#mlStop{--band:linear-gradient(90deg,#9acaec,#ffdea4,#ffb36b)}
+#meetLens .fcScale input{height:21px;appearance:none;-webkit-appearance:none;cursor:pointer;border:0;padding:0;margin:0;background:var(--band) center/100% 6px no-repeat;border-radius:8px}
+#meetLens .fcScale input::-webkit-slider-thumb{-webkit-appearance:none;height:17px;width:17px;border:2px solid white;background:#23534e;border-radius:50%;box-shadow:0 1px 4px #091713ad}
+#meetLens .fcScale input::-moz-range-thumb{width:14px;height:14px;border:2px solid white;background:#23534e;border-radius:50%;box-shadow:0 1px 4px #091713ad}
+#meetLens .fcScale input::-moz-range-track{background:transparent}
+#meetLens .fcScale input:focus-visible{outline:1px solid var(--sun)}
+@media(max-height:760px){
+ #mlSky header,#mlTune header{position:sticky;z-index:1;top:-13px;background:#142b29;margin:-13px -4px 7px;padding:8px 4px 4px}
+ #mlVista{height:44px}
+}
+@media(max-width:380px){
+ #mlSky,#mlTune{padding-inline:12px}
+ #meetLens #mlPalette button,#mlSunset{font-size:11px}
+}
+
+#mlPose{position:absolute;left:var(--left);bottom:calc(var(--bottom) + 33px);display:flex;gap:2px;align-items:center;pointer-events:auto;background:var(--lens);box-shadow:0 2px 9px #00150a20,inset 0 0 0 1px var(--line);border-radius:24px;padding:3px}
+#meetLens #mlPose button{padding:6px 10px;font-size:13px;white-space:nowrap}
+#mlPose kbd{color:#e0eee6;font:500 11px/16px system-ui;background:#fff2;border:1px solid #fff4;border-radius:5px;box-shadow:none;padding:0 4px}
+#mlPose #mlFace{color:var(--sun)}
+.onTouch #mlPose kbd{display:none}
+@media(max-width:1050px){#mlPose kbd{display:none}}
+@media(max-width:810px) or (max-height:530px){
+ #mlPose{left:auto;right:var(--right);bottom:calc(var(--bottom) + 200px)}
+ #meetLens #mlPose button{padding:6px 9px;font-size:12px}
+ #meetLens:has(.fcPanel:not([hidden])) :is(#mlPose,#mlStick){visibility:hidden}
+}
+@media(max-height:530px) and (min-width:520px){#mlPose{bottom:calc(var(--bottom) + 30px)}}
+@media(max-height:530px) and (min-width:520px) and (max-width:700px){#mlPose{bottom:calc(var(--bottom) + 121px)}}

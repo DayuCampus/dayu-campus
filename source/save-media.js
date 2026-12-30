@@ -40,6 +40,8 @@ dialog.large{padding:0;gap:0;width:var(--screen-w);height:var(--screen-h);border
 .large figure{border-radius:0;background:transparent}
 .large header,.large p,.large footer{display:none}
 .large img{cursor:zoom-out}
+.tall.large figure{display:block;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom}
+.tall.large img{position:static;width:100%;height:auto;display:block;touch-action:pan-y pinch-zoom}
 #back{display:none}
 .large #back{display:block;position:absolute;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));background:#fffef9e8;padding:0 16px}
 dialog.compact:not(.large){padding:8px 12px 12px;gap:6px;border-radius:14px}.compact h2{font-size:19px}.compact #saveHint{font-size:14px}
@@ -67,7 +69,8 @@ function preview(blob,filename){
  if(movie){media.controls=true;media.playsInline=true;media.preload='metadata'}
  else{
   media.alt='可长按保存的原图'
-  media.onclick=()=>{dialog.classList.toggle('large')}
+  media.onload=()=>dialog.classList.toggle('tall',media.naturalHeight>media.naturalWidth*2)
+  media.onclick=()=>{dialog.classList.toggle('large');media.parentElement.scrollTop=0}
   $('back').onclick=()=>dialog.classList.remove('large')
  }
  $('saveHint').textContent=movie?'这是原片。保存到相册的选项由手机系统提供。':'长按上图，选择“保存图片”或“保存到相册”。轻点可看大图。'

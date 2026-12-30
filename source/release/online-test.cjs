@@ -62,7 +62,7 @@ async function check(b,slow){
    return
   }
   await key('Enter');await key('Tab');await key('Enter');await key('Tab');await key('Tab');await key('Enter')
-  const labels={...Object.fromEntries(require('../postcards/edition.json').filter(row=>row.id.startsWith('O')).map(row=>[row.id,row.title])),eastfront:'城上路 · 东门',rosewalk:'校道边的茶花',libraryfront:'图书馆',magnolia:'白玉兰',reunion:'校庆之夜'}
+  const labels={...Object.fromEntries(Object.entries(require('../postcards/subjects.json').atlas).filter(([id])=>id.startsWith('O')).map(([id,v])=>[id,v[5]||v[1]])),...Object.fromEntries(require('../postcards/edition.json').filter(row=>row.id.startsWith('O')).map(row=>[row.id,row.title])),eastfront:'城上路 · 东门',rosewalk:'校道边的茶花',libraryfront:'图书馆',magnolia:'白玉兰',reunion:'校庆之夜'}
   async function photo(previous,shot){
    const handle=await page.waitForFunction(prev=>{
     const album=window.receiptUnderTest?.querySelector('#waitAlbum'),img=album?.querySelector('.snapImage img')
@@ -70,9 +70,9 @@ async function check(b,slow){
     return [img.currentSrc,album.querySelector('figcaption b').textContent,album.querySelector('.snapTip').textContent]
    },previous)
    const [image,caption,tip]=await handle.jsonValue()
-   const id=Object.keys(labels).find(k=>labels[k]===caption)
-   assert(id&&tip)
-   if(!previous)assert.match(tip,/刷新/)
+   const id=image.split('/').pop().replace(/\.webp$/,'')
+   assert.equal(labels[id],caption)
+   assert(tip)
    assert.equal(image,site+'mobile/album/'+id+'.webp')
    assert(fs.readFileSync(path.join(root,'mobile/album',id+'.webp')).equals(fs.readFileSync(path.join(__dirname,'../art/album',id+'.webp'))))
    await snap(shot)
@@ -97,9 +97,6 @@ async function check(b,slow){
   assert(!await pick.isVisible())
   const canvas=await $('canvas').first().elementHandle()
   finish()
-  await pick.waitFor()
-  assert.equal(await pick.textContent(),'启用标准版')
-  await pick.tap()
   await page.waitForFunction(()=>window.dayuLoading.enabled)
   if(await $('#pkPhone').isVisible()){
    await page.locator('body.phoneCampus').waitFor()

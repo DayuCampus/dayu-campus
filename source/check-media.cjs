@@ -1,10 +1,10 @@
 // 检查手机看到的是一张可长按的图，下载原件后仍能回到原来的相机、纸条或画笺。
 const assert=require('node:assert/strict')
-module.exports=async function saveMobile(page,movie=false,root=page){
+module.exports=async function saveMobile(page,movie=false,root=page,long=false){
  const dialog=root.locator('#dayuSave dialog')
  await dialog.waitFor({timeout:24000})
  const status=dialog.locator('#saveState'),action=dialog.locator('#saveFile')
- const media=dialog.locator(movie?'video':'img')
+ const media=dialog.locator(movie?'video':'img[src]')
  if(!movie){
   const picture=await media.evaluate(async el=>{
    await el.decode()
@@ -14,6 +14,10 @@ module.exports=async function saveMobile(page,movie=false,root=page){
   assert(picture,'请在手机上显示可长按保存的原图')
   assert.match(await dialog.locator('#saveHint').textContent(),/长按/)
   await media.tap()
+  if(long){
+   await dialog.locator('figure').evaluate(el=>el.scrollTop=el.scrollHeight)
+   assert(await dialog.locator('figure').evaluate(el=>el.scrollTop>100&&el.scrollWidth<=el.clientWidth+1))
+  }
   await dialog.locator('#back').tap()
  }else assert(await media.getAttribute('controls')!==null)
  await action.tap()

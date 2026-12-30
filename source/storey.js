@@ -135,6 +135,7 @@ export function inspectFloor(w,x,z,y,tolerance=.21){
  let l=b.levels[f]
  if(x<l.left-.1||x>l.right+.1)return null
  let r=b.interior?libraryCell(b,f,x,z):z<(b.lobby&&f===1&&Math.abs(x-b.x)<b.slots[2].w/2?b.lobby.office:b.front)?l.cells.find(o=>x>=o.l&&x<=o.r):null
+ if(!r&&b.id==='ying'&&!f&&z<=b.F)r=l.rooms.find(o=>o.kind==='R'&&x>=o.l&&x<=o.r)
  return {b,f,r,high:b.y(f)}
 }
 function levelWalk(w,b,f,x,z,r){

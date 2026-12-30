@@ -47,7 +47,7 @@ function launcher(pack,web){
  // 先让签收单和等待入口可用，再放置离线画笺。在线版这里只带小画地址。
  const slides=web?.slides||require('./previews.cjs').slides()
  html=html.replace(art,'').replace('<div id="standby"',()=>art+'<div id="standby"')
- html=require('../people/keepsakes.cjs').insertDeck(html.replace('</main>','</main><!--DAYU_WAIT-->'),slides)
+ html=require('../people/keepsakes.cjs').insertDeck(html.replace('</main>','</main><!--DAYU_WAIT-->'),slides,web?'web':'portable')
  if(web)html=require('./online.cjs').screen(html,logic,web)
  return html.replace('/*GATE*/',()=>early.replace(/<\/script/gi,'<\\/script')).replace('/*LAUNCH*/',()=>logic.replace(/<\/script/gi,'<\\/script')).replace('<!--EMBED-->',()=>serialize(embedded))
 }

@@ -21,17 +21,28 @@ export function mountPocket(api){
  for(const [id,,key] of apps)if(key&&key!=='?')keys['Key'+key]=id
  const crest='<svg class="pkSeal" aria-hidden="true"><use href="#badge"/></svg>'
  const button=(id,content,desc='',attr='')=>'<button type="button" data-run="'+id+'" '+(desc?'title="'+desc+'" aria-label="'+desc+'" ':'')+attr+'>'+content+'</button>'
+ const badges={places:'M',mode:'V',perspective:'Y',time:'T',zoomin:'+',zoomout:'−',home:'R',tag:'L',hideView:'H',full:'F'}
+ for(const [id,,key] of apps)if(key)badges[id]=key
+ const cap=k=>'<kbd aria-hidden="true">'+k+'</kbd>'
+ const aboutKey=id=>badges[id]?'data-key="'+badges[id]+'" aria-keyshortcuts="'+({zoomout:'-',zoomin:'=',help:'/'}[id]||badges[id])+'"':''
  const held=document.createElement('nav')
  held.id='pkDock'
  held.setAttribute('aria-label','随身工具')
- held.innerHTML=button('places',pi('map')+'地图','地图出行')+button('phone',pi('phone')+'<span>手机</span><kbd>O</kbd>','打开校园手机  O','id="pkPhone" aria-haspopup="dialog" aria-controls="pkScreen" aria-keyshortcuts="O" aria-expanded="false"')+button('shot',pi('camera')+'<span>拍照</span>','校园相机  P')
+ held.innerHTML=button('places',pi('map')+'地图'+cap('M'),'地图出行，按 M 打开校内地图',aboutKey('places'))+button('phone',pi('phone')+'<span>手机</span><kbd>O</kbd>','打开校园手机  O','id="pkPhone" aria-haspopup="dialog" aria-controls="pkScreen" aria-keyshortcuts="O" aria-expanded="false"')+button('shot',pi('camera')+'<span>拍照</span>'+cap('P'),'校园相机  P',aboutKey('shot'))
  by('bar').after(held)
  const status=document.createElement('div')
  status.id='pkInfo'
- status.innerHTML=button('places',crest+'<span><b id="pkPlace"></b><small id="pkSite"></small></span>','在校园地图中查看位置')+button('time','<span id="pkClock"></span>','校园天气与时间')
- const mode=document.createElement('button')
- mode.id='pkMode';mode.dataset.run='mode';mode.type='button'
- by('ui').append(status,mode)
+ status.innerHTML=button('places',crest+'<span><b id="pkPlace"></b><small id="pkSite"></small></span>','在校园地图中查看位置')
+ const tools=document.createElement('div')
+ tools.id='pkTools'
+ tools.innerHTML=button('time','<i id="pkTimeIcon"></i><span id="pkClock"></span><small id="pkSync"></small>'+cap('T'),'校园天气与时间','id="pkTime" aria-controls="clockPanel" aria-expanded="false" '+aboutKey('time'))+
+  '<i></i>'+button('mode','','','id="pkMode" '+aboutKey('mode'))
+ const quickTime=tools.querySelector('#pkTime'),mode=tools.querySelector('#pkMode')
+ const hints=document.createElement('button')
+ hints.id='pkHints';hints.type='button';hints.dataset.run='keys'
+ hints.setAttribute('aria-label','查看全部键盘快捷键')
+ hints.setAttribute('aria-keyshortcuts','/')
+ by('ui').append(status,tools,hints)
  const scr=document.createElement('dialog')
  scr.id='pkScreen'
  scr.setAttribute('aria-labelledby','pkTitle')
@@ -45,9 +56,9 @@ export function mountPocket(api){
  const right='<section class="pkRight">'+chassis('right')+'<div class="pkInside"><div class="pkHead">'+
   button('back',pi('back'),'返回校园应用','id="pkBack" hidden')+
   '<h2 id="pkTitle">校园应用</h2>'+button('shelf',pi('book')+'资料馆','打开资料馆','id="pkShelf"')+button('close',pi('close'),'收起手机  Esc','id="pkClose" autofocus')+'</div>'+
-  '<div id="pkApps" class="pkGrid">'+apps.map(([id,name,key])=>button(id,markArt(id)+'<span>'+name+'</span>',name+(key?'  '+key:''))).join('')+'</div>'+
-  '<div id="pkViews" class="pkGrid" hidden>'+views.map(([id,icon,name])=>button(id,pi(icon)+'<span>'+name+'</span>')).join('')+'</div>'+
-  '<div class="pkFoot">'+button('mode',pi('walk')+'<span></span>')+'<i></i>'+button('perspective',pi('user')+'<span></span>')+'</div></div></section>'
+  '<div id="pkApps" class="pkGrid">'+apps.map(([id,name,key])=>button(id,markArt(id)+'<span>'+name+'</span>',name+(key?'  '+key:''),aboutKey(id))).join('')+'</div>'+
+  '<div id="pkViews" class="pkGrid" hidden>'+views.map(([id,icon,name])=>button(id,pi(icon)+'<span>'+name+'</span>',name,aboutKey(id))).join('')+'</div>'+
+  '<div class="pkFoot">'+button('mode',pi('walk')+'<span></span>'+cap('V'))+'<i></i>'+button('perspective',pi('user')+'<span></span>'+cap('Y'))+'</div></div></section>'
  scr.innerHTML='<div class="pkLift"><div class="pkHinge">'+chassis('phone')+right+left+'</div></div>'
  document.body.append(scr)
  let previousLock=false,page='apps',lastFrame=0,layout='classic'
@@ -90,11 +101,26 @@ export function mountPocket(api){
   quickShot.setAttribute('aria-label',quickShot.title=(count?'同游合影':'校园相机')+'  P')
  }
  const runButtons=id=>scr.querySelectorAll('button[data-run="'+id+'"]')
+ // 保持提示和当前可用操作一致。尚未发现的彩蛋不在这里提前揭晓。
+ function updateHints(){
+  const fly=api.airborne(),walk=api.walk(),turn=api.locked()?['Esc','释放鼠标']:api.follows()?['单击','跟随鼠标']:['拖动','转向']
+  const move=['WASD','移动'],fast=['Shift','加速']
+  const rows=fly?[move,fast,['空格','上升'],['Q','下降'],['双击','落地'],turn]
+   :api.seated()?[['E','起身'],['拖动','转向']]
+   :api.still()?[['方向键','走一步'],['Z / X','转身'],['B','选楼层'],['E','互动']]
+   :walk?[move,fast,['空格','跳跃'],['E','互动'],['Y','切换人称'],turn]
+   :[['拖动','旋转'],['滚轮','缩放'],['双击',api.canFly()?'起飞':'步行'],['R','回到校门'],['B','选楼层'],['L','地点标注']]
+  if(!fly&&walk&&api.canFly()&&!api.seated()&&!api.still())rows.push(['双击','起飞'],['B','选楼层'])
+  rows.push(['H','隐藏界面'],['?','全部按键'])
+  const html=rows.map(([k,txt])=>'<span>'+cap(k)+txt+'</span>').join('')
+  if(hints.dataset.keys!==html){hints.innerHTML=html;hints.dataset.keys=html}
+ }
  function update(){
   const ok=api.ready(),site=api.site(),old=site==='old'
   shelf.sync()
   const interactive=ok&&!api.blocked()
-  held.hidden=status.hidden=mode.hidden=!interactive
+  held.hidden=status.hidden=tools.hidden=!interactive
+  hints.hidden=!interactive||api.touch()||!by('clockPanel').hidden
   if(!ok||layout==='classic'&&!scr.open)return
   updateRoom()
   const current=by('miniName').textContent.trim()||(old?'建桂街':'庾岭大道')
@@ -103,11 +129,22 @@ export function mountPocket(api){
   const label=old?'老校区':'新校区'
   replace(by('pkPlace'),current);replace(by('pkSite'),label)
   replace(by('pkClock'),time)
+  const name=by('time').dataset.glyph||'sun',art=by('pkTimeIcon')
+  if(art.dataset.glyph!==name){
+   art.innerHTML=weatherArt(name).replace(/pkOrb|pkVapor/g,k=>k+'HUD')
+   art.dataset.glyph=name
+  }
+  const synced=by('time').dataset.live==='true',tag=synced?'同步':'手动'
+  replace(by('pkSync'),tag)
+  const text='校园时间 '+title+(synced?'，同步现实时间':'，自定时间')+'，按 T 调整'
+  quickTime.title=text;quickTime.setAttribute('aria-label',text)
+  quickTime.setAttribute('aria-expanded',String(!by('clockPanel').hidden))
+  if(!hints.hidden)updateHints()
   const walk=api.walk(),labelMode=walk?'返回鸟瞰':'步行漫游'
   if(mode.dataset.label!==labelMode){
    mode.dataset.label=labelMode
    scr.querySelector('.pkFoot [data-run=mode] svg').outerHTML=pi(walk?'air':'walk')
-   mode.innerHTML=pi(walk?'air':'walk')+'<span>'+labelMode+'</span>'
+   mode.innerHTML=pi(walk?'air':'walk')+'<span>'+labelMode+'</span>'+cap('V')
   }
   if(!scr.open)return
   scr.dataset.site=site
@@ -205,6 +242,7 @@ export function mountPocket(api){
  scr.addEventListener('cancel',e=>{e.preventDefault();back()})
  scr.addEventListener('click',e=>{if(e.target===scr)close()})
  function act(id){
+  if(id==='keys'){api.shortcuts();return}
   if(id==='phone'){open();return}
   if(id==='close'){close();return}
   if(id==='back'){back();return}
@@ -240,7 +278,7 @@ export function mountPocket(api){
   e.preventDefault();e.stopPropagation()
   act(b.dataset.run)
  }
- for(const n of [held,status,mode,scr])n.addEventListener('click',handle)
+ for(const n of [held,status,tools,hints,scr])n.addEventListener('click',handle)
  function keyboard(e){
   if(e.defaultPrevented||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||e.target.isContentEditable||e.target.matches?.('input,textarea,select'))return
   const code=e.code
@@ -267,11 +305,12 @@ export function mountPocket(api){
  }
  window.addEventListener('keydown',keyboard,true)
  document.addEventListener('close',refresh,true)
- window.addEventListener('resize',()=>{layoutForViewport();inside.resize()})
+ window.addEventListener('resize',()=>{layoutForViewport();inside.resize();refresh()})
  systemReduce.addEventListener?.('change',()=>{if(minimal()){settle();inside.reduce()}})
  window.addEventListener('pagehide',()=>{if(scr.open)done(false)})
  const observer=new MutationObserver(refresh)
- for(const id of ['miniName','time','perspective','mode'])observer.observe(by(id),{childList:true,subtree:true,characterData:true})
+ observer.observe(by('time'),{attributes:true,attributeFilter:['data-live'],childList:true,subtree:true,characterData:true})
+ for(const id of ['miniName','perspective','mode'])observer.observe(by(id),{childList:true,subtree:true,characterData:true})
  for(const id of ['loading','issue','clockPanel','levels','atlas','about','club','postOffice','idBtn','festival','friendsBtn','mlStage','photoAlbum','pkScreen']){
   const el=by(id);if(el)observer.observe(el,{attributes:true,attributeFilter:['open','hidden','aria-pressed','data-count','class']})
  }

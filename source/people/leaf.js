@@ -1,35 +1,59 @@
-// 同一张笺可在等候时读到，也可从画笺页重新翻阅。只在本机记到第几张。
-const key='dayu-reading-v1'
-let next=0
-export function position(){
- try{
+import {validDraw,turn} from './turn.cjs'
+// 保留旧版数字进度。洗牌队列另存，即使旧网页写回数字也能接着往下翻。
+const key='dayu-reading-v1',queue='dayu-rotation-v2'
+let next=0,pile={},memory=false
+function count(){
+ if(!memory)try{
   const n=Number(localStorage.getItem(key)??next)
-  if(Number.isSafeInteger(n)&&n>=0)return n
- }catch{}
+  if(Number.isSafeInteger(n)&&n>=0&&n<Number.MAX_SAFE_INTEGER)return n
+ }catch{memory=true}
  return next
 }
-export function nextIndex(){
- const index=position()
- next=index+1
- try{localStorage.setItem(key,String(next))}catch{}
- return index
+function load(){
+ if(!memory)try{
+  const data=localStorage.getItem(queue)
+  const old=data&&data.length<40000?JSON.parse(data):null
+  if(old&&typeof old==='object'&&!Array.isArray(old))pile=old
+ }catch{}
+ return pile
 }
-export function takeLeaf(book,show){
- requestIndex(true,i=>show(book.leaves[i%book.leaves.length]))
+export function position(){
+ const n=count(),last=load().last
+ return n&&last?.count===n&&Number.isInteger(last.leaf)&&last.leaf>=0&&last.leaf<1792?last.leaf+1:n
 }
-export function requestIndex(advance,render){
- const local=()=>advance?nextIndex():position()
+export function nextIndex(d){
+ const draw=validDraw(d)
+ const index=count(),page=draw?turn(load(),index,d):index
+ if(!draw||d.groups)next=index+1
+ if(!memory)try{
+  if(!draw||d.groups)localStorage.setItem(key,String(next))
+  if(draw)localStorage.setItem(queue,JSON.stringify(pile))
+ }catch{memory=true}
+ return page
+}
+export function takeLeaf(book,show,site,pictures,tips){
+ const groups=book?.leaves.length/7||0
+ requestIndex(true,result=>{
+  if(typeof result==='number')return show(book?.leaves[result%book.leaves.length],result%pictures,result%tips)
+  show(book?.leaves[result.leaf],result.image,result.tip)
+ },{groups,site,pictures,tips})
+}
+export function requestIndex(advance,render,draw){
+ const local=()=>advance?nextIndex(draw):position()
  if(parent===window||location.href.split('#')[0]!=='about:srcdoc'||
     document.querySelector('meta[name="dayu-host"]')?.content!=='launcher')return render(local())
- // 沙盒不直接访问外层页面的存储。取一个递增的数字就够了。
+ // 沙盒只向启动页索取序号。旧版启动页仍可返回单个数字。
  const {port1,port2}=new MessageChannel()
  const finish=i=>{
   clearTimeout(timer);port1.close()
-  render(Number.isSafeInteger(i)&&i>=0?i:local())
+  const ok=advance&&draw&&Number.isInteger(i?.image)&&i.image>=0&&i.image<draw.pictures&&
+   Number.isInteger(i.tip)&&i.tip>=0&&i.tip<draw.tips&&Number.isInteger(i.leaf)&&
+   (draw.groups?i.leaf>=0&&i.leaf<draw.groups*7:i.leaf===-1)
+  render(ok||Number.isSafeInteger(i)&&i>=0?i:local())
  }
  const timer=setTimeout(finish,1000)
  port1.onmessage=e=>finish(e.data)
- parent.postMessage({type:'dy:turn-leaf',advance},'*',[port2])
+ parent.postMessage({type:'dy:turn-leaf',advance,draw},'*',[port2])
 }
 export function layLeaf(el,leaf,mark){
  el.classList.toggle('fromGPT',!!leaf.ai)

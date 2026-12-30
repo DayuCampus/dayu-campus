@@ -41,8 +41,8 @@ function reachable(w,p,v,d){
  return true
 }
 
-export function neighbors(w,scene){
- const cast=casts[w.data.id]?.map(spec=>neighbor(w,scene,spec))
+export function neighbors(w,scene,light){
+ const cast=casts[w.data.id]?.map(spec=>neighbor(w,scene,spec,light))
  if(!cast?.length)return null
  const toggle=on=>document.body.classList.toggle('nearNpc',on)
  return {
@@ -56,7 +56,7 @@ export function neighbors(w,scene){
   dispose(){toggle(false);for(const person of cast)person.dispose()}
  }
 }
-function neighbor(w,scene,{name,place:p,make,range,lines}){
+function neighbor(w,scene,{name,place:p,make,range,lines},light){
  const line=document.getElementById('npcLine')
  let person,tag,now=0,since=-Infinity
  const speech=conversation(name,lines,line,()=>{since=now})
@@ -86,6 +86,7 @@ function neighbor(w,scene,{name,place:p,make,range,lines}){
    tag=nameTag(name);tag.sprite.position.y=tagY;root.add(tag.sprite)
    scene.add(root)
   }
+  light(person.root)
   person.root.visible=true
   tag.update(view,d,allow&&near)
   const angle=Math.atan2(view.x-p.x,view.z-p.z)-p.dir

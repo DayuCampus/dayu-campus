@@ -18,8 +18,8 @@ const hosted=()=>parent!==window&&document.querySelector('meta[name="dayu-host"]
 function local(){
  try{return point(JSON.parse(localStorage.getItem(key)))}catch{return null}
 }
-export function pointMeta(){
- const value=local()
+export function pointMeta(resume){
+ const value=point(resume)||local()
  return value?'<meta name="dayu-return" content="'+encodeURIComponent(JSON.stringify(value))+'">':''
 }
 export function readPoint(card,route){
@@ -35,14 +35,18 @@ export function writeLocal(data){
  try{localStorage.setItem(key,JSON.stringify(p))}catch{}
 }
 
+export function makePoint(card,site,mode,pose,third){
+ const {x,z,yaw,pitch,level,fov,d,pivot}=pose
+ return point({v:1,site,card:card.created||0,mode,x,z,yaw:Math.atan2(Math.sin(yaw),Math.cos(yaw)),pitch,level,fov,d,pivot,third})
+}
+
 // 同一位置不反复写入。离开时只补最后一步，避免后台标签把后打开的窗口覆盖。
 export function tracker(){
  let previous='',next=0
  return (card,site,mode,pose,third,now)=>{
   if(now&&now<next)return
   if(now)next=now+650
-  const {x,z,yaw,pitch,level,fov,d,pivot}=pose
-  const p=point({v:1,site,card:card.created||0,mode,x,z,yaw:Math.atan2(Math.sin(yaw),Math.cos(yaw)),pitch,level,fov,d,pivot,third})
+  const p=makePoint(card,site,mode,pose,third)
   if(!p)return
   const value=JSON.stringify(p)
   if(previous===value)return

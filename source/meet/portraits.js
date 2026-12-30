@@ -158,8 +158,9 @@ export function portraits(dirty,local){
     const {root,sit,locomotion,head}=item.figure
     const floor=p.mode===0?viewer.shoeFloor(p.x,p.z,p.y):p.y
     root.position.set(p.x,floor,p.z)
-    const moving=v.posed&&now-item.time<230&&item.speed>.15
-    const front=!moving&&v.faceLens&&p.mode===0&&(v.posed||distance(p,photo.me())<6)
+    viewer.context.field.actor(root)
+    // 只有手持的正面合影预览代为转身。固定相机时按每个角色实际的方向绘制。
+    const front=v.faceLens&&p.mode===0&&distance(p,photo.me())<6
     root.rotation.y=front?v.yaw:(seated?p.dir:p.yaw)+Math.PI
     if(p.mode<3){
      item.shadow.position.set(p.x,floor+.018,p.z)
