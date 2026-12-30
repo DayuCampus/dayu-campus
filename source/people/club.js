@@ -137,7 +137,7 @@ export function club({open,close,travel,person,viewHere,mark,notify}){
   let info=viewHere()
   mine={site:w.data.id,point:info.nearest.id,room:'',spot:0,face:0}
   let a=info.level
-  if(a&&!a.s){
+  if(a&&!a.s&&!a.roof){
    let {b,f,r}=a
    if(!r||r.kind==='S')r=b.levels[f].cells.filter(c=>c.key==='r'&&c.kind!=='-').sort((a,b2)=>Math.abs(a.x-info.x)-Math.abs(b2.x-info.x))[0]
    if(r){

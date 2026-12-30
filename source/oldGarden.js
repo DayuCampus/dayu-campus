@@ -674,7 +674,9 @@ export function canopyGroups(){
  ]
  for(const [x,z,h] of avenue){
   const large=x===5
-  planter(x,z,large?6:3.9,large?4.67:3.56,.32,0,false)
+  // 第一实验楼步道口留住树干，只把树池西边退到步道外。
+  if(x===113)planter(x+.32,z,3.26,3.56,.32,0,false)
+  else planter(x,z,large?6:3.9,large?4.67:3.56,.32,0,false)
   if(x===tallMagnolia[0])magnolia(x,z)
   else tree(x,z,h,large?'old':'camphor')
  }

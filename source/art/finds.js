@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
 // 仅在第一次找到对应物品时渲染。物品栏和手中展示共用同一件模型。
 export const findNames={roe:'乌鱼子酱',heart:'欧洲之心',tear:'沙漠之泪'}
@@ -41,10 +42,8 @@ function tin(){
  }
  for(let r of [.76,.7,.586,.535])mesh(tin,new T.TorusGeometry(r,.018,8,64),pale,0,.37).rotation.x=-Math.PI/2
  mesh(tin,new T.CircleGeometry(.52,56),mat(0xffffff,{map:label}),0,.379).rotation.x=-Math.PI/2
- for(let i=0;i<80;i++){
-  const a=i*tau/80
-  mesh(tin,new T.BoxGeometry(.017,.081,.014),pale,Math.sin(a)*.789,.301,Math.cos(a)*.789).rotation.y=a
- }
+ const ridge=new T.BoxGeometry(.017,.081,.014).translate(0,.301,.789)
+ mesh(tin,mergeGeometries(Array.from({length:80},(_,i)=>ridge.clone().rotateY(i*tau/80))),pale)
  tin.rotation.set(.68,-.08,-.075)
  return tin
 }
@@ -118,53 +117,86 @@ export function collectible(id){
  return o
 }
 
-// 用连续截面衔接手背、指节和指腹。食指在上，拇指从靠近相机的一侧托住底部。
-function glove(gap){
- const hand=new T.Group()
- const rubber=mat(0x20292c),fabric=mat(0x414c4b),stitch=mat(0x627170),pad=mat(0x303939),cuff=mat(0x28615e)
- const tube=(stations,m)=>{
-  const points=stations.map(([x,y,z])=>new T.Vector3(x,y,z))
-  const path=new T.CatmullRomCurve3(points,false,'catmullrom',.38)
-  const seg=14,count=(points.length-1)*4,v=[],index=[]
-  for(let i=0;i<=count;i++){
-   const t=i/count,p=path.getPoint(t),dir=path.getTangent(t)
-   const u=new T.Vector3(-dir.y,dir.x,0).normalize(),b=new T.Vector3().crossVectors(dir,u)
-   const j=Math.min(points.length-2,Math.floor(i/4)),mix=i/4-j
-   const r=k=>stations[j][k]*(1-mix)+stations[j+1][k]*mix
-   for(let h=0;h<seg;h++){
-    const a=h*tau/seg,q=p.clone().addScaledVector(u,r(3)*Math.cos(a)).addScaledVector(b,r(4)*Math.sin(a))
-    v.push(q.x,q.y,q.z)
-    const l=i*seg+h,n=i*seg+(h+1)%seg
-    if(i<count)index.push(l,n,l+seg,n,n+seg,l+seg)
+// 左手以指腹接触物件。手套各段共用沿中心线的椭圆截面，护垫和包边贴着同一表面走。
+function glove(id){
+ const position=[],color=[],tri=[]
+ const leather=0x3c4649,cloth=0x50595a,shade=0x282f33,edge=0x191f22,teal=0x28615e
+ function tube(rows,tone){
+  const line=new T.CatmullRomCurve3(rows.map(([x,y,z])=>new T.Vector3(x,y,z)),false,'catmullrom',.4)
+  const last=rows.length-1
+  function layer(t0,t1,ink,lift=0,a0=0,a1=tau,round=0){
+   const c=new T.Color(ink),m=Math.ceil((a1-a0)*3.8),n=Math.max(4,Math.ceil((t1-t0)*last*5))
+   for(let i=0;i<=n;i++){
+    const t=t0+(t1-t0)*i/n,p=line.getPoint(t),axis=line.getTangent(t)
+    const u=new T.Vector3(-axis.y,axis.x,0).normalize(),v=new T.Vector3().crossVectors(axis,u)
+    const j=Math.min(last-1,Math.floor(t*last)),l=t*last-j
+    const radius=k=>rows[j][k]*(1-l)+rows[j+1][k]*l+lift
+    const w=radius(3),d=radius(4),trim=round*(1-Math.sqrt(4*i*(n-i))/n)
+    const base=position.length/3
+    for(let h=0;h<=m;h++){
+     const a=a0+trim+(a1-a0-2*trim)*h/m
+     const q=p.clone().addScaledVector(u,w*Math.cos(a)).addScaledVector(v,d*Math.sin(a))
+     position.push(q.x,q.y,q.z);color.push(c.r,c.g,c.b)
+     const o=base+h
+     if(i<n&&h<m)tri.push(o,o+1,o+m+1,o+1,o+m+2,o+m+1)
+    }
    }
   }
-  const geo=new T.BufferGeometry()
-  geo.setAttribute('position',new T.Float32BufferAttribute(v,3));geo.setIndex(index);geo.computeVertexNormals()
-  mesh(hand,geo,m)
+  layer(0,1,tone)
+  return layer
  }
- function seam(points,m=stitch,r=.01){
-  mesh(hand,new T.TubeGeometry(new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p))),24,r,6,false),m)
- }
- const index=.82-gap,thumb=-.81+gap
- tube([[-3.75,-2.51,-.05,.59,.52],[-2.5,-1.28,0,.43,.36],[-2.11,-.89,0,.39,.28],[-1.68,-.42,-.04,.37,.25]],cuff)
- tube([[-2.52,-1.35,0,.47,.37],[-2.44,-1.27,0,.49,.4],[-2.26,-1.1,0,.48,.4],[-2.13,-.98,0,.455,.35]],rubber)
- tube([[-2.34,-1.2,0,.45,.34],[-2.03,-.85,0,.51,.37],[-1.77,-.53,0,.63,.42],[-1.51,-.18,0,.66,.39],[-1.3,.14,-.03,.51,.34],[-1.14,.41,-.03,.37,.29],[-1.06,.6,-.01,.15,.2],[-1.02,.63,0,.01,.02]],fabric)
+ // 腕口、织带和贴合手背的加固皮面。
+ const sleeve=tube([[-3.7,-2.84,-.06,.62,.47],[-2.82,-1.97,-.02,.51,.41],[-2.41,-1.44,0,.458,.352],[-2.03,-1.025,0,.422,.326],[-1.81,-.798,0,.39,.313]],teal)
+ sleeve(.38,.415,0x245654,.012)
+ sleeve(.46,.665,edge,.027)
+ sleeve(.473,.636,shade,.044)
+ sleeve(.484,.493,leather,.049)
+ sleeve(.625,.632,leather,.049)
+ sleeve(.49,.62,leather,.067,.81,2.47,.23)
+ const palm=tube([[-2.34,-1.35,0,.391,.317],[-2.118,-1.085,0,.441,.323],[-1.874,-.739,-.022,.573,.394],[-1.604,-.418,-.044,.644,.417],[-1.38,-.115,-.089,.602,.385],[-1.211,.109,-.1,.471,.309],[-1.12,.26,-.113,.294,.209],[-1.06,.365,-.144,.01,.01]],cloth)
+ palm(.137,.674,shade,.019,.493,2.464,.34)
+ palm(.15,.652,leather,.026,.539,2.43,.3)
+ palm(.207,.614,shade,.037,.839,2.097,.35)
+ palm(.242,.59,0x333c40,.049,.905,2.036,.29)
+ for(const a of [.71,2.308])palm(.232,.6,0x65716e,.043,a,a+.022)
+ // 中指、无名指和小指向掌心弯，在物品的背后承托。
  for(let i=0;i<3;i++){
-  const x=-1.22+i*.16,y=-.64+i*.38
-  tube([[x-.44,y-.31,-.18,.19,.18],[x,y+.03,-.24,.212,.19],[x+.34,y+.26,-.39,.184,.19],[x+.58,y+.2,-.54,.17,.16],[x+.43,y-.1,-.62,.14,.16],[x+.31,y-.16,-.61,.01,.01]],pad)
+  const x=-1.04-.091*i,y=.24-.335*i,z=-.201-.023*i
+  const finger=tube([[x-.576,y-.312,z+.08,.235,.214],[x-.26,y-.04,z,.216,.218],[x+.034,y+.09,z-.11,.185,.188],
+   [x+.283,y+.152,z-.31,.164,.168],[x+.456,y+.114,z-.477,.151,.17],[x+.52,y-.059,z-.552,.128,.14],[x+.479,y-.19,z-.546,.006,.01]],shade)
+  finger(.19,.51,leather,.009,.143,2.57,.265)
  }
- tube([[-1.48,.16,0,.33,.29],[-1.15,.51,.01,.282,.254],[-.92,index+.13,0,.22,.205],[-.54,index+.23,.02,.219,.19],[-.175,index+.144,.035,.17,.16],[.21,index+.077,.045,.16,.168],[.365,index+.06,.048,.105,.114],[.428,index+.065,.046,.008,.01]],fabric)
- tube([[-1.71,-.7,.01,.32,.274],[-1.19,-.77,.045,.294,.249],[-.82,-.852,.126,.24,.214],[-.47,thumb-.027,.21,.216,.181],[-.03,thumb-.046,.234,.179,.18],[.4,thumb-.076,.197,.149,.159],[.624,thumb-.101,.164,.109,.128],[.692,thumb-.113,.155,.008,.008]],fabric)
- tube([[-.641,thumb-.076,.234,.219,.20],[-.545,thumb-.051,.24,.23,.211],[-.24,thumb-.037,.24,.206,.19],[-.19,thumb-.038,.24,.197,.177]],cuff)
- for(let i of [-1,0,1])seam([[-.73+i*.044,index+.21,.18],[-.69+i*.044,index+.15,.203],[-.68+i*.044,index+.08,.167]],rubber,.013)
- seam([[-2.18,-.91,.336],[-1.93,-.44,.392],[-1.6,.08,.334],[-1.23,.485,.252],[-.98,index+.1,.223],[-.81,index+.18,.211]])
- seam([[-1.46,-.99,.163],[-1.14,-.94,.226],[-.895,-.964,.297],[-.65,-.965,.364]],stitch,.014)
- seam([[-.54,index+.238,.22],[-.21,index+.16,.21],[.08,index+.11,.215],[.31,index+.082,.18]],stitch,.011)
- const patch=mesh(hand,new T.SphereGeometry(1,28,16),pad,-1.68,-.33,.353)
- patch.scale.set(.362,.43,.103);patch.rotation.z=-.51
- const edge=mesh(hand,new T.TorusGeometry(.354,.017,8,40),rubber,-1.68,-.33,.396)
- edge.scale.y=1.17;edge.rotation.z=-.51
- return hand
+ // 食指在上沿回弯。罐盖向后倾，宝石冠面向右偏，黑珠在两指之间。
+ const tin=id==='roe',gem=id==='heart',shift=tin?-.071:gem?.035:0,reach=gem?.129:0
+ const fore=tube([[-1.53,-.065,-.025,.345,.284],[-1.239,.226,-.015,.273,.252],[-1.01,.516,.016,.217,.221],
+  [-.773,.763+shift*.6,.037,.211,.197],[-.581,.906+shift,.041,.212,.197],
+  [-.377+reach*.46,.932+shift,.06,.187,.174],[-.168+reach,.886+shift,.092,.166,.16],
+  [.017+reach,.84+shift,.132,.168,.161],[.113+reach,.79+shift,.16,.121,.136],[.166+reach,.755+shift,.172,.01,.01]],leather)
+ fore(.08,.366,cloth,.011,.021,2.118,.274)
+ fore(.448,.682,cloth,.011,.142,2.49,.256)
+ fore(.401,.415,shade,.012,.533,2.393)
+ fore(.708,.719,shade,.008,.622,2.232)
+ fore(.14,.693,0x62706f,.015,1.476,1.522)
+ fore(.727,.986,0x333c40,.009,2.057,4.52,.41)
+ // 拇指从掌根前方斜向上托住下缘，拇指和食指都不越过物品中心。
+ const ty=tin?-.644:gem?-.569:-.602,tz=tin?.518:gem?.404:.557,tx=gem?-.116:.052
+ const thumb=tube([[-1.78,-.754,.012,.376,.293],[-1.478,-.673,.089,.351,.316],[-1.179,-.671,.183,.327,.296],
+  [-.942,-.741,.246,.275,.261],[-.714,-.803,.303,.229,.218],[-.492,-.807,.363,.214,.209],
+  [tx-.247,ty-.137,tz-.099,.196,.196],[tx-.086,ty-.038,tz-.03,.183,.19],[tx,ty,tz,.135,.138],
+  [tx+.045,ty+.016,tz+.017,.092,.091],[tx+.062,ty+.02,tz+.023,.01,.01]],cloth)
+ thumb(.094,.367,leather,.013,1.535,3.526,.313)
+ thumb(.235,.53,0x687274,.015,1.461,1.511)
+ thumb(.417,.57,shade,.017)
+ thumb(.433,.557,teal,.026)
+ thumb(.444,.451,0x4a8583,.031)
+ thumb(.574,.588,shade,.008,.155,2.27)
+ thumb(.658,.972,leather,.01,.008,2.68,.291)
+ thumb(.737,.934,0x343c40,.013,1.86,3.208,.172)
+ const geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.Float32BufferAttribute(position,3))
+ geo.setAttribute('color',new T.Float32BufferAttribute(color,3))
+ geo.setIndex(tri);geo.computeVertexNormals()
+ return new T.Mesh(geo,mat(0xffffff,{vertexColors:true,roughness:.84}))
 }
 
 function snapshot(renderer,scene,camera,canvas,n){
@@ -196,7 +228,7 @@ export function displayFind(renderer,id,icon,held){
  }
  try{
   render(icon,0,0,.91,180)
-  scene.add(glove(id==='roe'?.118:id==='heart'?.039:0))
+  scene.add(glove(id))
   render(held,-.83,-.72,2.04,640)
  }finally{
   const free=new Set()

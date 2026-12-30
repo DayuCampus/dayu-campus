@@ -4,7 +4,7 @@ import {nightSky} from './nightSky.js'
 import {skyF,skyUniforms,setClouds} from './clouds.js'
 import {skyGlow} from './nightZones.js'
 import {surfaceWeather,winter} from './weather.js'
-import {stallDoors,entranceDoors} from './stallDoors.js'
+import {stallDoors} from './stallDoors.js'
 import {petals} from './art/petals.js'
 import {classCard,clockFace,examBoard,gradeBoard,offScreen} from './art/newClass.js'
 import {nationalFlag,display} from './art/teaching.js'
@@ -417,9 +417,7 @@ function* layers(w,group) {
  }
  const setHands=clocks(w,group)
  const glowMat=w.collect?null:streetGlow(group,w.flares)
- const stalls=stallDoors(w.cubicles,group,mat('flat'),geos.box)
- const entries=entranceDoors(w,group,mat('flat'),geos.box)
- const doors=stalls?(p,t,fast)=>{stalls(p,t,fast);entries?.(p)}:null
+ const doors=stallDoors(w.cubicles,group,mat('flat'),geos.box)
  const boom=gateBoom(w.eastBoom,group,mat('flat'),geos.box)
  const fortDoor=fortDoors(w.fortGate,group,mat('flat'),geos.box)
  return {materials,flags,glowMat,setHands,field,weather,zones,geos,assetsReady,namePlates,doors,boom,fortDoor}

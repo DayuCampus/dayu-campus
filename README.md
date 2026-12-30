@@ -70,7 +70,7 @@
 
 - [去老校区踢点球](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/track/penalty)。碰球就能带球。按住 **F** 蓄力，用鼠标或方向键左右瞄准、上下调仰角，松开踢球。手机上按住踢球键直接滑动。短虚线只提示出脚方向。回到白点附近按 **E** 或点「放回球」复位。
 - 老校区梅国楼后，靠近垃圾桶，按 **E** 或点开盖按钮。打开小桶后，转动视角瞄准，长按 **F** 或按住蓄力按钮，松开投出。手边的虚线只提示起手方向，每局五投。按 **E** 或点退出可提前离开。
-- [第一实验楼雨棚下](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/lab1/entry)，左侧楼梯可上到[东段四层](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/lab1/4)，右侧能从梯下穿到背后的校道。
+- [第一实验楼雨棚下](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/lab1/entry)，左侧楼梯可上到[东段四层](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/lab1/4)，右侧能从梯下穿到背后的校道。楼前广场比校道高一级，西侧铺砖与楼角齐平。沿一层铁栅外廊向西走，也能从尽头的小门洞走到综合楼旁边。
 
 - [沿河看老城墙](https://dayucampus.github.io/dayu-campus/scene.html?still=1#old/view/wallview) · [烽火台砖梯](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/view/fortstair) · [篮球场旁的器械](https://dayucampus.github.io/dayu-campus/scene.html?still=1#old/view/exercise)。砖梯转向、级数按校友回忆推演。禁止攀登牌旁有一段游戏剧情。
 - [食堂东门的过道](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/view/stallpath) · [二楼仓库](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/dining/2/1) · [结账口](https://dayucampus.github.io/dayu-campus/scene.html?still=1#old/view/checkout)。上楼先朝南，再折回北侧。货架和冷柜的位置按回忆布置。
@@ -104,7 +104,7 @@
 
 点「去操场看星空」会落在当前校区的田径场。白天使用会切到 21:00，夜间则沿用所选时间。建议选 7 月 15 日 22:30 看银河，或选 1 月 15 日 21:00 关雪看猎户座。点「星图标注」显示部分亮星的名称和连线。星位按大余所在地和表盘显示的东八区日期、时分计算，亮度和天气为模拟效果。
 
-萤竹楼东西两端各层的“卫”都能走进去。男厕在萤竹楼一侧，女厕在梅国楼一侧。选择人物后，从楼层图或房号抵达对应入口，走近隔间时门会打开。[到五楼东端](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/code/C507)
+老校区萤竹楼一楼四处都是女厕。二至六楼，女厕靠两端外墙，男厕靠楼梯。从楼层图或房号直达外廊，入口敞开，走近隔间时门会打开。六楼的东梯还可以往上走，穿过侧门便是屋面。[到五楼东端](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/code/C507)
 
 [石桌和卵石路](https://dayucampus.github.io/dayu-campus/scene.html?still=1#old/view/stonebench) · [图书馆小亭](https://dayucampus.github.io/dayu-campus/scene.html?still=1#old/view/pavilion) · [楼后的单车场](https://dayucampus.github.io/dayu-campus/scene.html?still=1#old/view/rear) · [第一实验楼](https://dayucampus.github.io/dayu-campus/scene.html?still=1#old/view/physics) · [沿河食堂与宿舍](https://dayucampus.github.io/dayu-campus/scene.html?still=1#old/view/riversky)
 

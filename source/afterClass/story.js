@@ -3,7 +3,8 @@ import {appearance} from '../people/profile.js'
 import {carryScene} from './carry.js'
 import {hideAndSeek} from './map.js'
 import {writeOut} from './letter.js'
-import {bins,binWorld,binYaw} from '../binPlan.js'
+import {bins,binWorld} from '../binPlan.js'
+import {smooth} from '../data.js'
 
 const lines={
  room:[[.25,'你','回教室好，不去了。'],[2.95,'另一个同学','（突然出来）等一下等一下！'],[5.06,'另一个同学','带我一个回去，我买零食不好这样跑回去。'],[8.78,'','']],
@@ -15,7 +16,7 @@ const sat=n=>Math.max(0,Math.min(n,1))
 export function invitation(look,r=Math.random()){
  return r<.5?'去不去打'+(look.style?'羽毛球':'篮球')+'？':'去不去小卖部？'
 }
-export function afterClass(viewer,index,input,quiet,leave){
+export function afterClass(viewer,index,input,quiet,leave,opening){
  const look=appearance(input),ask=invitation(look)
  const previous=viewer.illumination,actors=carryScene(look)
  const area=document.createElement('div')
@@ -27,8 +28,13 @@ export function afterClass(viewer,index,input,quiet,leave){
  document.body.append(area)
  const get=s=>area.querySelector(s),mount=get('.acStage'),caption=get('.acCaption'),choose=get('.acChoices')
  get('.acExit').onclick=leave
- const start=binWorld(bins[index].x,2.84)
- let state='opening',age=0,prev=null,game=null,ending=false,closed=false,heldAt=0,lastWidth=0,lastHeight=0
+ // 开盖时站在原地，不论从哪一侧走近都沿最短方向把视线移到箱口。
+ const box=bins[index],lid=binWorld(box.x,box.z)
+ const origin=opening.follow||opening,{x:ox,y:oy,z:oz,yaw,pitch}=origin
+ const turn=Math.atan2(ox-lid.x,oz-lid.z)-yaw
+ const pan=Math.atan2(Math.sin(turn),Math.cos(turn))
+ const tilt=Math.atan2(box.hingeY-.15-oy,Math.hypot(ox-lid.x,oz-lid.z))-pitch
+ let state='opening',age=0,prev=null,game=null,ending=false,closed=false,elapsed=0,heldAt=0,lastWidth=0,lastHeight=0
  function set(next){
   state=area.dataset.scene=next;age=0
   area.focus({preventScroll:true})
@@ -66,7 +72,7 @@ export function afterClass(viewer,index,input,quiet,leave){
   actors.root.position.set(x,.122,z);actors.root.rotation.y=bearing
   const [u,h,v]=eye,[tx,ty,tz]=target
   const yaw=bearing+Math.atan2(u-tx,v-tz),pitch=Math.atan2(ty-h,Math.hypot(u-tx,v-tz))
-  viewer.frame({x:x+u*c+v*s,y:h,z:z-u*s+v*c,yaw,pitch,fov,ground:true,level:0},now/1000)
+  viewer.frame({x:x+u*c+v*s,y:actors.root.position.y+h,z:z-u*s+v*c,yaw,pitch,fov,ground:true,level:0},now/1000)
  }
  function take(now){
   const r=innerWidth/innerHeight,portrait=r<.93,short=innerHeight<500
@@ -76,7 +82,7 @@ export function afterClass(viewer,index,input,quiet,leave){
   if(state==='shop'&&t>=4.18){x=24.4-1.31*t;z=-57.57;bearing=-Math.PI/2}
   let weight=walking?sat(t*2.7):0
   if(state==='play')weight*=sat((2.6-t)*4)
-  let {eye,target,fov}=actors.closeUp(portrait,short,quiet,age,weight)
+  let eye,target,fov
   if(group||gate){
    actors.overhead(group)
    if(group){
@@ -87,8 +93,8 @@ export function afterClass(viewer,index,input,quiet,leave){
     weight*=sat((11.94-t)*2.2)
     eye=[-1.67,2.6,-3.95];target=[0,1.57,1.65];fov=portrait?68:46
    }
-  }
-  actors.move(age,weight,quiet)
+  }else ({eye,target,fov}=actors.closeUp(r,short,quiet,elapsed,weight))
+  actors.move(elapsed,weight,quiet)
   sceneAt(x,z,bearing,eye,target,fov,now)
  }
  function frame(now){
@@ -101,11 +107,14 @@ export function afterClass(viewer,index,input,quiet,leave){
   if(game){game.frame(dt);return true}
   if(state==='opening'){
    viewer.paper.move(dt,quiet)
-   viewer.frame({...start,y:1.57,yaw:binYaw,pitch:-.278,fov:64,ground:true,level:0},now/1000)
+   const focus=quiet?1:smooth(age/.54)
+   origin.yaw=yaw+pan*focus;origin.pitch=pitch+tilt*focus
+   viewer.frame(opening,now/1000)
    area.style.setProperty('--shade',sat((age-.37)/.4)*.76)
    if(age>.79)choice()
    return true
   }
+  elapsed+=dt
   const seq=lines[state]
   let shade=state==='ask'?sat(1-age/.61)*.71:0
   if(seq){

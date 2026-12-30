@@ -1,5 +1,5 @@
 import {roadSection} from './academyRoad.js'
-import {schoolAxis,courtFront} from './dimensions.js'
+import {schoolAxis,courtFront,labCourt} from './dimensions.js'
 export const PI=Math.PI, TAU=2*PI, D=PI/180, clamp=(a,x,y)=>Math.max(x,Math.min(y,a)), mix=(a,b,t)=>a+(b-a)*t, smooth=t=>(t=clamp(t,0,1),t*t*(3-2*t))
 // 东大门局部坐标。青瓦纪念墙、碰撞和校庆树灯共用一个位置。
 export const eastTablet={x:26.377,z:1.972,width:22.71}
@@ -102,7 +102,10 @@ function fieldHeight(x,z){
  return -drop*clamp(1-Math.max(bank,(x-toe)/run),0,1)
 }
 export function ground(x,z,which) {
- if(which==='old')return courtHeight(x,z)
+ if(which==='old'){
+  if(x>=labCourt.west&&x<113&&z>=labCourt.north&&z<58&&inside(labCourt.outline,x,z))return labCourt.rise
+  return courtHeight(x,z)
+ }
  const edge=smooth((-x-137.7)/13), center=1-smooth((Math.abs(x)-16)/14)
  const top=mix(2.4+10.6*center,34,edge),bottom=mix(10+20*center,51,edge)
  const entry=-3.6*clamp((z-top)/(bottom-top),0,1)
@@ -174,7 +177,7 @@ export const campuses={
    p('li','丽泽楼',schoolAxis,-15.15,19,schoolAxis,7.8,schoolAxis,-16,19,'三扇圆窗下是拱形穿堂。向北穿过楼体能到生活区，转身向南可以望见图书馆。穿堂两边是通往五层的楼梯。',0),
    p('guang','光华楼',-118,-14,19,-83,1,-118,-14,14,'主干道最西边的教学楼。二层连拱排成一列，四层外廊横向贯通。上楼后从后窗能看到篮球场。',2),
    p('class','光华楼教室',-107,-16,4,-102.958,-16.335,-112,-16.335,-3,'这间房在 2024 年考场图上标作备用考场。木色蓝边课桌、绿门和吊扇参照毕业影像制作。可以从后门出去，转向东梯。',4),
-   p('lab1','第一实验楼',82.19,20.8,14.4,78.95,45.8,82.19,25.2,14,'从南面雨棚进来，左边上楼，右边能穿过梯下到楼后。西段三层，东段四层。',3),
+   p('lab1','第一实验楼',82.19,20.8,14.4,78.95,45.8,82.19,25.2,14,'登上楼前广场，从南面雨棚进来，左边上楼，右边能穿过梯下到楼后。沿铁栅走到一层西端，可以通到综合楼旁。西段三层，东段四层。',3),
    p('general','综合楼',26.48,30.1,19,13,57,26.48,30.1,14,'在图书馆东侧。长窗带横贯外墙，两道白色竖框之间是红色斜撑，屋顶中央有浅蓝色板面。',2),
    p('library','图书馆',schoolAxis,31.05,20,schoolAxis,71.26,schoolAxis,31.05,16,'从南门看，图书馆门前左边是水池，右边是六角亭。走进拱门，内廊往左是打印室和库房。两侧楼梯靠近丽泽楼，直走就能穿到怀朴大道。',0),
    p('reading','阅览室体验',-27,26.6,4,-26.63,27.86,-24.89,24.21,-4,'原木色书架、浅色桌面和蓝白座椅取自图书馆照片。室内尺度与出入口作了简化。',4),

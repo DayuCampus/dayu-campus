@@ -5,6 +5,9 @@ import {nameTag} from './nameTag.js'
 import {conversation} from './dialogue.js'
 
 // 用连续滑动的声带频率和口腔共振模拟拉长的猫叫，不需要音频文件。
+// 三声一轮，第一只试探、第二只回应、第一只再跟一声。声音和动作共用起止时间。
+const replies=[0,.64,1.31]
+const pulse=(age,duration)=>age>0&&age<duration?Math.sin(Math.PI*age/duration)**2:0
 function calls(){
  const control=document.getElementById('natureSound')
  let context=null,out=null
@@ -18,7 +21,7 @@ function calls(){
  function hidden(){if(document.hidden)stop()}
  control?.addEventListener('change',change)
  document.addEventListener('visibilitychange',hidden)
- return {play(distance){
+ return {play(distance,leader){
   const Audio=window.AudioContext||window.webkitAudioContext
   if(!Audio||control?.checked===false||navigator.userActivation?.hasBeenActive===false||document.hidden)return
   try{
@@ -30,7 +33,7 @@ function calls(){
    if(ctx.state==='suspended')ctx.resume().catch(()=>{})
    out.gain.value=.048*Math.max(.16,1-distance/6)
    for(let j=0;j<3;j++){
-    const t=ctx.currentTime+.022+.54*j,scale=[.94,1.13,.87][j]
+    const t=ctx.currentTime+.022+replies[j],scale=((j%2===0)===leader?1.14:.88)*(j===2?.92:1)
     const src=ctx.createOscillator(),env=ctx.createGain()
     src.type='triangle'
     const pitch=src.frequency
@@ -67,10 +70,12 @@ export function cats(w,parent,floor){
  })
  const distance=(a,v)=>Math.abs((v.level??v.y-1.685)-(a.p.y||0))>.59?Infinity:(a.p.x-v.x)**2+(a.p.z-v.z)**2
  let since=-100,last=0,t=0,near=0,shouting=false,awake=false
- const sound=old?calls():null
- const line=old?conversation('小白和胖菊',['老吴老吴老吴'],document.getElementById('npcLine'),()=>{
-  since=t;sound.play(near)
- }):null
+ const sound=calls()
+ let first=false
+ const line=conversation(old?'小白和胖菊':'两只猫',old?['老吴老吴老吴']:['喵呜——喵！喵呜！','喵？……喵！喵！','呜喵……嗷呜！喵！'],document.getElementById('npcLine'),()=>{
+  first=!first
+  since=t;sound.play(near,first)
+ })
  function show(a){
   const cat=a.cat=feline(a.id,a.pose)
   const root=cat.root
@@ -117,14 +122,26 @@ export function cats(w,parent,floor){
     const delta=Math.atan2(v.x-p.x,v.z-p.z)-p.dir
     gaze=seen&&d<7?.58*Math.sin(delta):.46*Math.sin(t*.84+a.seed)*(1-p.stride)
    }
-   const beat=t-since-(a.id==='white'?.54:0)
-   const hiss=a.pair&&beat>0&&beat<1.56?Math.max(0,Math.sin(beat*11.64))**2:0
-   a.cat.frame(still?0:t+a.seed,phase,still?0:p.stride||0,still?0:gaze,still?0:hiss)
+   let hiss=0,flinch=0,reach=0
+   if(a.pair&&!still){
+    const elapsed=t-since,leads=(a.pose==='crouch')===first
+    for(let i=0;i<replies.length;i++){
+     const beat=elapsed-replies[i]
+     if((i%2===0)===leads){
+      hiss+=pulse(beat,.48)
+      if(i<2)reach+=pulse(beat-.086,.46)
+     }else flinch+=pulse(beat-.108,.5)
+    }
+    // 对望时偶尔看向旁人，抬爪时视线仍回到对方身上。
+    if(seen&&d<6.25){
+     const turn=Math.atan2(v.x-p.x,v.z-p.z)-p.dir
+     gaze=.84*Math.sin(turn)*(pulse(elapsed-1.92,1.92)+pulse(elapsed-6.1,2.15))
+    }
+   }
+   a.cat.frame(still?0:t+a.seed,phase,still?0:p.stride||0,still?0:gaze,hiss,flinch,reach)
   }
-  if(line){
-   if(near<(shouting?4.71:3.79)){line.enter();shouting=true}
-   else if(shouting){line.leave();sound.stop();shouting=false;since=-100}
-  }
+  if(near<(shouting?4.71:3.79)){line.enter();shouting=true}
+  else if(shouting){line.leave();sound.stop();shouting=false;since=-100}
  }
- return {frame,active:v=>v?.ground&&awake,dispose(){line?.leave();sound?.dispose()}}
+ return {frame,active:v=>v?.ground&&awake,dispose(){line.leave();sound.dispose()}}
 }

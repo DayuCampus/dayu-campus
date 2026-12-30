@@ -9,11 +9,11 @@ const {outputFiles}=buildSync({stdin:{resolveDir:__dirname,contents:`
  import {oldSite} from './old.js'
  import {newSite} from './new.js'
  import {shoeFloor} from './people/footing.js'
- import {patrol,residents,routes} from './people/catPaths.js'
+ import {patrol,residents,routes,gateCats} from './people/catPaths.js'
  import {coats} from './art/catCoat.js'
  import {feline} from './art/feline.js'
  import * as T from 'three'
- export {patrol,residents,routes,shoeFloor,coats,feline,T}
+ export {patrol,residents,routes,gateCats,shoeFloor,coats,feline,T}
  export function build(k){
   const c=campuses[k],w=use(c)
   groundBase(c);(k==='new'?newSite:oldSite)()
@@ -21,7 +21,7 @@ const {outputFiles}=buildSync({stdin:{resolveDir:__dirname,contents:`
  }`},write:false,bundle:true,format:'cjs',platform:'node'})
 const mod={exports:{}}
 new Function('module','require',outputFiles[0].text)(mod,require)
-const {build,patrol,residents,routes,shoeFloor,coats,feline,T}=mod.exports
+const {build,patrol,residents,routes,gateCats,shoeFloor,coats,feline,T}=mod.exports
 let seed=94
 const rng=()=>((seed=seed*16807%2147483647)-1)/2147483646
 const oldNames=['花花','小梨花','白手套','黑猫警长','小三花','咪咪','小白','胖菊']
@@ -29,17 +29,30 @@ for(const k of ['old','new']){
  const w=build(k),floor=shoeFloor(w)
  for(let n=0;n<128;n++){
   const animals=residents(w,rng)
-  assert.equal(animals.length,k==='old'?8:5)
+  assert.equal(animals.length,k==='old'?8:7)
   assert.equal(new Set(animals.map(a=>a.id)).size,animals.length)
   if(k==='old'){
    assert.deepEqual(animals.map(a=>a.name).sort(),oldNames.slice().sort())
    assert(animals.find(a=>a.id==='tabby').roads)
    assert.deepEqual(animals.filter(a=>a.pair).map(a=>a.name),['小白','胖菊'])
-  }else assert(animals.every(a=>!a.name))
+  }else{
+   assert(animals.every(a=>!a.name))
+   assert.equal(animals.filter(a=>a.roads).length,4)
+   assert.equal(animals.filter(a=>a.spot?.b).length,1)
+   assert.deepEqual(animals.filter(a=>a.pair).map(a=>a.pose),['crouch','arch'])
+   for(const {spot:p} of animals.filter(a=>a.pair)){
+    assert(!w.walk(p.x,p.z,.25))
+    assert(Math.abs(floor(p.x,p.z,0)-p.y)<.002)
+   }
+  }
   for(const a of animals)if(a.spot?.b){
    const {x,z,r,b}=a.spot
    assert(r.open&&r.kind==='C'&&x>r.l&&x<r.r&&z>b.N&&z<b.front)
   }
+ }
+ if(k==='new'){
+  assert(!w.walk(0,gateCats[0][1],.25))
+  for(const x of [-1,1.65])for(let z=-13;z>=-20;z-=.05)assert(w.walk(x,z,.25))
  }
  let places=0
  for(const list of routes(k)){
@@ -64,7 +77,8 @@ for(const k of ['old','new']){
 for(const id of Object.keys(coats))for(const posture of ['walk','curl','loaf','arch','crouch']){
  const q=feline(id,posture)
  for(let i=0;i<6;i++){
-  q.frame(i*.201,i*1.12,posture==='walk'?1:0)
+  const show=['arch','crouch'].includes(posture)
+  q.frame(i*.201,i*1.12,posture==='walk'?1:0,show?.74:0,show?i/5:0,show?1-i/5:0,show?i/5:0)
   const box=new T.Box3().setFromObject(q.root,true)
   assert(Number.isFinite(box.max.y)&&box.max.y<.65&&box.min.y>-.035&&box.min.y<.025,id+' '+posture+' '+box.min.y)
  }
@@ -100,6 +114,23 @@ async function test({page,call,shot,wait,ready}){
  await aim(30.4,-19.27,30.91,-20.42,4.36,35,.173)
  assert(!(await state()).vis.some(([n,on])=>oldNames.includes(n)&&on))
  await call('site','new');await ready()
+ await aim(.26,-13.85,.32,-16.36,.32)
+ const quarrel=await state()
+ assert.match(quarrel.line,/^两只猫：.*喵/)
+ assert.equal(quarrel.vis.filter(([n,on])=>n==='猫'&&!on).length,2)
+ await shot('gatecats401')
+ for(const start of [-.24,0,.26,.32,.88])for(const dest of [-1.1,1.74]){
+  await call('view',start,-13.85,0,-.4)
+  const [stop,end]=await page.evaluate(dest=>{
+   const {foot,moveBy}=art.session()
+   moveBy(0,-4);const stop=foot.z
+   moveBy(dest-foot.x,0);moveBy(0,-4)
+   return [stop,foot.z]
+  },dest)
+  assert(stop>-16.36&&stop<-15.5&&end<-18,[start,dest,stop,end].join())
+ }
+ await aim(0,0,0,-10,.52)
+ assert(!(await state()).line)
  const rooms=await page.evaluate(()=>art.session().buildings.filter(b=>['westclass','eclass'].includes(b.id)).flatMap(b=>b.levels[1].rooms.filter(r=>['202','204','205'].includes(r.unit)).map(r=>[b.id,+r.unit%100,r.x+r.axis*(r.w/2-.68),b.N+.68,b.y(1)])))
  let found=false
  for(const [id,no,x,z,y] of rooms){

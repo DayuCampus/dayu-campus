@@ -6,14 +6,16 @@ import {oldSite} from './old.js'
 import {yardRoofs,shelterTrees} from './cycleShelters.js'
 import {newSite} from './new.js'
 import {groundBase} from './landscape.js'
+import {shoeFloor} from './people/footing.js'
 import {BODY,GUARD,Navigator} from './nav.js'
 import {shots,reviewShots} from './viewpoints.js'
+import {meiInk} from './art/meiInk.js'
 import {tallMagnolia} from './flowerBeds.js'
 import {homeRooms} from './rooms/homerooms.js'
 import {ceremonySeats,fieldZ} from './ceremonyPlan.js'
 import {use,envelopes} from './world.js'
 import {campuses,flagCourt,flagTrees,flagPoint,trackRoad,courtEast,oldCourt,sportsFlag,ground,trackSite,diningRoad,eastReturn,parkingGate,oldEdge,inside} from './data.js'
-import {brickHouse,oldHalls,diningWestZ,diningFront,gateHouse,dimensions} from './dimensions.js'
+import {brickHouse,oldHalls,labWalkEdge,labWalkWidth,diningWestZ,diningFront,gateHouse,dimensions} from './dimensions.js'
 import {labWallLine} from './wallRelics.js'
 import {fortLine,bankLine,parapet} from './historicWall.js'
 import {fortPoint,fortSurface,atSummit,flight,stairBase,summit} from './fortPlan.js'
@@ -29,6 +31,33 @@ import {roomFront,officeDoor} from './libraryPlan.js'
 import {homeY,roomPose,bearSpot} from './decks.js'
 let failures=[]
 const check=(v,...message)=>{if(!v)failures.push(message)}
+function verifyMeiStone(w){
+ // 景石近看仍应有断笔和露石，槽底与石面分别核算，避免红漆变成盖在原石上的第二层。
+ const surface=w.faces.crag
+ const area=p=>Math.abs(p.reduce((s,[x,y],i)=>{
+  const [u,v]=p[(i+1)%p.length]
+  return s+x*v-y*u
+ },0))/2
+ const expected=meiInk.reduce((a,[edge,...holes])=>a+area(edge)-holes.reduce((b,q)=>b+area(q),0),0)/1e6
+ assert.equal(meiInk.length,6)
+ assert.equal(meiInk.flat().length,8)
+ assert(expected>.52&&expected<.57,'石面保留四团红漆的轮廓及孔隙')
+ const faces={stone:0,paint:0}
+ for(let j=0;j<surface.i.length;j+=3){
+  const color=surface.co[surface.i[j]]
+  if(color!=='#aca798'&&color!=='#bd2323')continue
+  const red=color==='#bd2323'
+  const points=surface.i.slice(j,j+3).map(i=>{
+   const x=surface.p[3*i]-129.47,z=surface.p[3*i+2]+22.72
+   const depth=x*Math.sin(1.335)+z*Math.cos(1.335)
+   assert(Math.abs(depth-(red?.727:.733))<1e-6)
+   return [x*Math.cos(1.335)-z*Math.sin(1.335),surface.p[3*i+1]]
+  })
+  faces[red?'paint':'stone']+=area(points)
+ }
+ assert(Math.abs(faces.paint-expected)<1e-7,'全部残漆入槽')
+ assert(Math.abs(faces.stone+faces.paint-7.15797703)<1e-6,'刻面不能留缝或重叠')
+}
 function test(id){
  const w=use(campuses[id]);groundBase(w.data)
  if(id==='old')oldSite();else newSite()
@@ -106,6 +135,47 @@ function test(id){
   check(w.trees.filter(([x,z])=>Math.hypot(x-a,z-b)<.01).length===1,'plan tree',a,b)
   check(!w.walk(a,b,BODY),'tree collision',a,b)
  }
+ // 第一实验楼的首层外廊隔着铁杆可以望见街道，玻璃只在内侧房间。
+ const lab=w.buildings.find(q=>q.id==='lab1')
+ // 前坪、树池、门廊和两段楼一起升高，东西道路和旗台留在原标高。
+ const soles=shoeFloor(w)
+ for(const [x,z] of [[54.1,29],[54.1,57.2],[78,34],[105,18],[111.5,39]]){
+  assert.equal(w.height(x,z),.3)
+  assert(Math.abs(soles(x,z,.3)-.418)<.001)
+ }
+ for(const [x,z] of [[53.95,29],[53.95,57.2],[55,58.8],[113,19],[115.6,43],[116,11],[57,15.68]])
+  assert.equal(w.height(x,z),0)
+ for(const [x,z]of [[60,51],[69,40],[79,35],[87,41],[97,46],[108,19],[82,48]]){
+  assert(w.trees.some(([u,v])=>Math.hypot(u-x,v-z)<.01))
+  assert(Math.abs(soles(x,z,.3)-.434)<.001,'树池露出砖面')
+ }
+ assert.equal(lab.y(0),.473)
+ assert(Math.abs(lab.y(3)-11.993)<.001)
+ assert(Math.abs(w.zones.find(o=>o.id==='lab1').p[1]-2*lab.H-.3)<.001)
+ assert(!w.walk(103.65,14.69,BODY),'花坛移到一实验楼后')
+ const angle=Math.atan((labWalkEdge(40)-labWalkEdge(10))/30)
+ assert(Math.abs((labWalkEdge(27,1)-labWalkEdge(27))*Math.cos(angle)-2.16)<.001)
+ for(const fraction of [.14,.5,.86]){
+  traverse([[labWalkEdge(1,fraction),1],[labWalkEdge(46,fraction),46]],'旗台西侧小路直通主干道')
+  for(let z=5.1;z<44;z+=.19){
+   const x=labWalkEdge(z,fraction)
+   assert.equal(w.height(x,z),0)
+   assert(Math.abs(soles(x,z,0)-.092)<.001,'步道中间不应有断口或草皮 '+x+','+z)
+  }
+ }
+ const walk=w.plan.find(o=>o.w===labWalkWidth&&o.pts?.[0]?.[1]===4.92)
+ assert(walk&&walk.pts[1][1]>46,'步道与两条横路在地图上相连')
+ traverse([[53,lab.hall],[55,lab.hall]],'西侧小门踏步',.27)
+ traverse([[53,30],[56,30]],'西侧齐山墙的台沿',.301)
+ traverse([[90,55],[90,45]],'南侧台沿',.301)
+ traverse([[114,31],[110,31]],'东侧树池支路',.301)
+ const frontage=(z,d=0.2)=>([[x,y,t]])=>x>lab.left&&x<77.1&&y>1.14&&y<3.76&&Math.abs(t-z)<d
+ const panels=[...w.batches['box:glass'],...w.batches['box:lampglass']]
+ assert.equal(panels.filter(frontage(lab.F,.52)).length,0)
+ assert.equal(panels.filter(frontage(lab.front)).length,5)
+ const outerBay=frontage(lab.F)
+ const bars=w.batches['box:metal'].filter(row=>outerBay(row)&&row[1][1]>2.4)
+ assert(bars.length>120&&bars.every(([,size])=>size[0]<.04))
  assert.equal(w.batches['magnolia:petal'].length,1375)
  const tender=w.batches['glossLeaf:petal'].filter(([[x,y,z]])=>Math.hypot(x-tallMagnolia[0],z-tallMagnolia[1])<5.5&&y>4.7)
  assert(tender.length>50&&tender.length<220)
@@ -323,13 +393,16 @@ function test(id){
    for(let k of [-.22,0,.22]){
     const x=s.x-s.dir*1.06+k
     const stop=b.id==='guang'?b.hall:b.F+1
-    pass(x,b.N-4,stop,b.id+' rear')
-    pass(x,stop,b.N-4,b.id+' return')
+    if(b.lab)traverse([[x,b.N-4],[x,b.N],[x,stop]],'第一实验楼后阶与雨棚',.21)
+    else{
+     pass(x,b.N-4,stop,b.id+' rear')
+     pass(x,stop,b.N-4,b.id+' return')
+    }
    }
-   for(const d of [-1,0,1])pass(s.x+d,b.N-1,b.T-.36,b.id+' full opening')
+   for(const d of [-1,0,1])traverse([[s.x+d,b.N-1],[s.x+d,b.T-.36]],b.id+' full opening',.249)
    const under=b.T-.7
    traverse([[s.x-1.06,under],[s.x+1.06,under]],b.id+' under the landing')
-   check(stepY(w,s.x+s.dir,b.T+.49,homeY,BODY)==null,b.id,'low stair soffit')
+   check(stepY(w,s.x+s.dir,b.T+.49,b.y(0),BODY)==null,b.id,'low stair soffit')
  }
  assert.equal(count,7)
  let li=w.buildings.find(b=>b.id==='li')
@@ -383,6 +456,18 @@ function test(id){
   const first=stairFlight(li,s,0),upper=stairFlight(li,s,1)
   assert.equal(first.filter((p,i)=>i&&p[2]>first[i-1][2]).length,3)
   const {aisle,exit,join}=li.lobby
+  // 实际平台在半层，二层的窗前要整个留空，金属栏杆只沿走廊收边。
+  const {turn,end,cut}=s.entry,mid=(aisle+li.lobby.frontRun)/2,level=li.y(1)
+  const coversTurn=([[u,h,v],[a,t,c]])=>Math.abs(u-turn)<a/2&&Math.abs(v-mid)<c/2&&t<.3
+  const decks=[...w.batches['box:flat'],...w.batches['box:floor']].filter(coversTurn)
+  assert(decks.some(([[,h],[,t]])=>Math.abs(h+t/2-homeY-li.lobby.rise)<.001),'半层转台')
+  assert(!decks.some(([[,h],[,t]])=>Math.abs(h+t/2-level)<.01),'二层梯井不得有重叠平台')
+  const posts=w.batches['box:metal'].filter(([[u,h,v],[,height]])=>
+   height>.95&&Math.abs(h-level-.5)<.05&&Math.abs(u-s.entry.wall)<porch.half-li.lobby.officeHalf&&
+   (u-s.entry.wall)*-s.dir>0&&v>=li.F-.01&&v<porch.front-.3)
+  assert(posts.some(([[u,,v]])=>Math.abs(u-(end+cut)/2)<.18&&Math.abs(v-li.F)<.01),'二层走廊留栏杆')
+  assert(!posts.some(([[,,v]])=>v>li.F+.08),'两侧楼梯井都不悬挂栏杆')
+  assert.equal(stepY(w,turn,mid,level,BODY),null,'窗前无隐形二层地面')
   assert((first[2][0]-first[1][0])*s.dir<0&&first[1][1]===aisle,'穿堂临一楼走廊，向外上楼')
   assert((first[6][0]-first[5][0])*s.dir>0&&first[6][1]>aisle,'靠门一跑折回')
   assert(upper[1][0]===upper[2][0]&&upper[2][1]<upper[1][1])
@@ -529,6 +614,7 @@ function test(id){
   check(gap>1.8&&gap<2.5,'rear clearance',x,gap)
  }
  check(!w.walk(122.06,-33.34,BODY),'stones at bend')
+ verifyMeiStone(w)
  assert(!w.walk(129.47,-22.72,BODY)&&!w.walk(128.47,-16.16,BODY),'梅国楼端景石和花带')
  assert(w.trees.some(([x,z])=>x>125&&x<130&&z< -24&&z> -29),'景石后高树')
  traverse([[132.04,-24.5],[132.04,-20.62],[142,-20.34]],'景石前沿绕至食堂路口')
@@ -588,7 +674,7 @@ function test(id){
    assert(Math.abs(u[j*2+1]+p[j*3+2]-25.91)<1e-5)
   }
   for(const [x,z]of spots)assert(tris.some(q=>inside(q,x,z)),key+' 缺砖 '+x+','+z)
-  for(const [x,z]of [[112,20],[114,31],[115,40],[122,1],[100,50]])assert(!tris.some(q=>inside(q,x,z)),key+' 压住路面 '+x+','+z)
+  for(const [x,z]of [[112,20],[113.5,31],[114.46,40],[122,1],[100,50]])assert(!tris.some(q=>inside(q,x,z)),key+' 压住路面 '+x+','+z)
  }
  const stage=w.zones.find(s=>s.id==='flags')
  assert(Math.abs(stage.a+.884)<.012)

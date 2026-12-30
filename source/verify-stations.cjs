@@ -4,6 +4,7 @@ const {outputFiles}=require('esbuild').buildSync({stdin:{resolveDir:__dirname,co
  import {Group,Box3,Matrix4} from 'three'
  import {clocks} from './dials.js'
  import {campuses} from './data.js'
+ import {scienceII} from './dimensions.js'
  import {use} from './world.js'
  import {groundBase} from './landscape.js'
  import {oldSite} from './old.js'
@@ -12,7 +13,7 @@ const {outputFiles}=require('esbuild').buildSync({stdin:{resolveDir:__dirname,co
  import {stations,eastStepZ} from './stationSites.js'
  import {stationReadings,localStation} from './art/observatory.js'
  import {atmosphere} from './atmosphere.js'
- export {Group,Box3,Matrix4,clocks,stations,eastStepZ,stationReadings,localStation,atmosphere,shoeFloor}
+ export {Group,Box3,Matrix4,clocks,scienceII,stations,eastStepZ,stationReadings,localStation,atmosphere,shoeFloor}
  export function campus(site){
   const c=campuses[site],w=use(c);groundBase(c)
   if(site==='old')oldSite();else newSite()
@@ -21,7 +22,7 @@ const {outputFiles}=require('esbuild').buildSync({stdin:{resolveDir:__dirname,co
 `},platform:'node',format:'cjs',write:false,bundle:true})
 const mod={exports:{}}
 new Function('module','require',outputFiles[0].text)(mod,require)
-const {Group,Box3,Matrix4,clocks,stations,eastStepZ,stationReadings,localStation,atmosphere,shoeFloor,campus}=mod.exports
+const {Group,Box3,Matrix4,clocks,scienceII,stations,eastStepZ,stationReadings,localStation,atmosphere,shoeFloor,campus}=mod.exports
 for(const site of ['old','new']){
  const w=campus(site),scene=new Group(),monitor=localStation(scene,site)
  const {x,y,z,yaw,span}=stations[site],floor=shoeFloor(w)
@@ -35,7 +36,14 @@ for(const site of ['old','new']){
   const p=point(i*.1,2.65)
   assert(w.walk(p.x,p.z,.4),'仪器前通行 '+i)
  }
- if(site==='new'){
+ if(site==='old'){
+  // 从广场看，站点应在右侧梯塔与楼东端之间，面板朝向广场。
+  assert(x-span/2>scienceII.x+15&&x+span/2<scienceII.x+scienceII.width/2&&z>scienceII.z+9&&yaw===0)
+  for(const [u,v] of [[-3.57,0],[2.73,0],[0,1.9]])assert(w.solid(x+u,z+v,.08),'右侧围栏')
+  for(const u of [-127.62,-125.315,-122.785,-121.32])for(const v of [41.7,43.6]){
+   assert(w.walk(u,v,.4),'原位置的围栏和仪器已撤除')
+  }
+ }else{
   for(let v of [-.51,0,.51]){
    let last=0
    for(let i=0;i<=395;i++){

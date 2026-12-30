@@ -362,7 +362,10 @@ body.searching #scene #aim{display:none!important}
 .searchGlass::before{left:0;top:0;width:68%;height:68%;border:.105em solid;border-radius:50%;box-sizing:border-box}
 .searchGlass::after{left:55%;top:52%;width:55%;height:13%;border-radius:1px;background:currentColor;transform:rotate(45deg);transform-origin:8% center}
 .searchGrid{width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr);background:linear-gradient(to right,#b1c3c537 1px,transparent 1px) 0 0/20% 100%,linear-gradient(#b1c3c537 1px,transparent 1px) 0 0/100% 20%,linear-gradient(144deg,#394246df,#242a2dea);border-right:1px solid #b1c3c537;border-bottom:1px solid #b1c3c537;box-shadow:0 10px 28px #0003}
-#coverSlot{position:relative;min-width:0;min-height:0;isolation:isolate;overflow:hidden;display:grid;grid-template-rows:auto 1fr;justify-items:center;border:1px solid #849698;background:repeating-linear-gradient(-45deg,#334143 0 2px,#202a2d 2px 5px)}
+#coverSlot{appearance:none;width:100%;height:100%;border-radius:0;padding:0;color:inherit;font:inherit;opacity:1;position:relative;min-width:0;min-height:0;isolation:isolate;overflow:hidden;display:grid;grid-template-rows:auto 1fr;justify-items:center;border:1px solid #849698;background:repeating-linear-gradient(-45deg,#334143 0 2px,#202a2d 2px 5px)}
+#coverSlot:disabled{cursor:default;pointer-events:none}
+#coverSlot:enabled{cursor:pointer;touch-action:manipulation}
+#coverSlot:enabled:is(:hover,:focus-visible){outline:2px solid #ffe6be;outline-offset:-3px}
 #coverLens{position:absolute;top:50%;left:50%;font-size:calc(var(--size)*.061);color:#eff8f8;filter:drop-shadow(0 2px 2px #121719)}
 #coverDialog:not([data-stage=found]) :is(#findName,#findIcon),#coverDialog[data-stage=found] #coverLens{display:none}
 #coverDialog[data-stage=found] #coverSlot{background:radial-gradient(ellipse at 50% 60%,#942b34,#64151e 95%);border-color:#e66c68}

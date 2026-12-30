@@ -1,10 +1,11 @@
 // 教学楼的分间和楼层。数组从西到东，层号由下至上。数字只表示 2024 年春季的考场号。
+import {roofPlan} from './yingRoofPlan.js'
 // O 办公室，B 备用教室，P 穿堂，R 阅览室，C 未编号教室，X 未标明用途，- 为屋面退台。
 import {homeroom} from './rooms/homerooms.js'
 import {diningPose} from './diningPlan.js'
 import {libraryPose} from './libraryPlan.js'
 import {D} from './data.js'
-import {dimensions,scienceII,eastBridge,southBlock,liPorch,terrace,oldHalls} from './dimensions.js'
+import {dimensions,scienceII,eastBridge,southBlock,liPorch,terrace,oldHalls,labCourt} from './dimensions.js'
 const rows={
  guang:[['X','B','B','B','O'],[70,71,72,73,74],[69,68,67,66,65],[60,61,62,63,64],[59,58,57,56,55]],
  li:[[54,53,'P',52,51],[48,49,'O',50,'O'],[47,46,'O',45,44],[39,40,41,42,43],['-',38,37,36,'-']],
@@ -35,11 +36,11 @@ export const homeY=.173
 // 第一实验楼只开放梯井、梯下穿廊和南向外廊。两侧仍按体量表示，保留原有 H 区标注。
 export function labWing(){
  const {lab1w:a,lab1e:e}=oldHalls
- const {z,depth:d,H}=a,left=a.x-a.width/2,right=90.52
+ const {z,depth:d,H}=a,left=labCourt.west,right=90.52
  const x=82.18,F=z+d/2,front=F-2.14
  const s={x,w:4.36,l:80,r:84.36,index:0,key:'s',kind:'S',dir:-1,rear:true,label:'楼梯',short:'楼梯'}
  const b={id:'lab1',name:'第一实验楼',group:'lab1',lab:true,x,z,d,H,n:e.floors,width:right-left,
-  left,right,N:z-d/2,F,front,hall:(front+F)/2,B:z+1.55,T:z-2.41,steps:12,stairs:[s],y:f=>homeY+f*H}
+  left,right,N:z-d/2,F,front,hall:(front+F)/2,B:z+1.55,T:z-2.41,steps:12,stairs:[s],y:f=>homeY+labCourt.rise+f*H}
  const section=(l,r,label,kind='X')=>({l,r,x:(l+r)/2,w:r-l,kind,label,short:label})
  b.levels=Array.from({length:b.n},(_,f)=>({
   f,y:b.y(f),left:f<a.floors?left:s.l,right,rooms:[],
@@ -89,6 +90,10 @@ export function wing(id,name,x,z,width,keys,modern=false){
   }
   if(key==='r'){o.index=slots.length;slots.push(o)}
   modules.push(o);t+=w
+ }
+ if(id==='ying'){
+  stairs[1].roofExit=true
+  b.roof=roofPlan(b)
  }
  b.levels=Array.from({length:n},(_,f)=>{
   let row=modern?slots.map(()=>'C'):rows[id][f],room=0

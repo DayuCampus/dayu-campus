@@ -50,7 +50,7 @@ function structure(w){
  return cells
 }
 export function canFly(w,x,y,z){
- if(!inside(w.edge,x,z)||y<w.height(x,z)+.54||y>180||y<28&&wrongSide(w,x,z))return false
+ if(!inside(w.edge,x,z)||y<w.height(x,z)+.54||y>180||y<28&&wrongSide(w,x,z,y))return false
  const list=structure(w).get(bucket(x,z))
  if(!list)return true
  for(const ob of list){
@@ -73,10 +73,11 @@ export function flyBy(w,p,x,y,z,eye){
 export function touchdown(w,p,eye){
  // 优先停在脚下最近的有效楼层。屋顶没有可走区域时再找附近的落脚点。
  const inspect=(x,z)=>{
-  if(!inside(w.edge,x,z)||wrongSide(w,x,z))return
+  if(!inside(w.edge,x,z))return
   const b=wingAt(w,x,z)
   const ground=floorY(w,x,z)
   const levels=b?b.levels.map((_,i)=>b.y(i)).reverse():[ground]
+  if(b?.roof)levels.unshift(b.roof.top)
   for(let y of levels){
    if(y>p.y-.28)continue
    const level=stepY(w,x,z,y,.39)

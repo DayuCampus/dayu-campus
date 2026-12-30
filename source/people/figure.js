@@ -83,6 +83,8 @@ export function figure(input={},animatedLegs=false){
  const clothes=group(chest)
  clothes.scale.set(tw,1,1+broad*.145)
  const wide=(1+broad*.114)*.184
+ // 行走时的衣摆比腰身松，给前迈的大腿留出余量。
+ const ease=animatedLegs?.018-.006*broad:0
  // 脖子在下颌内收口，衣领与翻领沿领座的同一条曲线缝合。
  H(clothes,skin,[[.49,.086,.083],[.537,.078,.074],[.563,.073,.071],[.603,.072,.068],[.645,.083,.077],[.65,.002,.002]],32)
  // 前领窝在两片领尖之间收成 V 形，避免领座横穿脖子。
@@ -99,8 +101,8 @@ export function figure(input={},animatedLegs=false){
  if(raglan){
   // 以同一条插肩缝分裁衣身和袖片，前后各一根细红滚边。
   const hem=.211+.016*broad
-  const lower=[[-.035,hem,.155],[.018,hem-.005,.15],[.043,hem-.003,.152],[.061,hem-.01,.145],[.11,hem-.007,.143],[.18,wide*1.04,.138],[.28,.18*factor,.132]]
-  H(clothes,'#edece5',[[-.036,hem+.0015,.156],[-.027,hem+.0015,.156]])
+  const lower=[[-.035,hem,.155+ease],[.018,hem-.005,.15+ease*.5],[.043,hem-.003,.152],[.061,hem-.01,.145],[.11,hem-.007,.143],[.18,wide*1.04,.138],[.28,.18*factor,.132]]
+  H(clothes,'#edece5',[[-.036,hem+.0015,.156+ease],[-.027,hem+.0015,.156+ease]])
   const rows=[[.35,.184,.137,pi/2],[.397,.191,.139,1.11],[.453,.208,.127,.81],[.502,.206,.101,.60],
    [.529,.161,.092,.565],[.546,.103,.078,.715],[.55,.077,.066,.78]]
   const point=([y,w,d],a)=>[w*Math.sin(a),y,d*Math.cos(a)]
@@ -125,8 +127,8 @@ export function figure(input={},animatedLegs=false){
    for(let j=1;j<seam.length;j++)line(clothes,'#bd3444',.0023,seam[j-1],seam[j])
   }
  }else{
-  place(clothes,neckline(loft([[-.038,wide*1.15,.153],[-.013,wide*1.12,.152],[.018,wide*1.095,.143],[.04,wide*1.114,.15],[.069,wide*1.06,.138],[.111,wide*1.064,.137],[.18,wide,.134],[.28,.162*factor,.121],[.397,.184,.139],[.453,.208,.127],[.502,.206,.101],[.529,.161,.092],[.546,.103,.078],[.55,.077,.066]],28)),color)
-  H(clothes,color,[[-.04,wide*1.154,.154],[-.018,wide*1.13,.1535]])
+  place(clothes,neckline(loft([[-.038,wide*1.15,.153+ease],[-.013,wide*1.12,.152+ease*.86],[.018,wide*1.095,.143+ease*.5],[.04,wide*1.114,.15],[.069,wide*1.06,.138],[.111,wide*1.064,.137],[.18,wide,.134],[.28,.162*factor,.121],[.397,.184,.139],[.453,.208,.127],[.502,.206,.101],[.529,.161,.092],[.546,.103,.078],[.55,.077,.066]],28)),color)
+  H(clothes,color,[[-.04,wide*1.154,.154+ease],[-.018,wide*1.13,.1535+ease*.9]])
   if(!old)for(let s of [-1,1]){
    const t=(x,y,z)=>[s*x,y,z]
    for(let f of [-1,1]){
@@ -179,7 +181,7 @@ export function figure(input={},animatedLegs=false){
  }
  const legs=[],hipWidth=.091*tw
  for(let s of [-1,1]){
-  const hip=animatedLegs?group(base,(hipWidth*s),.80,s*.021):null
+  const hip=animatedLegs?group(base,hipWidth*s,.80,0):null
   const knee=hip&&group(hip,0,-.37,.018)
   const leg=knee?group(knee,0,-.43,-.018):group(base,(hipWidth*s),0,s*.021)
   const ankle=hip&&group(leg,0,.09,0)
@@ -187,15 +189,18 @@ export function figure(input={},animatedLegs=false){
   if(hip)legs.push({hip,knee,leg,ankle,s})
   leg.rotation.z=-s*.01;leg.rotation.y=s*.108
   const seam=[[.087,.055,.056],[.107,.066,.063],[.15,.072,.068],[.174,.063,.064],[.376,.072,.079,.012],[.443,.079,.074,.032],[.511,.076,.089,.014],[.68,.085*factor,.095],[.79,.097*tw,.113],[.81,.072*tw,.09]]
-  if(raglan)seam.splice(-2,2,[.755,.09*tw,.102],[.79,.069*tw,.078],[.81,.06*tw,.068])
+  if(raglan&&!hip)seam.splice(-2,2,[.755,.09*tw,.102],[.79,.069*tw,.078],[.81,.06*tw,.068])
   if(hip){
    const thigh=group(hip,0,-.8,0)
+   // 活动的裤腿在髋关节处收进裤腰，抬腿时不穿出校服下摆。
+   const fit=1+Math.min(0,broad)*.15
+   seam.splice(-2,2,[.714,.085*tw,.091*fit],[.752,.077*tw,.079*fit],[.779,.06*tw,.063*fit],[.799,.028*tw,.03])
    H(thigh,pants,[[.346,.006,.009,.021],[.359,.049,.051,.018],[.385,.071,.077,.016],...seam.slice(5)])
    H(leg,pants,seam.slice(0,6))
    ball(knee,pants,0,.006,.007,.078,.083,.078)
    for(let i of [-1,1]){
     curve(leg,trim,.0046,[[s*.067,.137,.012*i],[s*.072,.30,.012*i],[s*.077,.438,.028+.012*i]])
-    curve(thigh,trim,.0046,[[s*.077,.438,.028+.012*i],[s*.081,.58,.015+.012*i],[s*.094*factor,.784,.012*i]])
+    curve(thigh,trim,.0046,[[s*.077,.438,.028+.012*i],[s*.081,.58,.015+.012*i],[s*.085*tw,.714,.012*i],[s*.077*tw,.752,.012*i],[s*.06*tw,.779,.012*i]])
    }
   }else{
    H(leg,pants,seam)
@@ -234,7 +239,7 @@ export function figure(input={},animatedLegs=false){
  for(let s of [-1,1]){
   const upper=group(chest),fore=group(chest),hand=group(chest)
   const w=(feminine?.062:.064)*(1+broad*.23)
-  H(upper,sleeve,[[-.049,.013,.011],[-.045,w*.64,.033],[-.027,w*.942,.061],[.012,w*1.092,.071],[.049,w*1.13,.074],
+  H(upper,sleeve,[[-.05,0,0],[-.049,.013,.011],[-.045,w*.64,.033],[-.027,w*.942,.061],[.012,w*1.092,.071],[.049,w*1.13,.074],
    [.106,w*1.115,.07],[.147,w*1.16,.075],[.163,w*1.137,.074],[.19,w*1.17,.076],[.202,w*1.17,.074]],26)
   H(upper,raglan?trim:old?color:slate,[[.18,w*1.17,.077],[.203,w*1.19,.077],[.207,w*1.175,.076],[.204,w*.83,.054]],24)
   if(q.kit===0)H(upper,'#d9ebe5',[[.187,w*1.19,.078],[.191,w*1.192,.078]],24)
@@ -370,8 +375,8 @@ export function figure(input={},animatedLegs=false){
   }
  }
  function locomotion(t,state){
-  head.visible=clothes.visible=true
-  seatedShirt.visible=false
+  head.visible=clothes.visible=!state.firstPerson
+  seatedShirt.visible=!!state.firstPerson
   sampleMotion(frame,t,state)
   const {flight,bend}=state
   const air=Math.sin(pi*flight)
@@ -381,6 +386,7 @@ export function figure(input={},animatedLegs=false){
   const breath=rest*Math.sin(t*1.87),lean=state.lean||0
   chest.position.y=.835+.0036*breath
   chest.rotation.set((frame[1]-.12)*.76+.008*breath,frame[2]*.72+.021*rest*Math.sin(t*.84),frame[3]*.55-lean,'YXZ')
+  if(state.carrying)chest.rotation.y*=.2
   head.rotation.set(-.67*chest.rotation.x+.014*breath,-.75*chest.rotation.y+.063*rest*Math.sin(t*.7)+lean*1.3,-.7*chest.rotation.z)
   const inverse=chest.quaternion.clone().invert()
   const direction=i=>new V().fromArray(frame,i).normalize()
@@ -440,11 +446,20 @@ export function figure(input={},animatedLegs=false){
    solve(arm,new V(x*.237*tw,-.045+strength*(.231+.139*drive),.05+strength*(.16+.192*drive)),new V(.098*x,-.26,-.69),[2.31,x*1.45,x*.21])
   }
  }
+ function hangingWrist(side,out){
+  const arm=arms.find(a=>a.s===side)
+  root.parent.worldToLocal(arm.upper.getWorldPosition(out))
+  out.y-=.546*root.scale.y
+ }
  function carry(side,target){
   const arm=arms.find(a=>a.s===side)
-  const wrist=chest.worldToLocal(root.parent.localToWorld(target.add(new V(0,.069,0))))
-  solve(arm,wrist,new V(.22*side,-.25,-.57),[Math.PI,side*Math.PI/2,0])
-  arm.hand.quaternion.premultiply(chest.getWorldQuaternion(new T.Quaternion()).invert().multiply(root.parent.getWorldQuaternion(new T.Quaternion())))
+  const wrist=chest.worldToLocal(root.parent.localToWorld(target))
+  // 提环上另有握紧的手，普通摊开的手掌不能叠在上面。
+  if(arm.hand.visible){
+   arm.upper.name='提桶上臂';arm.fore.name='提桶小臂';arm.hand.name='提桶手腕'
+   arm.hand.visible=false
+  }
+  solve(arm,wrist,new V(-.09*side,-.28,-.57),[0,0,0])
  }
- return {root,pose,run,sit,locomotion,head,chest,cradle,carry,dispose(){root.traverse(o=>o.geometry?.dispose());mat.dispose();for(let c of Object.values(variants))c.dispose()}}
+ return {root,pose,run,sit,locomotion,head,chest,cradle,shoulderOffset:.211*tw*root.scale.x,hangingWrist,carry,dispose(){root.traverse(o=>o.geometry?.dispose());mat.dispose();for(let c of Object.values(variants))c.dispose()}}
 }

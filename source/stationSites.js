@@ -1,9 +1,11 @@
 import {W,at,ell,beam,box,block,cyl,shadow,pad,mark,face,loc} from './world.js'
 import {rng} from './data.js'
+import {scienceII} from './dimensions.js'
 
 // 百叶箱在左、显示屏在右，屏幕朝局部 +Z。由墙角和路缘估位，调整时只需改这里。
 export const stations={
- old:{x:-124.05,z:41.7,y:.181,yaw:0,span:2.53},
+ // 面向第二实验楼，观测场在门廊右侧、东端树前的矮墙外。
+ old:{x:scienceII.x+19,z:scienceII.z+11.1,y:.181,yaw:0,span:2.53},
  new:{x:141.06,z:-88.85,y:.124,yaw:-Math.PI/2,span:2.24}
 }
 export const eastStepZ=-92.32
@@ -45,14 +47,6 @@ function oldPlot(){
    const c=i%2?'#698647':'#809553'
    face([[x-.019,.173,z],[x+.031,.173,z+.02*j],[x+.053*j,.212+r()*.113,z+.042]],c)
   }
- }
- // 低墙上保留连续的小红瓦压顶和竖缝。
- box(-4.94,1.55,-2.171,15.88,2.81,.125,'#e1e3df','cream')
- for(let k=0;k<25;k++)box(2.95-k*.646,1.55,-2.102,.012,2.78,.012,'#b7bab4')
- box(-4.94,3.058,-2.222,15.99,.139,.46,'#973c33')
- for(let k=0;k<102;k++){
-  const a=2.961-.156*k
-  beam([a,2.978,-1.956],[a,3.136,-2.34],.061,k%3?'#b6483b':'#a74034','flat',7,.055)
  }
  // 墙角落地栓
  at(-3.99,-1.31,0,()=>{

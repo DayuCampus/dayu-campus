@@ -42,7 +42,7 @@
     "test:legacy": "node release/test-legacy.cjs",
     "test:flat": "node verify-flat.cjs",
     "test:profile": "node verify-profile.cjs",
-    "test:washroom": "node verify-washroom.cjs",
+    "test:washroom": "node verify-washroom.cjs && node verify-ying-roof.cjs",
     "test:fireworks": "node verify-fireworks.cjs",
     "test:ui": "node verify-regions.cjs && node verify-ui.cjs && node verify-jump.cjs && node verify-stairs.cjs && node verify-views.cjs && node verify-route-ui.cjs",
     "textures": "node art/textures.cjs",

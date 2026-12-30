@@ -42,42 +42,50 @@ run(async({page,call,shot,browser})=>{
   const {w,route3,stepY,inspectFloor,washApproach}=art.session(),b=w.washWing
   const yes=(v,...msg)=>{if(!v)throw Error(msg.join(' '))}
   let tested=0,denied=0
-  yes(w.washEntries.length===24,'entry door count',w.washEntries.length)
+  yes(!w.washEntries,'corridor entries must be open')
   yes(w.cubicles.length===120,'stall door count',w.cubicles.length)
+  const signs=w.signs.filter(a=>['男厕','女厕'].includes(a.t)&&a.part?.includes('萤竹楼'))
+  yes(signs.length===24,'entry signs',signs.length)
   for(const style of [0,1]){
    art.access(style)
-   const s=style?1:-1
    for(const l of b.levels)for(const r of l.cells.filter(q=>q.kind==='W')){
-    const p=washApproach(w,b,l.f,r),y=b.y(l.f),x=p.vx
+    const p=washApproach(w,b,l.f,r),y=b.y(l.f),outer=r.x<b.x?-1:1
     const mark=[style,l.f+1,r.x]
-    const other=2*r.x-x
-    yes(Math.abs(r.w-8.58)<.001,"washroom width",r.w)
-    art.view(other,p.vz,0,-.39,y)
-    let c=art.session()
-    c.moveBy(0,-6.87)
-    yes(c.foot.z>=b.front,'entered wrong side',mark)
-    const dest=[other,b.front-1.72,y]
-    c.routeTo(dest)
-    yes(!art.session().guide&&!route3(w,[x,b.hall,y],dest),'routed to wrong side',mark)
-    for(let i=0;i<=42;i++)yes(stepY(w,other,b.front-.08-i*.195,y)===null,'walkable wrong side',mark)
-    denied++
-    art.view(x,p.vz,0,-.24,y)
-    c=art.session()
-    const walk=(u,v)=>{
-     c.moveBy(u-c.foot.x,v-c.foot.z)
-     yes(Math.hypot(c.foot.x-u,c.foot.z-v)<.002,'blocked',mark,[u,v],'actual',[c.foot.x,c.foot.z])
-    }
-    for(let i=0;i<5;i++){
-     const z=b.front-3.055-(i+.5)*1.136,q=r.x+.64*s
-     const path=route3(w,[x,p.vz,y],[q,z,y])
-     yes(path,'missing route',mark,i,q,z)
-     for(const [u,v]of path)walk(u,v)
-     const a=inspectFloor(w,c.foot.x,c.foot.z,c.foot.level)
-     yes(a.r.kind==='W'&&a.f===l.f,'room recognition',mark)
-     c.moveBy(-s*1.8,0)
-     yes((c.foot.x-r.x)*s>.298,'through divider',mark)
-     walk(x,z);walk(x,p.vz)
-     tested++
+    yes(Math.abs(r.w-8.58)<.001,'washroom width',r.w)
+    const landing=!l.f&&!style?0:style?outer:-outer
+    yes(Math.abs(p.vx-r.x-landing*r.w*.289)<.001,'wrong door from floor map',mark)
+    for(const s of [-1,1]){
+     const x=r.x+s*r.w*.289,sex=l.f===0||s===outer?1:0
+     const plaque=signs.find(a=>Math.abs(a.p[0]-x)<.01&&Math.abs(a.p[1]-y-2.849)<.01)
+     yes(plaque?.t===(sex?'女厕':'男厕'),'wrong plaque',mark,s,plaque?.t)
+     art.view(x,p.vz,0,-.24,y)
+     const c=art.session()
+     if(style!==sex){
+      c.moveBy(0,-6.87)
+      yes(c.foot.z>=b.front,'entered wrong side',mark)
+      const dest=[x,b.front-1.72,y]
+      c.routeTo(dest)
+      yes(!art.session().guide&&!route3(w,[x,b.hall,y],dest),'routed to wrong side',mark)
+      for(let i=0;i<=42;i++)yes(stepY(w,x,b.front-.08-i*.195,y)===null,'walkable wrong side',mark)
+      denied++
+      continue
+     }
+     const walk=(u,v)=>{
+      c.moveBy(u-c.foot.x,v-c.foot.z)
+      yes(Math.hypot(c.foot.x-u,c.foot.z-v)<.002,'blocked',mark,[u,v],'actual',[c.foot.x,c.foot.z])
+     }
+     for(let i=0;i<5;i++){
+      const z=b.front-3.055-(i+.5)*1.136,q=r.x+.64*s
+      const path=route3(w,[x,p.vz,y],[q,z,y])
+      yes(path,'missing route',mark,i,q,z)
+      for(const [u,v]of path)walk(u,v)
+      const a=inspectFloor(w,c.foot.x,c.foot.z,c.foot.level)
+      yes(a.r.kind==='W'&&a.f===l.f,'room recognition',mark)
+      c.moveBy(-s*1.8,0)
+      yes((c.foot.x-r.x)*s>.298,'through divider',mark)
+      walk(x,z);walk(x,p.vz)
+      tested++
+     }
     }
    }
   }
@@ -85,6 +93,17 @@ run(async({page,call,shot,browser})=>{
  })
  assert.deepEqual(out,{tested:120,denied:24})
  console.log('manual and routed, entry and exit, separated by role',out)
+ await page.keyboard.press('h')
+ for(const f of [2,0])for(const end of ['west','east']){
+  const [x,z,y]=await page.evaluate(([f,end])=>{
+   const {w}=art.session(),b=w.washWing
+   const r=b.levels[f].cells.at(end==='west'?0:-1)
+   return [r.x+(end==='west'?2.75:-2.75),b.F-.56,b.y(f)]
+  },[f,end])
+  await call('view',x,z,end==='west'?.62:-.62,-.076,y,86)
+  await shot('wash-'+end+(f+1))
+ }
+ await page.keyboard.press('h')
  const [front,y,male,female]=await page.evaluate(()=>{
   const {w,washApproach}=art.session(),b=w.washWing,r=b.levels[4].cells.at(-1)
   art.access(0)

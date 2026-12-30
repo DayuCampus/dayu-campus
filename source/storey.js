@@ -1,5 +1,6 @@
 import {diningWing,diningCell,diningStep,diningFlight,inFoodStair} from './diningPlan.js'
 import {fortSurface,alongFort,stairRay} from './fortPlan.js'
+import {lastLevel,stairTop,roofWalk} from './yingRoofPlan.js'
 import {wrongSide} from './washroomPlan.js'
 import {libraryWing,libraryCell} from './libraryPlan.js'
 import {skyFloor,skyY,onLink} from './skyway.js'
@@ -47,7 +48,7 @@ export function stairFlight(b,s,f){
    [turn,frontRun,y+rise],[knee,frontRun,y+rise],[end,frontRun,y+merge],[mid,frontRun,y+merge],
    [mid,join,y+merge],[mid,top,up],[mid,exit,up]]
  }
- return [[left,corridorZ(b,f,left),y],[left,a,y],[left,t,h],[left,t-1.14,h],[right,t-1.14,h],[right,t,h],[right,a,up],[right,b.hall,up]]
+ return [[left,corridorZ(b,f,left),y],[left,a,y],[left,t,h],[left,t-1.14,h],[right,t-1.14,h],[right,t,h],[right,a,up],[right,b.roof&&f===b.n-1?b.roof.door:b.hall,up]]
 }
 export function wingAt(w,x,z,r=0){
  return w.decks?.find(({b})=>x>=b.left-r&&x<=b.right+r&&z>=b.N-r&&
@@ -89,7 +90,7 @@ function inRoundOffice(b,f,x,z){
  return f===1&&b.roundOffice&&Math.abs(x-b.x)<b.roundOffice.w/2&&z>b.F&&z<b.lobby.porch.front
 }
 function floorIndex(b,y){
- const h=y-homeY
+ const h=y-b.y(0)
  if(!b.firstExtra)return h/b.H
  return h<b.H+b.firstExtra?h/(b.H+b.firstExtra):(h-b.firstExtra)/b.H
 }
@@ -103,6 +104,7 @@ function underReturn(b,s,x,z,r=0){
 export function inspectFloor(w,x,z,y,tolerance=.21){
  let b=wingAt(w,x,z,.12)
  if(!b)return null
+ if(b.roof&&Math.abs(y-b.roof.top)<tolerance*b.H&&roofWalk(b,x,z))return {b,f:b.n,high:b.roof.top,roof:true}
  let q=floorIndex(b,y)
  let f=clamp(Math.round(q),0,b.n-1)
  if(b.dining){
@@ -121,9 +123,9 @@ export function inspectFloor(w,x,z,y,tolerance=.21){
  if(s){
   let side=(x-s.x)*s.dir>0?0:1,t=clamp((b.B-z)/(b.B-b.T),0,1)
   // 首层门洞、半层平台和上层梯段投影重叠，按脚底实际高度识别。
-  if((s.rear&&(side||z<=b.T)||s.entry)&&Math.abs(q)<.105)return {b,f:0,high:homeY,under:true}
+  if((s.rear&&(side||z<=b.T)||s.entry)&&Math.abs(q)<.105)return {b,f:0,high:b.y(0),under:true}
   if(Math.abs(q-1)<.105&&underReturn(b,s,x,z))return {b,f:1,high:b.y(1),under:true}
-  for(let j=Math.max(0,f-1);j<=Math.min(f,b.n-2);j++){
+  for(let j=Math.max(0,f-1);j<=Math.min(f,stairTop(b,s)-1);j++){
    if(s.entry&&j===0)continue
    const rise=firstRise(b,s,j)/(b.y(j+1)-b.y(j)),k=side?1-t*(1-rise):t*rise
    if(Math.abs(q-j-k)<tolerance)return {b,s,f:j,top:j+k,high:b.y(j+k),side,landing:z<=b.T}
@@ -136,8 +138,9 @@ export function inspectFloor(w,x,z,y,tolerance=.21){
  return {b,f,r,high:b.y(f)}
 }
 function levelWalk(w,b,f,x,z,r){
+ if(b.roof&&f===b.n)return roofWalk(b,x,z,r)
  let l=w.decks.find(d=>d.b===b).levels[f]
- if(!l||x<l.left||x>l.right||z>b.F&&!inRoundOffice(b,f,x,z)&&!onTerrace(b,f,x,z)&&!onYingBay(b,x,z)||z<b.N||wrongSide(w,x,z))return false
+ if(!l||x<l.left||x>l.right||z>b.F&&!inRoundOffice(b,f,x,z)&&!onTerrace(b,f,x,z)&&!onYingBay(b,x,z)||z<b.N||wrongSide(w,x,z,b.y(f)))return false
  // 从回梯下向横廊转弯时，寻路同样要绕开梯口的扶手端柱。
  if(b.lobby&&f===1&&z>=b.B&&z<b.B+r&&b.stairs.some(s=>Math.abs(x-s.x)<r+.101))return false
  if(b.dining?inFoodStair(b,x,z):z<b.B-.00001&&b.stairs.some(s=>Math.abs(x-s.x)<s.w/2&&!(f===1&&underReturn(b,s,x,z,r))))return false
@@ -192,15 +195,18 @@ export function stepY(w,x,z,y,r=BODY,landing=null){
   }
   return (f?levelWalk(w,b,f,x,z,r):w.walk(x,z,r))?b.y(f):null
  }
+ if(b.roof&&Math.abs(y-b.roof.top)<.325&&!(x>b.roof.s.l&&x<b.roof.s.r&&z<b.B)){
+  return roofWalk(b,x,z,r)?b.roof.top:null
+ }
  const entry=entrySurface(b,x,z,y,r)
  if(entry&&Math.abs(entry.high-y)<.3)return entry.high
  let s=b.stairs.find(s=>Math.abs(s.x-x)<s.w/2&&z<b.B-.00001)
  if(s){
-  if(s.entry&&Math.abs(y-homeY)<.31)return w.walk(x,z,r)?homeY:null
+  if(s.entry&&Math.abs(y-b.y(0))<.31)return w.walk(x,z,r)?b.y(0):null
   if(s.entry&&(x-s.x)*s.dir<0&&Math.abs(y-b.y(1))<.3)return levelWalk(w,b,1,x,z,r)?b.y(1):null
-  if(s.rear&&((x-s.x)*s.dir<0||z<=b.T)&&Math.abs(y-homeY)<.31){
+  if(s.rear&&((x-s.x)*s.dir<0||z<=b.T)&&Math.abs(y-b.y(0))<.31){
     if(Math.abs(x-s.x)>s.w/2-r-.118)return null
-    return w.walk(x,z,r)?homeY:null
+    return w.walk(x,z,r)?b.y(0):null
   }
   if(z<b.N+r+.14||Math.abs(x-s.x)>s.w/2-r-.118)return null
   if(z>b.T-r-.074&&Math.abs(x-s.x)<r+.101)return null
@@ -211,12 +217,12 @@ export function stepY(w,x,z,y,r=BODY,landing=null){
  if(f<0||f>=b.n||Math.abs(b.y(f)-y)>.32)return null
  if(z<b.B+r*.94&&z>=b.B&&b.stairs.some(q=>(f>0||!q.entry&&!q.rear)&&Math.abs(q.x-x)<r+.08))return null
  if(z<b.B+r&&f===0&&b.stairs.some(q=>!q.entry&&!q.rear&&x>=q.l&&x<=q.r&&(x-q.x)*q.dir<=0))return null
- if(z<b.B+r&&f===b.n-1&&b.stairs.some(q=>x>=q.l&&x<=q.r&&(x-q.x)*q.dir>=0))return null
- if(f===0)return w.walk(x,z,r)?homeY:null
+ if(z<b.B+r&&b.stairs.some(q=>f===stairTop(b,q)&&x>=q.l&&x<=q.r&&(x-q.x)*q.dir>=0))return null
+ if(f===0)return w.walk(x,z,r)?b.y(0):null
  return levelWalk(w,b,f,x,z,r)?b.y(f):null
 }
 export function floorY(w,x,z){
- return wingAt(w,x,z)||onBridge(w,x,z,0,0)?homeY:w.height(x,z)
+ return wingAt(w,x,z)?.y(0)??(onBridge(w,x,z,0,0)?homeY:w.height(x,z))
 }
 export function groundNode(w,p){
  return [p[0],p[1],floorY(w,p[0],p[1])]
@@ -224,7 +230,7 @@ export function groundNode(w,p){
 function localNav(w,b,f){
  const k=b.group+'/'+f
  if(w.floorGrids.has(k))return w.floorGrids.get(k)
- let group=w.buildings.filter(u=>u.group===b.group&&u.n>f)
+ let group=w.buildings.filter(u=>u.group===b.group&&lastLevel(u)>=f)
  let min=Math.min(...group.map(u=>u.left)),max=Math.max(...group.map(u=>u.right))
  let north=Math.min(...group.map(u=>u.N))
  let south=Math.max(...group.map(t=>f<=1&&t.lobby?t.lobby.porch.front:t.terrace?.front??t.F))
@@ -298,7 +304,9 @@ function join(a,b){return a&&b?[...a,...b.slice(1)]:null}
 function stack(w,from,to,b,fa,fd,force=null){
  if(fa===fd)return flatRoute(w,from,to,b,fa)
  let up=fa<fd,sgn=up?1:-1
- let ss=w.buildings.filter(t=>t.group===b.group&&t.n>Math.max(fa,fd)).flatMap(t=>t.stairs.map(s=>({s,b:t})))
+ const high=Math.max(fa,fd)
+ let ss=w.buildings.filter(t=>t.group===b.group&&lastLevel(t)>=high)
+  .flatMap(t=>t.stairs.filter(s=>stairTop(t,s)>=high).map(s=>({s,b:t})))
  let metric=({s,b:t})=>Math.abs(from[0]-s.x)+Math.abs(to[0]-s.x)+.28*Math.abs(from[0]-s.x)+(t===b?0:1)
  ss.sort((p,q)=>metric(p)-metric(q))
  for(let {b:t,s} of ss){
@@ -399,32 +407,32 @@ function openRoute(w,a,d){
  if(A&&A.f>0){
    let {b,f}=A
    const x=clamp(d[0],b.left+2,b.right-2)
-   let p=stack(w,a,b.dining?[b.stairs[0].x,b.hall,homeY]:[x,corridorZ(b,0,x),homeY],b,f,0)
+   let p=stack(w,a,b.dining?[b.stairs[0].x,b.hall,b.y(0)]:[x,corridorZ(b,0,x),b.y(0)],b,f,0)
    if(!p)return null
    return join(p,openRoute(w,p.at(-1),d))
  }
  if(B&&B.f>0){
    let {b,f}=B
    const x=clamp(a[0],b.left+2,b.right-2)
-   let p=stack(w,d,b.dining?[b.stairs[0].x,b.hall,homeY]:[x,corridorZ(b,0,x),homeY],b,f,0)
+   let p=stack(w,d,b.dining?[b.stairs[0].x,b.hall,b.y(0)]:[x,corridorZ(b,0,x),b.y(0)],b,f,0)
    if(!p)return null
    return join(openRoute(w,a,p.at(-1)),p.reverse())
  }
  // 进入首层狭窄门洞时，在屋内改用更细的格网。
  if(A&&!A.b.interior&&a[1]<A.b.front-.02){
-   let b=A.b,exit=[a[0],b.hall,homeY]
+   let b=A.b,exit=[a[0],b.hall,b.y(0)]
    let path=flatRoute(w,a,exit,b,0)
    if(path)return join(path,openRoute(w,exit,d))
  }
  if(B&&!B.b.interior&&d[1]<B.b.front-.02){
-   let b=B.b,exit=[d[0],b.hall,homeY]
+   let b=B.b,exit=[d[0],b.hall,b.y(0)]
    let path=flatRoute(w,d,exit,b,0)
    if(path)return join(openRoute(w,a,exit),path.reverse())
  }
  return flatRoute(w,a,d,null,0)
 }
 export function route3(w,a,d){
- if(!a||!d||wrongSide(w,d[0],d[1])||wrongSide(w,a[0],a[1]))return null
+ if(!a||!d||wrongSide(w,d[0],d[1],d[2])||wrongSide(w,a[0],a[1],a[2]))return null
  if(a.length<3)a=groundNode(w,a)
  if(d.length<3)d=groundNode(w,d)
  let path=alongFort(w,a,d,openRoute)
@@ -446,7 +454,8 @@ export function roomRay(w,o,dir,y){
   let link=!block&&(bridge||onLink(w,x,z,y,.21))
   if(!block&&!here&&!link)continue
   let s=!block?.dining&&block?.stairs.find(q=>z<=block.B&&x>=q.l&&x<=q.r)
-  let f=block?clamp(Math.round(floorIndex(block,y)),0,block.n-1):0
+  let f=block?clamp(Math.round(floorIndex(block,y)),0,lastLevel(block)):0
+  if(f===block?.n&&block.roof&&s&&!s.roofExit)s=null
   let top=block?block.y(f):link?(bridge?.high??y):floorY(w,x,z)
   const a=block?.lobby&&entrySurface(block,x,z,rayY)
   if(block?.dining&&inFoodStair(block,x,z)){
@@ -458,13 +467,13 @@ export function roomRay(w,o,dir,y){
   else if(s&&f===1&&Math.abs(y-block.y(1))<.3&&underReturn(block,s,x,z))top=block.y(1)
   else if(s&&z<=block.B&&!((s.rear&&((x-s.x)*s.dir<0||z<=block.T)||s.entry)&&y<.52&&rayY<2.25)){
    let u=clamp((block.B-z)/(block.B-block.T),0,1),first=(x-s.x)*s.dir>0
-   let j=clamp(Math.floor(floorIndex(block,rayY)-(first?.5*u:1-.5*u)+.12),0,block.n-2)
+   let j=clamp(Math.floor(floorIndex(block,rayY)-(first?.5*u:1-.5*u)+.12),0,stairTop(block,s)-1)
    if(s.entry&&j===0)continue
    let rise=firstRise(block,s,j)/(block.y(j+1)-block.y(j))
    top=block.y(j+(first?u*rise:1-u*(1-rise)))
   }
   if(rayY-top<.041&&last>=-.051&&Math.abs(rayY-top)<.16){
-   if(wrongSide(w,x,z)||!block&&!link&&y>1.3)return null
+   if(wrongSide(w,x,z,top)||!block&&!link&&y>1.3)return null
    for(let r=0;r<1.35;r+=.15)for(let a=0;a<Math.PI*2;a+=r?.72:7){
     let u=x+r*Math.cos(a),v=z+r*Math.sin(a),h=stepY(w,u,v,top,GUARD)
     if(h!==null&&Math.abs(h-top)<.16)return [u,v,h]

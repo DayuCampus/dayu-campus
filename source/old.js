@@ -96,7 +96,7 @@ export function oldSite(){
  pad(24.5,-60.864,45.7,2.938,.108,'#d0c8ba','stone')
  street(diningRoad,5.74,.121,true,true)
  street([[-71.6,61.4],[-38,61.4],[-34,51],[41,51],[48,61.8],[123,44]],5.42,.082,true)
- street([[138.75,.4],[142,12],[142,39],[116,47],[112,13]],5.08,.083)
+ street([[138.75,.4],[142,12],[142,39],[116,47]],5.08,.083)
  // 楼后只留一条推车小路，沿两栋教学楼的后墙错开。
  const rearPath=[[-4,-21.53],[78.8,-21.53],[81,-20.28],[112.8,-20.28],[125,-20.28]]
  strip(rearPath,2.04,.118,'#d4cfc4','paving')
@@ -183,7 +183,12 @@ export function oldSite(){
  for(let j=0;j<4;j++)lamp(-83.34,-52.24-j*23.52,6)
  for(const [x,z] of [[-67,-36],[-16,-36],[.25,-31.5],[8.32,-30.9],[50.6,-31.12],[112,-30.5],[162,-29]])lamp(x,z,4.84,0)
  for(let z of [55,67,81])for(let i of [-1,1])lamp(schoolAxis+i*(z===81?11.4:5.226),z,4.37,1)
- for(let x of [50,111.26])flowerbed(x,16.6,7,1.38)
+ flowerbed(50,16.6,7,1.38)
+ // 东北角花坛收回楼后绿地，留出树池与旗台之间整条支路。
+ const bedX=oldHalls.lab1e.x+oldHalls.lab1e.width/2,bedZ=oldHalls.lab1e.z-oldHalls.lab1e.depth/2-1.04
+ flowerbed(bedX,bedZ,7,1.38)
+ block(bedX,bedZ,7,1.38,.465)
+ mark(bedX,bedZ,7,1.38,'#75943b',3)
  labAprons()
  // 单独保留沿道树列的随机种子，地面铺装不影响树形。
  W.rand=rng(-650620845)

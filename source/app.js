@@ -11,6 +11,7 @@ import {campusClock} from './campusClock.js'
 import {campusWalks,trailPath} from './walks.js'
 import {Navigator, guidePath, BODY} from './nav.js'
 import {icon,decorate} from './icons.js'
+import {lastLevel,roofPose} from './yingRoofPlan.js'
 import {roleAccess,wrongSide,washSide,washNames,washApproach} from './washroomPlan.js'
 import {galleryDestinations,galleryName,officePassage,skyFloor} from './skyway.js'
 import {route3,inPassage,stepY,floorY,wingAt,inspectFloor,roomRay} from './storey.js'
@@ -381,7 +382,7 @@ async function identity(opening,admission){
   // 房号链接可以在首次办卡前就打开，此时先停在公用走廊，领卡后再对准这一侧。
   const startRoom=opening?.startsWith('code/')&&byCode(opening.slice(5))
   if(startRoom&&cellInfo(w,startRoom)?.r.kind==='W')jump(arrive(w,startRoom),false)
-  else if(walk()&&wrongSide(w,foot.x,foot.z)){
+  else if(walk()&&wrongSide(w,foot.x,foot.z,foot.level)){
    const a=currentLevel()
    if(a?.r?.kind==='W')jump(washApproach(w,a.b,a.f,a.r),false)
   }
@@ -419,14 +420,14 @@ async function editProfile(replay=false){
   el('about').close()
   // 若换了角色，原来所在的卫生间或导航终点可能已不适合进入。
   let msg=userState.mode==='memory'?'已更新，本次打开有效':'个人信息已保存'
-  if(walk()&&wrongSide(w,foot.x,foot.z)){
+  if(walk()&&wrongSide(w,foot.x,foot.z,foot.level)){
    const a=currentLevel()
    if(a?.r?.kind==='W'){
     jump(washApproach(w,a.b,a.f,a.r),false)
     msg+='，已回到同层走廊'
    }
   }
-  if(guide?.route?.slice(guide.cursor).some(([x,z])=>wrongSide(w,x,z)))endTrip()
+  if(guide?.route?.slice(guide.cursor).some(([x,z,y])=>wrongSide(w,x,z,y)))endTrip()
   canvas.focus({preventScroll:true});refresh();toast(msg)
  }catch(e){
   console.warn('校牌修改未完成',e?.message)
@@ -801,7 +802,7 @@ function startCarry(index){
  resetInput();releaseMouse()
  guide=null;info=null;focusMotion=null;current=null
  el('toast').classList.remove('active')
- activeStory=afterClass(viewer,index,(student||userState?.student)?.look,still()||lowMotion,leaveStory)
+ activeStory=afterClass(viewer,index,(student||userState?.student)?.look,still()||lowMotion,leaveStory,camera())
 }
 function onSummit(){
  if(airborne())return false
@@ -928,7 +929,7 @@ function jump(p,flash=true){
  if(!viewer)return
  coverUI?.exit()
  paperUI?.exit(false)
- if(wrongSide(w,p.vx,p.vz)){wrongWashNotice();return}
+ if(wrongSide(w,p.vx,p.vz,p.fy)){wrongWashNotice(p.fy);return}
  el('toast').classList.remove('active')
  if(flash)transition()
  focusMotion=null;guide=null;info=null;current=p;mode='walk'
@@ -1075,8 +1076,8 @@ function routeTo(target,p=null){
  if(!viewer)return
  if(airborne()){finishFlight();refresh()}
  let from=walk()?[foot.x,foot.z,foot.level]:[c.points[0].vx,c.points[0].vz]
- const goal=p?[p.vx,p.vz]:target
- if(goal&&wrongSide(w,goal[0],goal[1])){wrongWashNotice();return}
+ const goal=p?[p.vx,p.vz,p.fy]:target
+ if(goal&&wrongSide(w,goal[0],goal[1],goal[2])){wrongWashNotice(goal[2]);return}
  let dest=p?(p.fy==null?[p.vx,p.vz]:[p.vx,p.vz,p.fy]):target?.length===3?target:w.safe(...target,3.8,.38)
  if(!dest){toast('请在校园内选择能到达的地面');return}
  if(still()&&p){jump(p,false);return}
@@ -1207,11 +1208,11 @@ function tickTrip(dt,now){
  markDirty()
 }
 let lastWashNotice=-2000
-function wrongWashNotice(){
+function wrongWashNotice(y=0){
  const now=performance.now()
  if(now-lastWashNotice<1800)return
  lastWashNotice=now
- toast('请从旁边的'+washNames[w.washStyle]+'入口进入',1680)
+ toast(w.washStyle===0&&y<w.washWing.y(1)-.05?'一楼都是女厕，男厕在二楼及以上':'请从旁边的'+washNames[w.washStyle]+'入口进入',1980)
 }
 function moveBy(u,v){
  if(foot.seat){foot.seat=null;foot.pitch=-.041;refresh()}
@@ -1221,7 +1222,7 @@ function moveBy(u,v){
   const landing=j?{feet:foot.level+j.height,top:-Infinity}:null
   let h=stepY(w,x,z,foot.level,BODY,landing)
   if(h==null){
-   if(wrongSide(w,x,z)&&foot.z>=w.washWing.front-.05&&foot.z<w.washWing.front+.4)wrongWashNotice()
+   if(wrongSide(w,x,z,foot.level)&&foot.z>=w.washWing.front-.05&&foot.z<w.washWing.front+.4)wrongWashNotice(foot.level)
    return false
   }
   if(j){
@@ -1465,10 +1466,11 @@ function syncLevel(){
   return label
  }
  if(!a)return ''
- let room=a.under&&a.b.lab?'梯下穿廊':a.s?'楼梯':a.r?.kind==='W'?washNames[washSide(w,foot.x,foot.z)]||a.r.label:a.r?.unit?a.r.unit:a.r?.kind==='S'?'楼梯口':a.r?.label||(a.b.interior?'内廊':'走廊')
- let name=a.b.name+' · '+floorLabel(a.f)+(a.s?'至'+floorLabel(a.f+1):'')+' · '+room
+ let room=a.under&&a.b.lab?'梯下穿廊':a.s?'楼梯':a.r?.kind==='W'?washNames[washSide(w,foot.x,foot.z,foot.level)]||a.r.label:a.r?.unit?a.r.unit:a.r?.kind==='S'?'楼梯口':a.r?.label||(a.b.interior?'内廊':'走廊')
+ const level=f=>f===a.b.n?'屋面':floorLabel(f)
+ let name=a.b.name+' · '+level(a.f)+(a.s?'至'+level(a.f+1):'')+(a.roof?'':' · '+room)
  if(el('locationText').textContent!==name)set('locationText',name)
- el('upOne').disabled=a.f>=a.b.n-1
+ el('upOne').disabled=a.f>=lastLevel(a.b)
  el('downOne').disabled=a.f===0&&!a.s
  return name
 }
@@ -1476,7 +1478,9 @@ function adjacentLevel(dir){
  let a=currentLevel()
  if(!a||!viewer)return
  let {b,f,s}=a,n=s?(dir>0?f+1:f):f+dir
- if(n<0||n>=b.n)return
+ if(n<0||n>lastLevel(b))return
+ if(n===b.n)return routeTo(null,roofPose(b))
+ if(a.roof)s=b.roof.s
  s=s||b.stairs.slice().sort((p,q)=>Math.abs(p.x-foot.x)-Math.abs(q.x-foot.x))[0]
  routeTo(null,hallPose(b,n,s.x,s.x>=b.x?-1:1))
 }
@@ -1495,7 +1499,7 @@ function findCode(){
  el('levels').close()
  travelTo(code.building.site,()=>{
   const info=cellInfo(w,code)
-  const label=info?.r.kind==='W'?(washNames[w.washStyle]||'卫生间')+'入口':code.b==='F'?'馆内':info?info.r.kind==='O'?'办公室内':info.r.open?'教室内':'门口':'附近地标'
+  const label=info?.r.kind==='W'?(!info.f?'一楼均为女厕':(washNames[w.washStyle]||'卫生间')+'入口'):code.b==='F'?'馆内':info?info.r.kind==='O'?'办公室内':info.r.open?'教室内':'门口':'附近地标'
   const name=companions?.usage(code.id)
   toast([code.id,code.building.name,name,label].filter(Boolean).join(' · '),3000)
   return arrive(w,code)
@@ -1530,13 +1534,15 @@ function selectCell(r){
  rPick=r
  for(let e of el('floorPlan').querySelectorAll('button'))pressed(e.id,e._room===r)
  let goal=targetCell(),part=r?.kind==='S'?r.label+'口':r?.unit?r.unit+' '+r.label:r?.label||'走廊'
- const key=r?.gallery?'':codeOf(bPick,fPick,r),use=companions?.usage(key)
- set('pickedLevel',bPick.name+'　'+floorLabel(fPick)+'　'+(key?key+' ':'')+(use||(r?.unit?r.label:part)))
+ const roof=fPick===bPick.n
+ const key=roof||r?.gallery?'':codeOf(bPick,fPick,r),use=companions?.usage(key)
+ set('pickedLevel',bPick.name+'　'+(roof?'屋面':floorLabel(fPick))+'　'+(key?key+' ':'')+(use||(r?.unit?r.label:part)))
  set('pickedExam',r?.exam?'考场 '+r.exam:'')
  set('walkNowLabel',fPick?'从楼下走起':'从楼前走起')
 }
 function targetCell(){
  let b=bPick,r=rPick
+ if(fPick===b.n)return roofPose(b)
  if(r?.gallery)return r.gallery
  if(r?.kind==='W')return washApproach(w,b,fPick,r)
  if(!r||r.kind==='S'){
@@ -1547,7 +1553,8 @@ function targetCell(){
    if(r.entry&&fPick===0){
     q.vx=r.entry.approach;q.tx=r.entry.knee;q.vz=q.tz=b.lobby.aisle;q.pitch=.12
    }else{
-    q.tx=r.x+r.dir*(fPick===b.n-1?-1.06:1.06);q.tz=b.B;q.vx=q.tx;q.pitch=fPick===b.n-1?-.32:.12
+    const down=fPick===b.n-1&&!r.roofExit
+    q.tx=r.x+r.dir*(down?-1.06:1.06);q.tz=b.B;q.vx=q.tx;q.pitch=down?-.32:.12
    }
   }
   return q
@@ -1564,13 +1571,25 @@ function buildLevel(){
   e.onclick=()=>{bPick=p;fPick=Math.min(p.n-1,fPick);rPick=null;buildLevel()}
   list.append(e)
  }
- for(let k=0;k<b.n;k++){
-  let e=document.createElement('button');e.textContent=floorLabel(k)
+ for(let k=0;k<=lastLevel(b);k++){
+  let e=document.createElement('button');e.textContent=k===b.n?'屋面':floorLabel(k)
   e.dataset.level=k+1;e.setAttribute('aria-pressed',k===f)
   e.onclick=()=>{fPick=k;rPick=null;buildLevel()}
   floors.append(e)
  }
  let row=document.createElement('div');row.className='floorRow'
+ if(f===b.n&&b.roof){
+  const stop={label:'东梯侧门'},button=document.createElement('button')
+  button.id='roofDoor';button.className='unit';button._room=stop
+  const surface=document.createElement('span');surface.className='unit';surface.style.flexGrow='3';surface.textContent='屋面'
+  row.append(surface)
+  button.innerHTML=icon('stairs')+'<b>东梯侧门</b>'
+  button.onclick=()=>selectCell(stop)
+  row.append(button);plan.append(row)
+  set('levelNote','从六层东梯再上一段，转过平台，从靠梅国楼的小门走到屋面。')
+  selectCell(stop)
+  return
+ }
  let reading=l.rooms[0]?.kind==='R',main=reading?l.rooms[Math.floor(l.rooms.length/2)]:l.rooms[Math.floor((l.rooms.length-1)/2)]
  if(!rPick)rPick=b.lab?b.stairs[0]:b.dining?l.rooms[0]||b.stairs[0]:b.interior&&f===0?l.rooms.find(r=>r.slot===3):main
  if(rPick?.kind==='R')rPick=main
@@ -1617,7 +1636,7 @@ function buildLevel(){
  }
  const galleryNote=f===skyFloor?'办公室在环廊楼厅北侧。穿过芷宾楼三层内廊，可在萤竹楼和丽泽楼之间通行。':
   b.id===b.mapId?'一层走廊直通柱廊，沿柱廊向北可到北楼。':'一层走廊通往柱廊，出口旁挂有年级成绩单。穿过校道，正前方是芷宾楼侧门。'
- set('levelNote',extras.length?galleryNote:b.lab?['从南侧雨棚进来，左边上楼，右边从楼梯下穿到北面。','沿外廊可以走到东西两端。实验室暂未开放。','西段到这一层为止。从楼梯口继续向上可到东段四层。','四层仅东段有外廊。从楼梯口向东走。'][f]:b.dining?['西门通宿舍院。往南走到靠窗的转角，可以上楼。','从西南梯上来，右转沿内廊走。库房门里亮着灯。'][f]||'灰色区域暂未开放。可沿走廊到西南角的楼梯。':b.interior?'从南门向北看。打印室和仓库在左手，走廊对面是靠丽泽楼的内梯。灰色区域的具体用途待补充。':old?'三位室号按楼层和从西到东的位置编排，仅用于漫游。“考”对应 2024 年 3 月考场图。'+(b.id==='ying'?' 点“卫”可到走廊两端的卫生间入口。'+(f===5?'六层分间据外观推演。':''):' 灰色区域只展示外观。'):placementNote)
+ set('levelNote',extras.length?galleryNote:b.lab?['从南侧雨棚进来，左边上楼，右边从楼梯下穿到北面。','沿外廊可以走到东西两端。实验室暂未开放。','西段到这一层为止。从楼梯口继续向上可到东段四层。','四层仅东段有外廊。从楼梯口向东走。'][f]:b.dining?['西门通宿舍院。往南走到靠窗的转角，可以上楼。','从西南梯上来，右转沿内廊走。库房门里亮着灯。'][f]||'灰色区域暂未开放。可沿走廊到西南角的楼梯。':b.interior?'从南门向北看。打印室和仓库在左手，走廊对面是靠丽泽楼的内梯。灰色区域的具体用途待补充。':old?'三位室号按楼层和从西到东的位置编排，仅用于漫游。“考”对应 2024 年 3 月考场图。'+(b.id==='ying'?(f?' 两端女厕靠外墙，男厕靠楼梯。':' 一楼两端均为女厕，男厕在二楼及以上。')+(f===5?'东梯通屋面，六层分间据外观推演。':''):' 灰色区域只展示外观。'):placementNote)
  selectCell(rPick??null)
 }
 function goUnit(method){
@@ -2004,7 +2023,7 @@ function bind(){
  footballUI=footballControls(()=>viewer?.football,footballPlayer,markDirty,rotate)
  paperUI=paperControls({startCarry,scene:()=>viewer?.paper,player:binPlayer,reset:resetInput,dirty:markDirty,toast,rotate,instant:()=>lowMotion||still()})
  coverUI=coverSearch({world:()=>viewer,player:()=>viewer&&shown&&walk()&&foot&&!foot.seat&&!guide&&!info&&!viewer.pass?.visible&&!busy&&!modal()&&!throwing()?foot:null,
-  reset:()=>{releaseMouse();resetInput();clock.close()},dirty:markDirty,reduce:lowMotion})
+  reset:()=>{releaseMouse();resetInput();clock.close()},locked,capture:()=>inputUI.capture(),dirty:markDirty,reduce:lowMotion})
  correspondence=letterDesk({
   campus:()=>c?.id,
   onOpen(){resetInput();releaseMouse();if(guide&&!guide.paused)pause()},

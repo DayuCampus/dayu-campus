@@ -1,6 +1,8 @@
 import {gardenWindows} from './campusDetails.js'
 import {eastBridge} from './dimensions.js'
 import {flowerRack,guangBanner} from './guangFront.js'
+import {roofHouse} from './yingRoof.js'
+import {stairTop} from './yingRoofPlan.js'
 import {washroom} from './washroom.js'
 import {roomKey} from './rooms/catalog.js'
 import {modernDoor} from './classFurniture.js'
@@ -155,8 +157,6 @@ function sideFlight(b,s,y){
  for(const x of [a+k*.03,end-k*.03])lobbyRail(x,join,h,x,top,u,finish)
  lobbyRail(a+k*.03,join,h,a+k*.03,south-.03,h,5)
  lobbyRail(end,top,u,cut,top,u,6)
- lobbyRail(cut,top,u,cut,south,u,9)
- lobbyRail(cut,south,u,a,south,u,13)
 }
 function flight(b,s,f){
  const x=s.x,y=b.y(f),ny=b.y(f+1),rise=firstRise(b,s,f),d=flightWidth(s.w)
@@ -187,7 +187,8 @@ function flight(b,s,f){
  }
  if(!sideways)beam([x-.091,y+rise+1.025,b.T],[x+.091,y+rise+1.025,b.T],.05,'#85533c','wood')
  let mid=y+(sideways?2.39:rise),backH=ny+.5*b.H-mid
- stairWindow(b,s,mid,backH)
+ if(s.roofExit&&f===b.n-1)box(s.x,(mid+ny+2.39)/2,b.N,s.w,ny+2.39-mid,.2,tile,'cream')
+ else stairWindow(b,s,mid,backH)
  sign('靠 右 通 行',x,mid+.682,b.N+.149,1.386,.285,'#e7eee9','#34726a',0,'sans')
  lampRow(x,mid+b.H-.359,b.T-1.565)
 }
@@ -203,7 +204,7 @@ export function landing(b,s,f){
   const span=z-b.T-.34
   block(x+s.dir*(s.w/4-.044),b.T+span/2,s.w*.5+.088,span,b.H)
   box(x,y+2.113,b.N+.74,1.27,.068,.152,'#fffae3','light')
-  for(let j of [.29,.62])box(x,y-.054-(j>.4?.056:0),b.N-j,s.w-.227,.093,.38,'#c4c5bd','stone')
+  if(!b.lab)for(let j of [.29,.62])box(x,y-.054-(j>.4?.056:0),b.N-j,s.w-.227,.093,.38,'#c4c5bd','stone')
  }else if(f===0&&s.entry){
   const {back,join,width}=b.lobby,{pass,start,far}=s.entry
   slab(l,r,b.N,z,y,.177,'#c8cac7','floor')
@@ -221,11 +222,11 @@ export function landing(b,s,f){
   wall(b,f,x-s.dir*s.w*.25,z-.062,s.w*.5,.154,edge,1.132)
   box(x-s.dir*s.w*.25,y+1.298,z-.062,s.w*.5,.082,.128,metal)
   box(x,y+.954,b.N+.014,s.w,1.905,.224,tile)
- }else if(f===b.n-1){
+ }else if(f===stairTop(b,s)){
   rail(b,f,s.dir<0?l:x,s.dir<0?x:r,z-.065,'thin')
   box(x,y+b.H*.741,b.N,s.w,b.H*.523,.26,tile,'cream')
  }
- if(f<b.n-1)flight(b,s,f)
+ if(f<stairTop(b,s))flight(b,s,f)
  for(let a of [-1,1]){
   if(s.entry&&f===0&&a===s.dir)continue
   const end=s.entry&&f===1&&a===s.dir?b.lobby.office:b.front
@@ -663,8 +664,16 @@ function cabinet(b,f){
 const ivoryText='#fff8e9'
 function roof(b,f){
  const l=b.levels[f],left=l.left,right=l.right,z=b.z,H=b.y(f+1)
- slab(left-.458,right+.458,b.N-.542,b.F+.754,H,.299,b.modern?white:tile,'cream')
- slab(left+.121,right-.121,b.N+.083,b.F-.05,H+.036,.04,b.id==='guang'?'#707071':'#868782',b.modern?'stone':'tar')
+ const cover=(a,c,n,s,h,d,t,m)=>{
+  const well=b.roof?.s
+  if(!well)return slab(a,c,n,s,h,d,t,m)
+  slab(a,well.l,n,s,h,d,t,m)
+  slab(well.r,c,n,s,h,d,t,m)
+  slab(well.l,well.r,b.B,s,h,d,t,m)
+  if(n<b.N)slab(well.l,well.r,n,b.N,h,d,t,m)
+ }
+ cover(left-.458,right+.458,b.N-.542,b.F+.754,H,.299,b.modern?white:tile,'cream')
+ cover(left+.121,right-.121,b.N+.083,b.F-.05,H+.036,.04,b.id==='guang'?'#707071':'#868782',b.modern?'stone':'tar')
  for(let v of [b.N,b.F])box((left+right)/2,H+.156,v,right-left,.312,.172,edge)
  for(let u of [left,right])box(u,H+.156,z,.201,.314,b.d,edge)
  for(let s of b.stairs){
@@ -682,6 +691,7 @@ function roof(b,f){
    continue
   }
   if(b.id==='mei')continue
+  if(s.roofExit){roofHouse(b);continue}
   box(s.x,H+.695,z-2.84,s.w+.24,1.39,5.217,old,'cream')
   box(s.x,H+1.512,z-2.84,s.w+.581,.23,5.576,tile,'cream')
   box(s.x,H+1.63,z-2.84,s.w+.123,.075,5.143,'#797b79')

@@ -1,7 +1,7 @@
 import {W,at,box,cyl,beam,ell,sign} from './world.js'
 import {barrier} from './storey.js'
 import {PI} from './data.js'
-import {stallCenters,stallRow,washNames,washLayout} from './washroomPlan.js'
+import {stallCenters,stallRow,washNames,washLayout,washStyleAt} from './washroomPlan.js'
 
 const tile='#f3f3ec',top='#fdfdf9',slip='#c1c7c6',joint='#a9afae',metal='#939d9b',pipe='#c9d1cf'
 const hinge=.973
@@ -99,9 +99,9 @@ export function washroom(b,r,f){
   box(0,.009,-d/2,r.w,.021,d,slip,'floor')
   box(0,H/2,-d/2,.156,H,d,tile,'cream')
   obstacle(0,-d/2,.156,d)
-  // 门轴在靠外墙的门框，向内开，不占走廊。门内洗手台和隔间之间留宽通道。
+  // 外廊通到洗手台的开口铺砖收边，只有隔间装门。
   for(const s of [-1,1]){
-   const u=s*r.w/4,sex=s<0?0:1
+   const u=s*r.w/4,sex=washStyleAt(b,r,f,s)
    const U=s*door,edge=door+opening/2
    for(const [lo,hi] of [[0,door-opening/2],[edge,r.w/2]]){
     const center=s*(lo+hi)/2
@@ -109,12 +109,8 @@ export function washroom(b,r,f){
     box(center,.58,.101,hi-lo,1.16,.055,'#d2cabc','cream')
     obstacle(center,0,hi-lo,.23)
    }
-   for(const k of [-1,1])box(U+k*opening/2,1.222,0,.085,2.46,.236,'#667570','metal')
    box(U,(H+2.405)/2,0,opening,H-2.405,.184,tile,'cream')
-   box(U,2.41,0,opening+.078,.091,.239,'#62716d','metal')
-   if(W.collect){
-    box(s*edge,1.21,-.743,.062,2.34,1.455,'#7e9790','metal')
-   }else if(W.render)(W.washEntries??=[]).push({x:r.x+s*edge,y,z:F,s,width:opening-.07})
+   for(const k of [-1,1])box(U+k*(opening/2+.011),.58,0,.026,1.16,.22,'#d2cabc','cream')
    sign(washNames[sex],U,2.849,.119,.782,.347,'#fffef5',sex?'#934954':'#2c5b78',0,'sans')
    const plaque=sex?'#934954':'#2c5b78'
    box(s*(door-1.148),1.751,.104,.261,.369,.105,plaque)

@@ -191,10 +191,7 @@ export function porch(b,corridorWall){
   roofWing(b,s,low,top)
   box(b.x+s*2.421,h-.215,mid,.118,.076,1.245,'#fcf5d4','light')
   const stair=b.stairs[+(s>0)].entry,cut=Math.abs(stair.cut-b.x)
-  const finish=b.lobby.join+b.lobby.width
-  // 半层平台处留足净高，楼板在回梯与四级短梯上方留洞。
-  box(b.x+s*(cut+half)/2,u-.074,mid,half-cut,.146,depth,white)
-  box(b.x+s*(inner+cut)/2,u-.074,(finish+front)/2,cut-inner,.146,front-finish,white)
+  // 二层在走廊南沿收口，两侧窗前均为通高梯井。
   barrier(b,1,(stair.end+b.x+s*half)/2,b.F,half-inner-b.lobby.width,.093)
   box(b.x+s*(cut+half)/2,u+.501,b.F,half-cut,1.003,.21,white)
  }

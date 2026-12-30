@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {paper} from './materials.js'
+import {welcomeInk} from './art/homeInk.js'
 import {PI,TAU,flagCourt,flagTrees,eastTablet} from './data.js'
 
 const v=p=>new T.Vector3(...p),up=new T.Vector3(0,1,0),axis=new T.Vector3(0,0,1)
@@ -236,7 +237,7 @@ export function fair(g,seed){
    word(c,'The 100th Anniversary of Jiangxi Dayu High School',174,115,23,731,'#f9dfb9','serif','left')
    word(c,'WELCOME HOME',510,299,45,546,'#fff9dd','sans-serif')
    word(c,'欢迎校友',510,400,109,563,'#fff2ca',song)
-   for(let i=0;i<2;i++)word(c,'回家'[i],1030,225+i*253,267,320,'#ffdc8e')
+   welcomeInk(c,1106,362,514)
    word(c,'1923',165,704,92,213,'#f3c26e','serif')
    word(c,'2023',1362,704,92,213,'#f3c26e','serif')
   },.715)

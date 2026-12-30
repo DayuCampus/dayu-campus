@@ -50,6 +50,31 @@ async function check({page,call,wait}){
   const {viewer,foot}=art.session()
   return [foot.x,foot.z,foot.yaw,viewer.illumination.minute,viewer.inStory===true,...viewer.paper.lids.map(a=>a.raised)]
  })
+ const checkHands=async()=>{
+  const {arms,clearance,framed}=await page.evaluate(()=>{
+   const {viewer:v}=art.session(),cam=v.cam
+   const bucket=v.scene.getObjectByName('班级垃圾桶 · 大号'),root=bucket.parent.parent
+   const point=o=>o.getWorldPosition(cam.position.clone())
+   const tilt=o=>-cam.up.clone().applyQuaternion(o.getWorldQuaternion(cam.quaternion.clone())).y
+   const arms=[]
+   root.traverse(o=>{
+    if(o.name!=='提桶手腕')return
+    const upper=o.parent.getObjectByName('提桶上臂'),fore=o.parent.getObjectByName('提桶小臂')
+    const d=point(o).sub(point(upper))
+    arms.push([Math.hypot(d.x,d.z),tilt(upper),tilt(fore)])
+   })
+   const bottom=document.querySelector('.acCaption').getBoundingClientRect().top
+   const framed=['右手提桶','左手提桶'].every(name=>{
+    const p=point(root.getObjectByName(name)).project(cam)
+    return Math.abs(p.x)<.94&&p.y<.94&&(1-p.y)*innerHeight*.5<bottom
+   })
+   return {arms,clearance:root.worldToLocal(point(bucket)).y,framed}
+  })
+  assert.equal(arms.length,2)
+  for(const [dx,upper,fore] of arms)assert(dx<.04&&upper>.97&&fore>.97,'提桶时手腕应落在肩下，两段手臂自然下垂')
+  assert(clearance>.03,'桶底需要离地')
+  assert(framed,'双手应在画面内且高于字幕')
+ }
  const scene=name=>page.waitForSelector('#afterClass[data-scene="'+name+'"]',{timeout:18000})
  const shot=name=>page.screenshot({path:'captures/after-class-'+name+'.jpg',quality:90})
  for(let [i,choice] of ['room','shop','play'].entries()){
@@ -61,13 +86,16 @@ async function check({page,call,wait}){
   await scene('ask')
   assert.equal(await page.locator('.acChoices button:visible').count(),3)
   if(!i){
-   await wait(870);await shot('ask')
+   await wait(870);await checkHands();await shot('ask')
    await page.setViewportSize({width:390,height:810})
-   await wait(710);await shot('phone')
+   await wait(710);await checkHands();await shot('phone')
+   await page.setViewportSize({width:844,height:390})
+   await wait(440);await checkHands();await shot('short')
    await page.setViewportSize({width:960,height:600})
   }
   await page.click('[data-to="'+choice+'"]')
   await scene(choice)
+  if(!i){await wait(710);await checkHands();await shot('walking')}
   if(choice==='play'){
    await scene('map');await shot('map')
    await page.setViewportSize({width:390,height:810})

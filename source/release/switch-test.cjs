@@ -5,6 +5,18 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path')
 const dir=path.resolve(__dirname,'../../docs')
 const pageBytes=fs.readFileSync(path.join(dir,'dayu-campus.html'))
 const links=[],errors=[]
+// 版本参数是静态分片的摘要，可能恰好含有入学年份。只豁免与文件逐字核对过的摘要。
+function privateLink(url){
+ const asset=/^\/(mobile\/(?:views\/)?[\w-]+\.(?:bin|webp))\?v=([0-9a-f]{16})$/.exec(url)
+ if(asset&&url.includes('2019')){
+  const digest=require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(dir,asset[1]))).digest('hex')
+  if(asset[2]===digest.slice(0,16))url=asset[1]
+ }
+ return url.includes('晨露')||url.includes('2019')
+}
+assert(privateLink('/mobile/campus-15.bin?v=2019'))
+assert(privateLink('/play.html?name=晨露'))
+assert(privateLink('/mobile/campus-15.bin?v=0000000000002019&year=2019'))
 async function run(){
  const hold=[]
  const server=http.createServer((req,res)=>{
@@ -111,7 +123,7 @@ async function run(){
     assert(await canvas.evaluate(c=>c.isConnected))
     assert.equal(await p.locator('#frame-scene').count(),1)
     assert.equal(await active.locator('#campus-pictures').count(),1)
-    assert(links.every(url=>!url.includes('晨露')&&!url.includes('2019')))
+    assert(!links.some(privateLink))
     assert.deepEqual(errors,[])
     console.log('PASS 标准版就绪后由用户切换，原场景未重载，地址中无姓名和年份')
    }catch(e){await shot('failure').catch(()=>{});throw e}

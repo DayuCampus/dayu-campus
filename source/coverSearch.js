@@ -4,7 +4,7 @@ import {displayFind,findNames} from './art/finds.js'
 const el=id=>document.getElementById(id)
 const smooth=v=>{v=Math.min(1,Math.max(0,v));return v*v*(3-2*v)}
 // 各校区独立洗牌。切换校区不重抽，不保存到浏览器或学生档案。
-export function coverSearch({world,player,reset,dirty,reduce}){
+export function coverSearch({world,player,reset,locked,capture,dirty,reduce}){
  const dialog=el('coverDialog'),slot=el('coverSlot'),lens=el('coverLens'),button=el('coverAction'),held=el('coverHeld')
  const deck={old:distribute(),new:distribute()}
  let current=null,handTimer=0
@@ -16,7 +16,7 @@ export function coverSearch({world,player,reset,dirty,reduce}){
  function clearHand(){
   clearTimeout(handTimer);held.hidden=true;document.body.classList.remove('showFind')
  }
- function putAway(show=true){
+ function putAway({show=true,resume=true}={}){
   const s=current
   if(!s)return
   current=null
@@ -33,24 +33,27 @@ export function coverSearch({world,player,reset,dirty,reduce}){
   dialog.removeAttribute('data-stage')
   reset();dirty()
   el('view').focus({preventScroll:true})
+  // 必须在关闭按钮或按键事件内恢复跟随，Esc 和离开场景都保留自由鼠标。
+  if(resume&&s.follow)capture()
  }
  function start(){
   const cover=nearby()
   if(!cover||current)return false
-  const v=world(),p=player(),site=v.w.data.id
+  const v=world(),p=player(),site=v.w.data.id,follow=locked()
   clearHand();reset()
   button.hidden=true
   document.body.classList.add('searching')
   el('scene').inert=true
   const d=Math.hypot(p.x-cover.x,p.z-cover.z)
   const yaw=d<.15?p.yaw:Math.atan2(p.x-cover.x,p.z-cover.z)
-  current={cover,site,item:deck[site][cover.index],start:performance.now(),found:false,yaw,d,
+  current={cover,site,follow,item:deck[site][cover.index],start:performance.now(),found:false,yaw,d,
    x:p.x,z:p.z,y:p.y,oldYaw:p.yaw,pitch:p.pitch}
   return true
  }
  function examine(s,v,now){
   const {item}=s
-  slot.hidden=!item
+  slot.hidden=!item;slot.disabled=true
+  slot.removeAttribute('aria-label')
   el('coverTitle').textContent=item?'正在搜索物资':'空空如也'
   dialog.dataset.stage=item?'pending':'empty'
   if(item){
@@ -83,6 +86,8 @@ export function coverSearch({world,player,reset,dirty,reduce}){
   if(t>=1){
    s.found=true;dialog.dataset.stage='found'
    el('coverTitle').textContent='搜索完成'
+   slot.setAttribute('aria-label','拿起'+findNames[s.item]+'，返回校园')
+   slot.disabled=false
    return
   }
   // 在屏幕坐标中 y 向下。只移动圆心，镜柄不跟着旋转。
@@ -90,17 +95,18 @@ export function coverSearch({world,player,reset,dirty,reduce}){
   lens.style.transform='translate('+(-50+r*Math.cos(theta))+'%,'+(-50-r*Math.sin(theta))+'%)'
  }
  el('coverClose').addEventListener('click',()=>putAway())
- dialog.addEventListener('cancel',e=>{e.preventDefault();putAway()})
+ slot.addEventListener('click',()=>{if(current?.found)putAway()})
+ dialog.addEventListener('cancel',e=>{e.preventDefault();putAway({resume:false})})
  button.addEventListener('click',start)
  return {
   start,frame,active:()=>!!current,
   sync(){button.hidden=!nearby()||!!current},
-  exit(){putAway(false);clearHand();button.hidden=true},
+  exit(){putAway({show:false,resume:false});clearHand();button.hidden=true},
   key(e){
    if(!current)return false
    if(e.code==='Tab')return true
    e.preventDefault()
-   if(!e.repeat&&(e.code==='Escape'||(dialog.open&&['Enter','KeyE','Space'].includes(e.code))))putAway()
+   if(!e.repeat&&(e.code==='Escape'||(dialog.open&&['Enter','KeyE','Space'].includes(e.code))))putAway({resume:e.code!=='Escape'})
    return true
   }
  }

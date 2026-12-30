@@ -12,6 +12,8 @@ const oldPaths=[
  [[[-136,2.35],[-104,2.35],[-81.1,2.35],[-25,2.35]],[[-81.1,2.35],[-81.1,45]]],
  [[[104.1,2.15],[67.4,2.15],[40,2.15],[6.2,2.15]]]
 ]
+// 正门往校训石走的直线上，碰撞范围与两只猫的躯干共用坐标。
+export const gateCats=[[-.24,-16.36],[.88,-16.36]]
 const newPaths=[
  [[[-132,-10],[-67,-10]]],
  [[[-43.1,-14],[-43.1,-72],[-43.1,-124]],[[-43.1,-72],[30,-72]]],
@@ -44,11 +46,15 @@ export function residents(w,random=Math.random){
    {id:'orange',pose:'arch',spot:fixed(91.38,6.747,.049,Math.PI/2)})
   return list.map((o,i)=>({...o,name:home[o.id],roads:o.spot?null:o.roads||oldPaths[4],pair:i>=6}))
  }
- const roads=newPaths.slice(),keys=Object.keys(coats)
+ const rivals=['calico','tuxedo']
+ const roads=newPaths.slice(),keys=Object.keys(coats).filter(id=>!rivals.includes(id))
  const one=arr=>arr.splice(Math.floor(random()*arr.length),1)[0]
  const list=Array.from({length:4},()=>({id:one(keys),roads:one(roads)}))
  const spot=nook(w,pick(['westclass','eclass']),pick(['202','204','205']))
  if(spot)list.push({id:one(keys),pose:random()<.61?'curl':'loaf',spot})
+ for(const [i,[x,z]] of gateCats.entries()){
+  list.push({id:rivals[i],pose:i?'arch':'crouch',spot:fixed(x,z,.055,i?-Math.PI/2:Math.PI/2),pair:true})
+ }
  return list
 }
 

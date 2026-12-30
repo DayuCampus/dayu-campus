@@ -4,6 +4,7 @@ import {W,random as R,choose,loc,pos,at,mark,polyMark,lineMark,block,curb,item,b
 import {TAU,PI,D,clamp,mix,rng,inside,ground,fieldBank} from './data.js'
 import {academyFlowers} from './flowerBeds.js'
 import {orangeSpot,courtFront} from './dimensions.js'
+import {gateCats} from './people/catPaths.js'
 import {gate,flagIsland} from './newGate.js'
 import {inscription as script} from './art/inscription.js'
 import {officeLetters} from './art/office.js'
@@ -532,6 +533,9 @@ function quadrangle(){
  flagIsland()
  // 校训石朝向门外。
  inscription()
+ // 两只猫的鼻尖之间不足一人宽，连续的短边让迎面停下后能直接侧身绕开。
+ const [[left,zCat],[right]]=gateCats
+ block((left+right)/2,zCat,right-left+.62,.35,.39)
 }
 function academic(x,z,w,d,n,id,name,opt={}){
  at(x,z,0,()=>{

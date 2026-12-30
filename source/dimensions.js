@@ -58,6 +58,21 @@ export const oldHalls={
  // 按 K、L、N 的屋面与地面偏移估计位置。M 的楼高和年代仍待确认。
  dormM:{x:-49.5,z:-107.65,width:45,depth:10.5,H:3.25,floors:4,uncertain:true}
 }
+// 第一实验楼与前坪共用台基。西沿齐西山墙，东沿顺支路伸到楼后，南沿随斜路延至西角。
+// 灰白条砖为 600 × 300 mm，按一块砖的短边估算台阶高度。
+const labWest=oldHalls.lab1w.x-oldHalls.lab1w.width/2
+const labNorth=oldHalls.lab1w.z-oldHalls.lab1w.depth/2
+export const labCourt={
+ rise:.3,west:labWest,north:labNorth,
+ outline:[[labWest,labNorth],[labWest,56.63+(57.53-labWest)*13.15/55.45],[112.98,43.48],[109.77,labNorth]]
+}
+// 旗台西侧为可供三四人并行的步道。宽度沿法线量取，西沿贴第一实验楼前坪。
+const [,,[cornerX,cornerZ],[backX,backZ]]=labCourt.outline
+const pathSlope=(cornerX-backX)/(cornerZ-backZ)
+export const labWalkWidth=2.16
+export function labWalkEdge(z,fraction=0){
+ return backX+(z-backZ)*pathSlope+fraction*labWalkWidth*Math.hypot(1,pathSlope)
+}
 // 宿舍前墙与蓝顶屋的临街面齐平于食堂南面。门前横道和宿舍路口共用边线。
 export const diningFront=oldHalls.dining.z+oldHalls.dining.depth/2
 export const dormStreet={z:-57.32,width:4.42}
