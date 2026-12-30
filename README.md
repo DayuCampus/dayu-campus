@@ -266,7 +266,7 @@
 | 你正在改 | 哪些地方要一起看 |
 | --- | --- |
 | 道路、楼层、房间、校门 | 将模型、可走高度、障碍、导览和传送点一起校准。保留房号、视点 ID 和旧网址。核对[分层图](source/rooms/catalog.js)与现场的方向。改动会影响取景时重绘对应视点，查看竖屏。构建会从两校场景自动更新[纸条纪念图底图](source/meet/print-map.cjs)，有变化就带上 `source/meet/floors.json`。 |
-| 黑板、石板、预置板书 | 对照 [interior.js](source/interior.js)、[brushDesk.js](source/brushDesk.js) 与 [pen/store.js](source/pen/store.js) 的板面编号。改位置或朝向时沿用原编号，新增编号同步更新校验、导入和[同游消息](source/meet/wire.js)。原板书初次显示，擦过的内容重开后保持擦除。个人存档和房间共写分开，退出时由本人决定保留或合并，水迹按时间淡出。 |
+| 黑板、石板、预置板书 | 对照 [interior.js](source/interior.js)、[brushDesk.js](source/brushDesk.js) 与 [pen/store.js](source/pen/store.js) 的板面编号。改位置或朝向时沿用原编号，新增编号同步更新校验、导入和[同游消息](source/meet/wire.js)。4.2.0 新校区每层三间教室，每间各有 `left`、`right` 两面黑板。旧版各层尾号 04 至 06 的房间已退出场景，保留这些键的读写和备份能力，不要把旧笔迹分配给其他房间。原板书初次显示，擦过的内容重开后保持擦除。个人存档和房间共写分开，退出时由本人决定保留或合并，水迹按时间淡出。 |
 | 丽泽楼外廊、穿堂和双梯 | [school.js](source/school.js) 的横梁和 [lizePorch.js](source/lizePorch.js) 的廊柱共用 [decks.js](source/decks.js) 的教室轴线。一到四楼每侧两根梁下柱、一根开间交界柱，五楼沿用退台拱廊。调整开间时同步校对柱脚碰撞、壁灯、中央办公室和二楼梯口。用 `node verify-levels.cjs all` 核对实体柱和东西通行，再从楼下仰看、四楼朝两端看。 |
 | 捏脸、校服、角色动作 | [profile.js](source/people/profile.js) 的 `lookKeys` 顺序和各选项下标同时用于旧校牌、角色包和联机。保留原值，扩展时给旧记录默认值，改传输格式要校验新旧消息。访客和持牌同学都用 [issue.js](source/people/issue.js) 的同一套捏脸界面。检查加入前、加入后、取消、恢复、另一端看到的样子。临时装扮不改校牌，不传证件照。 |
 | 联机、纸条、合影 | [同游面板](source/meet/desk.js) 连接链接邀请、面对面配对和局域网。保留免注册直入。两端分别试接收、拒绝和断开。验证同一机位能各自走动、按快门和选昵称。传纸条只在房间内流转，投稿只送选中的一张文字和纸色。改入口同步[图文教程](docs/together/index.html)及离线版。 |

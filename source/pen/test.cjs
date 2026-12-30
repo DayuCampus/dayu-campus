@@ -13,7 +13,20 @@ const {outputFiles}=require('esbuild').buildSync({bundle:true,platform:'node',fo
   const w=use(campuses[site]);groundBase(campuses[site]);(site==='old'?oldSite:newSite)()
   const boards=w.writing.filter(b=>!b.water)
   assert.equal(w.writing.length-boards.length,site==='old'?6:0)
-  assert.equal(boards.length,site==='old'?83:360)
+  if(site==='old')assert.equal(boards.length,83)
+  else{
+   const rooms=w.buildings.flatMap(b=>b.levels.flatMap(l=>l.rooms.filter(r=>r.open&&r.kind==='C').map(r=>({b,l,r}))))
+   assert.equal(rooms.length,6*5*3)
+   const byKey=new Map(boards.map(board=>[board.key,board]))
+   assert.equal(boards.length,rooms.length*2)
+   for(const {b,l,r} of rooms)for(const [part,side] of [['left',1],['right',-1]]){
+    const key=[site,b.id,r.unit,part].join('/'),board=byKey.get(key)
+    assert(board,key)
+    assert.equal(Math.sign(board.side),side,key)
+    const [x,y,z]=board.p
+    assert(x>r.l&&x<r.r&&y>l.y&&y<l.y+b.H&&z>b.N&&z<b.front,key)
+   }
+  }
   for(const b of w.writing){
    assert(!keys.has(b.key));keys.add(b.key)
    assert.equal(waterKey(b.key),!!b.water)
@@ -128,11 +141,30 @@ fs.mkdirSync('test-images',{recursive:true})
   assert.equal(saved.boards[0].ops[2][3],'回家')
   assert.match(await restore(saved),/保留原有 1 块/)
   assert.match(await restore({schema:saved.schema,boards:[{key:'old/library/stone/1',ops:[]}]}),/未能读取/)
+  // 4.1.1 每层六间教室。即使现在走不到后面三间，恢复与再次备份也要保留其原编号及笔迹。
+  const legacy=[]
+  for(const id of ['westclass','westclassN','eclass','eclassN','emei','emeiN']){
+   for(let f=1;f<=5;f++)for(const n of ['04','05','06'])for(const side of ['left','right']){
+    legacy.push({key:['new',id,f+n,side].join('/'),ops:[['draw',12,[23,41,53+legacy.length,42]]]})
+   }
+  }
+  assert.match(await restore({schema:saved.schema,boards:legacy}),/恢复 180 块，保留原有 0 块/)
+  assert.deepEqual(await signature(),marked)
   await close()
   console.log('PASS 原板书可局部擦除，整板擦除需确认，可还原、撤销和重做。换版本后像素一致，备份防覆盖')
   const other=await ctx.newPage(),alt=controls(other)
   assert.equal(await visit(other,room,'two'),key)
   assert.equal(await visit(p,room,'another'),key)
+  await desk.locator('summary').click()
+  const again=p.waitForEvent('download')
+  await doIt('export')
+  const archive=JSON.parse(fs.readFileSync(await (await again).path(),'utf8'))
+  assert.equal(archive.schema,saved.schema)
+  assert.equal(archive.boards.length,legacy.length+1)
+  const keyed=rows=>new Map(rows.map(b=>[b.key,b.ops]))
+  assert.deepEqual(keyed(archive.boards),keyed([...saved.boards,...legacy]))
+  await desk.locator('summary').click()
+  console.log('PASS 旧版 180 面板书可恢复并在重开后完整备份，当前黑板不变')
   await add('第一张网页')
   const main=await signature()
   await alt.tool('draw');await alt.line()
