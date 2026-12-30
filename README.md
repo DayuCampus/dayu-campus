@@ -33,11 +33,18 @@
 - **资料馆**　从手机桌面打开楼距图、影像对照、角色卡、资料来源、标房间、共建留言和版本信息。使用带页签的主页时，切回「漫游」可以接着逛。
 - **按习惯操作**　「设置」里可以选「手机和常用功能」「只留手机」「原界面」，也能关掉手机与骑行动画。原界面从「操作」改回。移动、跳跃、附近互动、楼层切换和导览控制仍在现场。
 
+<details>
+<summary>看图了解手机怎么翻开、怎样骑到另一座校园</summary>
+
+![校园手机合起和翻开时的双层边框与转轴，电脑端的应用桌面、跨校路线和手机竖屏布局](docs/print/pocket-420.jpg)
+
+</details>
+
 ## 一起逛校园
 
 点[打开联机面板](https://dayucampus.github.io/dayu-campus/#old/meet)，或进校后点「手机 → 联机」（原界面点「同学 → 联机」），电脑也可以按 **U**。一间房最多 6 人。填昵称、发邀请链接，同学点开后选「加入同学的房间」。第一次来可以直接加入，也可在昵称下点「捏脸与换装」。入房后随时点「联机」再改，同伴会看到新造型，原校牌保留。点名字旁的「去找」碰面。想留张照片，点「合影」或按 **P**，选正面、第三人称或同伴视角。右上角可以选显示谁的昵称，也可以全藏起来。拍到的照片不带操作按钮。
 
-- [看图学联机，打印一页说明](https://dayucampus.github.io/dayu-campus/together/)　·　[下载 Windows x64 局域网包](https://github.com/DayuCampus/dayu-campus/releases/download/v4.1.0/dayu-lan-windows.zip)
+- [看图学联机，打印一页说明](https://dayucampus.github.io/dayu-campus/together/)　·　[下载 Windows x64 局域网包](https://github.com/DayuCampus/dayu-campus/releases/latest/download/dayu-lan-windows.zip)
 - 网络不稳时，提前把局域网包解压到一台电脑。连同一 Wi-Fi，双击 `DayuLAN.exe`，点「打开房间」，同学用手机扫码。电脑和手机之间走明文连接，只在可信的网络上使用。
 - 没有电脑时，双方先打开校园。房主在同一网络下发 A 卡，同学回 B 卡。各自在家时也可用跨网卡。快捷链接需要公共信令和地址发现服务，跨网卡只用后者，受限网络可能连不上。邀请只发给信任的人。
 - 同学能看到昵称、造型、游戏里的位置动作与房间板书。班级、证件照、相册和本机原有笔迹不会自动发送。请把邀请私发给信任的同学。房主离开时，全房同游结束。
@@ -140,11 +147,11 @@
 
 容易晕 3D 时，可以从「定点看景」进入，在「影像视点」里选位置。按 J 直接选景，按 Q 回到自由步行。手机自由步行时，左手轻推摇杆在白圈内走，推出白圈疾跑，收回圈内继续走，松手停下。右手点按「跳跃」跳一次，长按连续跳跃。电脑自由步行时按空格跳跃，长按连续跳，配合方向移动可越过室外低矮障碍，按 M 打开或关闭平面图。按住 Shift 疾跑，按住 Alt 点击地面可自动走过去。新校区室外步速更快，进楼后两个校区步速相同。步速在「操作」里可从 0.5 倍调到 2.5 倍，鼠标灵敏度和导览速度另调。靠近长椅按 E 坐下，再按一次或移动即可站起。按 C 切换老校区百年校庆或新校区高三成人礼。成人礼主席台按校牌上的入学年份加三显示届别，2021 级看到的是 2024 届。
 
-在「操作」里选择「修改个人信息」，可以换发型、校服和眼镜，微调五官。拖动预览里的角色看侧面。人物预览、步行跟拍和动作使用同一个造型。环境音效也可以在「操作」里关闭。
+在「手机 → 设置 → 人物与校牌」里可以换发型、校服和眼镜，微调五官。原界面从「操作 → 修改个人信息」进入。拖动预览里的角色看侧面。人物预览、步行跟拍和动作使用同一个造型。环境音效也可以在手机的「设置」里关闭。
 
-按 **H** 隐藏界面和人物名牌，再按 **H** 或 **Esc** 恢复。手机点「操作 → 隐藏界面」，再点「显示界面」返回。小屏点右侧的调节图标可以展开缩放、复位和标注工具。
+按 **H** 隐藏界面和人物名牌，再按 **H** 或 **Esc** 恢复。点「手机 → 视图 → 隐藏界面」，再点「显示界面」返回。缩放、回到校门和地点标注也在「视图」里。原界面仍可从「操作」隐藏界面。
 
-点右上角的时间或天气图标，在「时间」里拖动时间轴、输入时分，或者直接看当天的日出和日落。初次进入时跟随设备的当地时间。日期可以单独调整，也能选春、夏、秋、冬，两个校区共用这只钟。
+点手机桌面上的时间或天气，或在原界面点右上角的时钟。在「时间」里拖动时间轴、输入时分，或者直接看当天的日出和日落。初次进入时跟随设备的当地时间。日期可以单独调整，也能选春、夏、秋、冬，两个校区共用这只钟。
 
 「天气」可以选晴、阴、雨、雪，或让它随季节和时段自动变化。八种霞光可直接预览，按「换一片」试试不同的配色。「恢复自动」回到当天的设备时间和模拟天气。教室挂钟、钟楼和气象站跟随选择的校园时间。气象站显示当前模拟天气与当天日出日落，不接入实况预报。
 
@@ -180,7 +187,7 @@
 
 ## 新校区的班级牌
 
-竖式班牌照校友提供的高二（8）班照片制作。为方便寻班，模型参照[大余县高中和城区初中网点布局调整方案](https://www.jxdy.gov.cn/dyxxxgk/xzfwj/202502/3147732906a5454e821cc59961206545.shtml)里 1,600 人的招生计划和扩招 400 人增 8 个班的口径，按每班约 50 人、每级 32 班试排。高一放在丽泽楼，高二放在萤竹楼，高三放在梅国楼。每组南楼 1 至 16 班、北楼 17 至 32 班，二至五层从西向东排。**这是推排的位置**，例如高二（8）班暂放 XA305。已知年份的老校区回忆和 2024 年考场号各自保存。
+竖式班牌照校友提供的高二（8）班照片制作。新校区六栋教学楼按现有模型试排班牌，高一放在丽泽楼，高二放在萤竹楼，高三放在梅国楼。每栋五层、每层三间教室，每组南楼 1 至 15 班、北楼 16 至 30 班，按楼层从一楼排起。例如高二（8）班暂放 XA302。**这是方便寻班的示意位置**，班级与房号可在「补充地点」里纠正。已知年份的老校区回忆和 2024 年考场号各自保存。
 
 点「同学录」进入「回忆门牌」，可以关闭这套班牌或换用自己的标注。记得准确位置的同学，请在[共建页](https://dayucampus.github.io/dayu-campus/join.html#add)写明届别和房号。
 
@@ -272,6 +279,7 @@
 | 审核来信 | 仅在维护者要求审稿时查收。主站与旧议题可用 `inbox` 列回执，Formspree 需[另查转寄](PUBLISH.md#forwarded-review)。按渠道核对，已撤回和重复件不收录。测试用模拟数据，不将邮箱转寄、私钥、原稿或收件目录放进仓库。 |
 | 校友回忆、等候小笺、画笺 | 保留 [memoir.json](source/community/memoir.json) 的条目编号、原意与出处。记录可公开的摘录，私人原稿和原照留在仓库外。校友文字和 ChatGPT 原创分开署名。[等候选集](source/people/keepsakes.cjs)按每 2 至 3 则真人内容配 1 则 AI 小笺。[篇章](source/community/chapters.cjs)按稳定编号分组，每条原文归到一章。续编时追加组，保留旧编号、顺序及本机进度 `dayu-reading-v1`。不能把校友的话改写成 AI 短笺或反过来署名。同步检查漫游等待页、信箱和[画笺](source/postcards/README.md)。画作标明取景依据，不用插画替代实景证据。 |
 | 校园手机、布局、跨校骑行 | [手机](source/pocket/phone.js)与[应用](source/pocket/apps.js)复用 [app.js](source/app.js) 的动作、地点、校牌和信箱。改原按钮或对话框时同步检查手机、热键与原界面。联机人数来自 `friendsBtn` 的 `data-count`。在设置里取消修改人物应回到手机设置。布局仍存 `dayu.control.v1`，无 `pocket` 为默认快捷布局，`full` 只留手机，`classic` 保留原界面。仅关闭动画时写 `pocketMotion:false`。同时维护 [controls.js](source/controls.js) 和 [启动页](source/release/launcher.js) 的设置过滤。不要改写旧校牌、落脚点、板书、图库或草稿。 |
+| 手机外壳、桌面与动画 | [金属边框](source/pocket/case.js)与[外壳样式](source/pocket/case.css)共享 `--depth` 和圆角半径。竖屏用整机，电脑左右各半，围绕同一根轴翻折。动画结束后隐藏侧面，保留静态底沿。改动画时一起看侧键、半展开上沿、减少动态效果和横竖屏切换。[应用图标](source/pocket/icons.js)使用局部 SVG 编号。天气图形随 [校园时钟](source/campusClock.js) 的 `data-glyph` 更新，无需再起计时器。 |
 | 手机资料馆、地图与壁纸 | 新漫游向启动页发送 `dy:pocket` 后才收起页签。宿主回送 `dy:books`，仅允许当前漫游用 `dy:book` 打开已有页签和版本窗口。旧宿主与独立页保留网站链接。地图使用校内现有定位，跨校按[方向分别画线](source/pocket/ride.js)，去新校区 22 分钟、回老校区 24 分钟，均沿用参考图作漫游示意。到达复用老校区 `east` 与新校区 `main`，取消时保留原位置。更换画笺 O01 或 N124 后运行 `node pocket/wallpaper.cjs` 并提交 `source/pocket/` 中对应的 WebP。[统一样式](source/pocket/styles.cjs) 同时供 `dev.cjs` 和 `build.cjs` 使用。壁纸和应用样式随场景分段加载，不能放进轻量签收页的首屏。 |
 | 按钮、下拉框、弹窗、键鼠 | 原生选项和选中项都要有文字、前景色和底色。通用样式见 [choices.css](source/art/choices.css)。检查浅色、深色、系统高对比度和 320 像素窄屏。新弹窗加入[文字检查](source/verify-labels.cjs)，手动看一下选中字形。退出面板后验证鼠标跟随、焦点和触屏控制。 |
 
@@ -456,7 +464,7 @@ node verify-views.cjs
 | 影像册与影片 | `npm run thumbs` → `npm run build` → `npm run guide` → `npm run test:guide`。改分镜另跑 `node film.cjs check` | 看取景和字幕，合成方法见[短片说明](PUBLISH.md#合影和漫游短片) |
 | 漫游信箱与共建页 | `npm run build` → `npm run community` → `npm run test:mailbox` → `npm run test:community` | 三个入口共用留言册。检查整卷、跟写、满格、草稿恢复、剩余 15 分钟提示和计时结束。测试走模拟收件，勿向真实信箱发样例。 |
 | 审稿渠道 | `npm run test:inbox` | 模拟主站、旧议题、邮箱密封件的缺失、跨渠道重复与撤回，从来稿中分离控制信息。不需要真实凭据。 |
-| 校园手机、资料馆、跨校骑行 | `npm run build` → `npm run roles` → `npm run test:pocket` → `node release/test.cjs` → `node verify-controls.cjs real` | 试键鼠与触屏、两程校门、取消与跳过、四种信箱入口、切换布局后刷新、资料页返回、离线提示。旧入口测试用虚构校牌和原界面，检查新默认布局时给 `people/fixture.cjs` 传 `{classic:false}`。在独立预览目录验证移动端时可把 `DAYU_TEST_DOCS` 设为含 `index.html`、`play.html` 的绝对路径，依次运行 `node release/online-test.cjs`、`node release/mobile-test.cjs`、`node release/switch-test.cjs`、`node release/near-test.cjs`、`node verify-return.cjs`。 |
+| 校园手机、资料馆、跨校骑行 | `npm run build` → `npm run roles` → `npm run test:pocket` → `node release/test.cjs` → `node verify-controls.cjs real` | 试键鼠与触屏、机身侧面和半开边界、两程校门、取消与跳过、四种信箱入口、切换布局后刷新、资料页返回、离线提示。旧入口测试用虚构校牌和原界面，检查新默认布局时给 `people/fixture.cjs` 传 `{classic:false}`。在独立预览目录验证移动端时可把 `DAYU_TEST_DOCS` 设为含 `index.html`、`play.html` 的绝对路径，依次运行 `node release/online-test.cjs`、`node release/mobile-test.cjs`、`node release/switch-test.cjs`、`node release/near-test.cjs`、`node verify-return.cjs`。 |
 | 选项与按钮文字 | `npm run build:all` → `npm run postcards -- --web --no-print` → `npm run test:labels` | 覆盖漫游、校牌、相机、房间图、校友共建和影像页。新增剧情选项要进入对应分支，看字是否被裁掉、遮住。 |
 | 访客捏脸、同游与固定合影 | `npm run build` → `npm run test:meet` | 用两端的测试角色验证外形同步、邀请和各自存图。默认用本机配对，`test:meet-online` 才测试公网邀请。改同网程序时按[联机说明](PUBLISH.md#一起逛校园与书写)另测局域网。 |
 | 共写与传纸条 | `npm run build` → `node meet/print-map.cjs --check` → `npm run test:writing` → `npm run test:chalk` → `npm run test:pass` | 本机字迹跨刷新保留，房间退出、冲突与合并分开试。纪念图检查两校位置与相框。 |

@@ -1,5 +1,6 @@
 // 随身手机只组织入口。地图、相机、联机和寄语继续使用校园本身的功能。
-import {pi,markArt} from './icons.js'
+import {chassis} from './case.js'
+import {pi,markArt,weatherArt} from './icons.js'
 import {mountApps} from './apps.js'
 import {campusShelf} from './shelf.js'
 
@@ -36,18 +37,18 @@ export function mountPocket(api){
  scr.setAttribute('aria-labelledby','pkTitle')
  const cover='<div class="pkBack" aria-hidden="true"><div class="pkLens"><i></i><i></i><i></i><em></em></div><div class="pkOuter pkArt">'+crest+'<b class="pkWhen"></b><span class="pkDate"></span></div></div>'
  const picture='<div class="pkPicture pkArt"><div class="pkWord">'+crest+'<em class="schoolInk">江西省大余中学</em></div>'+
-  button('time','<b class="pkWhen"></b><span class="pkDate"></span><small id="pkWeather"></small>','天气、季节与时间')+
+  button('time','<b class="pkWhen"></b><span class="pkDate"></span><i id="pkSky" aria-hidden="true"></i><small id="pkWeather"></small>','天气、季节与时间')+
   button('places',pi('loc')+'<span id="pkHere"></span>'+pi('arrow'),'查看所在位置')+'</div>'
- const left='<section class="pkLeaf" aria-label="现在的校园"><div class="pkInside">'+picture+
+ const left='<section class="pkLeaf" aria-label="现在的校园">'+chassis('left')+'<div class="pkInside">'+picture+
   '<div class="pkShort">'+button('across',pi('bike')+'<span id="pkAcross"></span>'+pi('arrow'),'在地图里查看跨校路线')+
   button('views',pi('view')+'视图')+'</div></div>'+cover+'</section>'
- const right='<section class="pkRight"><div class="pkInside"><div class="pkHead">'+
+ const right='<section class="pkRight">'+chassis('right')+'<div class="pkInside"><div class="pkHead">'+
   button('back',pi('back'),'返回校园应用','id="pkBack" hidden')+
   '<h2 id="pkTitle">校园应用</h2>'+button('shelf',pi('book')+'资料馆','打开资料馆','id="pkShelf"')+button('close',pi('close'),'收起手机  Esc','id="pkClose" autofocus')+'</div>'+
   '<div id="pkApps" class="pkGrid">'+apps.map(([id,name,key])=>button(id,markArt(id)+'<span>'+name+'</span>',name+(key?'  '+key:''))).join('')+'</div>'+
   '<div id="pkViews" class="pkGrid" hidden>'+views.map(([id,icon,name])=>button(id,pi(icon)+'<span>'+name+'</span>')).join('')+'</div>'+
-  '<div class="pkFoot">'+button('mode','<span></span>')+'<i></i>'+button('perspective','<span></span>')+'</div></div></section>'
- scr.innerHTML='<div class="pkLift"><div class="pkHinge">'+right+left+'</div></div>'
+  '<div class="pkFoot">'+button('mode',pi('walk')+'<span></span>')+'<i></i>'+button('perspective',pi('user')+'<span></span>')+'</div></div></section>'
+ scr.innerHTML='<div class="pkLift"><div class="pkHinge">'+chassis('phone')+right+left+'</div></div>'
  document.body.append(scr)
  let previousLock=false,page='apps',lastFrame=0,layout='classic'
  const lift=scr.querySelector('.pkLift')
@@ -105,6 +106,7 @@ export function mountPocket(api){
   const walk=api.walk(),labelMode=walk?'返回鸟瞰':'步行漫游'
   if(mode.dataset.label!==labelMode){
    mode.dataset.label=labelMode
+   scr.querySelector('.pkFoot [data-run=mode] svg').outerHTML=pi(walk?'air':'walk')
    mode.innerHTML=pi(walk?'air':'walk')+'<span>'+labelMode+'</span>'
   }
   if(!scr.open)return
@@ -115,7 +117,9 @@ export function mountPocket(api){
   const stamp=month+'月'+day+'日　星期'+'日一二三四五六'[new Date(year,month-1,day).getDay()]
   scr.querySelectorAll('.pkWhen').forEach(t=>replace(t,time))
   scr.querySelectorAll('.pkDate').forEach(t=>replace(t,stamp))
-  replace(by('pkWeather'),title.replace(time,'').trim().replace(/ +/g,' · ')+'  ›')
+  const glyph=by('time').dataset.glyph||'sun',sky=by('pkSky')
+  if(sky.dataset.glyph!==glyph){sky.innerHTML=weatherArt(glyph);sky.dataset.glyph=glyph}
+  replace(by('pkWeather'),title.replace(time,'').trim().replace(/ +/g,' · '))
   replace(by('pkHere'),label+' · '+current)
   for(const b of runButtons('mode'))replace(b.querySelector('span'),labelMode)
   for(const b of runButtons('perspective')){

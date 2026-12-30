@@ -12,6 +12,7 @@ async function visit(browser,phone){
  const ctx=await browser.newContext({offline:true,hasTouch:phone,isMobile:phone,viewport:phone?{width:390,height:844}:{width:1300,height:780}})
  await fixture(ctx,{classic:false})
  const p=await ctx.newPage()
+ await p.emulateMedia({reducedMotion:'no-preference'})
  p.setDefaultTimeout(22000)
  p.on('pageerror',e=>errors.push(e.message))
  const $=q=>p.locator(q)
@@ -48,7 +49,30 @@ async function visit(browser,phone){
    await wait('body.mouseLocked')
    await press('Escape')
   }
-  await launch()
+  // 在同一次浏览器任务中检查开合的关键角度，不依赖机器能否在某一毫秒截图。
+  const body=await p.evaluate(portrait=>{
+   document.getElementById('pkPhone').click()
+   const el=document.getElementById('pkScreen')
+   const anims=el.getAnimations({subtree:true})
+   const frame=time=>anims.forEach(a=>{a.pause();a.currentTime=time})
+   const rect=q=>el.querySelector(q).getBoundingClientRect()
+   frame(portrait?112:222)
+   const shell=portrait?'.pcphone':'.pcright'
+   const side=rect(shell+' .pcRight'),key=rect(shell+' .pcLock')
+   const edge=el.querySelector(shell+' .pcRight')
+   const depth=Number.parseFloat(getComputedStyle(edge).width)
+   const left=rect('.pcleft .pcLeft').width
+   frame(portrait?280:376)
+   const half=rect('.pkLeaf'),right=rect('.pkRight')
+   const clipped=Math.min(half.top,right.top,innerHeight-half.bottom,innerHeight-right.bottom)
+   for(const a of anims)a.finish()
+   return {depth,side:side.width,button:key.height,left,clipped}
+  },phone)
+  assert(body.depth>=16&&body.side>4&&body.button>5,JSON.stringify(body))
+  if(!phone)assert(body.left>4&&body.clipped>=0,JSON.stringify(body))
+  await wait('#pkScreen[open]:not([data-phase])')
+  assert.equal(await $('.pcCase:visible').count(),0)
+  assert(await $('#pkSky svg').evaluate(n=>n.getBoundingClientRect().height>32))
   assert.equal(await $('#pkScreen').getAttribute('data-shape'),phone?'phone':'fold')
   assert.equal(await $('#pkApps button:visible').count(),12)
   await save('home')

@@ -69,7 +69,7 @@ export function mountApps({scr,api,button,minimal,leave,shelf}){
    item('mail-random','letter','随机抽一封','让一段回忆自己找来')+
    item('mail-write','pen','写信或便签','拿一张答题卡，或撕下一页彩纸')+
    item('mail-cards','stack','余中明信片','翻看手绘校园，挑一张留作纪念')+
-   '</div><p class="pxPrivacy">来信署名由投稿人自填，未经身份核实。投稿经审核后公开。</p>'
+   '</div><p class="pxPrivacy">署名自由填写，未经身份核实。投稿经审核后公开。</p>'
  }
  function library(){
   left.innerHTML=nav('shelf')+
@@ -87,7 +87,7 @@ export function mountApps({scr,api,button,minimal,leave,shelf}){
   const check=(id,name)=>'<label><span>'+name+'</span><input type="checkbox" data-link="'+id+'"></label>'
   const slider=(id,name)=>'<label class="pxRange"><span>'+name+'</span><input type="range" data-link="'+id+'" min="'+by(id).min+'" max="'+by(id).max+'" step="'+by(id).step+'"><output></output></label>'
   left.innerHTML=nav('help')+
-   '<div class="pxOwner">'+markArt('idBtn')+'<div><b></b><small>'+campusName()+'</small></div></div>'+
+   '<div class="pxOwner">'+markArt('idBtn','owner')+'<div><b></b><small>'+campusName()+'</small></div></div>'+
    '<div class="pxList pxPersonal">'+item('edit','user','人物与校牌','昵称、班级、形象和照片',by('personalSettings').hidden)+
    item('time','sun','时间与天气','季节、晚霞和星空')+item('manual','book','操作指南','键位、共建和资料来源')+'</div>'
   left.querySelector('.pxOwner b').textContent=api.name()||'余中访客'

@@ -62,6 +62,7 @@ export function campusClock(change,release,watch){
   if(button.dataset.clock!==title){
    const glyph=current.weather==='sunny'?['sun','sunset','moon'][phase]:current.weather
    button.innerHTML=icon(glyph)+'<span>'+label+'<small>'+text+'</small></span><b class="clockShort">时间</b>'
+   button.dataset.glyph=glyph
    button.dataset.clock=title
    button.setAttribute('aria-label','校园时间 '+title+'，点击调整')
   }

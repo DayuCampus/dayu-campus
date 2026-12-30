@@ -34,29 +34,146 @@ export function pi(name){
  return '<svg class="pi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.88" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(shapes[name]||shapes.phone)+'</svg>'
 }
 // 一套为两所校园绘制的图标。每枚沿用同一张 60 格的底稿。
-export function markArt(id){
- const ink='#184c47',w='#fffaf0',red='#cd5943',dark='#203d42',edge='#f4db9b',blue='#456d9b'
- const r=(x,y,b,h,c,z=2)=>'<rect x="'+x+'" y="'+y+'" width="'+b+'" height="'+h+'" rx="'+z+'" fill="'+c+'"/>'
- const c=(x,y,r,t)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+t+'"/>'
- const d=(s,f='none',st='none',width=1.8)=>'<path d="'+s+'" fill="'+f+'" stroke="'+st+'" stroke-width="'+width+'"/>'
- const ring=(x,y,r,t,sw)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="none" stroke="'+t+'" stroke-width="'+sw+'"/>'
- const bg=(col,col2,fg)=>'<svg viewBox="0 0 60 60" aria-hidden="true" class="markArt"><defs><linearGradient id="pkI'+id+'" x1="0" x2="0.4" y1="0" y2="1"><stop stop-color="'+col+'"/><stop offset="1" stop-color="'+col2+'"/></linearGradient></defs>'+r(1,1,58,58,'url(#pkI'+id+')',16)+'<g stroke-linejoin="round" stroke-linecap="round">'+fg+'</g></svg>'
- const arch=(x,y)=>d('M'+x+' '+y+'v-6a3 3 0 1 1 6 0v6Z',ink)
- const face=(x,y,shirt,skin,hair)=>d('M'+(x-10)+' '+(y+17)+'q0-11 10-11t10 11Z',shirt)+c(x,y,7.8,skin)+d('M'+(x-8)+' '+(y+.5)+'c-3-14 19-14 16 0q-3-1-6-4-2 3-10 4',hair)
- const flower=(x,y,t)=>Array.from({length:5},(_,i)=>c(x+3*Math.cos(i*1.257-1.57),y+3*Math.sin(i*1.257-1.57),2.6,t)).join('')+c(x,y,1.8,'#ffc950')
+// 同一枚校牌也会出现在设置页。各自的渐变和裁切路径需要独立的 ID。
+export function markArt(id,variant='app'){
+ const key='pk-'+id+'-'+variant+'-'
+ const edge='M48 1C77 1 82 2 89 10Q95 17 95 34V62Q95 80 88 87Q81 95 62 95H34Q15 95 8 87Q1 80 1 62V34Q1 16 8 9Q15 1 34 1Z'
+ const cut=key+'cut'
+ let defs='<clipPath id="'+cut+'"><path d="'+edge+'"/></clipPath>'
+ const paint=(name,colors,attr='x1="0.24" y1="0" x2="0.72" y2="1"',radial=false)=>{
+  const tag=radial?'radialGradient':'linearGradient'
+  defs+='<'+tag+' id="'+key+name+'" '+attr+'>'+colors.map((c,i)=>
+   '<stop offset="'+i/(colors.length-1)+'" stop-color="#'+c+'"/>').join('')+'</'+tag+'>'
+  return 'url(#'+key+name+')'
+ }
+ const linear=(name,...colors)=>paint(name,colors)
+ const disk=(name,...colors)=>paint(name,colors,'cx=".38" cy=".28" r=".76"',true)
+ const path=(d,f,s='none',w=1)=>'<path d="'+d+'" fill="'+f+'" stroke="'+s+'" stroke-width="'+w+'"/>'
+ const line=(d,s,w)=>path(d,'none',s,w)
+ const dot=(x,y,r,f)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'"/>'
+ const box=(x,y,w,h,r,f)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+f+'"/>'
+ const layer=(art,t='',a=1)=>'<g transform="'+t+'" opacity="'+a+'">'+art+'</g>'
+ const rotate=(n,unit,x=48,y=48)=>Array.from({length:n},(_,i)=>layer(unit(i),'rotate('+360*i/n+' '+x+' '+y+')')).join('')
+ const tile=(color,drawing)=>{
+  const gloss=linear('rim','ffffff','ffffff09','001d3422')
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" class="markArt" aria-hidden="true"><defs>'+defs+'</defs>'+
+   '<g stroke-linecap="round" stroke-linejoin="round" clip-path="url(#'+cut+')">'+box(0,0,96,96,0,color)+drawing+
+   layer(path(edge,'none',gloss,3),'',.65)+'</g></svg>'
+ }
+ const snow='#fff'
+ const paper=linear('ivory','ffffff','fff9ed')
  const art={
-  shot:()=>bg('#388781','#0b524f',r(9,17,42,29,w,6)+r(20,13,19,9,w,3)+r(9,25,42,14,'#d7d6c6',0)+c(30,31,12.7,dark)+ring(30,31,10,'#e6d9ad',1.35)+c(30,31,7.6,'#50878a')+c(30,31,5,ink)+c(27,28,2,'#f0ffff')+c(44,21,1.7,red)+r(14,20,6,2.5,dark,1.2)),
-  gallery:()=>bg('#bcd9ec','#769cbe','<g transform="rotate(-12,27,30)">'+r(11,12,33,37,'#ffddb4',2)+r(14,15,27,26,'#cf9471',1)+'</g><g transform="rotate(8,32,33)">'+r(16,13,33,38,w,2)+r(19,16,27,27,'#8ccddc',1)+c(38,24,4,'#ffdd88')+d('M19 36l8-9 9 10 6-5 4 4v7H19Z','#3c7e71')+d('M19 34q9 8 18 3l9-2v8H19Z','#99bc84')+'</g>'),
-  places:()=>bg('#a5d5ad','#4a9f8c',d('M9 18l14-5 14 5 14-5v29l-14 5-14-5-14 5Z',w)+d('M23 13l14 5v29l-14-5Z','#c2e2c3')+d('M11 36l12-8 14 12 12-8','none','#dfa14f',3)+d('M22 34c-2-7-9-15 0-21 6-4 15 2 12 8-1 4-7 11-9 13q-2 1-3 0',red)+c(25.1,20.3,3.5,w)),
-  floors:()=>bg('#e8c274','#ce8054',d('M11 22h38v23H11z',w)+r(8,43,44,3.5,'#945137',1)+d('M7 22h46L30 10Z',ink)+c(30,17.5,2.7,w)+r(16,25,7,5,ink,1)+r(27,25,6,5,ink,1)+r(37,25,7,5,ink,1)+arch(16,43)+arch(27,43)+arch(38,43)),
-  friendsBtn:()=>bg('#f1b67b','#cb684b',face(22,26,'#c8e6d9','#ffe3bd','#584035')+face(38,24,w,'#ffe2b5','#343c44')+d('M17 33l5 5 4-5M34 31l4 5 4-5','none',ink,2)),
-  meet:()=>bg('#799ed0','#3e6091',d('M14 25Q30 10 46 25M20 31q10-10 20 0','none',w,3.6)+c(30,37.2,3.2,edge)+d('M10 35q0 11 12 11h16q12 0 12-11','none','#b5e2e1',2.4)+c(10,35,3.4,w)+c(50,35,3.4,w)),
-  campusBoard:()=>bg('#ef9672','#b93b32',r(10,19,40,26,w,3.5)+d('m11 43 14-12m24 12L35 31','none','#dbb99a',1.4)+d('m10.5 21 17 12q2.5 2 5 0L49.5 21','none','#a65c49',2)+c(30,33,5,red)+flower(45,16,edge)),
-  idBtn:()=>bg('#7ebdab','#207163',d('M27 6v12m6-12v12','none','#ffcf75',3)+r(14,14,32,35,w,4)+r(25,17,10,3,ink,1.5)+r(20,23,20,17,'#bedbd3',2)+c(30,30,4.8,'#f5bd8c')+d('M25 29q1-9 10-2v3l-4-3-6 3',dark)+d('M23 40q7-12 14 0',ink)+d('M23 44h14','none',ink,1.8)),
-  openViews:()=>bg('#c0bdde','#766c9e',r(10,12,40,36,dark,4)+r(16,17,28,26,'#f5d4a3',1)+c(25,25,4.2,w)+d('m16 39 10-9 7 4 11-8v17H16Z','#387f76')+Array.from({length:5},(_,j)=>r(12,16+6*j,2.4,3.4,w,.5)+r(45.7,16+6*j,2.4,3.4,w,.5)).join('')),
-  tour:()=>bg('#93c6bf','#327d77',c(30,30,20.8,w)+ring(30,30,17,'#9abbab',1.2)+d('M30 14v3m0 26v3M14 30h3m26 0h3','none',ink,1.7)+'<g transform="rotate(35,30,30)">'+d('M30 9l-6 21h12Z',red)+d('M30 51l-6-21h12Z',ink)+'</g>'+c(30,30,2.6,'#ffcb64')),
-  festival:()=>bg('#e58465','#a52631',d('M30 6v8m-4 27v11m4-11v13m4-13v11','none',edge,2.3)+r(21,12,18,5,edge,2)+r(21,39,18,5,edge,2)+r(11,16,38,24,'#ffcb74',12)+r(17,16,26,24,'#f19738',12)+r(24,16,12,24,'#e05f2e',6)+flower(30,28,w)),
-  help:()=>bg('#799296','#3e535a',Array.from({length:8},(_,i)=>'<g transform="rotate('+(i*45)+' 30 30)">'+r(26.7,9,6.6,9,w,1.8)+'</g>').join('')+c(30,30,16,w)+c(30,30,10,'#53757a')+c(30,30,6.2,'#b0d4ca'))
+  places(){
+   const pin='M48 67C43 63 28 46 28 35a20 20 0 1 1 40 0c0 11-15 28-20 32Z'
+   return tile(linear('field','6bce9d','a2e392','63cb8c'),
+    path('M57 0H99V96H0V68L46 43Z','#e1ebce')+
+    path('M102 44Q89 41 77 61T49 84T31 101H106Z',linear('river','64c9ff','3184ee'))+
+    line('M-4 28 45 63 74 89M27-3 88 39M77 11 50 49 10 100','#fffefa',6)+
+    line('M-5 78 102 12','#fff',17)+line('M-5 78 102 12','#ffd06a',10)+
+    layer(dot(49,70,9,'#116567'),'translate(0 37) scale(1 .46)',.3)+
+    path(pin,linear('vermilion','ff8270','ff4c43','e92a40'),snow,4)+dot(48,35,8.2,snow))
+  },
+  floors(){
+   const tower=linear('red','ff8260','da4032','af2e30')
+   const windows=box(0,0,6,6,1,'#247374')+box(9,0,6,6,1,'#247374')+box(18,0,6,6,1,'#247374')
+   const storey=box(39,0,51,12,0,'#ffedcd')+layer(windows,'translate(44 3)')+box(71,3,13,6,1,'#458889')+box(35,-2,57,4,1,'#fff')
+   return tile(linear('sky','4bb3f5','a4dcff','ffeac2'),
+    dot(69,24,10,'#fff6ba')+path('M-3 69Q9 51 30 53H96V99H-3Z','#47ad85')+
+    layer(storey,'translate(0 43)')+layer(storey,'translate(0 57)')+layer(storey,'translate(0 71)')+
+    box(19,36,20,47,1,tower)+box(19,29,4,12,0,'#ab3331')+box(34,29,5,12,0,'#ab3331')+
+    path('M29 9 27 22H31Z','#fff3b3')+dot(29,22,5,'#fffad6')+box(18,23,22,10,2,'#ea4d37')+
+    path('M29 23H40V33H29ZM29 36H39V83H29Z','#771e302e')+
+    dot(89,74,11,'#258d6a')+dot(11,71,13,'#2a9b69')+dot(20,78,9,'#55c278')+
+    path('M0 82H96V98H0Z','#138069')+box(44,73,35,11,1,'#135256')+box(41,70,41,4,1,'#ed4d36')+box(60,74,3,10,0,'#ffebc7'))
+  },
+  shot(){
+   const silver=linear('case','f9fcff','d7e0ea','c2ccd6')
+   return tile(silver,
+    box(11,24,74,54,12,'#52647b30')+box(19,18,16,9,3,'#384556')+
+    box(10,23,76,52,11,linear('body','47576a','232e3e','162431'))+
+    box(69,29,10,5,2,'#f7ebc8')+dot(19,32,3,'#fd7955')+
+    dot(48,49,29,'#101a2d')+dot(48,49,27,linear('lensRing','ffffff','8796a5','f5faff'))+
+    dot(48,49,23,'#354855')+dot(48,49,20,'#06142c')+
+    dot(48,49,17,linear('lens','6498ca','254170','0c919f'))+
+    dot(48,49,11,'#061532')+dot(42,41,5,'#bff6ff9e')+dot(55,54,2.8,'#e9fffe73'))
+  },
+  gallery(){
+   const colors=[['ff8a76','fa4c36'],['ffd063','ff991c'],['96df9f','34b75b'],['5cded0','00aaac'],['65b4ff','4574fb'],['b3a2ff','8559e3'],['fa7cbd','fa3794']]
+   return tile(paper,rotate(7,i=>layer(path('M48 49C37 42 32 26 39 16C45 7 58 11 60 22C61 32 56 43 48 49Z',linear('leaf'+i,...colors[i])),'',.87))+dot(48,48,6,snow))
+  },
+  friendsBtn(){
+   const body='M20 73C16 73 15 70 16 66C19 54 29 49 39 49S60 54 62 66Q64 73 57 73Z'
+   return tile(linear('coral','ffcb6b','ff964c','f27142'),
+    layer(dot(37,31,13,'#ffddab')+path(body,'#ffe3b7'),'translate(31 8) scale(.83)')+
+    dot(37,33,13.8,paper)+path(body,paper))
+  },
+  meet(){
+   const message='M85 59C85 74 70 81 54 78L43 84L44 74C24 59 36 36 60 36Q85 36 85 59Z'
+   return tile(linear('chat','84b5ff','567af5','4c56d8'),
+    path(message,linear('mint','89f2eb','20d9c4'))+
+    path('M11 41C11 24 24 15 42 15C59 15 73 26 73 41C73 59 56 70 36 66L20 74L22 60Q11 53 11 41Z',linear('speech','ffffff','e9f8ff'))+
+    dot(33,41,4.3,'#506bea')+dot(51,41,4.3,'#506bea'))
+  },
+  campusBoard(){
+   return tile(linear('post','ff9579','fb5049','e22e46'),
+    box(13,26,70,49,7,'#8b14252b')+box(13,24,70,49,7,'#ffe2bd')+
+    path('M14 70 40 46Q48 39 56 46L82 70Q81 73 76 73H20Q15 73 14 70Z',paper)+
+    path('M14 29 43 55Q48 59 53 55L82 29Q82 24 76 24H20Q14 24 14 29Z','#e6916a')+
+    path('M14 28 42 51Q48 56 54 51L82 28Q81 24 76 24H20Q15 24 14 28Z',snow)+
+    dot(48,51,11,linear('wax','ffb257','e54231'))+
+    rotate(5,()=>path('M48 51Q42 43 48 43Q54 43 48 51Z','#fff3bc'),48,51))
+  },
+  idBtn(){
+   return tile(linear('jade','60d7b4','14b299','07867d'),
+    box(17,22,62,61,8,'#08796942')+box(18,19,60,61,8,paper)+
+    box(35,26,26,5,2,'#1c7a79')+box(41,-3,14,31,2,linear('lanyard','ff884d','ffb653','ffd97a'))+
+    dot(48,45,9.2,'#22b293')+path('M32 67Q34 56 48 56T64 67Z','#16a98e'))
+  },
+  openViews(){
+   return tile(linear('twilight','594fbc','9281ec','ffb37a'),
+    dot(66,37,10,'#ffd299')+
+    path('M0 45 13 42 59 62 87 49 99 55V99H0Z','#725ab9')+
+    path('M0 68Q30 69 49 59T96 51V99H0Z','#463c94')+
+    line('M18 34V23Q18 18 23 18H34M62 18H73Q78 18 78 23V34M78 62V73Q78 78 73 78H62M34 78H23Q18 78 18 73V62','#fff',4)+
+    path('M38 34Q38 30 42 32L64 46Q67 48 64 51L42 64Q38 66 38 62Z','#fff'))
+  },
+  tour(){
+   return tile(linear('ocean','55e2e2','199dd2','2175c9'),
+    dot(48,51,36,'#1546833a')+dot(48,48,36,linear('dial','ffffff','d5f2ff'))+
+    rotate(16,i=>line(i%4?'M48 17V20':'M48 16V23',i%4?'#7bb4ca':'#377797',i%4?1.7:3.4))+
+    layer(path('M48 16 58 48H38Z','#ff5647')+path('M48 80 38 48H58Z','#14578c')+
+     path('M48 16V80L58 48Z','#25386229'),'rotate(36 48 48)')+dot(48,48,4.2,snow))
+  },
+  festival(){
+   return tile(linear('lantern','fff2c4','ffda8e','ffb355'),
+    box(46,-2,4,26,2,'#bd4c25')+box(33,17,30,7,3,'#a14421')+
+    box(35,63,26,7,2,'#ad4820')+box(41,69,14,17,3,'#f44127')+
+    line('M48 73V86','#ff9840',2)+
+    box(13,22,70,43,20,linear('silk','ff6244','eb2b2b','bb193b'))+
+    line('M37 24C24 28 24 57 37 63M59 24C72 28 72 57 59 63','#ffa057',2.5)+
+    rotate(5,()=>path('M48 43Q40 32 48 31Q56 32 48 43Z','#ffdc88'),48,43)+dot(48,43,2.6,snow))
+  },
+  help(){
+   const steel=linear('steel','fff','eff2f5','bcc9d4')
+   const gear=rotate(10,()=>box(42,12,12,16,3,steel))+dot(48,48,29,steel)
+   return tile(linear('graphite','9eafc4','657487','3f5066'),
+    layer(gear,'translate(0 2.5)',.35)+gear+
+    dot(48,48,20,linear('socket','384d64','8ca1b6'))+dot(48,48,15,steel)+dot(48,48,10,'#485e73'))
+  }
  }
  return art[id]()
+}
+
+// 同一天气图随校园时钟改变，只在内屏显示一份。
+export function weatherArt(glyph){
+ const moon=glyph==='moon',sunset=glyph==='sunset',snow=glyph==='snow',rain=glyph==='rain'
+ const celestial=moon
+  ?'<path fill="url(#pkOrb)" d="M57 8a25 25 0 1 0 22 34C59 47 43 27 57 8Z"/><path fill="#e5a239" d="m72 2 2.7 8 8 3-8 3-2.7 8-3-8-8-3 8-3zM26 9l1.8 4 4.2 2-4.2 2-1.8 4-2-4-4-2 4-2z"/>'
+  :sunset?'<path d="M34 40a23 23 0 1 1 46 0Z" fill="url(#pkOrb)"/>':'<circle cx="57" cy="30" r="23" fill="url(#pkOrb)"/>'
+ const cloudy=snow||rain||glyph==='overcast'
+ const cloud='<path fill="url(#pkVapor)" stroke="#fff" stroke-width=".75" d="M21 58a12 12 0 1 1 2-24c5-21 34-18 35 1a11.6 11.6 0 0 1 2 23Z"/>'
+ const drops=rain?'<path d="M30 57l-4 8m18-8-4 8m18-8-4 8" fill="none" stroke="#458fda" stroke-linecap="round" stroke-width="4"/>':snow?'<g fill="#549aca"><circle cx="27" cy="61" r="3"/><circle cx="41" cy="65" r="3"/><circle cx="55" cy="61" r="3"/></g>':''
+ return '<svg viewBox="0 0 92 72" aria-hidden="true"><defs><linearGradient id="pkOrb" x2=".38" y2="1"><stop stop-color="'+(moon?'#7092d7':'#ffdf66')+'"/><stop offset="1" stop-color="'+(moon?'#34438d':sunset?'#f6623b':'#ff9632')+'"/></linearGradient><linearGradient id="pkVapor" x2=".12" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="'+(cloudy?'#8fabc6':'#c4dcef')+'"/></linearGradient></defs>'+
+ (cloudy?'<g transform="translate(15 -15) scale(.97)" opacity=".8">'+cloud+'</g>':celestial)+
+ (glyph==='sun'?'<g transform="translate(-2 13) scale(.88)">'+cloud+'</g>':moon?'':sunset?'<path d="M23 44h64M34 51h42M45 58h20" stroke="#fb9b43" stroke-width="3" stroke-linecap="round"/>':'<g transform="translate(0 -5)">'+cloud+'</g>')+drops+'</svg>'
 }
