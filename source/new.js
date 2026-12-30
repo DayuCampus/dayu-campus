@@ -16,7 +16,7 @@ import {classroom,utilWing,steps,balustrade,glass,windowRow,paneDoor,pitched,arc
 import {inscription,busStop} from './arrival.js'
 import {stadium,basketball,tennis,pingYard,ballFence} from './sports.js'
 import {fitness} from './fitness.js'
-import {yardLevel,yardRoads} from './fitnessPlan.js'
+import {yardLevel,yardRoads,rongxing,roadX} from './fitnessPlan.js'
 const brick='#b4614c',brickDeep='#9e4636',pearl='#f7f4ec',gray='#c2c4c0',pave='#ebe6d8',slate='#525c67'
 const gh=(x,z)=>ground(x,z,'new')
 function pillar(x,z,w,d,h,b=0){
@@ -102,7 +102,32 @@ function swimmingHall(){
   sign('游泳馆',15.8,3.76,15.86,4.2,.84,'#335978')
  })
 }
+function dormConnection(){
+ // 宿舍东侧校道转弯以北接垂直于荣兴路的水泥梯。两端落脚面分别对齐横路和车道。
+ const z=-410,slope=(roadX(z+1)-roadX(z-1))/2,a=Math.atan(slope)
+ const run=12*Math.cos(a),n=30,t=run/n,w=26
+ const x=roadX(z)-18,top=.243
+ at(x,z,a,()=>{
+  W.part='东北宿舍至荣兴路水泥台阶'
+  pad(-run/2-2.5,0,5,w,top-.01,'#bcbcb5','stone')
+  mark(-1.5,0,run+7,w,'#c5c4bb',3)
+  stair(0,0,run,w,-5,0,true)
+  for(let i=0;i<n;i++){
+   const u=-run/2+(i+.5)*t,y=top-5*i/n
+   box(u,y-.24,0,t,.48,w,'#bcbcb5','stone')
+   box(u+t/2-.025,y+.004,0,.05,.008,w,'#dfded6','stone')
+  }
+  for(const side of [-1,1]){
+   const v=side*(w/2-.08)
+   for(let i=0;i<=n;i+=3)box((i-n/2)*t,top-5*i/n+.48,v,.055,1.04,.055,'#788184','metal')
+   beam([-run/2,top+1,v],[run/2,top-4,v],.045,'#788184','metal',8)
+   block(0,v,run,.09,6.5,-5)
+  }
+  pad(run/2+1,0,2,w,top-5,'#bcbcb5','stone')
+ })
+}
 function backCampus(){
+ dormConnection()
  W.part='生活区道路与绿化'
  // 楼群随地块依次退让。
  let rows=[[-14,-303,51],[-12,-342,86],[-18,-383,100],[-41,-422,93],[-66,-461,91],[-91,-501,83],[-115,-532,66]]
@@ -185,6 +210,8 @@ function edges(){
   for(let x=41;x<s;x+=14.22)lamp(j*x,-2.98,5.67,2)
  }
  entranceParking()
+ // 庾岭大道跨过下沉后的荣兴路，补齐桥面底板。
+ box(318,-3.92,70,80,.7,27,gray,'stone')
  pad(0,70,790,27,-3.49,'#6b7172','asphalt')
  mark(0,70,670,23,'#cbc8be',2)
  for(let x of [-31,31])for(let i=0;i<19;i++)pad(x,57+i*1.463,5.24,.719,-3.449,white,'line')
@@ -197,7 +224,7 @@ function edges(){
  for(let k=0;k<26;k++)smallTree(k<12?-270.7:-263,-6-k*9.54,R(5,9.8))
  for(let k=0;k<17;k++)smallTree(158,-14-k*10.65,R(4.27,8.8),gh(158,-14-k*10.65))
  if(!W.collect){
-  hillsideRoad([[322,76],[287,16],[205,-131],[157,-223],[83,-360],[-29,-567],[-71,-649]],17.87)
+  hillsideRoad(rongxing,17.87)
   flank()
  }
  for(let i=0;i<3;i++)for(let j=0;j<20;j++){
@@ -809,6 +836,7 @@ function flank(){
   let l=Math.hypot(a[0]-b[0],a[1]-b[1])
   for(let i=0;i<l;i+=co){
    let x=mix(a[0],b[0],i/l)+dx,z=mix(a[1],b[1],i/l)
+   if(Math.abs(z+410)<18&&Math.abs(x-roadX(z)+18)<11)continue
    if(x>117&&x<144&&z<-211&&z>-254)continue
    smallTree(x,z,R(5,8.25),gh(x,z)-.06)
   }

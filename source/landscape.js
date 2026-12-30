@@ -28,7 +28,7 @@ export function groundBase(c){
     for(const poly of outsideParking(cell))face(poly.map(([x,z])=>[x,ground(x,z,c.id)-.049,z]),'#94b867','grass')
    }
   }
-  box(0,-4.45,0,1800,1.15,1800,'#819f55','grass')
+  box(0,-9.45,0,1800,1.15,1800,'#819f55','grass')
  }else {
   // 章水沿校园北侧转弯，水面低于两岸。
   // Google 卫星图以球场和金球配准。分别沿校侧河堤和对岸临河路取点，保留两处弯道。

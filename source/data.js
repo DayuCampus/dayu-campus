@@ -28,8 +28,8 @@ export const oldEdge=[...oldWalls.river,...oldWalls.bank.slice(1),...oldWalls.so
 export const oldWalkEdge=[[-81,-337],[-74.7,-341],[-60.1,-310],[-38.5,-265.9],[-5.55,-200.4],[34.6,-133.1],[46.2,-116.4],[57.3,-102.5],[76.4,-89.9],[90,-81.1],[119,-72.1],[139,-61.7],[156,-56.5],[184,-50.9],[195,-49.6],[210.24,-48.9],[210.24,-21],[216,-21],[216,2],[210.24,2],[210.24,43],[195,44.86],
  ...oldWalls.south.slice(eastReturn.length-2),[-35,86],[-35,101],[-50,101],[-50,86],...oldWalls.west,...oldWalls.bend.slice(1,-1)]
 // 看台北端，长边顺着跑道弯道。尺寸与坡长按卫星图估算。
-export const pingSite={x:-253,z:-125.5,a:1.22,w:15,d:7.4,ramp:2.6,h:1}
-export const newEdge=[[-271,38],[-269,-106],[-250,-151],[-241,-230],[-228,-286],[-207,-320],[-192,-372],[-151,-389],[-184,-527],[-167,-557],[-95,-569],[-49,-562],[162,-174],[173,-96],[168,55],[-265,55]]
+export const pingSite={x:-253+1.5*Math.cos(1.22),z:-125.5-1.5*Math.sin(1.22),a:1.22,w:18,d:7.4,ramp:2.6,h:1}
+export const newEdge=[[-271,38],[-269,-106],[-260,-140],[-250,-151],[-241,-230],[-228,-286],[-207,-320],[-192,-372],[-151,-389],[-184,-527],[-167,-557],[-95,-569],[-49,-562],[23,-462],[57,-435],[83,-388],[83,-337],[162,-174],[173,-96],[168,55],[-265,55]]
 // 校园局部坐标，以米为近似单位。正 x 轴沿主干道或校前大道，正 z 轴指向校园图的下方。
 // 由旋转后的卫星影像弯道和直段拟合，保留搬迁前视频中的场内草地。
 export const trackSite={x:-77.9,z:-216.7,angle:26.1*D,r:29.6,L:59.1}
@@ -90,7 +90,7 @@ export function courtHeight(x,z){
 const ridge=[[135.8,0],[145,.324],[158,1.087],[174,3.743],[177,3.743],[192,6.942],[195.5,6.942],[203,9.571],[211,9.571]]
 export const terraceKnots=[-249,-247,-245,...ridge.map(p=>-p[0]).reverse()].concat(Array.from({length:76},(_,i)=>-134-i*2))
 export const terraceBanks=[-86,-81,-77,-70,-53,-38,-37,-36,-29,-25,-20].concat(Array.from({length:76},(_,i)=>-144+i*2))
-import {yardHeight} from './fitnessPlan.js'
+import {yardHeight,roadCut} from './fitnessPlan.js'
 // 跑道外沿、旗台和西看台共用低坪。东侧坡道和草坡共用同一断面。
 export const fieldBank={drop:.5,toe:-148.74,run:1.5,stairs:-98,ramp:-34,width:9}
 function fieldHeight(x,z){
@@ -106,6 +106,9 @@ export function ground(x,z,which) {
   if(x>=labCourt.west&&x<113&&z>=labCourt.north&&z<58&&inside(labCourt.outline,x,z))return labCourt.rise
   return courtHeight(x,z)
  }
+ return campusLevel(x,z)-roadCut(x,z)
+}
+function campusLevel(x,z){
  const edge=smooth((-x-137.7)/13), center=1-smooth((Math.abs(x)-16)/14)
  const top=mix(2.4+10.6*center,34,edge),bottom=mix(10+20*center,51,edge)
  const entry=-3.6*clamp((z-top)/(bottom-top),0,1)
