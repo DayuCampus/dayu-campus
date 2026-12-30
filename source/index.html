@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data: https://dayucampus.github.io/dayu-campus/fonts/dayu-fang-2d55eb51.woff2; img-src data: blob:; connect-src https://dayucampus.github.io/dayu-campus/postcards/ wss://0.peerjs.com https://formspree.io/f/ https://dayucampus.github.io/dayu-campus/community.json https://dayucampus.github.io/dayu-campus/community-folded.json https://dayucampus.github.io/dayu-campus/print/ https://dayu-campus-mail.jelsonwang.chatgpt.site/api/deliver https://dayu-campus-mail.jelsonwang.chatgpt.site/api/submit https://dayu-campus-mail.jelsonwang.chatgpt.site/api/board; worker-src blob:; media-src blob:; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data: https://dayucampus.github.io/dayu-campus/fonts/dayu-fang-2d55eb51.woff2; img-src data: blob: https://dayucampus.github.io/dayu-campus/mobile/album/; connect-src https://dayucampus.github.io/dayu-campus/postcards/ wss://0.peerjs.com https://formspree.io/f/ https://dayucampus.github.io/dayu-campus/community.json https://dayucampus.github.io/dayu-campus/community-folded.json https://dayucampus.github.io/dayu-campus/print/ https://dayucampus.github.io/dayu-campus/field/ https://dayu-campus-mail.jelsonwang.chatgpt.site/api/deliver https://dayu-campus-mail.jelsonwang.chatgpt.site/api/submit https://dayu-campus-mail.jelsonwang.chatgpt.site/api/board; worker-src blob:; media-src blob:; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="theme-color" content="#154e43">
 <meta name="color-scheme" content="light">
 <title>江西省大余中学 · 双校区漫游</title>
@@ -64,7 +64,7 @@
  <button id="boxTap" hidden><i data-icon="letter"></i>校友信箱<kbd>E</kbd></button>
  <div id="utilities" class="glass">
   <button id="perspective" hidden aria-label="第三人称" aria-pressed="false" aria-keyshortcuts="Y" title="切换到第三人称  Y">第三人称</button>
-  <button id="time" title="校园时间 · 按 T 切换时段" aria-expanded="false" aria-controls="clockPanel"><i data-icon="sun"></i><span>时间</span></button>
+  <button id="time" title="校园时间 · 按 T 调整时间" aria-expanded="false" aria-controls="clockPanel"><i data-icon="sun"></i><span>时间</span></button>
   <b class="divider"></b>
   <button id="shot" class="icon" title="打开校园相机  P" aria-label="打开校园相机"><i data-icon="camera"></i><span>拍照</span></button>
   <button id="full" class="icon" title="全屏  F" aria-label="切换全屏"><i data-icon="full"></i><span>全屏</span></button>
@@ -358,12 +358,14 @@
    <b><kbd>I</kbd> 举牌或收起</b><b><kbd>P</kbd> 打开相机</b>
    <b><kbd>1</kbd><kbd>2</kbd> 切换校区</b><b><kbd>G</kbd> 自动导览</b>
    <b><kbd>空格</kbd> 跳跃（长按连跳）/ 导览暂停</b><b><kbd>J</kbd> 影像视点</b>
-   <b><kbd>T</kbd> 切换时段</b><b><kbd>C</kbd> 校庆 / 成人礼</b>
+   <b><kbd>T</kbd> 天气与时间</b><b><kbd>Shift</kbd> + <kbd>T</kbd> 切换时段</b>
+   <b><kbd>WASD</kbd> 或方向键移动</b><b><kbd>Z</kbd> / <kbd>X</kbd> 转身</b>
+   <b><kbd>+</kbd> / <kbd>−</kbd> 调整视野</b><b><kbd>C</kbd> 校庆 / 成人礼</b>
    <b><kbd>L</kbd> 地点标注</b><b><kbd>H</kbd> 隐藏或恢复界面</b>
    <b><kbd>R</kbd> 初始视角</b><b><kbd>F</kbd> 全屏</b>
   </div>
   </details>
-  <p>点手机桌面上的时间，切换四季、天气或星空。选「恢复自动」回到设备当前的日期和时间。按 H 可以隐藏或恢复界面，手机上点「显示界面」即可回来。</p>
+  <p>点右上角的时间或手机桌面时钟，切换四季、天气或星空。选「恢复自动」回到设备当前的日期和时间。按 H 可以隐藏或恢复界面，手机上点「显示界面」即可回来。</p>
   <p>留意路上的圆形井盖。走近后按 <kbd>E</kbd> 或点「搜索井盖」，等搜索完成后点物品方框或右上角的 ×，看看手里多了什么。</p>
   <details id="basicMore"><summary>楼梯、导览与拍照的更多操作</summary>
   <h3>把这一刻带回去</h3>

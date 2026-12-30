@@ -97,9 +97,9 @@ function makeFiles({config,mode,out,source=publicRoot,sha}){
   const rel=path.relative(fs.realpathSync(root),dest)
   ensure((rel.startsWith('..'+path.sep)||path.isAbsolute(rel))&&!fs.existsSync(dest),'在主仓库外指定一个尚不存在的目录')
   const stamp=checkSource(source,config,mode)
-  // 素材库、余中画笺、同游手册、历次更新和贡献记录是迁移后新增的独立入口。旧站在共创指南提供主站链接。
+  // 素材库、余中画笺、同游手册、采影纪念册、历次更新和贡献记录是迁移后新增的独立入口。旧站在共创指南提供主站链接。
   const tracked=git('ls-tree','-r','--name-only','-z',sha,'docs/').split('\0').filter(Boolean)
-    .map(f=>f.slice(5)).filter(name=>name!=='updates.html'&&name!=='contributors.html'&&name!=='contributions.json'&&!name.startsWith('resources/')&&!name.startsWith('postcards/')&&!name.startsWith('together/'))
+    .map(f=>f.slice(5)).filter(name=>name!=='updates.html'&&name!=='contributors.html'&&name!=='contributions.json'&&!name.startsWith('resources/')&&!name.startsWith('postcards/')&&!name.startsWith('together/')&&!name.startsWith('field/'))
   // 轻量入口、单文件下载、分段文件和信纸补充字库只发布在主站。
   const html=tracked.filter(f=>f.endsWith('.html')&&!['play.html','dayu-campus.html'].includes(f)).sort()
   ensure(JSON.stringify(html)===JSON.stringify([...pages].sort()),'网页入口有变，请逐页更新兼容范围')

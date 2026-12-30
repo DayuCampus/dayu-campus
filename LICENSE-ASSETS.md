@@ -20,6 +20,8 @@ JelsonWang 以 [知识共享署名 4.0 国际许可协议（CC BY 4.0）](https:
 
 星空使用 [Astronomy Engine](https://github.com/cosinekitty/astronomy) 计算天体方向，恒星数据改编自 [D3-Celestial](https://github.com/ofrohn/d3-celestial) 的 XHIP 星表，银河亮度纹理由 José R. Vieira 的银河轮廓数据生成。第三方程序和数据保留[各自的许可与署名](licenses/sky.txt)。
 
+[《回家》采影纪念册](docs/field/)、手机查点和等候页缩略图沿用相应原画与校园模型的许可。项目原创的采影说明、版式、A4 标尺和空白登记表按 CC BY 4.0 开放。校名题字、校徽、第三方标识和外链内容不在授权范围内。自行填写的登记记录、留言及拍摄的原片由各自作者保留权利。
+
 作文格使用的 DayuGrid 取自 DejaVu Serif 的基本拉丁字符，调整为一格等宽并更名。字体保留原许可，见 [DejaVu 字体许可](licenses/dejavu.txt)。
 
 作文纸上的中文字体 Dayu Fang 改编自 [朱雀仿宋 v0.212](https://github.com/TrionesType/zhuque/releases/tag/v0.212)，版权所有 © 2023 Zhejiang JadeFoci Techonology Co. LTD。按 [SIL 开源字体许可 1.1](licenses/zhuque.txt) 分发。内嵌和按需加载的两个 WOFF2 子集均已更名，调整了非等宽标点的字宽与居中位置，并在字体中保留许可。未覆盖的字使用设备字体。

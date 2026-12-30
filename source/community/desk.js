@@ -3,7 +3,8 @@ import {stamp} from './postmark.js'
 import {mountCards} from '../postcards/desk.js'
 import {pictureOf} from '../people/gallery.js'
 import {readTools} from './reader-art.js'
-import {specialLetters} from './special.js'
+import {specialLetters,showOriginal} from './special.js'
+import {drawLetters,isOriginal,reply} from './draw.cjs'
 import {readContent,noteLimit} from './mail.cjs'
 import {signatureHint,byline} from './byline.js'
 import {letterPreview} from './folds.js'
@@ -73,6 +74,7 @@ function template(){
    </div>
   </section>
   <article id="letterRead" hidden>
+   <div id="deskSample" hidden></div>
    <p class="letterSalute" id="readerSalute">亲爱的余中校友，</p>
    <div id="approvedBody"></div>
    <p id="approvedBy" class="noteAuthor"></p>
@@ -97,6 +99,7 @@ export function letterDesk({onOpen,onClose,campus}){
  const feed=letterFeed(approvedURL,updateFeed)
  const inbox=feed.data
  const items=()=>collection.items(inbox.entries)
+ const draw=drawLetters()
  function updateLength(){
   hidden('noteError',true)
  }
@@ -122,6 +125,7 @@ export function letterDesk({onOpen,onClose,campus}){
   hidden('letterSheet',page==='cards')
   hidden('letterCards',page!=='cards')
   hidden('letterRead',page!=='read')
+  if(page!=='read')$('deskSample').replaceChildren()
   hidden('letterWrite',page!=='write')
   hidden('letterShelf',page!=='shelf')
   pendingAction=''
@@ -215,6 +219,20 @@ export function letterDesk({onOpen,onClose,campus}){
  }
  function openLetter(r){
   active=r.id
+  const original=isOriginal(r)
+  for(const id of ['readerSalute','approvedBody','approvedBy','keepLetter'])hidden(id,original)
+  hidden('deskSample',!original)
+  $('deskSample').replaceChildren()
+  if(original){
+   switchView('read',r===reply?'校友信箱 · ChatGPT 来信':'校友信箱 · ChatGPT 小笺')
+   $('letterRead').classList.toggle('excerpt',r!==reply)
+   const sample=showOriginal(r)
+   $('deskSample').append(sample)
+   unfold(sample)
+   hidden('nextLetter',false)
+   txt('toMailbox','全部来信')
+   return
+  }
   const excerpt=isExcerpt(r)
   switchView('read',excerpt?'校友信箱 · '+excerptLabel(r):'校友信箱 · 见字如面')
   $('letterRead').classList.toggle('excerpt',excerpt)
@@ -234,8 +252,7 @@ export function letterDesk({onOpen,onClose,campus}){
  function pick(){
   const available=items()
   if(!available.length){switchView('shelf','校友来信');list();return}
-  const others=available.length>1?available.filter(r=>r.id!==active):available
-  openLetter(others[Math.floor(Math.random()*others.length)])
+  openLetter(draw(available,collection.kind,active))
  }
  function readStatus(){
   const waiting=inbox.pending&&!collection.curated

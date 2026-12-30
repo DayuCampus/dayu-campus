@@ -3,7 +3,6 @@
 const assert=require('node:assert/strict'),fs=require('fs'),path=require('path')
 const {pathToFileURL}=require('node:url')
 const {chromium}=require('playwright-core')
-const {unzipSync}=require('fflate')
 const {pack,encode,decode,neutral}=require('./negative.cjs')
 const {readBoard,publicEntry,photoTitle}=require('../community/mail.cjs')
 const src=path.resolve(__dirname,'..'),out=path.resolve(src,'test-images'),docs=path.resolve(src,'../docs')
@@ -68,22 +67,62 @@ async function check(browser,mobile){
    return draw.call(this,s,...args)
   }
  })
- async function keep(button,kind,zip=false){
+ async function keep(button,kind,long=false){
   await p.evaluate(()=>{window.paints=[]})
   const save=p.waitForEvent('download')
   await button.click()
-  if(mobile&&!zip)await require('../check-media.cjs')(p)
+  if(mobile)await require('../check-media.cjs')(p,false,p,long)
   const d=await save
-  const dest=path.join(out,'read-'+name+'-'+kind+(zip?'.zip':'.png'))
+  assert.match(d.suggestedFilename(),/\.png$/)
+  const dest=path.join(out,'read-'+name+'-'+kind+'.png')
   await d.saveAs(dest)
   const data=fs.readFileSync(dest)
-  const entries=zip?Object.values(unzipSync(data)):[data]
-  assert.ok(!zip||entries.length>4)
-  for(const image of entries)assert.ok(Buffer.from(image).readUInt32BE(16)>=1390)
+  assert.equal(data.toString('ascii',1,4),'PNG')
+  const w=data.readUInt32BE(16),h=data.readUInt32BE(20)
+  assert(w>=(long?1300:1390))
   const text=await p.evaluate(()=>window.paints.join(''))
   assert.ok(text.includes('dayucampus.github.io'))
-  console.log(name,kind,entries.length,data.length)
+  if(long){
+   assert(h>w*3.86&&h<w*4.35)
+   assert(w*h<=16777216)
+   assert.equal((text.match(/dayucampus\.github\.io/g)||[]).length,5)
+   for(let i=1;i<=5;i++)assert(text.includes(i+' / 5'))
+  }
+  console.log(name,kind,w,h,data.length)
   return text
+ }
+ async function seven(){
+  const region=$(mobile?'#notes':'#letterRead'),trigger=$(mobile?'#randomNote':'#nextLetter')
+  const count={short:0,long:0,other:0}
+  for(let n=0;n<7;n++){
+   await trigger.click()
+   const group=region.locator('.drawnOriginal')
+   const leaf=group.locator('.dayuLeaf'),reply=group.locator('.chatLetter')
+   if(await leaf.count()){
+    count.short++
+    const body=await leaf.locator('.leafWords').textContent()
+    await snap('short')
+    const text=await keep(group.locator('.savePublic'),'ai-short')
+    assert(text.includes(body))
+   }else if(await reply.count()){
+    count.long++
+    assert.equal(await reply.locator('.fileSave').count(),4)
+    assert.equal(await reply.locator('.savePublic').textContent(),'保存长图')
+    if(!mobile){
+     await keep(reply.locator('.savePublic'),'ai-long',true)
+     // 文件版采用跨域取回，核实下载的是真文件，防止安全策略只允许打开旧标尺。
+     for(const file of ['scale-a4.pdf','checklist.xlsx']){
+      const [dl]=await Promise.all([p.waitForEvent('download'),reply.locator('.fileSave[data-file="'+file+'"]').click()])
+      assert(fs.readFileSync(await dl.path()).equals(fs.readFileSync(path.join(docs,'field',file))))
+     }
+    }
+   }else{
+    if(!count.other)await keep(region.locator('.savePublic').first(),'random')
+    count.other++
+   }
+   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
+  }
+  assert.deepEqual(count,{short:1,long:1,other:5})
  }
  const snap=async tag=>p.screenshot({path:path.join(out,'read-'+name+'-'+tag+'.jpg'),quality:90})
  try{
@@ -138,8 +177,7 @@ async function check(browser,mobile){
   assert(dense.includes('星'))
   if(mobile){
    await $('#filter').fill('')
-   await $('#randomNote').click()
-   await keep($('#notes .savePublic').first(),'random')
+   await seven()
    for(const id of ['author','chatgpt']){
     await p.goto(base+'join.html#letter-'+id)
     const text=await keep($('#boardLetters .savePublic'),id,id==='chatgpt')
@@ -167,8 +205,7 @@ async function check(browser,mobile){
    await $('#allLetters').click()
    await $('#findLetter').fill('')
    await $('#letterIndex button:not(.pinnedLetter,.nameMask)').first().click()
-   await $('#nextLetter').click()
-   await keep($('#keepLetter .savePublic'),'random')
+   await seven()
   }
   assert.deepEqual(mock.sent,[])
   assert.deepEqual(mock.errors,[])

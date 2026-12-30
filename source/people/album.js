@@ -1,5 +1,5 @@
 import {layLeaf,takeLeaf} from './leaf.js'
-// 插画和漫游取景交替出现。等候层不会阻塞场景加载。
+// 按校区轮换画笺与漫游取景。只请求翻到的画面，等候层不会阻塞校园加载。
 const views={
  old:[['eastfront','城上路 · 东门'],['rosewalk','校道边的茶花'],['libraryfront','图书馆'],['magnolia','白玉兰'],['reunion','校庆之夜']],
  new:[['atgate','庾岭大道 · 校门'],['newlesson','萤竹楼 · 教室'],['comingofage','操场 · 成人礼']]
@@ -15,7 +15,17 @@ const lite=document.documentElement.hasAttribute('data-light-campus')
 export function localSlides(){
  let tag=document.getElementById('album-slides')
  if(!tag&&lite&&window!==parent)try{tag=parent.document.getElementById('album-slides')}catch{}
- try{return tag&&JSON.parse(tag.textContent)}catch{return null}
+ try{
+  const slides=tag&&JSON.parse(tag.textContent),book=slides?.reading
+  // 线上场景和签收页用同一组编号，避免切换到标准版后又从精选图里重抽。
+  // 单文件和局域网只读随包画面；只有校园网页可以按需请求站内小图。
+  const home='https://dayucampus.github.io/dayu-campus/'
+  if(book?.gallery&&navigator.onLine&&document.baseURI.startsWith(home)){
+   book.views=book.gallery
+   for(const [id] of book.views)slides[id]??=home+'mobile/album/'+id+'.webp'
+  }
+  return slides
+ }catch{return null}
 }
 export function prepareAlbum(site,root=document){
  const el=document.createElement('div')
@@ -28,8 +38,7 @@ export function prepareAlbum(site,root=document){
   '<div class="snapFoot"><p class="snapText" role="status"></p><div class="snapLine"><i></i></div><small class="snapNote"></small>'+
   '<div class="snapActions" hidden><button type="button">重试</button><a href="./scene.html?full=1">完整单页版</a></div></div></div>'
  const get=s=>el.querySelector(s),figure=get('figure'),note=get('.snapNote'),line=get('.snapLine'),status=get('.snapText')
- let page=site,n=0,interval,alarm,job,issue=false,request=0,slides,order=[]
- const last={}
+ let page=site,interval,alarm,job,issue=false,request=0,slides,order=[]
  const leaf=get('.dayuLeaf'),turn=get('.snapTurn'),pause=get('.snapPause'),reverse=get('.snapFlip')
  let paused=false,reading=false,watch
  function watchSlides(){
@@ -37,7 +46,7 @@ export function prepareAlbum(site,root=document){
   watch=new MutationObserver(()=>{
    if(siteData()){
     watch.disconnect();watch=null
-    if(!el.hidden){shuffle();picture()}
+    if(!el.hidden){catalogue();picture()}
    }
   })
   watch.observe(document,{childList:true,subtree:true})
@@ -47,22 +56,9 @@ export function prepareAlbum(site,root=document){
   slides??=localSlides()
   return slides?.reading
  }
- function shuffled(views){
-  const a=views.slice()
-  for(let i=a.length-1;i>0;i--){
-   const j=Math.floor(Math.random()*(i+1))
-   ;[a[i],a[j]]=[a[j],a[i]]
-  }
-  return a
- }
- function shuffle(){
-  n=0
-  const art=shuffled((siteData()?.views||[]).filter(v=>v[0][0]===(page==='new'?'N':'O')))
-  const extra=shuffled(views[page])
-  order=[]
-  while(art.length||extra.length)order.push(...art.splice(0,2),...extra.splice(0,1))
-  try{last[page]??=localStorage.getItem('dayu-album-last-'+page)}catch{}
-  if(order.length>1&&order[0][0]===last[page])order.push(order.shift())
+ function catalogue(){
+  const art=(siteData()?.views||[]).filter(v=>v[0][0]===(page==='new'?'N':'O'))
+  order=art.concat(views[page])
  }
  function time(){
   clearTimeout(interval)
@@ -72,7 +68,7 @@ export function prepareAlbum(site,root=document){
   },Math.max(6800,(leaf.querySelector('p')?.textContent.length||0)*170+1900))
  }
  function advance(){
-  if(++n>=order.length||(!order.some(v=>v[2])&&siteData()))shuffle()
+  if(!order.some(v=>v[2])&&siteData())catalogue()
   picture()
  }
  function flip(on){
@@ -92,26 +88,21 @@ export function prepareAlbum(site,root=document){
  }
  get('.snapNext').onclick=advance
  const motion=matchMedia('(prefers-reduced-motion: reduce)')
- async function picture(){
-  const list=order,index=n,[src,title,place]=list[index],token=++request
-  const campus=page==='old'?'建桂街 · 老校区':'庾岭大道 · 新校区'
-  get('.snapSite').textContent=campus
-  const book=siteData()
-  if(book){
-   takeLeaf(book,row=>{
-    if(token!==request||el.hidden)return
-    layLeaf(leaf,row,book.mark)
-    leaf.hidden=false
-    time()
-   })
-  }
+ function picture(){
+  const token=++request,book=siteData(),list=order
   flip(false)
-  get('.snapTip').textContent=tips[index%tips.length]
-  get('.snapBack i').textContent=place||title
-  get('figcaption b').textContent=title
-  get('figcaption i').textContent=place?'《回家》 · '+src:'漫游取景'
-  get('.snapImage').replaceChildren()
-  time()
+  get('.snapSite').textContent=page==='old'?'建桂街 · 老校区':'庾岭大道 · 新校区'
+  takeLeaf(book,(row,index,tip)=>{
+   if(token!==request||el.hidden||list!==order)return
+   if(row)layLeaf(leaf,row,book.mark)
+   leaf.hidden=!row
+   get('.snapTip').textContent=tips[tip]
+   time()
+   renderPhoto(list,index,token)
+  },page,list.length,tips.length)
+ }
+ async function renderPhoto(list,index,token,fallback=false){
+  const [src,title,place]=list[index]
   const url=slides?.[src]||(/^https?:$/.test(location.protocol)?'./mobile/album/'+src+'.webp':'')
   if(!url)return
   const photo=new Image()
@@ -120,10 +111,20 @@ export function prepareAlbum(site,root=document){
   try{
    if(photo.decode){photo.src=url;await photo.decode()}
    else await new Promise((ok,fail)=>{photo.onload=ok;photo.onerror=fail;photo.src=url})
-  }catch{return}
+  }catch{
+   if(!fallback&&token===request&&!el.hidden&&list===order){
+    // 原图断网或尚未缓存时，保留已显示的相纸，首张改取同校区的轻量图。
+    if(!get('.snapImage img')?.naturalWidth){
+     const at=list.findIndex(([id])=>slides?.[id]?.startsWith('data:')||views[page].some(([name])=>name===id))
+     if(at>=0&&at!==index)return renderPhoto(list,at,token,true)
+    }
+   }
+   return
+  }
   if(token!==request||el.hidden||list!==order||!photo.naturalWidth)return
-  last[page]=src
-  try{localStorage.setItem('dayu-album-last-'+page,src)}catch{}
+  get('.snapBack i').textContent=place||title
+  get('figcaption b').textContent=title
+  get('figcaption i').textContent=place?'《回家》插画 · '+src:'漫游取景'
   get('.snapImage').replaceChildren(photo)
   if(!motion.matches&&!el.classList.contains('still')&&figure.animate)figure.animate([
    {opacity:.3,translate:'0 9px',rotate:'-3deg'},{opacity:1,translate:'0 0',rotate:'0deg'}
@@ -154,7 +155,7 @@ export function prepareAlbum(site,root=document){
   el.hidden=false;status.textContent=title
   progress(job)
   if(!first)return
-  clear();shuffle();watchSlides();picture()
+  clear();catalogue();watchSlides();picture()
   const guarded=root!==document&&window.dayuLoading
   if(guarded||lite||document.documentElement.hasAttribute('data-near-campus'))return
   const hosted=window.parent!==window&&location.protocol==='about:'&&document.querySelector('meta[name="dayu-host"]')
@@ -198,7 +199,7 @@ export function prepareAlbum(site,root=document){
   link.searchParams.delete('lite');get('a').href=link.href;get('a').target='_top'
  }else get('a').hidden=true
  const album=window.campusAlbum={
-  select(k){if(views[k]&&k!==page){page=k;if(!el.hidden){shuffle();picture()}}},
+  select(k){if(views[k]&&k!==page){page=k;if(!el.hidden){catalogue();picture()}}},
   step(text,step){
    if(issue)return
    show(text)

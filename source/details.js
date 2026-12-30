@@ -182,7 +182,7 @@ export function yingDetail(b){
   sign('萤竹楼'[k+1],u,b.y(2)+.645,z+.469,1.226,1.237,'#923e3f')
  }
  for(let j of [-1,1])for(let k of [-1,1]){
-   let u=x+j*2.149+k*1.196
+   let u=x+j*2.149+k*.82
    box(u,1.52,z+.03,.098,2.819,.152,iron)
    box(u,1.535,z-.422,.067,2.653,.898,iron)
    box(u,1.54,z-.41,.089,2.458,.789,'#c8e0dd','glass')

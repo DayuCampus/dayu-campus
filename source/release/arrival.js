@@ -20,11 +20,11 @@ if(online&&window===top&&host?.attachShadow&&!/^#(guide|atlas|role)$/.test(locat
  }
  if(typeof ResizeObserver!=='undefined')new ResizeObserver(fitPrompt).observe(prompt)
  window.addEventListener('resize',fitPrompt)
- let alarm,watch,fold,light,receipt,settled=false,inCampus=false,available=false,enable,openFull
+ let alarm,watch,light,receipt,settled=false,inCampus=false,available=false,enable,openFull
  let chosen=false,active=false,supply
  const verified=new Promise(resolve=>{supply=resolve})
  function dismiss(){
-  clearTimeout(alarm);clearTimeout(fold);prompt.hidden=true;fitPrompt()
+  clearTimeout(alarm);prompt.hidden=true;fitPrompt()
  }
  function offer(title,copy,cancel,ok,fn){
   find('title').textContent=title;find('copy').textContent=copy
@@ -43,19 +43,13 @@ if(online&&window===top&&host?.attachShadow&&!/^#(guide|atlas|role)$/.test(locat
  }
  function ready(){
   if(!available||!inCampus||active)return
-  offer('标准版已就绪','可以打开楼距图、影像和角色卡，保留当前视角。','稍后','启用标准版',()=>{
-   active=true;dismiss();enable()
-   light.focus({preventScroll:true})
-  })
-  prompt.classList.add('done')
-  fold=setTimeout(()=>prompt.classList.add('fold'),9000)
+  active=true;dismiss();enable()
  }
  function recover(){
   if(inCampus||active)return
   if(openFull){
-   offer('标准版已就绪','轻量版仍在连接，可以直接使用标准版。','继续等待','启用标准版',()=>{
-    dismiss();start.hidden=true;openFull()
-   })
+   // 轻量版超过等待时间仍未显示签收单，直接把原来的输入交给已就绪的标准版。
+   dismiss();start.hidden=true;openFull()
   }else{
    offer('轻量版仍在连接','可以继续等待，或者重新连接轻量版。','继续等待','重新连接',()=>{
     dismiss();light.src=light.src;watch=setTimeout(recover,22000)
@@ -92,6 +86,10 @@ if(online&&window===top&&host?.attachShadow&&!/^#(guide|atlas|role)$/.test(locat
   },
   slow,
   startLight:useLight,
+  retire(){
+   clearTimeout(watch);dismiss();start.hidden=true
+   light=receipt=null;chosen=inCampus=active=false
+  },
   resume(win){
    if(light?.contentWindow!==win)return
    return receipt

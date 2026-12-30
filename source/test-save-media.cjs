@@ -43,7 +43,7 @@ async function run(){
    await p.setViewportSize({width,height})
    await p.evaluate(k=>window.styleOfShare=k,action)
    await p.tap('#open')
-   await $('img').evaluate(img=>img.decode())
+   await $('img[src]').evaluate(img=>img.decode())
    assert.equal(await $('#saveShare').isVisible(),action!=='off')
    if(apple){
     assert.match(await $('#saveState').innerText(),/文件/)

@@ -1,14 +1,14 @@
 /* 随身手机。场景内的附近提示、摇杆、跳跃和正在进行的故事沿用原来的层级。 */
 body:is([data-pk=full],[data-pk=quick]):not(.no3d,.travelling,.detail) :is(#brand,#switcher,#moments,#utilities,#rail,#mini,#bar,#hint){display:none!important}
-#pkInfo,#pkMode,#pkDock{display:none}
-body[data-pk=quick]:not(.no3d) :is(#pkInfo,#pkMode,#pkDock):not([hidden]),
+#pkInfo,#pkTools,#pkDock{display:none}
+body[data-pk=quick]:not(.no3d) :is(#pkInfo,#pkTools,#pkDock):not([hidden]),
 body[data-pk=full]:not(.no3d) #pkDock:not([hidden]){display:flex}
-body[data-pk=full] #pkDock button:not(#pkPhone),body:is(.holding,.travelling,.detail,.meetFraming,.photoOnly) :is(#pkInfo,#pkMode,#pkDock){display:none!important}
-:is(#pkInfo,#pkMode,#pkDock,#pkScreen) .pi{display:block;width:20px;height:20px;flex:none}
-#pkDock,#pkInfo,#pkMode{align-items:center;background:#fffffff2;color:#153e3d;border:1px solid #fff9;box-shadow:0 4px 16px #041f1b21,0 1px 3px #071a1221;pointer-events:auto}
+body[data-pk=full] #pkDock button:not(#pkPhone),body:is(.holding,.travelling,.detail,.meetFraming,.photoOnly) :is(#pkInfo,#pkTools,#pkDock){display:none!important}
+:is(#pkInfo,#pkTools,#pkDock,#pkScreen) .pi{display:block;width:20px;height:20px;flex:none}
+#pkDock,#pkInfo,#pkTools{align-items:center;background:#fffffff2;color:#153e3d;border:1px solid #fff9;box-shadow:0 4px 16px #041f1b21,0 1px 3px #071a1221;pointer-events:auto}
 #pkDock{padding:5px;gap:2px;border-radius:40px;white-space:nowrap}
-#pkDock button,#pkInfo button{display:flex}
-#pkDock button,#pkInfo button,#pkMode{align-items:center;justify-content:center;gap:8px;margin:0;min-height:44px;padding:0 17px;border-radius:26px;font-size:15px;line-height:1.3;white-space:nowrap}
+#pkDock button,#pkInfo button,#pkTools button{display:flex}
+#pkDock button,#pkInfo button,#pkTools button{align-items:center;justify-content:center;gap:8px;margin:0;min-height:44px;padding:0 17px;border-radius:26px;font-size:15px;line-height:1.3;white-space:nowrap}
 #pkDock #pkPhone{background:linear-gradient(155deg,#118478,#075852);color:white;box-shadow:0 1px 3px #0e413839}
 #pkPhone{position:relative}
 #pkPhone[data-count]:before,#pkScreen #pkApps [data-run=meet][data-count]:after{
@@ -17,21 +17,44 @@ body[data-pk=full] #pkDock button:not(#pkPhone),body:is(.holding,.travelling,.de
  box-shadow:0 2px 5px #12362f30;color:white;font:700 12px/1 system-ui;font-variant-numeric:tabular-nums
 }
 #pkScreen #pkApps [data-run=meet][data-count]:after{top:2%;right:8%}
-#pkPhone kbd{border:1px solid #fff8;padding:0 4px;border-radius:5px;background:#fff1;font:normal 12px/17px system-ui;color:inherit;box-shadow:none}
-.onTouch #pkPhone kbd{display:none}
+#pkTools kbd,#pkDock kbd,#pkScreen .pkFoot kbd{border:1px solid #32545244;padding:0 4px;border-radius:5px;background:#fff7;color:#395855;font:normal 11px/16px system-ui;box-shadow:none}
+#pkScreen .pkGrid button[data-key] span{position:relative}
+#pkScreen .pkGrid button[data-key]:before{content:attr(data-key);position:absolute;right:7%;bottom:12%;background:#fff9;color:#325057;border:1px solid #31525042;border-radius:5px;min-width:16px;text-align:center;font:normal 11px/16px system-ui}
+#pkDock #pkPhone kbd{border:1px solid #fff8;padding:0 4px;border-radius:5px;background:#fff1;font:normal 12px/17px system-ui;color:inherit;box-shadow:none}
+.onTouch :is(#pkTools,#pkDock,#pkScreen) kbd,#pkScreen:not([data-shape=fold]) .pkGrid button[data-key]:before,.onTouch #pkScreen .pkGrid button[data-key]:before{display:none}
 #pkInfo{top:var(--top);left:var(--left);border-radius:18px;padding:4px}
 #pkInfo .pkSeal{width:34px;height:34px}
 #pkInfo button{padding:0 10px 0 6px;gap:9px}
 #pkInfo b,#pkInfo small{display:block;text-align:left}
 #pkInfo b{font-size:14px;max-width:min(35vw,260px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #pkInfo small{font-weight:500;font-size:11px;margin-top:2px;color:#546864}
-#pkInfo #pkClock{padding-left:12px;border-left:1px solid #c7d3ca;letter-spacing:.015em;font-weight:550;font-variant-numeric:tabular-nums}
-#pkMode{top:var(--top);right:var(--right);padding:0 16px}
-#pkInfo,#pkMode,#pkDock,#pkScreen{font-family:var(--ui)}
+#pkTools{top:var(--top);right:var(--right);border-radius:30px;padding:3px}
+#pkTools button{padding:0 13px}
+#pkTools>i{height:18px;width:1px;background:#2a4b452e}
+#pkTimeIcon{display:flex;width:30px;flex-shrink:0}
+#pkTimeIcon svg{width:100%}
+#pkClock{font-weight:600;letter-spacing:.015em;font-variant-numeric:tabular-nums}
+#pkSync{font-size:11px;color:#42665f}
+#pkTools #pkTime[aria-expanded=true]{background:#dfede9}
+#ui #pkHints{
+ display:none;position:absolute;bottom:max(10px,calc(var(--bottom) - 8px));left:50%;transform:translateX(-50%);
+ padding:1px 0;gap:clamp(9px,1.05vw,19px);min-height:0;align-items:center;white-space:nowrap;
+ border:0;background:none;box-shadow:none;color:#f1f3f3;opacity:.86;font:500 12px/1.45 var(--ui);
+ text-shadow:0 1px 3px #121a1c,0 0 5px #111b1f85;transition:opacity .18s
+}
+#pkHints span{display:inline-flex;align-items:center;gap:5px}
+#pkHints kbd{box-sizing:border-box;min-width:19px;padding:0 4px;border:1px solid #f7fafae0;border-radius:4px;color:inherit;font:600 11px/17px var(--ui);text-align:center;background:none;box-shadow:0 1px 3px #151f243b,inset 0 0 2px #09141940}
+#ui #pkHints:is(:focus-visible,:hover){opacity:1;color:white}
+@media(min-width:635px) and (min-height:420px){
+ body[data-pk=quick]:not(.onTouch,.no3d,.holding,.travelling,.detail,.meetFraming,.photoOnly,.skyOpen,.pkInHand) #ui #pkHints:not([hidden]){display:flex}
+ body[data-pk=quick]:not(.onTouch,.no3d,.holding,.travelling,.detail,.meetFraming,.photoOnly,.skyOpen,.pkInHand) #ui:has(#pkHints:not([hidden])) #dock{bottom:calc(var(--bottom) + 23px)}
+}
+@media(max-width:874px){#pkHints span:nth-child(n+6):not(:last-child){display:none}}
+#pkInfo,#pkTools,#pkDock,#pkScreen{font-family:var(--ui)}
 body[data-pk=quick] #localFloor{top:calc(var(--top) + 68px)}
 body[data-pk=full] #localFloor{top:var(--top)}
 @media(hover:hover){
- #pkDock button:hover,#pkInfo button:hover,#pkMode:hover{background:#e4f0eb}
+ #pkDock button:hover,#pkInfo button:hover,#pkTools button:hover{background:#e4f0eb}
  #pkDock #pkPhone:hover{background:#1a7360}
 }
 @media(max-width:720px),(max-height:510px){
@@ -40,13 +63,15 @@ body[data-pk=full] #localFloor{top:var(--top)}
  #pkInfo button{gap:6px;padding:0 7px;font-size:13px}
  #pkInfo b{max-width:28vw;font-size:13px}
  #pkInfo small{font-size:10px;margin-top:1px}
- #pkInfo #pkClock{padding-left:9px}
- #pkMode{font-size:13px;padding:0 12px;gap:5px}
+ #pkTools button{font-size:13px;padding:0 9px;gap:5px}
+ #pkTools{padding:0}
+ #pkTools #pkTimeIcon{width:24px}
+ #pkTools kbd,#pkTools #pkSync,#pkDock kbd{display:none}
  #pkDock{padding:4px}
  #pkDock button{min-height:43px;padding:0 15px;font-size:14px;gap:6px}
  body[data-pk=quick] #localFloor{top:calc(var(--top) + 53px)}
 }
-@media(max-width:365px){#pkInfo .pkSeal{display:none}#pkInfo button{padding-left:9px}#pkMode{padding:0 9px}}
+@media(max-width:365px){#pkInfo .pkSeal{display:none}#pkInfo button{padding-left:9px}#pkTools button{padding:0 7px}#pkTools #pkMode .pi{display:none}}
 @media(max-width:328px){#pkInfo b{max-width:25vw}#pkDock button{padding:0 11px}}
 @media(max-height:470px) and (min-width:515px){
  #pkDock button{padding:0 10px;font-size:13px}

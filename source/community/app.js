@@ -1,7 +1,8 @@
 import {paperChoices} from './leaflet.js'
 import {stamp} from './postmark.js'
 import {readTools} from './reader-art.js'
-import {specialLetters} from './special.js'
+import {specialLetters,showOriginal} from './special.js'
+import {drawLetters,isOriginal,reply} from './draw.cjs'
 import gallery from './gallery.json'
 import records from './records.json'
 import {locations,locate,caption} from './catalog.js'
@@ -212,21 +213,32 @@ function refresh(){
 $('more').onclick=()=>{if(reading)openedAll=true;reading=null;shown+=8;listBoard()}
 $('morePlaces').onclick=()=>{addedCount+=6;listBoard()}
 let lastNote,reading
+const draw=drawLetters()
 $('randomNote').disabled=true
 $('randomNote').onclick=()=>{
  const all=collection.items(inbox.entries)
  if(!all?.length)return
- const options=all.length===1?all:all.filter(r=>r.id!==lastNote)
- const r=options[Math.floor(Math.random()*options.length)]
+ const r=draw(all,collection.kind,lastNote)
  lastNote=reading=r.id;$('filter').value=''
  showNote(r,all.length)
 }
 function showNote(r,count){
  $('state').removeAttribute('data-loading')
  $('state').removeAttribute('data-failed')
- $('notes').replaceChildren(readyCard(r))
+ const original=isOriginal(r)
+ $('notes').replaceChildren(original?showOriginal(r):readyCard(r))
+ if(r===reply){
+  const again=node('button','outline','再抽一封')
+  again.type='button'
+  again.onclick=()=>{
+   $('randomNote').click()
+   $('randomNote').focus({preventScroll:true})
+   $('randomNote').scrollIntoView({block:'start'})
+  }
+  $('notes').firstElementChild.append(again)
+ }
  unfold($('notes').firstElementChild)
- text('state','从 '+count+' 条留言中抽取')
+ text('state',original?(r===reply?'ChatGPT 来信':'ChatGPT 小笺'):'从 '+count+' 条留言中抽取')
  $('more').hidden=false;text('more','返回列表')
 }
 $('filter').oninput=()=>{reading=null;shown=8;listBoard()}

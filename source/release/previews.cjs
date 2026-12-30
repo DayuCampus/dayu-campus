@@ -4,8 +4,9 @@ const fs=require('node:fs'),path=require('node:path')
 const ids=['eastfront','rosewalk','libraryfront','magnolia','reunion','atgate','newlesson','comingofage']
 const letters=require('../postcards/edition.json').map(q=>q.id)
 const folder=path.join(__dirname,'../art/album')
-function slides(){
- return Object.fromEntries([...ids,...letters].map(id=>[id,'data:image/webp;base64,'+fs.readFileSync(path.join(folder,id+'.webp')).toString('base64')]))
+const gallery=Object.keys(require('../postcards/subjects.json').atlas)
+function slides(online=false){
+ return Object.fromEntries([...ids,...(online?gallery:letters)].map(id=>[id,'data:image/webp;base64,'+fs.readFileSync(path.join(folder,id+'.webp')).toString('base64')]))
 }
 async function generate(cardsOnly=false){
  const photos=JSON.parse(fs.readFileSync(path.join(__dirname,'../thumbs.js'),'utf8').split('export const thumbs=')[1])
@@ -13,8 +14,8 @@ async function generate(cardsOnly=false){
  try{
   const tab=await browser.newPage()
   fs.mkdirSync(folder,{recursive:true})
-  for(const id of [...(cardsOnly?[]:ids),...letters]){
-   const paper=letters.includes(id)
+  for(const id of [...(cardsOnly?[]:ids),...gallery]){
+   const paper=gallery.includes(id)
    const source=paper?'data:image/jpeg;base64,'+fs.readFileSync(path.join(__dirname,'../../docs/postcards/art',id+'.jpg')).toString('base64'):photos[id]
    const url=await tab.evaluate(async ([src,paper])=>{
     const photo=new Image()

@@ -16,7 +16,7 @@ function split(portable,dir,id,pack){
  fs.mkdirSync(folder,{recursive:true})
  const slides={}
  fs.mkdirSync(path.join(folder,'album'),{recursive:true})
- for(const [key,value] of Object.entries(require('./previews.cjs').slides())){
+ for(const [key,value] of Object.entries(require('./previews.cjs').slides(true))){
   const name=key+'.webp'
   fs.writeFileSync(path.join(folder,'album',name),Buffer.from(value.split(',')[1],'base64'))
   slides[key]='./mobile/album/'+name

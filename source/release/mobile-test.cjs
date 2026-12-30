@@ -85,12 +85,6 @@ async function check(){
   await frame.waitForFunction(()=>document.getElementById('jumpBtn').getAttribute('aria-pressed')==='true')
   await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
   await frame.waitForFunction(()=>document.getElementById('jumpBtn').getAttribute('aria-pressed')!=='true')
-  const choice=page.locator('#streamGate #choose')
-  await choice.waitFor()
-  assert.equal(await choice.textContent(),'启用标准版')
-  await page.locator('#streamGate #later').tap()
-  assert(!await page.locator('#bar').isVisible())
-  await choice.tap()
   await page.waitForFunction(()=>window.dayuLoading.enabled)
   const phone=await $('#pkPhone').isVisible()
   if(phone){

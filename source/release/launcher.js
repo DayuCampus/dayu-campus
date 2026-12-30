@@ -77,14 +77,15 @@ function links(){
   }else if(/^https:/.test(href)){a.target='_blank';a.rel='noopener noreferrer'}
  },true)
 }
-function put(k,source,r){
+function put(k,source,r,resume){
  const f=document.createElement('iframe')
  f.title=labels[k];f.id='frame-'+k
  f.setAttribute('sandbox','allow-scripts allow-forms allow-downloads allow-pointer-lock allow-popups allow-popups-to-escape-sandbox')
  f.setAttribute('allow','fullscreen; clipboard-write'+(k==='scene'?'; focus-without-user-activation':''))
  f.setAttribute('allowfullscreen','')
  f.referrerPolicy='no-referrer'
- const meta=attributes(r)+(k==='scene'?pointMeta():'')
+ const handoff=resume?.point?'<meta name="dayu-handoff" content="1"><meta name="dayu-clock" content="'+encodeURIComponent(JSON.stringify(resume.clock||{}))+'">':''
+ const meta=attributes(r)+(k==='scene'?pointMeta(resume?.point)+handoff:'')
  const bridge='<script>('+links.toString()+')()</script>'
  let html=decoder.decode(source).replace(/<head\b[^>]*>/i,h=>h+meta)
  if(k==='scene'&&pkg.current.near)html=html.replace('<html ','<html data-near-campus ').replace('img-src data:', 'img-src https://dayucampus.github.io/dayu-campus/mobile/views/ data:')
@@ -111,7 +112,7 @@ function storyMode(active){
   hidden('bar',savedBar[0]);hidden('expand',savedBar[1]);savedBar=null
  }
 }
-async function openPage(k,r=''){
+async function openPage(k,r='',resume){
  if(!ready||!at(k))return
  storyMode(false)
  document.body.classList.remove('hudHidden')
@@ -135,7 +136,7 @@ async function openPage(k,r=''){
    }
   }
   if(seq!==pageToken)return
-  frame=put(k,data,r)
+  frame=put(k,data,r,resume)
  }else if(k==='scene'&&r){
   frame.contentWindow.postMessage({type:'dy:visit',route:routeOf(r)},'*')
  }
@@ -184,7 +185,7 @@ function receive(e){
   gate.startLight(draft)
   frames.scene=gate.frame
  }else if(k==='scene'&&data?.type==='dy:turn-leaf'&&e.ports[0]){
-  e.ports[0].postMessage(data.advance===true?nextIndex():readingIndex());e.ports[0].close()
+  e.ports[0].postMessage(data.advance===true?nextIndex(data.draw):readingIndex());e.ports[0].close()
  }else if(k==='scene'&&data?.type==='dy:letter-draft'){
   receiveDraft(e,frames.scene.contentWindow)
  }else if(k==='scene'&&data?.type==='dy:personal'){
@@ -228,41 +229,99 @@ function report(s){
  if(newer){
   txt('nextTitle','发现新版本　v'+next.version)
   txt('nextNotes',next.notes)
-  txt('nextAction',pkg.pin?'当前已固定旧版，可恢复自动切换。':!saved?(pending?'正在收取新版，你可以继续漫游。':'可以刷新页面获取新版，或在这里重新检查。'):pkg.writable?'建议刷新页面使用新版，也可以现在切换。切换会重新进入校园。':'新版已核验，可以立即切换。')
+  txt('nextAction',pkg.pin?'已按你的选择保留旧版。':!saved?(pending?'正在自动更新，可以继续漫游。':'将自动重试，当前版本仍可使用。'):'无需刷新。回到漫游后，等你操作完成就会自动启用新版。')
  }
  hidden('switch',!newer||!!pkg.pin||!saved);hidden('follow',!pkg.pin)
  hidden('previous',!pkg.previous())
  $('check').disabled=pending||!pkg.supported
  $('previous').disabled=$('switch').disabled=$('follow').disabled=pending
 }
-async function check(manual=false){
- if(!ready||pending)return
+let opening=true,probeTimer,noticeTimer,changing=false
+function notice(line,done=false){
+ clearTimeout(noticeTimer)
+ txt('updating',line);hidden('updating',false)
+ $('updating').classList.toggle('complete',done)
+ noticeTimer=setTimeout(()=>hidden('updating',true),done?3100:4800)
+}
+const newerReady=()=>!pkg.pin&&pkg.latest.m.revision>pkg.current.m.revision
+function automatic(){
+ clearTimeout(probeTimer)
+ if(!newerReady()||changing)return
+ if(opening&&!gate?.chosen){
+  if(pkg.activate()){
+   downloads.changed()
+   updated()
+  }
+  return
+ }
+ // 版本页、角色卡或漫游任务正使用旧场景时不抢焦点。超时等同于尚未就绪。
+ const scene=frames.scene,token=pageToken
+ const idle=()=>!pending&&!changing&&!document.hidden&&view==='scene'&&scene&&scene===frames.scene&&
+  token===pageToken&&!$('settings').open&&(gate?.chosen||!$('firstDesk')?.takeReceipt)
+ const later=()=>{probeTimer=setTimeout(automatic,1600)}
+ if(!idle()){later();return}
+ const pipe=new MessageChannel()
+ const end=()=>{clearTimeout(alarm);pipe.port1.close()}
+ const alarm=setTimeout(()=>{end();later()},2500)
+ pipe.port1.onmessage=({data})=>{
+  end()
+  if(!newerReady())return
+  if(!idle()||(!data?.point&&data?.entry!==true)){later();return}
+  if(pkg.activate())replaceScene(false,data)
+ }
+ scene.contentWindow.postMessage({type:'dy:prepare-update'},'*',[pipe.port2])
+}
+function updated(){
+ const line='已自动更新至 v'+pkg.current.m.version
+ report(line);notice(line,true)
+}
+async function check(){
+ if(!ready||pending||changing)return
  lastCheck=Date.now()
  pending=true
  report('正在检查更新…')
  let status
  try{
-  const detectOnly=manual!==true&&downloads.metered
   const state=await pkg.find(m=>{
    detected=m
-   report(detectOnly?'已发现新版。':'正在下载和核验 '+m.version+'…')
-  },detectOnly)
-  if(state==='current')detected=null
-  status={detected:'附近优先模式下，点检查更新可下载新版。',saved:'新版已下载，当前漫游不会中断。',temporary:'已下载并核验新版。',current:'已是本机可用的最新版本。',unsupported:'当前浏览器未提供版本校验，已使用文件内置版。'}[state]
+   report('正在下载和核验 v'+m.version+'…')
+   if(!pkg.pin)notice('正在自动更新至 v'+m.version)
+  })
+  detected=null
+  status=pkg.pin?'已保留你选择的版本。':newerReady()?'新版已核验，空闲时将自动启用。':
+   state==='unsupported'?'当前浏览器未提供版本校验，已使用文件内置版。':'已是本机可用的最新版本。'
  }catch(e){
   status=(e.message==='未通过版本核验'?'更新内容未通过核验':'暂时无法完成更新')+'，继续使用已保存的校园。'
  }finally{pending=false;report(status)}
+ automatic()
 }
 async function change(back){
- if(pending)return
- await pkg.select(back)
+ if(pending||changing)return
+ changing=true
+ try{
+  await pkg.select(back)
+  await replaceScene(back)
+ }finally{changing=false}
+}
+async function replaceScene(back,resume){
+ clearTimeout(probeTimer)
  downloads.changed()
- for(let f of Object.values(frames))f.remove()
+ if(resume?.point)writeLocal(resume.point)
+ if(gate?.chosen){gate.retire();uncover()}
+ for(const f of Object.values(frames))f.remove()
  frames={}
  usePhone(false)
- report(back?'已切回上一版。恢复自动切换后可继续更新。':'已启用本机最新版本。')
- $('settings').close()
- await openPage(view)
+ storyMode(false)
+ if($('expand').hidden)hidden('bar',false)
+ if($('settings').open)$('settings').close()
+ if(resume){
+  updated()
+  if(resume.entry)await openPage(...landing())
+  else await openPage('scene','',resume)
+ }else{
+  report(back?'已切回上一版。恢复自动更新后可继续更新。':'已启用本机最新版本。')
+  await openPage(view)
+ }
 }
 function download(name,body){
  const url=URL.createObjectURL(new Blob([body],{type:'text/html;charset=utf-8'}))
@@ -306,10 +365,10 @@ function enableStandard(){
 async function restoreStandard(){
  const draft=await gate.resume(gate.frame.contentWindow)
  usePhone(false)
- gate.frame.remove()
+ gate.frame.remove();gate.retire()
  delete frames.scene
  const desk=$('firstDesk')
- if(desk)desk.takeReceipt=async()=>draft
+ if(desk)desk.takeReceipt=async()=>{delete desk.takeReceipt;return draft}
  hidden('bar',false)
  await openPage(...landing())
 }
@@ -333,7 +392,7 @@ async function boot(){
  on('versions',settings)
  on('back',()=>{$('settings').close()})
  $('settings').onclose=()=>frames[view]?.focus()
- on('check',()=>check(true));on('switch',()=>change(false));on('follow',()=>change(false));on('previous',()=>change(true))
+ on('check',check);on('switch',()=>change(false));on('follow',()=>change(false));on('previous',()=>change(true))
  on('return',()=>openPage('scene'));on('retry',()=>openPage(view))
  on('save',async()=>{
   if(!ready)return
@@ -365,6 +424,10 @@ async function boot(){
  }
  ready=true
  downloads=materials(pkg,stream,finishCampus,()=>view==='guide')
+ // 快速核验可直接启动新版。慢网不阻塞签收，稍后在原位置自动接续。
+ const inspection=check()
+ if(navigator.onLine&&!gate?.chosen)await Promise.race([inspection,new Promise(done=>setTimeout(done,410))])
+ opening=false
  gate?.complete(enableStandard,restoreStandard,i=>segment(decoder.decode(pkg.baked.files.scene),i))
  if(gate?.chosen){
   frames.scene=gate.frame
@@ -374,7 +437,6 @@ async function boot(){
   hidden('bar',false)
   openPage(...landing())
  }
- check()
  window.addEventListener('online',check)
  window.addEventListener('hashchange',()=>openPage(...landing()))
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastCheck>900000)check()})

@@ -1,6 +1,6 @@
 import {mountPocket} from './pocket/phone.js'
 import {postPhoto} from './community/deliver.js'
-import {tracker} from './returnPoint.js'
+import {tracker,makePoint} from './returnPoint.js'
 import {campuses, PI, TAU, D, len, mix, clamp, smooth, inside, ground} from './data.js'
 import {use} from './world.js'
 import {groundBase} from './landscape.js'
@@ -742,6 +742,7 @@ function refresh(){
  inputUI?.walkButton()
  if(touring)transport()
  if(info)cardContent()
+ pocket?.refresh()
  foldIcon()
  markDirty()
 }
@@ -1757,6 +1758,12 @@ function showHelp(page=0){
  helpPage(typeof page==='number'?page:0)
  resetInput();el('about').showModal()
 }
+function showKeys(){
+ showHelp()
+ const guide=el('keyboardGuide')
+ guide.open=true
+ guide.scrollIntoView({block:'nearest'})
+}
 function helpPage(i){
  for(let [j,name] of ['manual','sources','views'].entries()){
    el(name).hidden=i!==j
@@ -2074,8 +2081,8 @@ function keydown(e){
    else if(!viewer?.friends?.talk())sit()
   },KeyJ:()=>showHelp(2),KeyB:()=>openLevels(),KeyC:toggleFestival,KeyV:toggle,KeyG:()=>guide?endTrip():makeTour(),KeyR:overviewReset,
   KeyU:()=>meeting?.open(),KeyN:()=>companions?.show(),KeyK:()=>readyForStory()?playStory():viewer?.friends?.talk(),
-  KeyI:liftCard,KeyP:photo,KeyF:fullscreen,KeyH:hideUI,KeyT:syncTime,KeyM:openAtlas,KeyY:togglePerspective,
-  KeyL:()=>{tags=!tags;refresh()},Slash:showHelp,Digit1:()=>loadSite('old'),Digit2:()=>loadSite('new'),
+  KeyI:liftCard,KeyP:photo,KeyF:fullscreen,KeyH:hideUI,KeyT:()=>e.shiftKey?syncTime():el('time').click(),KeyM:openAtlas,KeyY:togglePerspective,
+  KeyL:()=>{tags=!tags;refresh()},Slash:showKeys,Digit1:()=>loadSite('old'),Digit2:()=>loadSite('new'),
   Equal:()=>zoom(.83),Minus:()=>zoom(1.205),NumpadAdd:()=>zoom(.83),NumpadSubtract:()=>zoom(1.205)
  }
  if(code==='Space'&&!e.target.matches('button:focus-visible,select,input')){
@@ -2124,10 +2131,18 @@ function joinSchool(){
    if(!settings){viewer.setTime(clock.read(c.angle));return}
    const {date,minute,weather,palette,stars,chart=false}=settings
    const when=new Date(date+'T12:00:00')
-   viewer.setTime({...atmosphere(minute,dayIndex(when),c.angle,civilDay(when),weather,palette),
-    year:when.getFullYear(),season:Math.floor(((when.getMonth()+10)%12)/3),chart,showStars:stars},preview)
+   const light={...atmosphere(minute,dayIndex(when),c.angle,civilDay(when),weather,palette),
+    year:when.getFullYear(),season:Math.floor(((when.getMonth()+10)%12)/3),chart,showStars:stars}
+   viewer.setTime(light,preview)
+   return light
   },
   render(){viewer.frame(camera(),performance.now()/1000,true)},
+  turn(yaw){
+   if(!canPose()||foot.seat)return
+   foot.yaw=Math.atan2(Math.sin(yaw),Math.cos(yaw))
+   foot.pitch=0
+   markDirty()
+  },
   move(x,z,yaw,dt){
    if(!canPose())return
    tickJump(dt)
@@ -2354,6 +2369,7 @@ bind()
 pocket=mountPocket({
  ready:()=>!!viewer&&loaded&&!busy&&!waiting&&(!usePersonal||!!student),
  blocked:()=>!shown||modal()||!!meeting?.framing()||!!viewer?.pass?.visible||!!guide||!!info||throwing()||!!viewer?.football?.charging,
+ airborne,canFly:()=>flightReady,seated:()=>!!(walk()&&foot?.seat),follows:mouseFollows,shortcuts:showKeys,
  site:()=>c?.id,walk,touch:isTouch,moment:()=>clock.snapshot(),locked,still,toast,
  name:()=>student?.name,review:!usePersonal,
  begin(){releaseMouse();resetInput();clock.close()},
@@ -2369,6 +2385,40 @@ pocket=mountPocket({
  help:page=>showHelp(page),meet:()=>meeting?.open(),friends:()=>companions?.show(),
  revise:replay=>editProfile(replay,true)
 })
+// 只在已有签收单未动过，或能安全接续当前漫游时，同意外层换版。
+const hostedScene=document.querySelector('meta[name="dayu-host"]')?.content==='launcher'
+const lightScene=document.documentElement.hasAttribute('data-light-campus')
+if(usePersonal&&parent!==window&&(hostedScene||lightScene)){
+ let lastAction=-Infinity,edited=false
+ for(const type of ['pointerdown','keydown','wheel','input','compositionstart','pointermove']){
+  window.addEventListener(type,e=>{
+   if(type==='pointermove'&&!document.pointerLockElement&&!e.buttons)return
+   lastAction=performance.now()
+   if(!student)edited=true
+  },{capture:true,passive:true})
+ }
+ function handoff(){
+  if(document.hidden||performance.now()-lastAction<3500)return
+  const desk=el('issue')
+  if(!student&&!edited&&desk.open&&desk.classList.contains('mailOpen')&&
+    !desk.classList.contains('depart')&&!desk.querySelector('button#continueMail:disabled')&&
+    !desk.querySelector('#mailName')?.value&&!desk.querySelector('#mailYearInput')?.value&&
+    !document.activeElement?.matches('input,textarea,select'))return {entry:true}
+  if(!loaded||busy||!viewer||!student||temporaryVisitor||userState?.mode==='memory'||!shown||
+    modal()||meeting?.active()||meeting?.framing()||celebration||guide||info||focusMotion||
+    viewer.pass?.visible||viewer.football?.charging||throwing()||clock.sceneTime()!=null||
+    keys.size||pointers.size||stickId!==null||jumpId!==null||document.querySelector('dialog[open],#clockPanel:not([hidden])'))return
+  if(walk()&&(airborne()||foot.jump||foot.seat||washSide(w,foot.x,foot.z,foot.level)!==-1))return
+  const point=makePoint(student,c.id,mode,walk()?foot:air,thirdPerson)
+  if(point)return {point,clock:clock.handoff()}
+ }
+ window.addEventListener('message',e=>{
+  if(e.source!==parent||e.data?.type!=='dy:prepare-update'||!e.ports[0])return
+  if(!hostedScene&&(e.origin!==location.origin||parent.dayuLoading?.frame?.contentWindow!==window))return
+  const port=e.ports[0]
+  try{port.postMessage(handoff()||null)}finally{port.close()}
+ })
+}
 // 只在自然回访时读取落脚点。直达门牌、风景、合影与联机邀请沿原来的路线进入。
 if(usePersonal&&firstVisit)firstVisit.then(a=>{
  if(!busy&&!loaded){
@@ -2377,7 +2427,7 @@ if(usePersonal&&firstVisit)firstVisit.then(a=>{
  }
 })
 else start()
-if(document.querySelector('meta[name="dayu-host"]')?.content==='launcher'&&parent!==window){
+if(hostedScene&&parent!==window){
  window.addEventListener('message',e=>{
   if(e.source!==parent||e.data?.type!=='dy:visit')return
   const route=e.data.route

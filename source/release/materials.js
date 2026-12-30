@@ -122,7 +122,6 @@ export function materials(pkg,stream,finishCampus,readingGuide){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)background()})
  display()
  return {
-  get metered(){return policy==='near'},
   enter(){if(!entered){entered=true;timer=setTimeout(background,900)}},
   changed(){stop();display();background()},
   display,

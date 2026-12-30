@@ -45,7 +45,7 @@
 .specialEnd{border-top:1px solid #d5dbcc;padding-top:14px}
 .specialEnd .postscript{text-wrap:balance}
 .specialEnd .returnToBoard{margin-left:auto}
-#letterSheet:has(.campusNote:not([hidden]))>:is(#letterShelf,#letterRead,#letterWrite,#readState,.deskFoot){display:none}
+#letterSheet:has(>#deskLetters:not([hidden]))>:is(#letterShelf,#letterRead,#letterWrite,#readState,.deskFoot){display:none}
 @media(max-width:540px){
  #letterSheet .campusNote p,.campusLetters .campusNote p{font-size:16px}
 }
@@ -79,9 +79,17 @@
 .chatLetter .copyState,.fileMessage{font-size:13px;color:#505050;line-height:1.5}
 .chatLetter .attachments{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,207px),1fr));gap:8px;scroll-margin:70px 0 35px;border-radius:9px}
 .chatLetter .attachments:focus-visible{outline:2px solid #8b8b8b;outline-offset:5px}
+.chatLetter .attachments .pointGuide,#postOffice .chatLetter .pointGuide{grid-column:1/-1;justify-self:start;color:#165b55;text-decoration:underline;text-underline-offset:4px;line-height:1.7;padding:5px 0}
+.filePreview .bookCover{width:40px;height:auto;flex:none;box-shadow:1px 2px 5px #31271321;border-radius:1px 4px 4px 1px}
+.filePreview.fieldSheet i{background:#1f7953;font-size:10px}
 .fileTile{display:flex;gap:3px;align-items:center;border:1px solid #dfdfdf;border-radius:14px;padding:5px 6px 5px 9px;background:white}
 .chatLetter .fileTile a,#postOffice .chatLetter .fileTile a{display:flex;align-items:center;gap:9px;text-decoration:none;color:#222}
 .fileTile a.filePreview,#postOffice .fileTile a.filePreview{flex:auto;padding:8px 0}
+.drawnOriginal{grid-column:1/-1;min-width:0}
+.drawnOriginal .dayuLeaf{width:min(100%,510px);margin:18px auto 12px;padding:3.2em 1.6em 2.5em;min-height:13em;line-height:1.6}
+:is(#notes,#letterSheet) .drawnOriginal .leafWords{color:#222;font-family:"STZhongsong","华文中宋","Songti SC","Noto Serif CJK SC",SimSun,serif;text-indent:0;text-align:center;margin:0;text-wrap:balance;line-height:1.75}
+.drawnOriginal>.readArt{justify-content:center}
+.drawnOriginal>.outline{display:block;margin:15px auto}
 .fileTile:hover{background:#f8f8f8;border-color:#bbb}
 .fileTile b{display:block;font-size:14px;line-height:1.5;font-weight:600}
 .fileTile small{display:block;margin-top:2px;font-size:12px;line-height:1.5;color:#606060}

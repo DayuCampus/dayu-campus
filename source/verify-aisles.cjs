@@ -25,14 +25,50 @@ run(async({page,call,shot})=>{
     const z=r.cz+j*3.86
     art.view(r.x,z,0)
     const {moveBy,foot}=art.session()
-    moveBy(0,3*j)
-    if(j*(foot.z-r.cz)>4.36)throw Error('穿外墙')
-    moveBy(0,-3*j)
+    // 临街侧原走廊并入阅览室。靠街一排在外立面阻挡，内侧窗边仍保留过道。
+    const limit=j>0?b.F:b.N,step=Math.abs(limit-z)+.85
+    moveBy(0,step*j)
+    if(j*(foot.z-limit)>=-.19||Math.abs(foot.z-limit)>.82)throw Error('外墙未挡住人物或内侧仍有旧隔墙 '+[r.index,j,z,foot.z,limit])
+    moveBy(0,-step*j)
     if(j*(foot.z-r.cz)<3.45)throw Error('穿椅背')
     art.view(r.x+3.44,r.cz,0)
     const s=art.session()
     s.moveBy(3,0)
     if(s.foot.x>r.x+3.75)throw Error('穿书架')
+   }
+  }
+  // 两道门内外均可达，狭长窗墙、固定玻璃和门芯墙不能被穿过。
+  for(const direction of [-1,1]){
+   const x=b.x+direction*2.149,street=[x,b.F+1.44],inside=[x,b.hall]
+   walk([street,inside])
+   walk([inside,street])
+   for(let t=.02;t<2.94;t+=.1)if(w.walk(b.x+t*direction,b.F,.2)&&Math.abs(t-2.149)>.8)throw Error('门边遗漏阻挡 '+t)
+  }
+  for(const r of rooms){
+   const here=art.session().inspectFloor(w,r.x,b.hall,b.y(0))
+   if(here?.r!==r)throw Error('窗边未纳入阅览室')
+   if(art.session().inspectFloor(w,r.x,b.hall,b.y(1))?.r)throw Error('二层走廊封闭')
+  }
+  for(let x=b.terrace.right;x<b.stairs[1].l;x+=.11){
+   if(x>b.stairs[0].l&&x<b.stairs[0].r)continue
+   if(Math.abs(Math.abs(x-b.x)-2.149)>.86&&w.walk(x,b.F,.21))throw Error('窗墙有缺口 '+x)
+  }
+  walk([[b.terrace.right-1.5,b.F+1],[b.terrace.right-1.5,b.hall],[b.stairs[0].x,b.hall]])
+  walk([[b.stairs[1].x,b.F+1.5],[b.stairs[1].x,b.hall]])
+  for(const [stair,dir] of [[b.stairs[0],1],[b.stairs[1],-1]]){
+   const end=dir===1?stair.r:stair.l
+   for(let z=b.front+.1;z<b.F;z+=.1)if(w.walk(end,z,.18))throw Error('梯厅侧门未锁 '+[end,z])
+   for(const side of [1,-1]){
+    art.view(end+side,b.hall,0)
+    const {moveBy,foot}=art.session()
+    moveBy(-side*2,0)
+    if(side*(foot.x-end)<.2)throw Error('穿过阅览室侧门')
+   }
+   const start=[stair.x,b.hall,b.y(0)],finish=[end+dir*2,b.hall,b.y(0)]
+   for(const [from,to] of [[start,finish],[finish,start]]){
+    const path=route3(w,from,to)
+    if(!path?.some(([x,z])=>z>b.F))throw Error('应从正门绕行 '+JSON.stringify({from,to,path}))
+    walk(path)
    }
   }
   // 打饭区两桌之间 57 cm 的空隙和教室课桌间的三条纵向过道。

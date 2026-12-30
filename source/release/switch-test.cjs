@@ -129,11 +129,8 @@ async function run(){
     console.log('PASS 标准版仍停在首批数据，姓名和年份已带到轻量版并进校')
     await shot('playing')
     finish()
-    await pick.waitFor()
-    assert.equal(await pick.textContent(),'启用标准版')
-    await shot('ready')
-    await pick.tap()
     await p.waitForFunction(()=>window.dayuLoading.enabled)
+    await shot('ready')
     if(await active.locator('#pkPhone').isVisible())await p.locator('body.phoneCampus').waitFor()
     else await p.locator('#bar').waitFor()
     assert(!await prompt.isVisible())
@@ -142,7 +139,7 @@ async function run(){
     assert.equal(await active.locator('#campus-pictures').count(),1)
     assert(!links.some(privateLink))
     assert.deepEqual(errors,[])
-    console.log('PASS 标准版就绪后由用户切换，原场景未重载，地址中无姓名和年份')
+    console.log('PASS 标准版就绪后自动启用，原场景未重载，地址中无姓名和年份')
    }catch(e){await shot('failure').catch(()=>{});throw e}
    finally{await ctx.close()}
   }

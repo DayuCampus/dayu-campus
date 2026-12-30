@@ -43,7 +43,7 @@ export function club({open,close,travel,person,viewHere,mark,notify}){
  function update(){
   if(!v||!w)return
   v.friends?.dispose()
-  v.friends=friends(w,v.scene,wishes,mark)
+  v.friends=friends(w,v.scene,wishes,mark,v.context.field.actor)
   mark()
  }
  function setup(state0){

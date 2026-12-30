@@ -7,7 +7,16 @@ const icons={
  tripod:svg('<rect x="5" y="3" width="14" height="8" rx="2"/><circle cx="12" cy="7" r="2"/><path d="m5 21 7-10 7 10m-7-10v9"/>'),
  tune:svg('<path d="M4 6h6m4 0h6M4 12h10m4 0h2M4 18h2m4 0h10"/><circle cx="12" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/>')
 }
-const slider=(k,title,m,M,value)=>'<label class="fcScale"><b>'+title+'</b><output id="mlVal'+k+'"></output><input type="range" id="ml'+k+'" aria-label="'+title+'" min="'+m+'" max="'+M+'" value="'+value+'"></label>'
+const guides={
+ Stop:['全景清晰','f/5.6','f/1.4 大光圈'],
+ Exposure:['−2 压暗','0','+2 提亮'],
+ Warmth:['偏冷','自然','偏暖'],
+ Contrast:['柔和','原景','鲜明'],
+ Color:['淡雅','原色','浓郁'],
+ Minute:['0','6','12','18','24 时']
+}
+const slider=(k,title,m,M,value)=>'<label class="fcScale" data-dial="'+k+'"><b>'+title+'</b><output id="mlVal'+k+'"></output><input type="range" id="ml'+k+'" aria-label="'+title+'" min="'+m+'" max="'+M+'" value="'+value+'">'+
+ '<span aria-hidden="true" class="fcEnds">'+guides[k].map(label=>'<span>'+label+'</span>').join('')+'</span></label>'
 const tab=(id,title)=>'<header><h2>'+title+'</h2><button type="button" class="fcClose" aria-label="收起'+title+'">×</button></header>'
 export const panel=`<section id="meetLens" aria-label="校园相机" hidden>
  <div id="mlStage" aria-label="取景画面">
@@ -29,7 +38,12 @@ export const panel=`<section id="meetLens" aria-label="校园相机" hidden>
  <div id="mlCount" hidden></div>
  <div id="mlWait" hidden role="status" aria-live="polite"><i class="littlePrint" aria-hidden="true"></i><span id="mlWaitText"></span></div>
  <div id="mlStick" hidden aria-label="移动人物"><i></i></div>
- <div id="mlBottom">
+   <div id="mlPose" hidden role="group" aria-label="调整自己的朝向">
+   <button id="mlTurnLeft" title="向左转 15°" aria-keyshortcuts="Z">左转<kbd>Z</kbd></button>
+   <button id="mlFace" title="让自己面向相机" aria-keyshortcuts="Y">面向镜头<kbd>Y</kbd></button>
+   <button id="mlTurnRight" title="向右转 15°" aria-keyshortcuts="X">右转<kbd>X</kbd></button>
+  </div>
+  <div id="mlBottom">
   <div id="mlHint" role="status"></div>
   <div id="mlSaved" hidden><span id="mlSavedText"></span><button id="mlDownload">${handheld()?'保存':'下载'}</button></div>
   <div id="mlLine">
@@ -49,6 +63,8 @@ export const panel=`<section id="meetLens" aria-label="校园相机" hidden>
  <section id="mlTune" class="fcPanel" hidden aria-label="专业设置">
   ${tab('Tune','专业模式')}
   <div class="fcPair"><button id="mlSimple">切回简单</button><button id="mlDefaults">参数复位</button></div>
+  <div class="fcPair" id="mlRecipes" role="group" aria-label="专业参数参考"><button data-shot="scene">风景</button><button data-shot="portrait">人像</button><button data-shot="group">合影</button><button data-shot="dusk">夕照</button></div>
+  <p id="mlAdvice"></p>
   ${slider('Stop','光圈',0,7,0)}
   <div class="fcPair"><button id="mlAutoFocus">中心对焦</button><button id="mlLock" aria-pressed="false">锁定焦点</button></div>
   <p id="mlDistance"></p>
@@ -56,26 +72,28 @@ export const panel=`<section id="meetLens" aria-label="校园相机" hidden>
   ${slider('Warmth','冷暖',-50,50,0)}
   ${slider('Contrast','对比度',-50,50,0)}
   ${slider('Color','饱和度',-50,50,0)}
-  <p>点画面选焦点。光圈开得越大，焦点前后越虚。合影可以收小光圈，或选全景清晰。</p>
+  <p>点画面选焦点。光圈越大，焦点前后越虚。锁定后，移动取景框也会保持对焦距离。</p>
  </section>
  <section id="mlSky" class="fcPanel" hidden aria-label="时间和天气">
   ${tab('Sky','取景时光')}
+  <div id="mlVista"><span id="mlLight"></span></div>
   <div class="fcPair"><input id="mlDate" type="date" min="1900-01-01" max="2100-12-31" aria-label="拍摄日期"><input id="mlTime" type="time" aria-label="时刻"></div>
   ${slider('Minute','时刻',0,1439,720)}
-  <div id="mlHours" class="fcPair"><button data-hour="rise">日出</button><button data-hour="720">中午</button><button data-hour="set">日落</button><button data-hour="1320">夜晚</button></div>
+  <div id="mlHours" class="fcPair"><button data-hour="rise">日出</button><button data-hour="noon">正午</button><button data-hour="dusk">黄昏</button><button data-hour="set">日落</button><button data-hour="1320">夜晚</button></div>
   <div id="mlSeasons" class="fcPair"><button data-season="03-20">春</button><button data-season="06-21">夏</button><button data-season="09-22">秋</button><button data-season="12-22">冬</button></div>
-  <label>天气<select id="mlClimate"></select></label>
-  <label>晚霞<select id="mlPalette"></select></label>
+  <div id="mlClimate" class="fcPair" role="group" aria-label="天气"></div>
+  <div class="fcPair fcTwilight"><b>晚霞</b><span id="mlSunset"></span><button id="mlSkyAuto">自动</button></div>
+  <div id="mlPalette" role="group" aria-label="晚霞色样"></div>
   <label>显示星空<input type="checkbox" id="mlStars"></label>
   <button id="mlOriginal">还原进相机时的光线</button>
-  <p>光线只在取景器里改变。退出相机，校园会回到原来的时间和天气。</p>
+  <p>只改变取景器里的光线，退出相机即恢复。</p>
  </section>
  <section id="mlSetup" class="fcPanel" hidden aria-label="取景设置">
   ${tab('Setup','取景设置')}
   <label>画幅<select id="mlRatio"><option value="auto">随屏幕</option><option value="1.3333333">4 ∶ 3</option><option value="1.5">3 ∶ 2</option><option value="1.7777778">16 ∶ 9</option><option value="1">正方形</option><option value=".75">3 ∶ 4</option><option value=".5625">9 ∶ 16</option></select></label>
   <label>九宫格<input id="mlThirds" type="checkbox"></label>
   <label>${handheld()?'拍完打开保存页':'同时下载照片'}<input id="mlDirect" type="checkbox"></label>
-  <button id="mlCenter" hidden>对准自己</button>
+  <button id="mlCenter" hidden>让镜头对准我</button>
   <p id="mlSpec"></p>
   <p>照片和无声录像只存入当前浏览器的网页图库。换设备或清除数据前，请先保存到手机或电脑。</p>
  </section>

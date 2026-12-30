@@ -36,7 +36,7 @@ function qr(g,x,y,max,scenery){
  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(code.matrix.isDark(r,c))g.fillRect(x+d*(4+c),y+d*(4+r),d,d)
  return span
 }
-function footer(g,width,y,height,pad=0,withQR=false,scenery=''){
+export function footer(g,width,y,height,pad=0,withQR=false,scenery=''){
  g.save()
  g.fillStyle=white;g.fillRect(0,y,width,height)
  const m=Math.round(y+height*.5),x=Math.round(pad+height*.15)
@@ -83,12 +83,14 @@ export function photoPaper(w,h){
  }
  return {canvas,paint,repeat:()=>{g.fillStyle=white;g.fillRect(0,0,1,1)}}
 }
+export function printSize(width,height){
+ const pad=even(Math.max(12,width*.021)),w=width+2*pad,footer=even(w*.108)
+ return {pad,w,h:height+pad+footer,footer}
+}
 export function withFooter(input,publicShot){
  const output=document.createElement('canvas')
- const pad=even(Math.max(12,input.width*.021))
- output.width=input.width+2*pad
- const height=even(output.width*.108)
- output.height=input.height+pad+height
+ const {w,h,footer:height,pad}=printSize(input.width,input.height)
+ output.width=w;output.height=h
  const g=output.getContext('2d')
  g.fillStyle=white;g.fillRect(0,0,output.width,output.height)
  g.drawImage(input,pad,pad);footer(g,output.width,input.height+pad,height,pad*.72,true,sceneryLink(publicShot))

@@ -20,7 +20,7 @@ async function hashOk(data,tag){
  const out=new Uint8Array(await crypto.subtle.digest('SHA-256',data))
  check(Array.from(out,b=>b.toString(16).padStart(2,'0')).join('')===tag.sha256)
 }
-async function getBytes(url,max,timeout,progress,signal){
+async function getBytes(url,max,timeout,progress,signal,allowStreaming=false){
  const ctl=new AbortController(),abort=()=>ctl.abort()
  if(signal?.aborted)abort()
  signal?.addEventListener('abort',abort,{once:true})
@@ -41,7 +41,8 @@ async function getBytes(url,max,timeout,progress,signal){
    n+=value.length
    if(n>max){ctl.abort();throw invalid()}
    buf.set(value,n-value.length)
-   if(progress){arm();progress(n,max)}
+   if(allowStreaming)arm()
+   progress?.(n,max)
   }
   return n===max?buf:buf.slice(0,n)
  }finally{clearTimeout(alarm);signal?.removeEventListener('abort',abort)}
@@ -171,14 +172,14 @@ export function client(embedded,preview=false){
   for(const s of order){
    try{
     if(signal?.aborted)break
-    let data=await getBytes(s+name+'.html?rev='+m.revision,tag.bytes,32000,progress,signal)
+    let data=await getBytes(s+name+'.html?rev='+m.revision,tag.bytes,32000,progress,signal,true)
     await hashOk(data,tag)
     return data
    }catch(e){reason=e}
   }
   throw reason||Error('已暂停')
  }
- async function find(progress,detectOnly=false){
+ async function find(progress){
   if(!started||!supported)return 'unsupported'
   // 两个官方静态入口可能短时间处在不同的缓存版本。
   const tick=Math.floor(Date.now()/30000)
@@ -191,7 +192,6 @@ export function client(embedded,preview=false){
   const {m,ticket,s}=list[0]
   if(m.revision<=latest.m.revision)return 'current'
   progress(m)
-  if(detectOnly)return 'detected'
   const files={}
   await Promise.all(core.map(async k=>files[k]=await download(k,m,s)))
   const pack=await validate({ticket,files})
@@ -200,6 +200,12 @@ export function client(embedded,preview=false){
   all.set(m.revision,pack);latest=pack
   if(writable)await trim().catch(()=>{})
   return writable?'saved':'temporary'
+ }
+ // 自动更新不改动用户明确选择的回退版本。
+ function activate(){
+  if(pin||latest.m.revision<=current.m.revision)return false
+  current=latest
+  return true
  }
  async function select(goBack){
   let target=goBack?previous():latest
@@ -243,7 +249,7 @@ export function client(embedded,preview=false){
   for(const k of core)data[k]=b64(pack.files[k])
   return JSON.stringify(data).replace(/</g,'\\u003c')
  }
- return {init,find,select,guide,complete,clearGuide,exportData,previous,site,repo,supported,
+ return {init,find,activate,select,guide,complete,clearGuide,exportData,previous,site,repo,supported,
   onGuide(fn){changedGuide.add(fn)},
   get received(){return guideProgress.get(current.m.files.guide.sha256)},
   get archived(){return savedImages.has(current.m.files.guide.sha256)},

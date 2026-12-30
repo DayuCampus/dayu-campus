@@ -76,7 +76,7 @@ export function simpleShadow(){
  shadow.rotation.x=-Math.PI/2;shadow.scale.y=.65
  return shadow
 }
-export function friends(w,scene,items,mark){
+export function friends(w,scene,items,mark,light){
  let current=null,last=null,now=0,index=0,timer,draw
  const others=[],group=new T.Group();group.name='校园同学'
  scene.add(group)
@@ -147,6 +147,7 @@ export function friends(w,scene,items,mark){
     group.add(m.root,p.shadow,p.tag.sprite)
    }
    const {q,model}=p
+   light(model.root)
    const face=!q.place.face&&p.d3<6
    let dir=face?Math.atan2(view.x-p.x,view.z-p.z):p.dir
    const k=model.root.rotation.y

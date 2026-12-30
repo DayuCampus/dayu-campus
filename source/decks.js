@@ -171,7 +171,8 @@ export function hallPose(b,f,x=b.x,dir=1){
  const entry=b.lobby&&!f&&b.stairs.find(s=>Math.abs(x-s.x)<.01)?.entry
  if(entry)x=entry.approach
  const z=entry?b.lobby.aisle:corridorZ(b,f,x)
- return {id:'hall_'+b.id+'_'+f,name:b.name+' · '+floorLabel(f)+'走廊',rank:4,x,z,h:b.y(f)+2,fy:b.y(f),vx:x,vz:z,tx:x+dir*10,tz:z,pitch:-4.5*D,block:b.id,f}
+ const room=b.id==='ying'&&!f&&b.levels[f].rooms.some(r=>r.kind==='R'&&x>=r.l&&x<=r.r)
+ return {id:'hall_'+b.id+'_'+f,name:b.name+' · '+floorLabel(f)+(room?'阅览室':'走廊'),rank:4,x,z,h:b.y(f)+2,fy:b.y(f),vx:x,vz:z,tx:x+dir*10,tz:z,pitch:-4.5*D,block:b.id,f}
 }
 export const roomByExam=num=>{
  for(let b of oldBlocks)for(let l of b.levels)for(let r of l.rooms)if(r.exam&&+r.exam===num)return {b,f:l.f,r}
