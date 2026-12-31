@@ -1,4 +1,4 @@
-import {roadSection,academyBank} from './academyRoad.js'
+import {roadSection,academyBank,westFoot} from './academyRoad.js'
 import {hillScale,schoolAxis,courtFront,labCourt} from './dimensions.js'
 export const PI=Math.PI, TAU=2*PI, D=PI/180, clamp=(a,x,y)=>Math.max(x,Math.min(y,a)), mix=(a,b,t)=>a+(b-a)*t, smooth=t=>(t=clamp(t,0,1),t*t*(3-2*t))
 // 东大门局部坐标。青瓦纪念墙、碰撞和校庆树灯共用一个位置。
@@ -94,7 +94,7 @@ export function courtHeight(x,z){
 // 局部地形断面与台阶共用折点，走过两处平台时不越过中间斜墙。
 const ridge=[[149,0],[153,.324],[158,1.087],[174,3.743],[177,3.743],[192,6.942],[195.5,6.942],[203,9.571],[211,9.571]].map(([d,h])=>[d,h*hillScale])
 export const terraceKnots=[-256.6,-249.4,-249,-247,-245,...ridge.map(p=>-p[0]).reverse()].concat(Array.from({length:76},(_,i)=>-134-i*2))
-export const terraceBanks=[-128.4,-100.6,-93.4,-76.5,-86,-81,-77,-70,-53,-38,-37,-36,-29,-25,-20].concat(Array.from({length:76},(_,i)=>-144+i*2))
+export const terraceBanks=[westFoot,-128.4,-100.6,-93.4,-76.5,-86,-81,-77,-70,-53,-38,-37,-36,-29,-25,-20].concat(Array.from({length:76},(_,i)=>-144+i*2))
 import {stairCut} from './newPlan.js'
 import {yardHeight,roadCut} from './fitnessPlan.js'
 // 跑道外沿、旗台和西看台共用低坪。东侧坡道和草坡共用同一断面。
@@ -125,7 +125,7 @@ export function campusLevel(x,z){
   const bank=clamp((x-147)/6,0,1)*clamp((202-x)/20,0,1)*clamp((d-17)/23,0,1)*clamp((147-d)/23,0,1)
   return entry-2.114*bank
  }
- if(x<=-128.4||x>=40||d<=132||d>=278.4||(x>=8&&d<=203))return entry+yardHeight(x,d,0)
+ if(x<=westFoot||x>=40||d<=132||d>=278.4||(x>=8&&d<=203))return entry+yardHeight(x,d,0)
  // 书院是独立山包。中轴按台阶断面升到院基，北侧在食堂横路前收坡。
  let j=1
  while(j+1<ridge.length&&ridge[j][0]<d)j++
@@ -136,7 +136,7 @@ export function campusLevel(x,z){
  const rim=mix(-83,-76.5,smooth((d-195.5)/7.5))
  if(x<=rim&&d<=225){
   const h=roadSection(-97,z,1).h
-  if(x<=-97)return h*clamp((x+128.4)/27.8,0,1)
+  if(x<=-97)return h*clamp((x-westFoot)/(-100.6-westFoot),0,1)
   return mix(h,crest,clamp((x+93.4)/(rim+93.4),0,1))
  }
  // 北、东坡沿环山路展开，南侧接入 C。

@@ -1,8 +1,9 @@
 import {courts,dormRoads,lanes,dormRows,academyStairs} from './newPlan.js'
 import {noticeCourt,readingPorches} from './campusDetails.js'
-import {courtRoad,academyRoad,roadSection,gardenRim} from './academyRoad.js'
+import {courtRoad,academyRoad,gardenRim} from './academyRoad.js'
 import {W,random as R,choose,loc,pos,at,mark,polyMark,lineMark,block,curb,item,box,ell,cyl,beam,face,sign,seg,strip,arc,rounded,pad,shadow,wall,zone,floorplan,stair,dial} from './world.js'
 import {TAU,PI,D,clamp,mix,rng,inside,ground,pingHeight,fieldBank} from './data.js'
+import {roseWalk} from './roseWalk.js'
 import {academyFlowers} from './flowerBeds.js'
 import {academyFloor,teachingRise,plazaPaving,orangeSpot,courtFront} from './dimensions.js'
 import {gateCats} from './people/catPaths.js'
@@ -17,7 +18,7 @@ import {classroom,utilWing,steps,balustrade,glass,windowRow,paneDoor,pitched,arc
 import {inscription,busStop} from './arrival.js'
 import {stadium,basketball,tennis,pingYard,ballFence} from './sports.js'
 import {fitness} from './fitness.js'
-import {avenueEdge,junctionX,stairShift,yardLevel,rongxing,roadX,roadAxes,yardRoads} from './fitnessPlan.js'
+import {crossWidth,avenueEdge,junctionX,stairShift,yardLevel,rongxing,roadX,roadAxes,yardRoads} from './fitnessPlan.js'
 const brick='#b4614c',brickDeep='#9e4636',pearl='#f7f4ec',gray='#c2c4c0',pave=plazaPaving,slate='#525c67'
 const gh=(x,z)=>ground(x,z,'new')
 function pillar(x,z,w,d,h,b=0){
@@ -41,7 +42,7 @@ function junction(path,a,b){
  return roadEdges.some(e=>{
   if(path===e.path)return false
   const u=x-e.x,v=z-e.z,t=clamp((u*e.dx+v*e.dz)*e.inv,0,1)
-  return (u-t*e.dx)**2+(v-t*e.dz)**2<13
+  return (u-t*e.dx)**2+(v-t*e.dz)**2<(e.path===lanes[2]?(crossWidth/2+.55)**2:13)
  })
 }
 function hillsideRoad(pts,width=7,tone='#787f7a',mat='asphalt') {
@@ -206,17 +207,9 @@ function backCampus(){
   })
  },yardLevel)
  for(let i=0;i<2;i++)rowTrees([[-167+i*22,-385-i*42],[-184+i*10,-493-i*13]],13,9,'regular',yardLevel)
- for(let i=0;i<95;i++){
-   let x=R(-164,17),z=R(-256,-142),h=gh(x,z)
-   if(Math.abs(x+53)<32.48||(x<-132&&z>-230)||roadSection(x,z,0).distance<6||roadSection(x,z,1).distance<6||x>15)continue
-   if(x<-137&&z<-237){x=-159+(x+150)*.4;z=-254}
-   // 东坡低处的树留在坡边。
-   if(x>-22&&z>-241&&z<-221){
-    z=x<0||z>-231?-218:-244
-    h=gh(x,z)
-   }
-   smallTree(x,z,R(5,10),h-.22)
- }
+ // 移除圈注的山坡和泳馆旁 34 株树，保持其余场景的随机序列。
+ for(let i=0;i<95*2+34*12;i++)R()
+ roseWalk()
 }
 function edges(){
  W.part='校前广场与停车区'
@@ -272,7 +265,7 @@ export function newSite(){
  quadrangle();W.part='正大门';gate();letterboxes('new');W.part='场地'
  stadium(-191.2,-62,0,true)
  W.part='校内道路'
- for(const path of lanes)hillsideRoad(path,5.6)
+ for(const path of lanes)hillsideRoad(path,path===lanes[2]?crossWidth:5.6)
  pingYard()
  W.part='篮球场'
  // 网球场北端内收，南端与篮球场共用面层边线和围网。

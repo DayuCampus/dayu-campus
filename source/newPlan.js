@@ -1,5 +1,5 @@
 import {hillScale} from './dimensions.js'
-import {roadAxes,yardXY,dormStart,yardCorners,yardTurn} from './fitnessPlan.js'
+import {crossZ,roadAxes,yardXY,dormStart,yardCorners,yardTurn} from './fitnessPlan.js'
 
 // 按鸟瞰图两条直线定宿舍区边界，横路端点由交点计算。
 export const westEnd=yardXY(-102,-43),westBend=yardXY(-102,-230),westTip=[-175,-530]
@@ -26,10 +26,10 @@ export const courts=[
 export const lanes=[
  // 校门内侧横路、教学区两翼、办公楼前后
  [[-137,-6],[-96,-6],[-44,-7],[0,-8],[44,-8],[136,-6]],
- [[-137,-6],[-136,-48.5],[-134,-92],[-132,-132]],
- [[-132,-132],[-44,-134],[36,-134],[46,-132],[136,-132]],
- [[-44,-134],[-44,-80],[-44,-7]], [[-44,-80],[0,-78],[44,-80]],
- [[46,-132],[44,-92],[44,-55],[44,-8]],
+ [[-137,-6],[-136,-48.5],[-134,-92],[-132,crossZ]],
+ [[-132,crossZ],[136,crossZ]],
+ [[-44,crossZ],[-44,-80],[-44,-7]], [[-44,-80],[0,-78],[44,-80]],
+ [[46,crossZ],[44,-92],[44,-55],[44,-8]],
  [[136,-6],[136,-55],[136,-92],[136,-132],[135,-195],[135,-212]],
  // 球场南沿止于看台北端，泳馆前与食堂西侧在书院外弯汇合
  [[-241.44,-137.28],[-239.9,-141.5],[-238,-145.6],[-235.6,-149.5],[-232.7,-153],[-229.2,-156.1],[-225.2,-158.6],[-220.8,-160.5],[-216.2,-161.6],[-211.2,-162],[-182.2,-162],[-163,-160],[-132,-157],[-132,-151]],
@@ -62,11 +62,11 @@ for(const plan of academyStairs){
  const axes=roadAxes(plan.path)
  plan.runs=plan.path.slice(1).map(([u,v],i)=>{
   const [x,z]=plan.path[i],length=Math.hypot(u-x,v-z),dx=(u-x)/length,dz=(v-z)/length
-  const start=i?2.25:4.35,end=length-(i===2?(plan.apron?1:4.25):2.25)
+  const start=i?2.25:4.35,end=length-(i===2?(plan.apron?2.9:6.15):2.25)
   const point=(s,t=0)=>[x+s*dx-t*dz,z+s*dz+t*dx]
   // 梯段、转角平台及路口共用栏杆的角平分线，不在栏外塑坡。
   const edge=(j,side)=>plan.path[j].map((v,k)=>v+side*stairHalf*axes[j][k])
-  const entry=3.55,exit=length-2.7+(plan.apron||0)
+  const entry=3.55,exit=length-4.7+(plan.apron||0)
   const upper=side=>i?edge(i,side):point(entry,side*stairHalf)
   const lower=side=>i===2?point(exit,side*stairHalf):edge(i+1,side)
   const outline=[upper(-1),lower(-1),lower(1),upper(1)]

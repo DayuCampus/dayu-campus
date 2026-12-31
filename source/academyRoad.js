@@ -1,4 +1,4 @@
-import {yardRoads,roadAxes,yardXY} from './fitnessPlan.js'
+import {crossZ,crossWidth,yardRoads,roadAxes,yardXY} from './fitnessPlan.js'
 import {hillScale} from './dimensions.js'
 /* 两条路共用中心线里程。圆弧与直线相切，横断面左右共用一个标高。 */
 function alignment(x,z){
@@ -16,12 +16,12 @@ function alignment(x,z){
  }
  return {points,add,bend}
 }
-const low=alignment(-132,-132)
+const low=alignment(-132,crossZ)
 low.add(-132,-232,0)
 low.bend(-82,-232,50,0)
 low.add(-47,-282,Math.PI/2)
-const high=alignment(-97,-132)
-for(let d=136;d<=224;d+=4)high.add(-97,-d,0)
+const high=alignment(-97,crossZ)
+for(let d=144;d<=224;d+=4)high.add(-97,-d,0)
 high.add(-97,-225,0)
 high.bend(-69,-225,28,0)
 high.bend(-38,-225,28,1)
@@ -36,7 +36,7 @@ for(const p of academyRoad){
  // 最后 14 米平滑收窄至平台净宽。
  const u=Math.min(1,(length-p.s)/14)
  p.half=1.7+1.9*u*u*(3-2*u)
- const t=p.s/length
+ const t=(p.s+10*Math.min(1,p.s/16))/(length+10)
  p.h=6.942*hillScale*t*t*(3-2*t)
 }
 const sections=[courtRoad,academyRoad].map(path=>path.slice(1).map((b,i)=>{
@@ -60,7 +60,17 @@ const westToe=courtRoad.map(p=>[p.x+p.half*p.nx,-p.z-p.half*p.nz])
 // 坡脚沿球场路、宿舍横路、健身场西侧和教学区纵路的内缘连续展开。
 const lowerRoad=[yardXY(-102,-43),[-38,-280],...yardRoads.west.slice(0,2),...yardRoads.teaching.slice().reverse()]
 const axes=roadAxes(lowerRoad)
-const toeLine=[...westToe,...lowerRoad.map(([x,z],i)=>[x+2.8*axes[i][0],-z-2.8*axes[i][1]])]
+const curb=[...westToe,...lowerRoad.map(([x,z],i)=>[x+2.8*axes[i][0],-z-2.8*axes[i][1]])]
+const end=-crossZ+crossWidth/2
+curb[0][1]=end
+const last=curb.at(-1),prev=curb.at(-2)
+last[0]+=(prev[0]-last[0])*(end-last[1])/(prev[1]-last[1])
+last[1]=end
+const normals=roadAxes(curb)
+export const walkWidth=2
+export const walkEdge=offset=>curb.map(([x,d],i)=>[x-offset*normals[i][0],-(d-offset*normals[i][1])])
+const toeLine=walkEdge(walkWidth).map(([x,z])=>[x,-z])
+export const westFoot=toeLine[0][0]
 
 // 从弯心沿半径求与院墙、路缘或坡脚折线的交点。
 function intercept(cx,cd,u,v,points){

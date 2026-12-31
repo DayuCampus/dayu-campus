@@ -113,10 +113,10 @@ export function academySteps(){
     const xyz=([x,z])=>[x,h,z]
     face([point(a,-half),point(a,half),edge(1),edge(-1)].map(xyz),stone,'stone')
 
-    // 下端铺石搭到路边，碰撞止于路肩，主路保持原有标高。
-    const stop=!turn&&!upper&&!apron?length-4.15:b
-    at(...point((a+stop)/2),angle,()=>stair(0,0,half*2,Math.abs(a-stop)+.01,h,h))
-    for(const s of [-1,1])rail(point(a,s*half),edge(s),h,h)
+    // 铺石接到步道，栏杆止于步道内缘。
+    at(...point((a+b)/2),angle,()=>stair(0,0,half*2,Math.abs(a-b)+.01,h,h))
+    const railEnd=!turn&&!upper?length-(apron?2.8:6.15):b
+    for(const s of [-1,1])rail(point(a,s*half),turn?edge(s):point(railEnd,s*half),h,h)
    }
   }
  }

@@ -9,8 +9,9 @@ import {washApproach,wrongSide} from './washroomPlan.js'
 import {codeOf,cellInfo} from './rooms/doors.js'
 import {byCode} from './rooms/catalog.js'
 import {lanes,academyStairs,clearStairs,savedHillLevel} from './newPlan.js'
-import {academyBank} from './academyRoad.js'
-import {roadAxes} from './fitnessPlan.js'
+import {academyBank,westFoot,walkEdge,walkWidth} from './academyRoad.js'
+import {rosePlants} from './roseWalk.js'
+import {crossZ,crossWidth,roadAxes} from './fitnessPlan.js'
 import {newSite} from './new.js'
 const c=campuses.new,w=use(c)
 groundBase(c);newSite()
@@ -52,7 +53,7 @@ for(const z of [-98,-34])for(const side of [-4,0,4]){
 }
 for(const [id,path] of lanes.entries()){
  test(path,'蓝线 '+id)
- assert(w.plan.some(p=>p.w===5.6&&JSON.stringify(p.pts)===JSON.stringify(path)), '地图道路 '+id)
+ assert(w.plan.some(p=>p.w===(id===2?crossWidth:5.6)&&JSON.stringify(p.pts)===JSON.stringify(path)), '地图道路 '+id)
  for(let j=1;j<path.length;j++){
   const [x,z]=path[j-1],[u,v]=path[j],d=Math.hypot(u-x,v-z)
   for(const s of [-1.5,0,1.5]){
@@ -61,10 +62,21 @@ for(const [id,path] of lanes.entries()){
   }
  }
 }
+assert.deepEqual(lanes[2],[[-132,crossZ],[136,crossZ]])
+assert.equal(walkWidth,2)
+for(const offset of [.45,1,1.55])test(walkEdge(offset),'书院水泥步道 '+offset)
+const roses=rosePlants()
+assert(roses.length>1400&&new Set(roses.map(p=>p.color)).size===3)
+assert.equal(w.batches['gardenRose:petal'].length,3*roses.length)
+for(const [i,p] of roses.entries()){
+ assert(p.height>=.5&&p.height<=1)
+ if(i&&i<100)assert(Math.abs(Math.hypot(p.x-roses[i-1].x,p.z-roses[i-1].z)-.5)<.001)
+}
+for(const [p] of w.batches['cyl5_0.48:ground'])assert(!(p[0]>-165&&p[0]<16&&p[2]<-142&&p[2]>-257),'书院坡树')
 // 两条路之间、路与院基之间逐点核对，防止只在中段达标、两端留下平地。
 for(const z of [-165,-190,-203,-210,-215,-220,-225]){
  const top=z<=-203?-76.5:-83
- for(const [a,b] of [[-128.4,-100.6],[-93.4,top]]){
+ for(const [a,b] of [[westFoot,-100.6],[-93.4,top]]){
   const low=ground(a,z,'new'),high=ground(b,z,'new')
   assert(high>low)
   for(let i=0;i<=100;i++){
