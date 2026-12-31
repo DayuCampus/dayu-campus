@@ -1,4 +1,4 @@
-import {lanes,dormRows,academyStairs} from './newPlan.js'
+import {courts,dormRoads,lanes,dormRows,academyStairs} from './newPlan.js'
 import {noticeCourt,readingPorches} from './campusDetails.js'
 import {courtRoad,academyRoad,roadSection} from './academyRoad.js'
 import {W,random as R,choose,loc,pos,at,mark,polyMark,lineMark,block,curb,item,box,ell,cyl,beam,face,sign,seg,strip,arc,rounded,pad,shadow,wall,zone,floorplan,stair,dial} from './world.js'
@@ -17,7 +17,7 @@ import {classroom,utilWing,steps,balustrade,glass,windowRow,paneDoor,pitched,arc
 import {inscription,busStop} from './arrival.js'
 import {stadium,basketball,tennis,pingYard,ballFence} from './sports.js'
 import {fitness} from './fitness.js'
-import {yardLevel,rongxing,roadX,roadAxes,yardRoads} from './fitnessPlan.js'
+import {avenueEdge,junctionX,stairShift,yardLevel,rongxing,roadX,roadAxes,yardRoads} from './fitnessPlan.js'
 const brick='#b4614c',brickDeep='#9e4636',pearl='#f7f4ec',gray='#c2c4c0',pave='#ebe6d8',slate='#525c67'
 const gh=(x,z)=>ground(x,z,'new')
 function pillar(x,z,w,d,h,b=0){
@@ -30,7 +30,7 @@ function pillar(x,z,w,d,h,b=0){
 const westExit=[[-137,-6],[-138,30],[-136,53],[-135,59]]
 // 路口留净空，路缘石不能拦腰穿过另一条路。
 const academyLines=new Map([courtRoad,academyRoad].map(path=>[path,path.map(p=>[p.x,p.z])]))
-const roadEdges=[...lanes,...academyStairs.map(s=>s.path),...Object.values(yardRoads),westExit,...academyLines.values()].flatMap(path=>
+const roadEdges=[...lanes,dormRoads.eastDorm,...academyStairs.map(s=>s.path),...Object.values(yardRoads),westExit,...academyLines.values()].flatMap(path=>
  path.slice(1).map(([u,v],i)=>{
   const [x,z]=path[i],dx=u-x,dz=v-z
   return {path,x,z,dx,dz,inv:1/(dx*dx+dz*dz)}
@@ -52,7 +52,14 @@ function hillsideRoad(pts,width=7,tone='#787f7a',mat='asphalt') {
   const pt=(t,s)=>{
    const left=axes[i-1],right=axes[i]
    let x=mix(a[0]+left[0]*s,b[0]+right[0]*s,t),z=mix(a[1]+left[1]*s,b[1]+right[1]*s,t)
-   return [x,pingHeight(x,z,gh(x,z))+lift,z]
+   if(pts===rongxing&&i===1){
+    // 斜交口沿大道北缘平切，路缘石与车道线同时收口。
+    const shift=(avenueEdge-a[1]-left[1]*s)*(1-t)
+    z+=shift
+    x+=shift*dx/dz
+   }
+   const rise=pts===rongxing?mix(lift,.11,clamp((z-16)/24,0,1)):lift
+   return [x,pingHeight(x,z,gh(x,z))+rise,z]
   }
   for(let k=0;k<count;k++){
    let p=k/count,q=(k+1)/count
@@ -120,15 +127,25 @@ function swimmingHall(){
   sign('游泳馆',15.8,3.76,15.86,4.2,.84,'#335978')
  })
 }
+function marbleYards(){
+ for(const [center,...rim] of courts){
+  for(let i=1;i<rim.length;i++){
+   const tri=[center,rim[i-1],rim[i]]
+   face(tri.map(([x,z])=>[x,.035,z]),'#fffefa','marbleTile')
+   polyMark(tri,'#fffefa',1)
+  }
+ }
+}
 function dormConnection(){
- // 宿舍东侧校道转弯以北接垂直于荣兴路的水泥梯。两端落脚面分别对齐横路和车道。
+ // 宿舍东侧双向车道接垂直于荣兴路的水泥梯。两端落脚面分别对齐横路和车道。
  const z=-410,slope=(roadX(z+1)-roadX(z-1))/2,a=Math.atan(slope)
  const run=12*Math.cos(a),n=30,t=run/n,w=26
- const x=roadX(z)-18,top=.243
+ const x=roadX(z)-18-stairShift,top=.243
  at(x,z,a,()=>{
   W.part='东北宿舍至荣兴路水泥台阶'
-  pad(-run/2-2.5,0,5,w,top-.01,'#bcbcb5','stone')
-  mark(-1.5,0,run+7,w,'#c5c4bb',3)
+  pad(-run/2-2,0,4,w,top-.01,'#bcbcb5','stone')
+  const apron=(stairShift+2)*Math.cos(a)
+  mark((apron-4)/2,0,run+apron+4,w,'#c5c4bb',3)
   stair(0,0,run,w,-5,0,true)
   for(let i=0;i<n;i++){
    const u=-run/2+(i+.5)*t,y=top-5*i/n
@@ -141,10 +158,11 @@ function dormConnection(){
    beam([-run/2,top+1,v],[run/2,top-4,v],.045,'#788184','metal',8)
    block(0,v,run,.09,6.5,-5)
   }
-  pad(run/2+1,0,2,w,top-5,'#bcbcb5','stone')
+  pad((run+apron)/2,0,apron,w,top-5,'#bcbcb5','stone')
  })
 }
 function backCampus(){
+ marbleYards()
  dormConnection()
  W.part='生活区道路与绿化'
  // 按卫星图的屋面轮廓，由南向北先加长再向西退收。保留两侧山路和横路落脚面。
@@ -187,7 +205,7 @@ function backCampus(){
    sign('食　堂',0,4.231,20.457,5.257,1.043,gold)
   })
  },yardLevel)
- for(let i=0;i<2;i++)rowTrees([[-167+i*30,-385-i*42],[-180+i*23,-493-i*18]],13,9,'regular',yardLevel)
+ for(let i=0;i<2;i++)rowTrees([[-167+i*22,-385-i*42],[-184+i*10,-493-i*13]],13,9,'regular',yardLevel)
  for(let i=0;i<95;i++){
    let x=R(-164,17),z=R(-256,-142),h=gh(x,z)
    if(Math.abs(x+53)<32.48||(x<-132&&z>-230)||roadSection(x,z,0).distance<6||roadSection(x,z,1).distance<6||x>15)continue
@@ -216,21 +234,26 @@ function edges(){
   for(let x=41;x<s;x+=14.22)lamp(j*x,-2.98,5.67,2)
  }
  entranceParking()
- // 庾岭大道跨过下沉后的荣兴路，补齐桥面底板。
- box(318,-3.92,70,80,.7,27,gray,'stone')
  pad(0,70,790,27,-3.49,'#6b7172','asphalt')
- mark(0,70,670,23,'#cbc8be',2)
+ mark(0,70,790,27,'#cbc8be',2)
  for(let x of [-31,31])for(let i=0;i<19;i++)pad(x,57+i*1.463,5.24,.719,-3.449,white,'line')
- for(let k=-2;k<=2;k++)for(let x=-383;x<396;x+=9.651)pad(x,70+k*4.26,k===0?9.682:4.811,.142,-3.456,k===0?'#edc156':white,'line')
+ for(let k=-2;k<=2;k++)for(let x=-383;x<396;x+=9.651)if(Math.abs(x-junctionX)>18)pad(x,70+k*4.26,k===0?9.682:4.811,.142,-3.456,k===0?'#edc156':white,'line')
  for(let i=-26;i<27;i++){
   let x=i*13.5
-  if(Math.abs(x)>39)smallTree(x,55.96,6.8,-3.627)
+  if(Math.abs(x)>39){
+   const corner=Math.abs(x-roadX(55.96))<=16
+   const u=corner?x+11:x,v=corner?20:55.96
+   smallTree(u,v,6.8,gh(u,v)-.027)
+  }
   smallTree(x,89,R(7.4,11),-3.694)
  }
  for(let k=0;k<26;k++)smallTree(k<11?-270.7:k<16?-275:-263,-6-k*9.54,R(5,9.8))
  for(let k=0;k<17;k++)smallTree(158,-14-k*10.65,R(4.27,8.8),gh(158,-14-k*10.65))
  W.part='荣兴路'
  hillsideRoad(rongxing,17.87)
+ // 在路口外侧横过庾岭大道，荣兴路来向设停止线。
+ for(let i=0;i<18;i++)pad(junctionX-24,58+i*1.4,4,.68,-3.449,white,'line')
+ pad(roadX(54)-5,54,9.6,.36,-3.449,white,'line')
  if(!W.collect)flank()
  for(let i=0;i<3;i++)for(let j=0;j<20;j++){
    let z=-224-j*14.66,x=-253+i*9+R(-4,4)
@@ -831,7 +854,7 @@ function entranceParking(){
  }
  for(let k=0;k<3;k++)planter(-231+k*35,53.1,28,3,1.4,-3.58,false)
  for(let k=0;k<18;k++){
-   let x=185+k*6.35
+   let x=185+k*5.25
    smallTree(x,31+R(-9,8),R(4.6,8.6),-3.58)
  }
 }
@@ -840,7 +863,7 @@ function flank(){
   let l=Math.hypot(a[0]-b[0],a[1]-b[1])
   for(let i=0;i<l;i+=co){
    let x=mix(a[0],b[0],i/l)+dx,z=mix(a[1],b[1],i/l)
-   if(Math.abs(z+410)<18&&Math.abs(x-roadX(z)+18)<11)continue
+   if(z>-450&&z< -378&&x<roadX(z))continue
    if(x>117&&x<144&&z<-211&&z>-254)continue
    smallTree(x,z,R(5,8.25),gh(x,z)-.06)
   }
@@ -853,7 +876,7 @@ function flank(){
  }
  for(let i=0;i<7;i++){
   let z=-32-i*16.9,x=231-i*8.61+R(-1.2,1.2)
-  if(x<192)x=192
+  x=Math.min(Math.max(192,x),roadX(z)-31)
   let h=R(3,5)|0,H=h*3.3,d=R(10.5,15.3),w=R(16,23)
   at(x,z,.09,()=>{
    let base=choose(['#e0d6bf','#fbf2df','#d6b08c','#d2d2cc','#ddd4c0'])
@@ -875,7 +898,7 @@ function flank(){
   if(x<153&&Math.abs(z-eastStepZ)<1.85)z=eastStepZ+(z<eastStepZ?-2.37:2.37)
   if(x<153||x>159)smallTree(x,z,R(4.7,10),gh(x,z))
  }
- for(let x=58;x<119;x+=7.46){
+ for(let x=73;x<119;x+=7.46){
   let z=R(-237,-232)
   smallTree(x,z,R(5,7.68),gh(x,z))
  }

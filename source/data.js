@@ -112,7 +112,8 @@ export function ground(x,z,which) {
   if(x>=labCourt.west&&x<113&&z>=labCourt.north&&z<58&&inside(labCourt.outline,x,z))return labCourt.rise
   return courtHeight(x,z)
  }
- return stairCut(x,z,campusLevel(x,z))-roadCut(x,z)
+ const base=stairCut(x,z,campusLevel(x,z))
+ return base-roadCut(x,z,base)
 }
 function campusLevel(x,z){
  const edge=smooth((-x-137.7)/13), center=1-smooth((Math.abs(x)-16)/14)

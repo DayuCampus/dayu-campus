@@ -87,7 +87,7 @@ export function academySteps(){
    block(0,0,l,.18,high+1.06,low-6)
   })
  }
- for(const {name,path,runs} of academyStairs){
+ for(const {name,path,runs,apron=0} of academyStairs){
   W.part='道源书院 · '+name
   const axes=roadAxes(path)
   for(const r of runs.slice(1))stair(r.x,r.z,3,3,r.top,r.top)
@@ -109,6 +109,10 @@ export function academySteps(){
     const edge=s=>turn?path[j].map((v,k)=>v+s*half*axes[j][k]):point(b,s*half)
     const xyz=([x,z])=>[x,h,z]
     face([point(a,-half),point(a,half),edge(1),edge(-1)].map(xyz),stone,'stone')
+    if(!turn&&!upper&&apron){
+     const lip=b+apron
+     face([point(b,-half),point(b,half),point(lip,half),point(lip,-half)].map(xyz),stone,'stone')
+    }
     // 下端铺石搭到路边，碰撞止于路肩，主路保持原有标高。
     const stop=!turn&&!upper?length-4.15:b
     at(...point((a+stop)/2),angle,()=>stair(0,0,half*2,Math.abs(a-stop)+.01,h,h))

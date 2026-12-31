@@ -1,3 +1,4 @@
+import {roadX} from './fitnessPlan.js'
 import {wrongSide} from './washroomPlan.js'
 import {ceremonyBlocked} from './ceremonyPlan.js'
 import {PI,TAU,clamp,inside,ground,pingHeight,len,rng,oldWalkEdge} from './data.js'
@@ -173,6 +174,11 @@ class World {
   this.data=c; this.rand=rng(c.id==='old'?821053:73928);this.batches={};this.faces={};this.plan=[];this.signs=[];this.zones=[];this.spatial={};this.obs=[];this.steps=[];this.shades=[];this.flags=[];this.badges=[];this.flares=[];this.dials=[];this.trees=[];this.benches=[];this.drawings=[];this.render=true
   this.a=this.ox=this.oy=this.oz=this.s=0;this.c=1;this.pool=null
   this.bounds=c.bounds.slice();this.edge=c.edge.map(p=>p.slice())
+  if(c.id==='new'){
+   // 校界不变，步行范围沿两条校外道路接到东侧丁字口。
+   this.edge.splice(-1,0,[168,57],[roadX(57)-10,57],[roadX(-130)-10,-130],[roadX(-130)+10,-130],[roadX(57)+10,57],[394,57],[394,83],[-40,83],[-40,55])
+   this.bounds[2]=395;this.bounds[3]=84
+  }
   if(c.id==='old') {
    this.edge=oldWalkEdge.map(p=>p.slice())
    this.bounds[2]=217;this.bounds[3]=103

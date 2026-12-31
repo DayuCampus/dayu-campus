@@ -26,7 +26,8 @@ import {arrive,groupNames} from './rooms/doors.js'
 import {byCode} from './rooms/catalog.js'
 import {recollections} from './rooms/memories.js'
 import {stepY,floorY,route3,stairFlight,inspectFloor,roomRay} from './storey.js'
-import {yardLevel,yardRoads,yardXY,roadAxes,lot,splitRoadBanks,roadX} from './fitnessPlan.js'
+import {dormRows,dormRoads} from './newPlan.js'
+import {avenueZ,junctionX,yardLocal,stairShift,yardLevel,yardRoads,yardXY,roadAxes,lot,splitRoadBanks,roadX} from './fitnessPlan.js'
 import {roomFront,officeDoor} from './libraryPlan.js'
 import {homeY,roomPose,bearSpot} from './decks.js'
 let failures=[]
@@ -92,9 +93,18 @@ function test(id){
  if(id==='new'){
   const {u0,u1,u2,u3,v0,v1,v2,v3,depth}=lot,mid=(u1+u2)/2
   const at=(u,v)=>w.height(...yardXY(u,v))
-  for(const [k,p] of Object.entries(yardRoads)){
+  for(const dx of [-8,0,8]){
+   const approach=[-125,-80,0,16,40,56,avenueZ].map(z=>[roadX(z)+dx,z])
+   traverse(approach,'荣兴路南端平交 '+dx,.03)
+   assert(Math.abs(w.height(junctionX+dx,56)+3.6)<1e-6)
+  }
+  traverse([[0,avenueZ],[390,avenueZ]],'庾岭大道东段',.03)
+  assert(w.nav.route([0,45],[roadX(-90),-90])?.length>1,'校门经东口可达荣兴路')
+  for(const p of dormRoads.eastDorm)assert(Math.abs(yardLocal(...p)[0])<1e-6,'宿舍东路与活动场地双向车道共线')
+  for(const [x,z,w] of dormRows)assert(yardLocal(x+w/2,z-6.928)[0]< -5,'宿舍端墙应在车道外留足一米')
+  for(const [k,p] of Object.entries({...yardRoads,...dormRoads})){
    const axes=roadAxes(p)
-   for(const r of [-2.25,0,2.25]){
+   for(const r of k==='eastDorm'?[-3.5,-2.25,0,2.25,3.5]:[-2.25,0,2.25]){
     const lane=p.map(([x,z],j)=>[x+r*axes[j][0],z+r*axes[j][1]])
     traverse(lane,'生活区道路 '+k+' '+r,.032)
    }
@@ -117,11 +127,11 @@ function test(id){
   const kept=splitRoadBanks(tile).reduce((s,p)=>s+area(p),0)
   assert(Math.abs(area(tile)-kept-(u3-u0)*(v3-v0))<1e-6,'停车场上方不能残留草地')
   assert(w.nav.route(yardXY(0,0),yardXY(mid,0))?.length>2,'步行导航应绕过护栏')
-  // 大台阶保持原位，从顶部横路经三十级水泥梯走到五米下方的荣兴路。
-  const z=-410,x=roadX(z)-18,a=Math.atan((roadX(z+1)-roadX(z-1))/2),c=Math.cos(a),s=Math.sin(a)
+  // 大台阶西移，从顶部横路经三十级水泥梯走到五米下方的荣兴路。
+  const z=-410,x=roadX(z)-18-stairShift,a=Math.atan((roadX(z+1)-roadX(z-1))/2),c=Math.cos(a),s=Math.sin(a)
   const point=(u,v)=>[x+c*u+s*v,z-s*u+c*v]
   for(const v of [-11,0,11]){
-   const path=[point(-10,v),point(-6*c,v),point(6*c,v),point(18*c,v)]
+   const path=[point(-10,v),point(-6*c,v),point(6*c,v),point((18+stairShift)*c,v)]
    traverse(path,'荣兴路大台阶 '+v,.055)
    assert(Math.abs(w.height(...path[0])-w.height(...path.at(-1))-5)<1e-6)
   }
