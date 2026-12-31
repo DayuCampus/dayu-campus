@@ -1,3 +1,5 @@
+import {roadSection} from './academyRoad.js'
+import {hillScale} from './dimensions.js'
 import {yardXY,dormStart,yardCorners,yardTurn} from './fitnessPlan.js'
 
 // 按鸟瞰图两条直线定宿舍区边界，横路端点由交点计算。
@@ -58,6 +60,7 @@ export const academyStairs=[
  {name:'东北梯',apron:3.2,path:[[-17,-244],[-9,-254],[3,-248],[16,-258]],levels:[5.81,4.44,2.22,.11]}
 ]
 for(const plan of academyStairs){
+ plan.levels=plan.levels.map(h=>.11+(h-.11)*hillScale)
  plan.runs=plan.path.slice(1).map(([u,v],i)=>{
   const [x,z]=plan.path[i],length=Math.hypot(u-x,v-z),dx=(u-x)/length,dz=(v-z)/length
   const start=i?2.25:5.25,end=length-(i===2?5.5:2.25)
@@ -65,15 +68,26 @@ for(const plan of academyStairs){
   return {x,z,dx,dz,length,start,end,point,top:plan.levels[i],base:plan.levels[i+1]}
  })
 }
-// 踏步下方局部削坡，保留环路标高。
+// 就近取梯段断面，转角平台共用标高。栏外留土肩，再平滑接回原坡。
 export function stairCut(x,z,h){
- if(x< -61||x>8||z> -245||z< -267||h<=0)return h
+ if(x< -64||x>22||z> -238||z< -288)return h
+ let best=6,target=h
  for(const {runs} of academyStairs)for(const r of runs){
-  const u=x-r.x,v=z-r.z,s=u*r.dx+v*r.dz,t=Math.abs(v*r.dx-u*r.dz)
-  if(t>3||s<(r===runs[0]?4.8:-2)||s>r.length+2)continue
+  const u=x-r.x,v=z-r.z,s=u*r.dx+v*r.dz
+  const along=Math.max(0,r===runs[0]?1.9+2*(4.8-s):-s,s-r.length)
+  const dist=Math.hypot(along,v*r.dx-u*r.dz)
+  if(dist>=best)continue
+  best=dist
   const k=Math.max(0,Math.min(1,(s-r.start)/(r.end-r.start)))
-  const target=r.top+(r.base-r.top)*k-.09
-  h-=Math.max(0,h-target)*Math.min(1,3-t)
+  target=r.top+(r.base-r.top)*k-.09
  }
- return h
+ if(best===6)return h
+ const t=Math.max(0,Math.min(1,(6-best)/4.1,(roadSection(x,z,1).distance-3.6)/1.2))
+ return h+(target-h)*t*t*(3-2*t)
+}
+
+// 旧版山坡存档只有绝对高度。仅匹配原断面的步行点，仍由 stepY 检查落脚。
+export function savedHillLevel(x,z,level,current){
+ if(x< -111||x>16||z< -282||z> -132||level<=0||Math.abs(current-level)<=.32)return level
+ return Math.abs(current-level*hillScale)<.18?current:level
 }

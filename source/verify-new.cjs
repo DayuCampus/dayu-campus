@@ -1,6 +1,6 @@
 const src=`
 import {strict as assert} from 'node:assert'
-import {campuses,len} from './data.js'
+import {campuses,len,ground} from './data.js'
 import {use} from './world.js'
 import {groundBase} from './landscape.js'
 import {Navigator,guidePath,BODY} from './nav.js'
@@ -8,7 +8,7 @@ import {stepY,route3} from './storey.js'
 import {washApproach,wrongSide} from './washroomPlan.js'
 import {codeOf,cellInfo} from './rooms/doors.js'
 import {byCode} from './rooms/catalog.js'
-import {lanes,academyStairs} from './newPlan.js'
+import {lanes,academyStairs,savedHillLevel} from './newPlan.js'
 import {roadAxes} from './fitnessPlan.js'
 import {newSite} from './new.js'
 const c=campuses.new,w=use(c)
@@ -66,7 +66,12 @@ for(const z of [-165,-190,-215]){
  assert(w.height(-101,z)>w.height(-109,z))
  assert(Math.abs(w.height(9,z))<.01)
 }
-assert(Math.abs(w.height(-53,-221)-9.62)<.01)
+assert(Math.abs(w.height(-53,-221)-4*4.02)<.01)
+const summit=w.height(-53,-221)
+assert.equal(savedHillLevel(-53,-221,9.62,summit),summit)
+assert.equal(stepY(w,-53,-221,summit,BODY),summit)
+assert.equal(savedHillLevel(-53,-221,4,summit),4)
+assert.equal(savedHillLevel(94,-117,9.62,summit),9.62)
 const courtFlags=w.flags.filter(q=>Math.abs(q[0][0])<6)
 assert.deepEqual(courtFlags.map(q=>q[4]),['school','national','school'])
 assert.deepEqual(courtFlags.map(q=>q[5]),[true,false,false])
@@ -93,6 +98,11 @@ for(const {name,path,runs} of academyStairs){
   test(track,name+' 偏移 '+shift)
  }
  for(const r of runs)for(const side of [-1,1]){
+  for(const t of [.15,.5,.85]){
+   const p=r.point(r.start+t*(r.end-r.start),side*1.55)
+   const gap=r.top+(r.base-r.top)*t-ground(...p,'new')
+   assert(gap>0&&gap<.18,name+' 栏外土坡 '+gap)
+  }
   assert(!w.walk(...r.point((r.start+r.end)/2,side*1.5),BODY),name+'侧栏碰撞')
  }
  test(route3(w,path[0],path.at(-1)),name+'自动路线')

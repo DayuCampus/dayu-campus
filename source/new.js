@@ -4,7 +4,7 @@ import {courtRoad,academyRoad,roadSection} from './academyRoad.js'
 import {W,random as R,choose,loc,pos,at,mark,polyMark,lineMark,block,curb,item,box,ell,cyl,beam,face,sign,seg,strip,arc,rounded,pad,shadow,wall,zone,floorplan,stair,dial} from './world.js'
 import {TAU,PI,D,clamp,mix,rng,inside,ground,pingHeight,fieldBank} from './data.js'
 import {academyFlowers} from './flowerBeds.js'
-import {orangeSpot,courtFront} from './dimensions.js'
+import {academyFloor,teachingRise,plazaPaving,orangeSpot,courtFront} from './dimensions.js'
 import {gateCats} from './people/catPaths.js'
 import {gate,flagIsland} from './newGate.js'
 import {inscription as script} from './art/inscription.js'
@@ -18,7 +18,7 @@ import {inscription,busStop} from './arrival.js'
 import {stadium,basketball,tennis,pingYard,ballFence} from './sports.js'
 import {fitness} from './fitness.js'
 import {avenueEdge,junctionX,stairShift,yardLevel,rongxing,roadX,roadAxes,yardRoads} from './fitnessPlan.js'
-const brick='#b4614c',brickDeep='#9e4636',pearl='#f7f4ec',gray='#c2c4c0',pave='#ebe6d8',slate='#525c67'
+const brick='#b4614c',brickDeep='#9e4636',pearl='#f7f4ec',gray='#c2c4c0',pave=plazaPaving,slate='#525c67'
 const gh=(x,z)=>ground(x,z,'new')
 function pillar(x,z,w,d,h,b=0){
  box(x,b+h/2,z,w,h,d,pearl,'cream')
@@ -127,12 +127,12 @@ function swimmingHall(){
   sign('游泳馆',15.8,3.76,15.86,4.2,.84,'#335978')
  })
 }
-function marbleYards(){
+function pavedYards(){
  for(const [center,...rim] of courts){
   for(let i=1;i<rim.length;i++){
    const tri=[center,rim[i-1],rim[i]]
-   face(tri.map(([x,z])=>[x,.035,z]),'#fffefa','marbleTile')
-   polyMark(tri,'#fffefa',1)
+   face(tri.map(([x,z])=>[x,.035,z]),pave,'paving')
+   polyMark(tri,pave,1)
   }
  }
 }
@@ -162,7 +162,7 @@ function dormConnection(){
  })
 }
 function backCampus(){
- marbleYards()
+ pavedYards()
  dormConnection()
  W.part='生活区道路与绿化'
  // 按卫星图的屋面轮廓，由南向北先加长再向西退收。保留两侧山路和横路落脚面。
@@ -338,10 +338,10 @@ function chineseRoof(w,d,y,h,lift=1.74){
 }
 function academy(){
  W.part='道源书院'
- const B=9.62
+ const B=academyFloor
  at(-53,-224,0,()=>{
-  zone('academy',0,0,44,38,12.88)
-  box(0,7.91,0,47,3.39,42,'#c8c4b0','stone')
+  at(0,0,0,()=>zone('academy',0,0,44,38,12.88),B)
+  box(0,B-3.015,0,47,6,42,'#c8c4b0','stone')
   block(-23.2,0,.46,42,1);block(0,-20.87,47,.4,1)
   for(let i of [-1,1])block(15*i,20.81,16,.52,1)
   stair(0,0,47,42,B,B)
@@ -536,17 +536,17 @@ function academy(){
  terrace()
  academySteps()
 }
-function marbleCourts(){
+function pavedCourts(){
  // 保留两侧机动车道，从路边铺至对侧，花圃靠原有树池布置。
  for(const [left,right,z,d] of [[-134,-46.6,-53,32],[-132.3,-46.6,-97.5,25],[46.6,133.4,-53,32],[44,133.4,-97.5,25],[38.6,132.6,-196,29.8]]){
   const x=(left+right)/2,w=right-left
-  pad(x,z,w,d,.064,'#fffefa','marbleTile')
-  mark(x,z,w,d,'#f6f3ea',1.5)
+  pad(x,z,w,d,.064,pave,'paving')
+  mark(x,z,w,d,pave,1.5)
  }
 }
 function quadrangle(){
  pad(4,-62,286,144,.032,'#b7c38c','grass',6)
- marbleCourts()
+ pavedCourts()
  pad(0,-66,115,132,.054,pave,'paving',4)
  mark(0,-63,110,127,'#f4ebdb',1,2)
  for(let i of [-1,1]){
@@ -593,7 +593,7 @@ function quadrangle(){
 }
 function academic(x,z,w,d,n,id,name,opt={}){
  at(x,z,0,()=>{
-  const H=4.02,h=n*H,e=opt.office,room=opt.room,front=opt.front
+  const H=teachingRise,h=n*H,e=opt.office,room=opt.room,front=opt.front
   let col=front?'#ad5542':brick
   let span=room?15:0,wallDepth=room?d-2.49:d
   W.part=e?'办公楼':name+(['westclass','eclass','emei'].includes(id)?(z===-78||z===-174?' · 南楼':' · 北楼'):'')

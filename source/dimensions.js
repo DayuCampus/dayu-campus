@@ -5,7 +5,10 @@
 // 建桂街校区纵轴以南门中线为准，依次穿过图书馆、丽泽楼、宿舍院门及各排穿堂。
 export const schoolAxis=-42
 // 书院东厢房南端，木柱与长椅之间。以地砖表面为脚底。
-export const orangeSpot={x:-42.94,z:-211.56,y:9.662,dir:-2.107}
+// 道源书院地板与萤竹楼四层顶齐平，草坡略低于石坪。
+export const teachingRise=4.02,academyFloor=4*teachingRise,hillScale=(academyFloor-.049)/9.571
+export const plazaPaving='#ebe6d8'
+export const orangeSpot={x:-42.94,z:-211.56,y:academyFloor+.042,dir:-2.107}
 // 两个街角都能看到穿堂的侧窗。南墙伸出量按窗宽和一层层高估计，教学楼主体尺寸不变。
 export const liPorch={depth:4.31,half:11.64,shoulder:7.72,opening:5.16,wall:.34,recess:1.86}
 export const dimensions={
@@ -23,7 +26,7 @@ export const eastBridge={
  // 由梅国楼向西上两级，中间踏面和两端平台均有落脚宽度。
  cuts:[left+(right-left)/3,right-(right-left)/3]
 }
-export const southBlock={depth:14.13,H:4.02,corridor:3.01,stair:4.38,run:3.86,steps:13}
+export const southBlock={depth:14.13,H:teachingRise,corridor:3.01,stair:4.38,run:3.86,steps:13}
 // 新校区前排和两座转角塔楼，环廊在各自的北墙收口。
 export const courtFront={
  z:-33.9,depth:19.75,towerZ:-34,officeWidth:74,

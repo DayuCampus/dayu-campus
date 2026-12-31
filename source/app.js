@@ -1,3 +1,4 @@
+import {savedHillLevel} from './newPlan.js'
 import {mountPocket} from './pocket/phone.js'
 import {postPhoto} from './community/deliver.js'
 import {tracker,makePoint} from './returnPoint.js'
@@ -493,10 +494,11 @@ function resumePosition(p){
   return true
  }
  // 复用实际走路的地面、楼梯与碰撞判定。旧位置若已被家具占住，只在同一高度就近落脚。
+ const saved=c.id==='new'?savedHillLevel(x,z,p.level,w.height(x,z)):p.level
  for(const radius of [0,.32,.68,1.06])for(let i=0;i<(radius?12:1);i++){
   const u=x+Math.sin(i*PI/6)*radius,v=z+Math.cos(i*PI/6)*radius
-  const level=stepY(w,u,v,p.level,BODY)
-  if(level==null||!Number.isFinite(level)||Math.abs(level-p.level)>.32||washSide(w,u,v,level)!==-1)continue
+  const level=stepY(w,u,v,saved,BODY)
+  if(level==null||!Number.isFinite(level)||Math.abs(level-saved)>.32||washSide(w,u,v,level)!==-1)continue
   mode='walk'
   foot={x:u,z:v,level,y:level+eye,yaw,pitch,fov,ground:true}
   if(thirdPerson!==p.third)togglePerspective()

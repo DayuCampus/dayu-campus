@@ -1,5 +1,5 @@
 import {roadSection} from './academyRoad.js'
-import {schoolAxis,courtFront,labCourt} from './dimensions.js'
+import {hillScale,schoolAxis,courtFront,labCourt} from './dimensions.js'
 export const PI=Math.PI, TAU=2*PI, D=PI/180, clamp=(a,x,y)=>Math.max(x,Math.min(y,a)), mix=(a,b,t)=>a+(b-a)*t, smooth=t=>(t=clamp(t,0,1),t*t*(3-2*t))
 // 东大门局部坐标。青瓦纪念墙、碰撞和校庆树灯共用一个位置。
 export const eastTablet={x:26.377,z:1.972,width:22.71}
@@ -92,7 +92,7 @@ export function courtHeight(x,z){
  return -drop*depth
 }
 // 局部地形断面与台阶共用折点，走过两处平台时不越过中间斜墙。
-const ridge=[[149,0],[153,.324],[158,1.087],[174,3.743],[177,3.743],[192,6.942],[195.5,6.942],[203,9.571],[211,9.571]]
+const ridge=[[149,0],[153,.324],[158,1.087],[174,3.743],[177,3.743],[192,6.942],[195.5,6.942],[203,9.571],[211,9.571]].map(([d,h])=>[d,h*hillScale])
 export const terraceKnots=[-249,-247,-245,...ridge.map(p=>-p[0]).reverse()].concat(Array.from({length:76},(_,i)=>-134-i*2))
 export const terraceBanks=[-86,-81,-77,-70,-53,-38,-37,-36,-29,-25,-20].concat(Array.from({length:76},(_,i)=>-144+i*2))
 import {stairCut} from './newPlan.js'

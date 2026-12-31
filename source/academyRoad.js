@@ -1,3 +1,4 @@
+import {hillScale} from './dimensions.js'
 /* 两条路共用中心线里程。圆弧与直线相切，横断面左右共用一个标高。 */
 function alignment(x,z){
  const points=[]
@@ -35,7 +36,7 @@ for(const p of academyRoad){
  const u=Math.min(1,(length-p.s)/14)
  p.half=1.7+1.9*u*u*(3-2*u)
  const t=p.s/length
- p.h=6.942*t*t*(3-2*t)
+ p.h=6.942*hillScale*t*t*(3-2*t)
 }
 const sections=[courtRoad,academyRoad].map(path=>path.slice(1).map((b,i)=>{
  const a=path[i],dx=b.x-a.x,dz=b.z-a.z

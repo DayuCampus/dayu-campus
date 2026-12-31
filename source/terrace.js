@@ -11,7 +11,7 @@ export function terrace(){
   W.part='道源书院 · 台地'
   function flight(x,start,end,width,count,color){
    const low=g(start)+.071,high=g(end)+.071
-   steps(x,-(start+end)/2,width,end-start,high-low,count,low,color)
+   steps(x,-(start+end)/2,width,end-start,high-low,Math.max(count,Math.ceil((high-low)/.17)),low,color)
    for(const side of [-1,1]){
     const u=x+width*.5*side
     beam([u,low+.054,-start],[u,high+.054,-end],.117,edge,'stone',6)
@@ -41,13 +41,13 @@ export function terrace(){
    tree(22.3*i,-158,5.28,'regular',g(158)-.025)
    // 两侧宽阶席，深色嵌条间隔错开，东端不跨入环山路。
    const width=14,x=23*i
-   const run=i===1?13:15
-   steps(x,-177-run/2,width,run,g(192)-g(177),23,g(177)+.071,'#d6d0c4')
+   const run=i===1?13:15,count=Math.ceil((g(192)-g(177))/.17)
+   steps(x,-177-run/2,width,run,g(192)-g(177),count,g(177)+.071,'#d6d0c4')
    beam([30*i,g(177)+.12,-177],[30*i,g(192)+.12,-177-run],.18,'#93674c','block',6)
-   for(let k=2;k<23;k+=4){
-    const t=(k+1)/23
+   for(let k=2;k<count;k+=4){
+    const t=(k+1)/count
     for(let u of [-4.4,0,4.4]){
-     box(x+u+i*(k%8===2?.48:-.48),g(177+15*t)+.085,-177-run*(k+.53)/23,3.06,.042,.21,'#84766d','stone')
+     box(x+u+i*(k%8===2?.48:-.48),g(177+15*t)+.085,-177-run*(k+.53)/count,3.06,.042,.21,'#84766d','stone')
     }
    }
    for(let d of [159,165.2,171.8,193.51,197.6,201.3]){
@@ -61,7 +61,7 @@ export function terrace(){
    }
    for(let n=0;n<9;n++){
     const x=(11.9+n*1.195)*i
-    ell(x,9.84,-202.434+rand()*.29,.82,.522,.82,n%2?'#5f792e':'#77933b','hedge','bush')
+    ell(x,g(203)+.269,-202.434+rand()*.29,.82,.522,.82,n%2?'#5f792e':'#77933b','hedge','bush')
    }
    lamp(22.96*i,-151.674,6.2,2,g(151.674))
   }
@@ -98,7 +98,6 @@ export function academySteps(){
    // 局部 +Z 指向下坡，踏步与碰撞使用同一段净长度。
    at(...point((start+end)/2),angle,()=>{
     steps(0,0,half*2-.08,end-start,top-base,Math.ceil((top-base)/.16),base,stone)
-    box(0,base-3,0,half*2-.08,6,end-start,brick,'block')
    })
    for(const sign of [-1,1])rail(point(start,sign*half),point(end,sign*half),top,base)
    // 两段扶手在角平分线上相接，平台中间不设横栏。
