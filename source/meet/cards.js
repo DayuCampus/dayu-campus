@@ -1,4 +1,5 @@
 // 只在此设备生成和读取配对卡，不上传截图，也不申请持续摄像权限。
+import {inspectPhoto,checkPixels} from '../photo-transfer/inspect.js'
 import {inviteRoute} from './wire.js'
 export function parseInvitation(text){
  const v=text.trim(),base='https://dayucampus.github.io/dayu-campus/#'
@@ -18,10 +19,12 @@ export async function paintCard(canvas,text){
 }
 export async function readCard(file){
  if(!file||file.size>20971520||!/^image\/(jpeg|png|webp|avif|bmp)$/i.test(file.type))throw Error('请选 20 MB 内的二维码截图，或粘贴文字码。')
+ await inspectPhoto(file,24000000)
  const url=URL.createObjectURL(file)
  try{
   const image=new Image();image.src=url
   await image.decode()
+  checkPixels(image.naturalWidth,image.naturalHeight,24000000)
   const decoder=require('jsqr'),scan=decoder.default||decoder
   const canvas=document.createElement('canvas'),w=image.naturalWidth,h=image.naturalHeight
   for(const max of [1700,2400,920]){

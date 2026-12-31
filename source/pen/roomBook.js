@@ -4,6 +4,7 @@ import {fresh} from './paint.js'
 // 只收已经确认的笔画。输入框中的文字、私人的旧板书与本机存档不在这里读取。
 const keyOK=key=>typeof key==='string'&&key.length<64&&validPage({key,ops:[]})
 const realId=n=>Number.isInteger(n)&&n>=0&&n<=1000000
+const managesBoard=a=>['clean','restore','sheet','rub'].includes(a?.[0])
 const reset=a=>a[0]==='clean'||a[0]==='restore'
 function allowed(key,a){
  if(!Array.isArray(a))return false
@@ -38,6 +39,7 @@ const current=(a,t,host)=>{
 }
 
 export function roomBook({host,self,send,label,activity}){
+ const previews=new Map()
  const pages=new Map(),pads=new Map(),desks=new Map(),draft=new Map(),waiting=new Map()
  let revision=0,listener,used=0,last=0,ready=host,done,closed=false,penTime=0
  let joining=new Promise(resolve=>{done=resolve})
@@ -87,6 +89,14 @@ export function roomBook({host,self,send,label,activity}){
   let next=rows.slice()
   if(kind==='add'){
    if(!allowed(key,op))return false
+   if(host&&id!==self()){
+    if(managesBoard(op))return refuse(key,id,'只有房主能擦板、还原或合并整页。')
+    const mine=rows.filter(r=>r[0]===id&&!r[2])
+    const weight=volume([...mine,[id,op,0]])
+    let all=weight
+    for(const [other,pad] of pads)if(other!==key)all+=volume(pad.rows.filter(r=>r[0]===id))
+    if(mine.length>=480||weight>210000||all>360000)return refuse(key,id,'已写满个人份额。请先保存，给同学留些位置。')
+   }
    if(op[0]==='sheet'&&revisionOf(key)!==version)return refuse(key,id,'板面刚刚有变化。请重新预览，再决定是否合并。')
    if(id===self())waiting.get(key)?.shift()
    draft.delete(id)
@@ -144,6 +154,12 @@ export function roomBook({host,self,send,label,activity}){
    if(!host&&id===self())return true
    const op=payload===null?null:current(payload,t,host)
    if(payload!==null&&(!allowed(key,op)||!['water','draw','rub'].includes(op[0])||op[2].length>100))return false
+   if(host){
+    const now=Date.now()
+    if(op&&managesBoard(op)||now-(previews.get(id)??0)<66&&op)return true
+    if(!op&&!draft.has(id))return true
+    previews.set(id,now)
+   }
    preview(key,id,op)
    if(host)send(['live',key,id,op])
    return true
@@ -154,7 +170,7 @@ export function roomBook({host,self,send,label,activity}){
  function request(kind,key,op,version){
   const id=self()
   if(!ready||closed||id<0||desks.get(id)!==key)return false
-  if(kind==='add'&&!allowed(key,op))return false
+  if(kind==='add'&&(!allowed(key,op)||!host&&managesBoard(op)))return false
   if(host)return modify(kind,key,id,op,version)
   if(kind==='add'){
    const prev=waiting.get(key)||[]
@@ -186,6 +202,7 @@ export function roomBook({host,self,send,label,activity}){
   send(['ready','',0],to)
  }
  function away(id){
+  previews.delete(id)
   if(!desks.has(id))return
   watch('',id)
   if(host)send(['watch','',id])
@@ -212,10 +229,10 @@ export function roomBook({host,self,send,label,activity}){
  function clear(){
   done();ready=host
   if(!host&&!closed)joining=new Promise(resolve=>{done=resolve})
-  used=0;pads.clear();pages.clear();desks.clear();draft.clear();waiting.clear()
+  used=0;previews.clear();pads.clear();pages.clear();desks.clear();draft.clear();waiting.clear()
   revision++;call(null,'reset')
  }
- return {shared:true,pages,read:key=>{
+ return {shared:true,host,pages,read:key=>{
     const ops=waiting.get(key)
     return ops?.length?fresh(picture((pages.get(key)?.ops||[]).concat(ops).map(op=>[0,op,0]))):read(key)
    },revisionOf,request,working,focus,history,pencils,names,desks,

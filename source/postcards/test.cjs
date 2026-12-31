@@ -217,7 +217,20 @@ async function browserTest(chrome,mode,folder){
    assert.equal(image.mimeType,'image/png')
    assert.equal(test.frames[0].extras.medium,'local-image')
    assert(!test.frames[0].extras.revision)
-   assert.equal(digest(test.bin.subarray(view.byteOffset,view.byteOffset+view.byteLength)),digest(source('notes/station.png')))
+   const localPNG=test.bin.subarray(view.byteOffset,view.byteOffset+view.byteLength)
+   assert.equal(Buffer.from(localPNG).readUInt32BE(0),0x89504e47)
+   assert(!Buffer.from(localPNG).includes('eXIf'))
+   // 用虚构的拍摄说明验证照片确实经过重绘，导出的模型不保留相机原始记录。
+   const photo=source('art/O03.jpg'),tag=Buffer.from('Exif\0\0test-camera-tag')
+   const jpeg=Buffer.concat([photo.subarray(0,2),Buffer.from([255,225,0,tag.length+2]),tag,photo.subarray(2)])
+   const firstLocal=await p.locator('#arrange img[alt=LOCAL-1]').getAttribute('src')
+   await ui('local').setInputFiles({name:'field.jpg',mimeType:'image/jpeg',buffer:jpeg})
+   await p.waitForFunction(old=>document.querySelector('#arrange img[alt=LOCAL-1]')?.src!==old,firstLocal)
+   await ready()
+   const clean=await save(['LOCAL-1'])
+   const fresh=index(clean.doc,clean.frames[0]).image
+   assert.equal(fresh.mimeType,'image/jpeg')
+   assert(!Buffer.from(clean.bin).includes('test-camera-tag'))
    assert(network.slice(before).every(k=>k==='resources/postcard.glb'))
    await edges();await shot('own');await press('resume')
    await ui('query').fill('O03');mismatch=true

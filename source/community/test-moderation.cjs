@@ -31,6 +31,7 @@ function memory(){
  const db=new DatabaseSync(':memory:')
  db.exec(fs.readFileSync(name('server/schema.sql'),'utf8'))
  db.exec(fs.readFileSync(name('server/0001_publication.sql'),'utf8'))
+ db.exec(fs.readFileSync(name('server/0002_rates.sql'),'utf8'))
  function prepare(sql){
   const stmt=db.prepare(sql)
   let args=[]
@@ -98,7 +99,56 @@ async function cameraMail(){
   console.log('PASS 新旧信箱、纯相片与文字分审、不同相片去重、拒绝外来图片和非法参数')
  }finally{stop()}
 }
+async function checkQuotas(){
+ const db=memory()
+ const outer='https://dayucampus.github.io'
+ const send=(path,origin=outer,raw='',address='192.0.2.4')=>inbox(new Request('https://test.invalid/api/'+path,{
+  method:raw?'POST':'GET',headers:{origin,'CF-Connecting-IP':address,'Content-Type':'text/plain'},body:raw||undefined
+ }),db)
+ const time=Date.now
+ try{
+  // 使用临时内存库和保留的文档地址。读写、配额与重试均不接触正式信箱。
+  let now=Date.UTC(2026,11,31,4,2,5)
+  Date.now=()=>now
+  for(const allowed of [outer,'null']){
+   const r=await send('board',allowed)
+   assert.equal(r.status,200)
+   assert.equal(r.headers.get('access-control-allow-origin'),allowed)
+   assert.equal(r.headers.get('vary'),'Origin')
+  }
+  const denied=await send('board','https://test.example')
+  assert.equal(denied.status,403);assert(!denied.headers.has('access-control-allow-origin'))
+  assert.equal((await send('deliver','https://test.example','outside')).status,403)
+  assert.equal((await send('inbox')).status,403)
+  assert.equal((await send('health')).status,200)
+  const packs=await Promise.all(OK.slice(0,8).map(async body=>{
+   const note={...sample,body}
+   return JSON.stringify({schema:'dayu.auto.1',allow:true,note,envelope:await seal(restore(note))})
+  }))
+  const receipts=[]
+  for(const packet of packs.slice(0,6))receipts.push(await (await send('submit',outer,packet)).json())
+  assert.equal(receipts.filter(r=>r.published).length,2)
+  const slow=await send('submit',outer,packs[6])
+  assert.equal(slow.status,429);assert.equal(slow.headers.get('retry-after'),'55')
+  assert.equal((await (await send('submit',outer,packs[0])).json()).receipt,receipts[0].receipt)
+  assert.equal((await send('submit','null',packs[7],'192.0.2.9')).status,200)
+  now+=60000
+  assert.equal((await send('submit',outer,packs[6])).status,200)
+  assert.equal(db.db.prepare('SELECT count(*) n FROM letters').get().n,8)
+  now+=3600000
+  await send('submit',outer,packs[0])
+  assert.equal(db.db.prepare('SELECT count(*) n FROM mail_limits').get().n,3)
+  assert(!JSON.stringify(db.db.prepare('SELECT * FROM mail_limits').all()).includes('192.0.2.'))
+  for(let n=0;n<13;n++){
+   const denied=await inbox(new Request('https://test.invalid/api/inbox?after=0',{headers:{'CF-Connecting-IP':'192.0.2.5'}}),db)
+   assert.equal(denied.status,n>=12?429:403)
+   assert(!denied.headers.has('access-control-allow-origin'))
+  }
+  console.log('PASS 站点来源、隔离页、限流、重试回执与旧计数轮替')
+ }finally{Date.now=time;db.db.close()}
+}
 async function run(){
+ await checkQuotas()
  await cameraMail()
  const db=memory(),{url,stop}=await service(db)
  const post=(route,data)=>fetch(url+route,{method:'POST',body:typeof data==='string'?data:JSON.stringify(data)})
@@ -139,6 +189,8 @@ async function run(){
   if(owner){
    const editor=openEditor(),box=reader(url),key=openKey()
    const api=mailbox({box,key,editKey:editor,url,archive:[]})
+   const read=await box.list()
+   assert.equal(read.length,4)
    const old=signedCommand(editor,command,Date.now()-200000)
    assert.equal((await change(old)).status,403)
    const valid=signedCommand(editor,command)
@@ -187,6 +239,7 @@ async function run(){
    await tab.locator('#notice').filter({hasText:'撤下寄语'}).waitFor()
    assert.equal((await get()).length,1)
    assert.equal((await change(valid)).status,409)
+   assert.equal((await change(valid)).status,403)
    assert.equal((await (await send(first)).json()).published,false)
    assert.equal((await get()).length,1)
    await tab.locator('#tabs button').filter({hasText:'已拦截'}).click()

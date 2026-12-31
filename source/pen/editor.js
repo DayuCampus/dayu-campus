@@ -43,7 +43,7 @@ export function editor(book,leave,files){
  dialog.setAttribute('aria-labelledby','boardName')
  dialog.innerHTML=template
  document.body.append(dialog)
- const shared=!!book.shared
+ const shared=!!book.shared,guest=shared&&!book.host
  if(shared)dialog.classList.add('sharedBoard')
  const $=query=>dialog.querySelector(query),all=query=>dialog.querySelectorAll(query)
  const action=name=>$('[data-action="'+name+'"]')
@@ -53,7 +53,7 @@ export function editor(book,leave,files){
  let wait=0,reading=false,timer,confirm,unlock=0,queue=0,lastWet=0
  const tip=t=>$('.writingFoot span').textContent=t
  const roomTip=()=>board.water?'同游共写 · 每笔约两分半后开始变淡，水迹不进存档。':'同游共写 · 撤销只退自己的笔，字迹与本机黑板分开。'
- const defaultTip=()=>shared?roomTip():board.water?'约两分半开始变淡，每笔独自晾干。':'白粉笔 · 只在这台设备显示，原板书可用板擦擦除。'
+ const defaultTip=()=>guest?'同游共写 · 可撤销自己的笔，擦板和导入由房主操作。':shared?roomTip():board.water?'约两分半开始变淡，每笔独自晾干。':'白粉笔 · 只在这台设备显示，原板书可用板擦擦除。'
  function resetTip(){
   if(shared){tip(defaultTip());return}
   if(!book.canSave||book.pages.get(board.key)?.unsaved)tip(board.water?'只能保留到本页关闭，请先保存图片。':'只在本页保留，请先保存图片或导出备份。')
@@ -171,12 +171,13 @@ export function editor(book,leave,files){
   $('#boardName').textContent=board.name
   $('.writingTop small').textContent=board.water?'老校区　水写台　·　每块约 1.90 × 0.76 米':(board.key.startsWith('old/')?'老校区':'新校区')+'　讲台黑板'
   for(const b of all('[data-tool]')){
-   b.hidden=board.water&&b.dataset.tool!=='draw'
+   b.hidden=board.water&&b.dataset.tool!=='draw'||guest&&b.dataset.tool==='rub'
    if(b.dataset.tool==='draw')b.textContent=board.water?'毛笔蘸水':'粉笔'
   }
   $('details').hidden=!!board.water||shared
-  action('restore').hidden=!!board.water
-  action('bring').hidden=!!board.water||!shared
+  action('restore').hidden=!!board.water||guest
+  action('clean').hidden=guest
+  action('bring').hidden=!!board.water||!shared||guest
   if(shared){hands.replaceChildren();book.focus(board.key);roomLabel()}
   $('details').open=false
   tabs.replaceChildren();tabs.hidden=!group.length

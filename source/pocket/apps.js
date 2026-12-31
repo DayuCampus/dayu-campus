@@ -80,6 +80,7 @@ export function mountApps({scr,api,button,minimal,leave,shelf}){
   right.innerHTML=heading('一起共建')+
    '<div class="pxList pxCollection">'+item('page-rooms','tag','标房间','在楼层图上补充教室和房间')+
    item('page-join','pen','共建留言','告诉我们哪里还可以改得更像')+
+   item('notices','book','校园公告栏','玩法、历次更新和拍摄指南')+
    item('page-version','down','版本与下载',shelf.caption())+'</div>'
  }
  function settings(){
@@ -89,8 +90,9 @@ export function mountApps({scr,api,button,minimal,leave,shelf}){
   left.innerHTML=nav('help')+
    '<div class="pxOwner">'+markArt('idBtn','owner')+'<div><b></b><small>'+campusName()+'</small></div></div>'+
    '<div class="pxList pxPersonal">'+item('edit','user','人物与校牌','昵称、班级、形象和照片',by('personalSettings').hidden)+
-   item('time','sun','时间与天气','季节、晚霞和星空')+item('manual','book','操作指南','键位、共建和资料来源')+'</div>'
-  left.querySelector('.pxOwner b').textContent=api.name()||'余中访客'
+   item('time','sun','时间与天气','季节、晚霞和星空')+
+   item('page-version','down','版本与更新',shelf.caption())+
+   item('manual','book','操作指南','键位、共建和资料来源')+'</div>'
   right.innerHTML=heading('漫游设置')+
    '<div class="pxScroll">'+select('pocketScheme','界面布局')+select('pocketMotion','手机与骑行动画')+
    select('motion','漫游方式')+select('inputScheme','操作方式')+
@@ -103,6 +105,7 @@ export function mountApps({scr,api,button,minimal,leave,shelf}){
  function syncSettings(){
   const el=right.querySelector('[data-link="turnStyle"]')
   if(!el)return
+  left.querySelector('.pxOwner b').textContent=api.name()||'余中访客'
   for(const field of right.querySelectorAll('[data-link]')){
    const k=field.dataset.link
    if(field.type==='checkbox')field.checked=by(k).checked
@@ -172,6 +175,9 @@ export function mountApps({scr,api,button,minimal,leave,shelf}){
   return true
  }
  function handle(id){
+  // 版本窗口在启动页上层打开，关闭后继续留在手机设置。
+  if(id==='notices'){api.bulletin('home');return true}
+  if(id==='page-version'){shelf.open('version');return true}
   if(id==='resetLook'&&shown==='help'){by('resetLook').click();syncSettings();return true}
   if(id==='path'&&shown==='places'){show('path');return true}
   if(id==='ride'&&shown==='path'){route.start(next());return true}

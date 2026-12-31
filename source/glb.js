@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js'
+import {checkModel} from './model-check.js'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {campuses,ground,inside,PI,mix,terraceBanks,terraceKnots} from './data.js'
 import {use,face,box,W} from './world.js'
@@ -228,7 +229,16 @@ async function pack(id){
 }
 window.pack=pack
 window.imported=async function(id){
- let glb=await document.querySelector('input').files[0].arrayBuffer(),asset=await new GLTFLoader().parseAsync(glb,'')
+ const file=document.querySelector('input').files[0]
+ if(!file?.size||file.size>256*1024**2)throw Error('请使用 256 MB 内的校园模型。')
+ const glb=await file.arrayBuffer()
+ checkModel(glb)
+ const manager=new T.LoadingManager()
+ manager.setURLModifier(url=>{
+  if(!url.startsWith('blob:'))throw Error('只读取模型内的材质。')
+  return url
+ })
+ const asset=await new GLTFLoader(manager).parseAsync(glb,'')
  let scene=new T.Scene(),renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
  scene.add(asset.scene)
  renderer.setSize(innerWidth,innerHeight)

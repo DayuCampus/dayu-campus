@@ -1,4 +1,7 @@
 // 旧版外壳与独立 HTML 保留直接链接。新版外壳确认支持手机菜单后才接管页签。
+import {fromHost} from '../host.js'
+import {version as builtVersion} from '../package.json'
+
 const site='https://dayucampus.github.io/dayu-campus/'
 const pages={atlas:'#atlas',role:'#role',guide:'#guide',rooms:'rooms.html',join:'join.html',version:'updates.html'}
 export function campusShelf({scr,api}){
@@ -10,14 +13,20 @@ export function campusShelf({scr,api}){
   const layout=document.body.dataset.pk
   const fallback=document.body.classList.contains('no3d')
   if(!fallback&&!api.ready())return
-  const on=!fallback&&!!layout&&layout!=='classic'
+  // 原界面也能从 O 键和操作面板进入设置。弹窗期间沿用旧启动页的手机通道。
+  const on=!fallback&&!!layout&&(layout!=='classic'||scr.open)
   const key=on?'phone':'classic'
   if(last===key)return
   last=key
-  parent.postMessage({type:'dy:pocket',on},'*')
+  parent.postMessage({type:'dy:pocket',on,bulletin:!fallback},'*')
  }
  if(hosted)window.addEventListener('message',e=>{
-  if(e.source!==parent)return
+  if(!fromHost(e))return
+  if(e.data?.type==='dy:bulletin'&&['updates','credits'].includes(e.data.page)){
+   const back=()=>parent.postMessage({type:'dy:bulletin-back'},'*')
+   if(!api.ready()||!api.bulletin(e.data.page,back))back()
+   return
+  }
   if(e.data?.type==='dy:pocket-query'){last='';sync();return}
   if(e.data?.type!=='dy:books')return
   connected=true
@@ -30,14 +39,15 @@ export function campusShelf({scr,api}){
    b.classList.toggle('pkNewer',newer)
    if(b.id==='pkShelf')b.setAttribute('aria-label',hint)
   }
-  const v=scr.querySelector('[data-run="page-version"] small')
-  if(v)v.textContent=caption()
+  scr.querySelector('#pkApps [data-run=help]').classList.toggle('pkNewer',newer)
+  for(const v of scr.querySelectorAll('[data-run="page-version"] small'))v.textContent=caption()
  })
  function caption(){
-  return connected?version+'　'+message:'查看项目更新记录'
+  return connected?[version,message].filter(Boolean).join(' · '):'v'+builtVersion+' · 查看更新记录'
  }
  function open(k){
   if(!Object.prototype.hasOwnProperty.call(pages,k))return
+  if(k==='version'&&!connected)return api.bulletin('updates')
   if(connected&&!['rooms','join'].includes(k)){
    parent.postMessage({type:'dy:book',page:k},'*')
   }else window.open(site+pages[k],'_blank','noopener,noreferrer')

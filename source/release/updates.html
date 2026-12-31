@@ -40,8 +40,8 @@ header .wrap{padding:18px 0 26px}
 header svg{width:51%;right:-2%}
 h1{margin:28px 0 7px;font-size:34px}
 header p,.brand{font-size:13px}
-nav .wrap{min-height:49px;gap:0;justify-content:space-between}
-nav a{padding:0 3px;font-size:15px}
+nav .wrap{height:49px;width:100%;gap:6px;padding:0 14px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+nav a{padding:0 4px;font-size:15px;white-space:nowrap;flex-shrink:0}
 nav .home{margin:0;font-size:13px}
 section{padding-top:28px}
 h2{gap:10px;padding-bottom:10px;margin:0;font-size:22px}
@@ -73,6 +73,12 @@ h3{font-size:13pt}
 article{padding:10pt 0;break-inside:avoid}
 article p{margin:2pt 0 0}
 }
+{{HISTORY_CSS}}
+.dyHistoryBar{top:56px;z-index:1;background:var(--paper)}
+article{display:flow-root}article p{clear:both}article:has(input:checked){background:#eff4ec}
+section,article{scroll-margin-top:133px}
+@media(max-width:700px){.dyHistoryBar{top:49px}section,article{scroll-margin-top:165px}article h3{flex-wrap:wrap;gap:0 8px}}
+@media(max-height:470px){.dyHistoryBar{position:static}section,article{scroll-margin-top:64px}}
 </style>
 </head>
 <body id="top">
@@ -102,5 +108,6 @@ article p{margin:2pt 0 0}
 {{SECTIONS}}
 </main>
 <footer><a href="https://dayucampus.github.io/dayu-campus/">进入校园</a><a href="contributors.html">贡献记录</a><a href="https://dayucampus.github.io/dayu-campus/resources/">校园开放素材 ↗</a><a href="#top">回到页首 ↑</a></footer>
+<script>{{HISTORY_JS}}</script>
 </body>
 </html>

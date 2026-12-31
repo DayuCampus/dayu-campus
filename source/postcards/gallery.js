@@ -179,13 +179,18 @@ function raw(b64){
  for(let k=0;k<buf.length;k++)buf[k]=txt.charCodeAt(k)
  return buf
 }
+import {inspectPhoto,checkPixels} from '../photo-transfer/inspect.js'
 const localFiles=new Map()
 const kind=n=>['','postcard','photopair','rack-old','photoline'][n]
 async function bytes(path){
  if(window.portable?.[path])return raw(window.portable[path].split(',')[1])
  if(window.embedded?.[path])return raw(window.embedded[path])
  if(direct){
-  if(localFiles.has(path))return new Uint8Array(await localFiles.get(path).arrayBuffer())
+  if(localFiles.has(path)){
+   const file=localFiles.get(path)
+   if(file.size>16*1024**2)throw Error('请选择与图录配套的画稿。')
+   return new Uint8Array(await file.arrayBuffer())
+  }
   throw Error('需要读取本机的画稿文件夹。')
  }
  const res=await fetch(path,{credentials:'same-origin'})
@@ -305,13 +310,25 @@ $('local').onchange=async e=>{
   if(files.length>4)throw Error('请一次选一到四张图。')
   for(const file of files){
    if(!['image/jpeg','image/png'].includes(file.type)||file.size>16*1024**2)throw Error('请使用 16 MB 以内的 JPG 或 PNG 图。')
+   await inspectPhoto(file)
    const pic=new Image(),url=URL.createObjectURL(file)
-   const p={id:'LOCAL-'+(parts.length+1),title:'本机选图',local:true,type:file.type,src:url}
-   parts.push(p)
-   pic.src=url;await pic.decode()
-   const buf=new Uint8Array(await file.arrayBuffer())
-   if((file.type==='image/jpeg'?buf[0]!==255||buf[1]!==216:buf[0]!==137||buf[1]!==80)||!pic.naturalHeight||!pic.naturalWidth)throw Error('图片格式与文件不符。')
-   Object.assign(p,{width:pic.naturalWidth,height:pic.naturalHeight,data:buf})
+   try{
+    pic.src=url;await pic.decode()
+    const {width,height}=checkPixels(pic.naturalWidth,pic.naturalHeight)
+    // 预览、打印和模型只共用重绘后的画面，不打包原始照片和拍摄信息。
+    const scale=Math.min(1,4096/Math.max(width,height),Math.sqrt(8000000/(width*height)))
+    const canvas=document.createElement('canvas')
+    canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale))
+    const ctx=canvas.getContext('2d')
+    ctx.imageSmoothingQuality='high'
+    ctx.drawImage(pic,0,0,canvas.width,canvas.height)
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,file.type,.94))
+    if(!blob||blob.size>16*1024**2)throw Error('照片处理后太大，请先缩小图片。')
+    const data=new Uint8Array(await blob.arrayBuffer())
+    parts.push({id:'LOCAL-'+(parts.length+1),title:'本机选图',local:true,type:blob.type,
+     width:canvas.width,height:canvas.height,src:URL.createObjectURL(blob),data})
+    canvas.width=1
+   }finally{URL.revokeObjectURL(url)}
   }
   if(v!==gen)throw Error('')
   releaseLocal()

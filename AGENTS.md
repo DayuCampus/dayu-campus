@@ -8,6 +8,8 @@
 
 校园的 Git 远端为 `https://github.com/DayuCampus/dayu-campus.git`。组织简介放在 `DayuCampus/.github`，旧网址放在 `JelsonWang/JelsonWang.github.io`。后两处只维护入口和指南。源码、审阅和合并均在主仓库进行。更新正式网页和指南时，同步核对[兼容站和组织主页](PUBLISH.md#迁移组织和保留旧网址)。
 
+改动用户入口或发布说明时，请对照 [README 的改动影响表](README.md#agent-changes) 同步两校公告栏、校园手机与轻量版。试过二级页面原路返回和离线使用。保留历史版本、署名和用户数据，私下反馈按获准范围致谢。
+
 ## 每次开工先查 GitHub 主线
 
 每次开始或恢复本地任务，从仓库根目录运行 `node source/mainline.cjs --sync`。提交前、推送或发布前，再运行 `node source/mainline.cjs`。每次都会抓取 `DayuCampus/dayu-campus` 的最新 `main`。记录远端短提交号、落后数量和新提交涉及的内容。抓取失败时报告“主线未核实”，保留本地工作，联网复查后再同步或推送。

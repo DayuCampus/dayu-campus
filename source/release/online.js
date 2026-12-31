@@ -1,3 +1,4 @@
+import {roomFor} from '../storage.js'
 import {readPart} from './part.js'
 import {gunzipSync} from 'fflate'
 
@@ -69,6 +70,7 @@ async function download(group,mode){
 async function remember(bytes){
  if(!window.isSecureContext||!('serviceWorker' in navigator)||!('caches' in window))return
  try{
+  if(await checksum(bytes)!==digest||!await roomFor(bytes.byteLength))return
   const store=await caches.open(id)
   await store.put(new URL('./index.html',location.href),new Response(bytes,{
    headers:{'Content-Type':'text/html; charset=utf-8','Referrer-Policy':'no-referrer'}

@@ -170,10 +170,24 @@ function layout(view){
 }
 window.addEventListener('resize',()=>document.querySelectorAll('.gridView.wholeSheet').forEach(layout))
 const observer=new ResizeObserver(entries=>{for(const e of entries)layout(e.target)})
+let extraFang
+async function loadFang(){
+ if(!window.crypto?.subtle||typeof FontFace!=='function')return
+ const asset=await fetch('https://dayucampus.github.io/dayu-campus/fonts/dayu-fang-2d55eb51.woff2',{credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'})
+ if(!asset.ok)return
+ const data=await asset.arrayBuffer()
+ if(data.byteLength!==2423828)return
+ const sum=new Uint8Array(await crypto.subtle.digest('SHA-256',data))
+ if(Array.from(sum,x=>x.toString(16).padStart(2,'0')).join('')!=='2d55eb511335871286c6139b27929700bbbb83f88cc90e3ffd91f082d2a040eb')return
+ document.fonts.add(await new FontFace('DayuFangExtra',data,{unicodeRange:'U+4E00-9FFF'}).load())
+}
 function mount(host,ink,full,writing,title='',panels=columns){
  const frame=span('gridFrame')
  // 单文件和离线入口只用内嵌字体与设备字体。正式站按需补充常用汉字。
- if(document.baseURI.startsWith('https://dayucampus.github.io/'))frame.style.setProperty('--extraFang','DayuFangExtra')
+ if(document.baseURI.startsWith('https://dayucampus.github.io/dayu-campus/')){
+  extraFang??=loadFang().catch(()=>{})
+  frame.style.setProperty('--extraFang','DayuFangExtra')
+ }
  const view=span('gridView'+(full?' wholeSheet':'')+(writing?' gridEditor':' gridReader'))
  const page=span('gridArea'),layer=span('gridMarks')
  layer.setAttribute('aria-hidden','true')

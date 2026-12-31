@@ -81,11 +81,11 @@ const html=`
   <button class="mPrimary" id="meetRemoteOK">生成跨网邀请卡</button>
  </div>
  <button id="meetBack" hidden>返回</button>
- <p id="meetSafety">只把邀请私发给信任的同学。直连会交换网络地址。快捷邀请使用 PeerJS 公共信令和 Cloudflare STUN，局域网卡无需这两项服务。</p>
+ <p id="meetSafety">只邀请信任的同学。直连会交换网络地址，房主会中转纸条、位置和笔迹，请别写隐私。快捷链接用 PeerJS 公共信令和 Cloudflare STUN，局域网卡无需这两项服务。</p>
  <details id="meetTips"><summary>第一次用，怎么看、怎么连？</summary>
   <a href="https://dayucampus.github.io/dayu-campus/together/" target="_blank" rel="noopener noreferrer">看图文教程和电脑开房方法 ↗</a>
   <ol>
-   <li>先约好一人当房主，点「发邀请链接」，把复制的链接发给同学。房主留在校园，关掉联机面板也可以。</li>
+   <li>双方更新后再约。房主点「发邀请链接」，把复制的链接私发给同学。快捷链接每 15 分钟或移出同学后更换，已进房的人可以继续逛。</li>
    <li>同学点开链接，确认昵称后加入。链接打不开时，先打开离线漫游，再到「联机 → 我有链接或配对卡」粘贴。</li>
    <li>同一网络可直接用局域网卡。房主把 A 卡给一位同学，对方接收后回 B 卡，房主在原窗口接收 B 卡。每位同学单独配一次。</li>
    <li>两边都有名单就连好了。点「去找」到同学身旁，点「合影」换镜头和昵称显示。电脑按 U 重新打开联机。</li>
@@ -160,7 +160,7 @@ export function together(app){
   for(const p of list){
    const self=p.id===myId
    const row=document.createElement('div'),name=document.createElement('strong'),campus=document.createElement('small')
-   name.textContent=p.name+(!p.id?' · 房主':'')+(self?'（我）':'')
+   name.textContent=p.name+(!p.id?' · 房主':' · '+(p.id+1)+' 号')+(self?'（我）':'')
    campus.textContent=siteName(p.site)
    campus.title=lookText(p.look)
    row.append(name,campus)
@@ -195,7 +195,11 @@ export function together(app){
      const evict=document.createElement('button')
      evict.className='mDanger';evict.textContent=removeId===p.id?'确认':'移出'
      evict.onclick=()=>{
-      if(removeId===p.id){removeId=-1;session?.kick(p.id)}
+      if(removeId===p.id){
+       removeId=-1
+       session?.kick(p.id)
+       if(broker?.rotate){broker.rotate();note('已移出，旧邀请链接已失效。')}
+      }
       else{removeId=p.id;roster(true);setTimeout(()=>{if(removeId===p.id){removeId=-1;roster(true)}},3600)}
      }
      row.append(evict)
@@ -241,7 +245,7 @@ export function together(app){
   if(localRoom)text('meetTitle',active?'局域网同游':'同一 Wi-Fi 逛校园')
   room.classList.remove('largeQR');text('meetLarge','放大二维码')
   if(share&&localRoom)card('http://'+lanAddress+'/#'+app.site()+'/meet/'+token,'连同一 Wi-Fi，扫码进房间','请用手机相机或系统浏览器打开。保持房主程序运行，网址栏里的房主链接请勿转发。')
-  else if(share)card(inviteURL(app.site(),token),'邀请同学','把链接或二维码私发给同学。你可以先回校园等，保持页面开着就好。')
+  else if(share)card(inviteURL(app.site(),token),'邀请同学','私发给信任的同学，链接每 15 分钟更换一次。已进房的同学可以继续逛。')
   if(active)roster(true)
   note(message)
   if(room.open)room.scrollTop=0
@@ -322,9 +326,19 @@ export function together(app){
   if(host)actors.update(instance.people,myId)
   app.roomInk(instance.book)
  }
+ function clearRoute(){
+  if(window.parent!==window)parent.postMessage({type:'dy:joined'},'*')
+  try{
+   const url=new URL(location.href)
+   if(!inviteRoute.test(url.hash.slice(1)))return
+   url.hash=url.hash.split('/')[0]
+   history.replaceState(history.state,'',url)
+  }catch{}
+ }
  function joined(instance,auto){
   if(session!==instance)return
   active=true;invitation=null
+  clearRoute();el('meetPaste').value=''
   screen('live')
   roster(true)
   if(!host&&auto){
@@ -343,10 +357,15 @@ export function together(app){
   screen('waiting','正在连接房主电脑…')
   try{
    broker=wifi(host,lanKey,session,{
+    rotate(key){
+     if(session!==instance||!host)return
+     token=key
+     if(page==='link')screen('link','二维码已更新。')
+    },
     ready(address,key){
      if(session!==instance)return
      ready=true
-     if(host){lanAddress=address;token=key;active=true;type='link';screen('link')}
+     if(host){lanAddress=address;token=key;active=true;type='link';clearRoute();screen('link')}
      else joined(instance,firstJoin)
     },
     end(kind){
@@ -361,12 +380,17 @@ export function together(app){
    if(!gate())return
    begin(!key)
   }
-  if(ready&&host){type='link';screen('link');return}
+  if(ready&&host){broker?.refresh?.();type='link';screen('link');return}
   screen('waiting',host?'正在准备邀请链接…':'正在找房主，第一次连接可能要等几秒…')
   if(broker){broker.resume();return}
   token=key||randomKey(24)
   const instance=session
   const signal=broker=quick(host,token,session,{
+   rotate(key){
+    if(session!==instance||signal!==broker||!host)return
+    token=key
+    if(page==='link')screen('link','链接已换新，已进房的同学不受影响。')
+   },
    ready(){
     if(session!==instance||signal!==broker)return
     ready=true
@@ -479,7 +503,7 @@ export function together(app){
  click('meetDecline',()=>back())
  click('meetBack',()=>back())
  click('meetQuit',()=>leave('已退出同游。'))
- click('meetWalk',close)
+ click('meetWalk',()=>{app.returnToCampus();close()})
  click('meetLink',()=>online())
  click('meetMore',()=>offline(false))
  click('meetAnother',()=>screen('options'))

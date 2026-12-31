@@ -1,3 +1,4 @@
+import {cardDescription} from './card-sdp.js'
 import {randomKey} from './wire.js'
 const config=online=>({iceServers:online?[{urls:'stun:stun.cloudflare.com:3478'}]:[]})
 
@@ -23,10 +24,20 @@ function adapt(channel,peer){
 // 只有选择快捷邀请才启用公共信令。邀请码后半段只在同学间的数据通道里核对。
 export function quick(host,token,table,events){
  let peer,stopped=false,connected=false,tries=0,delay,timeout,cancel,Peer
- const room='dyu4'+token.slice(0,24)
- const pass=token.slice(24)
+ const room='dyu5'+token.slice(0,24)
+ let pass=token.slice(24),expires,until=0
+ function rotate(){
+  if(stopped||!host)return
+  clearTimeout(expires)
+  table.renew()
+  pass=randomKey()
+  until=Date.now()+15*60000
+  expires=setTimeout(rotate,15*60000)
+  events.rotate(token.slice(0,24)+pass)
+ }
+ if(host){until=Date.now()+15*60000;expires=setTimeout(rotate,15*60000)}
  function stop(){
-  stopped=true;clearTimeout(delay);clearTimeout(timeout)
+  stopped=true;clearTimeout(expires);clearTimeout(delay);clearTimeout(timeout)
   cancel?.();peer?.destroy()
  }
  function done(msg){
@@ -45,7 +56,7 @@ export function quick(host,token,table,events){
    if(stopped||reason==='cancel')return
    if(['removed','closed','full','invalid'].includes(reason))return done(reason)
    retry()
-  })
+  },true)
  }
  function retry(){
   clearTimeout(timeout)
@@ -83,7 +94,8 @@ export function quick(host,token,table,events){
   p.on('call',call=>call.close())
   p.on('connection',channel=>{
    if(!host||stopped||peer!==p||channel.label!=='dyu4'||channel.serialization!=='raw'){channel.close();return}
-   table.add(adapt(channel,true),pass,()=>{},()=>{})
+   if(Date.now()>=until)rotate()
+   table.add(adapt(channel,true),pass,()=>{},()=>{},true)
   })
  }
  Promise.resolve().then(()=>require('peerjs')).then(m=>{
@@ -91,7 +103,7 @@ export function quick(host,token,table,events){
   Peer=m.Peer
   try{start()}catch{done('blocked')}
  }).catch(()=>done('blocked'))
- return {stop,resume(){if(!stopped){tries=0;retry()}}}
+ return {stop,rotate,refresh(){if(host&&Date.now()>=until)rotate()},resume(){if(!stopped){tries=0;retry()}}}
 }
 
 // 卡片只含浏览器为本次配对产生的一个数据通道描述。限制解压长度，不接受音视频。
@@ -105,15 +117,13 @@ export async function decode(text){
   const bytes=Uint8Array.from(atob(encoded.replace(/-/g,'+').replace(/_/g,'/')),v=>v.charCodeAt(0))
   sdp=strFromU8(inflateSync(bytes,{out:new Uint8Array(10000)}))
  }catch{}
- if(!sdp||sdp.length>=10000||!/^v=0\r?\n/.test(sdp)||(sdp.match(/^m=/gm)||[]).length!==1||
-   !/^m=application \d+ UDP\/DTLS\/SCTP webrtc-datachannel\r?$/m.test(sdp)||!/^a=candidate:/m.test(sdp)||
-   !/^a=fingerprint:/m.test(sdp)||/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(sdp))throw Error('这张卡不完整，请重新复制或扫描。')
- return {id,online:stun==='1',type:kind==='A'?'offer':'answer',sdp}
+ const online=stun==='1',type=kind==='A'?'offer':'answer'
+ return {id,online,type,sdp:cardDescription(sdp,online,type)}
 }
 async function encode(desc,id,online){
  const {deflateSync,strToU8}=require('fflate')
  if(!/^a=candidate:/m.test(desc.sdp))throw Error('没有可用的直连地址。请检查浏览器是否允许 WebRTC，并确认网络已连接。')
- const data=deflateSync(strToU8(desc.sdp))
+ const data=deflateSync(strToU8(cardDescription(desc.sdp,online,desc.type,true)))
  const text='DZ4'+(desc.type==='offer'?'A':'B')+(online?'1':'0')+id+'.'+btoa(String.fromCharCode(...data)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')
  if(text.length>4029)throw Error('网络接口过多，试试仅保留一个网络连接。')
  return text
@@ -134,7 +144,7 @@ async function local(pc,online){
 // 一次配一位。配对成功后由 table 持有通道，下一位使用新的 ICE 和凭据。
 export function direct(table,online,events,invitation=null){
  const id=invitation?.id||randomKey(),pc=new RTCPeerConnection(config(online))
- let stopped=false,joined=false,channel,cancel,timer
+ let stopped=false,joined=false,accepting=false,channel,cancel,timer
  function stop(){
   if(stopped)return
   stopped=true;clearTimeout(timer);cancel?.();pc.close()
@@ -172,8 +182,9 @@ export function direct(table,online,events,invitation=null){
   },
   async answer(data){
    if(stopped||data.type!=='answer'||data.online!==online||data.id!==id)throw Error('回卡和这次邀请没有对上，请让同学重新接收当前邀请。')
-   if(cancel)return
-   await pc.setRemoteDescription({type:'answer',sdp:data.sdp})
+   if(cancel||accepting||pc.remoteDescription)throw Error('这次邀请已经接收了回卡。请新建邀请再配下一位。')
+   accepting=true
+   try{await pc.setRemoteDescription({type:'answer',sdp:data.sdp})}finally{accepting=false}
    attach(channel)
    clearTimeout(timer);timer=setTimeout(()=>ended('timeout'),20000)
   }

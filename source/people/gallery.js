@@ -1,4 +1,5 @@
 // 相册按可见区域读图。整包到齐后，正在看的相片和卷动位置不变。
+import {fromHost} from '../host.js'
 const root=document.documentElement
 const nearby=root.hasAttribute('data-near-campus')
 const light=root.hasAttribute('data-light-campus')
@@ -11,7 +12,7 @@ export function resetGallery(){
  observer=null
 }
 if(nearby)window.addEventListener('message',event=>{
- if(event.source!==parent||images)return
+ if(!fromHost(event)||images)return
  if(event.data?.type==='dy:gallery-ready'){
   ready=true
   for(const frame of document.querySelectorAll('#thumbnails .picture[data-missing]'))attach(frame)
@@ -19,7 +20,8 @@ if(nearby)window.addEventListener('message',event=>{
  }
  if(event.data?.type!=='dy:gallery'||!asked)return
  const src=event.data.images
- if(!src||typeof src!=='object')return
+ if(!src||typeof src!=='object'||Array.isArray(src)||Object.keys(src).length>512)return
+ if(Object.values(src).some(v=>typeof v!=='string'||v.length>2000000||!v.startsWith('data:image/webp;base64,')))return
  images=src
  for(const frame of pending)attach(frame)
  pending.clear()

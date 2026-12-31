@@ -71,7 +71,8 @@ async function run(b,width,height,touch){
  }
  async function versions(){
   if(!phone)return p.click('#versions')
-  await press('#pkPhone');await press('#pkShelf');await press('#pkScreen [data-run=page-version]')
+  await q('#pkScreen[open] #pkApps').waitFor()
+  await press('#pkApps [data-run=help]');await press('#pkScreen .pxPersonal [data-run=page-version]')
   await p.locator('#settings[open]').waitFor()
  }
  await shot('campus-'+width)
@@ -125,6 +126,7 @@ async function run(b,width,height,touch){
  assert(!data.includes('山茶'))
  assert(data.equals(portable),'导出应与当版空白单文件逐字节一致')
  await p.click('#back')
+ if(phone)await press('#pkScreen[data-app=help] .pxClose:visible')
  await views()
  await q('#thumbnails img').first().waitFor()
  await q('#thumbnails img').first().evaluate(img=>img.decode())

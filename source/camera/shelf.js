@@ -24,17 +24,19 @@ function checked(data){
   w<1||h<1||w>8192||h>8192||seconds<0)throw Error()
  return {id,site,model,at,w,h,type,code:video(type)?'':code,thumb,seconds,size:blob.size}
 }
+import {roomFor} from '../storage.js'
 export async function localPhoto(action,data){
  try{
   const db=await open(),get=action==='photoFile',all=action==='photoList'
   if(get&&!validId(data))return {ok:false}
+  const meta=action==='photoSave'?checked(data):null
+  if(meta&&!await roomFor(meta.size+meta.thumb.size,true))return {ok:false,full:true}
   const tx=db.transaction(['cards','files'],get||all?'readonly':'readwrite')
   const cards=tx.objectStore('cards'),files=tx.objectStore('files')
   let q
   if(get)q=files.get(data)
   else if(all)q=cards.getAll()
   else if(action==='photoSave'){
-   const meta=checked(data)
    cards.add(meta,meta.id);files.add(data.blob,meta.id)
   }else if(action==='photoDrop'&&Array.isArray(data)&&data.length<=5000&&data.every(validId)){
    for(const id of data){cards.delete(id);files.delete(id)}

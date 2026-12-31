@@ -245,8 +245,55 @@ export function mountPocket(api){
   }
   fallback=setTimeout(settle,which==='out'?430:1000)
  }
+ // 打开独立窗口时暂时收起手机，保留应用、焦点和滚动位置。真正出发时清空返回路径。
+ const trail=[]
+ let restoring=0,revising=false
+ function remember(dialog){
+  const focus=document.activeElement
+  const offsets=[dialog,...dialog.querySelectorAll('*')].filter(n=>n.scrollTop||n.scrollLeft)
+   .map(n=>[n,n.scrollTop,n.scrollLeft])
+  trail.push({dialog,focus,offsets})
+  dialog.close()
+ }
+ function forget(){
+  if(!trail.length)return
+  trail.length=0;previousLock=false;inside.reset()
+ }
+ function deeper(id,action){
+  const dialog=by(id)
+  if(trail.length&&dialog.open)remember(dialog)
+  else dialog.close()
+  action()
+ }
+ function resume(){
+  restoring=0
+  if(revising||!trail.length||!by('clockPanel').hidden||document.querySelector('dialog[open]'))return
+  if(!api.ready()||api.blocked()){forget();return}
+  const {dialog,focus,offsets}=trail.pop()
+  if(dialog===scr){
+   api.begin();layoutForViewport()
+   document.body.classList.add('pkInHand')
+   flip(true)
+  }
+  dialog.showModal()
+  if(dialog===scr){update();inside.refreshSettings();inside.resize()}
+  if(dialog.contains(focus)&&focus.offsetWidth)focus.focus({preventScroll:true})
+  for(const [node,y,x] of offsets){node.scrollTop=y;node.scrollLeft=x}
+ }
+ function afterChild(){
+  if(trail.length&&!restoring)restoring=requestAnimationFrame(resume)
+ }
+ function suspend(){
+  settle()
+  inside.pause();remember(scr);flip(false)
+  document.body.classList.remove('pkInHand')
+  api.finish(false)
+ }
+ document.addEventListener('close',afterChild,true)
+ new MutationObserver(afterChild).observe(by('clockPanel'),{attributes:true,attributeFilter:['hidden']})
  function open(){
   if(scr.open||!api.ready()||api.blocked())return
+  forget()
   previousLock=api.locked()
   scr.classList.toggle('pkKeyboard',!api.touch())
   api.begin()
@@ -296,12 +343,7 @@ export function mountPocket(api){
    inside.show(id==='across'?'path':id)
    if(id==='campusBoard')api.welcomeMail?.(()=>{
     if(!scr.open||scr.dataset.app!==id||scr.dataset.phase==='out')return
-    done(false)
-    api.mail('welcome')
-    by('postOffice').addEventListener('close',()=>{
-     if(!api.ready()||api.blocked())return
-     open();settle();inside.show('campusBoard')
-    },{once:true})
+    act('mail-welcome')
    })
    return
   }
@@ -310,17 +352,22 @@ export function mountPocket(api){
    return
   }
   if(inside.handle(id))return
-  if(scr.open)done(false)
-  if(id.startsWith('page-'))shelf.open(id.slice(5))
-  else if(id==='meet')api.meet()
+  if(id.startsWith('page-')){settle();shelf.open(id.slice(5));return}
+  const child=id.startsWith('mail-')||['meet','friendsBtn','edit','replay','manual','source','gallery','atlas','floors','openViews','time'].includes(id)
+  if(scr.open){if(child)suspend();else done(false)}
+  if(id==='meet')api.meet()
   else if(id==='friendsBtn')api.friends()
-  else if(id==='edit'||id==='replay')api.revise(id==='replay')
+  else if(id==='edit'||id==='replay'){
+   // 有证件照时要先解码再打开签收页，期间手机的 close 事件不能提前消费返回路径。
+   revising=true
+   api.revise(id==='replay').finally(()=>{revising=false;afterChild()})
+  }
   else if(id==='manual')api.help()
   else if(id==='source')api.help(1)
   else if(id==='gallery')api.gallery()
   else if(id.startsWith('mail-'))api.mail(id.slice(5))
   else by(id==='atlas'?'places':id)?.click()
-  refresh()
+  afterChild();refresh()
  }
  const handle=e=>{
   const b=e.target.closest('button[data-run]')
@@ -330,6 +377,7 @@ export function mountPocket(api){
  }
  for(const n of [held,status,tools,hints,scr])n.addEventListener('click',handle)
  function keyboard(e){
+  if(scr.open&&!scr.contains(e.target)&&document.querySelector('dialog[open]:not(#pkScreen)'))return
   if(e.defaultPrevented||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||e.target.isContentEditable||e.target.matches?.('input,textarea,select'))return
   const code=e.code
   const toggle=code==='KeyO'||(code==='Tab'&&!e.shiftKey&&api.locked())
@@ -360,7 +408,7 @@ export function mountPocket(api){
   syncMotion();inside.refreshSettings()
   if(minimal()){settle();inside.reduce()}
  })
- window.addEventListener('pagehide',()=>{if(scr.open)done(false)})
+ window.addEventListener('pagehide',()=>{forget();if(scr.open)done(false)})
  const observer=new MutationObserver(refresh)
  observer.observe(by('time'),{attributes:true,attributeFilter:['data-live'],childList:true,subtree:true,characterData:true})
  for(const id of ['miniName','perspective','mode'])observer.observe(by(id),{childList:true,subtree:true,characterData:true})
@@ -371,5 +419,5 @@ export function mountPocket(api){
  layoutForViewport()
  syncMotion()
  setLayout(api.review?'classic':by('pocketScheme').value)
- return {dismiss:()=>done(false),active:()=>scr.open,settings:()=>act('help'),refresh}
+ return {dismiss:()=>{forget();done(false)},active:()=>scr.open,forget,deeper,refresh}
 }

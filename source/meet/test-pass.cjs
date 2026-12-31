@@ -39,6 +39,7 @@ module.exports=async({open,wait,visible,press,shot,enter,join,a,b})=>{
  await b.click('#meetInbox .pnNo')
  await until(a,'#pnSend:visible')
  assert.equal(await a.inputValue('#pnText'),note)
+ await a.waitForTimeout(3200) // 拒绝后留出再次邀请的冷却时间。
  await click(a,'Send')
  await until(b,'#meetInbox .pnYes')
  await yes(b);await opened(b)

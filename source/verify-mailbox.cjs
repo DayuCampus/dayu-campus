@@ -28,7 +28,7 @@ async function run(browser,mobile){
    const r=route.request(),raw=r.url()
    const url=raw.replace(/(\/community(?:-camera|-folded)?\.json)\?v=\d+$/,'$1')
    if(!url.startsWith('https:')||r.isNavigationRequest())return route.continue()
-   if(r.method()==='GET'&&r.resourceType()==='font'&&url===origin+'fonts/dayu-fang-2d55eb51.woff2')return route.continue()
+   if(r.method()==='GET'&&url===origin+'fonts/dayu-fang-2d55eb51.woff2')return route.continue()
    if(url===origin+'community-camera.json'&&r.method()==='GET')return mode==='offline'?route.abort():route.fulfill({json:{schema:'dayu.board.1',entries:[]},headers:{'Access-Control-Allow-Origin':'*'}})
    if(url===origin+'community-folded.json'&&r.method()==='GET')return mode==='offline'?route.abort():route.fulfill({json:{schema:'dayu.board.1',entries:mode==='empty'?[]:[folded]},headers:{'Access-Control-Allow-Origin':'*'}})
    network.push([r.method(),url])
@@ -91,9 +91,11 @@ async function run(browser,mobile){
   const ps='#deskLetters .postscript'
   await tap('#allLetters');await show('#letterIndex > button:first-child')
   assert.equal(await get('#letterIndex > button:first-child .letterPin').count(),1)
+  assert.match(await p.innerText('#readerTitle'),/条 ＋ 作者信/)
   assert(!await get('#deskLetters').isVisible())
   await p.fill('#findLetter',issue.chatgpt.title)
   assert.equal(await get('#letterIndex button:not(.nameMask)').count(),0)
+  assert(!/作者信/.test(await p.innerText('#readerTitle')))
   for(const query of [issue.author.title,issue.author.name,'2019级','人家肩膀后面']){
    await p.fill('#findLetter',query)
    assert.equal(await get('#letterIndex .pinnedLetter').count(),1)

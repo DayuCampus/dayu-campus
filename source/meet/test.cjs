@@ -188,6 +188,8 @@ if(process.argv.includes('--chalk')||process.argv.includes('--pass')){
  await b.click('#pkApps [data-run=meet][data-count="2"]');await visible(b,'Live')
  const updated=await dress(b,true);await checkLook(a,updated)
  await press(b,'Walk')
+ await b.waitForSelector('#pkDock [data-run=shot]:visible')
+ assert(!await b.locator('#pkScreen').isVisible())
  const original=await a.textContent('#meetLookInfo')
  await dress(a);await checkLook(b,summary)
  await press(a,'UndoLook');assert.equal(await a.textContent('#meetLookInfo'),original)

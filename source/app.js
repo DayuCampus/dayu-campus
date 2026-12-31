@@ -1,3 +1,6 @@
+import {mountBulletin} from './bulletin/desk.js'
+import {stands} from './bulletin/stand.js'
+import {fromHost} from './host.js'
 import {mountPocket} from './pocket/phone.js'
 import {postPhoto} from './community/deliver.js'
 import {tracker,makePoint} from './returnPoint.js'
@@ -24,7 +27,7 @@ import {shots,reviewShots} from './viewpoints.js'
 import {pictureOf,resetGallery} from './people/gallery.js'
 import {Plan} from './map.js'
 import {controls,steady,still,locked,releaseMouse,mouseFollows,recentlyUnlocked,manualSpeed,speedFactor,isTouch} from './controls.js'
-import {portrait,photoStudio} from './people/studio.js'
+import * as studioViews from './people/studio.js'
 import {holder as makeHolder} from './people/holder.js'
 import {club} from './people/club.js'
 import {codeOf,arrive,cellInfo} from './rooms/doors.js'
@@ -68,7 +71,7 @@ function footballPlayer(){
 let companions
 // 仅本地快速检查页跳过校牌，不读取或写入个人档案。
 const usePersonal=!document.documentElement.hasAttribute('data-local-review')
-const {opening:firstVisit,personal,startVisit,issueCard}=window.takeAdmission?.({portrait,photoStudio})||{}
+const {opening:firstVisit,personal,startVisit,issueCard}=window.takeAdmission?.(studioViews)||{}
 let student=null,userState=null,waiting=false
 const el=id=>document.getElementById(id), body=document.body, canvas=el('view')
 const on=(id,f)=>el(id).addEventListener('click',f), set=(id,s)=>el(id).textContent=s
@@ -179,7 +182,11 @@ function wallHUD(){
  }
  ramparts.update(id,tags)
 }
-const modal=()=>pocket?.active()||meeting?.gallery?.visible||!!activeStory||meeting?.modal()||pen?.active()||coverUI?.active()||waiting||el('issue').open||el('levels').open||el('atlas').open||el('about').open||el('club').open||el('postOffice').open
+const bulletin=mountBulletin({
+ start(){releaseMouse();resetInput();clock.close();markDirty()},
+ finish(){resetInput();lastTick=performance.now();markDirty();if(!pocket?.active())canvas.focus({preventScroll:true})}
+})
+const modal=()=>bulletin.active()||pocket?.active()||meeting?.gallery?.visible||!!activeStory||meeting?.modal()||pen?.active()||coverUI?.active()||waiting||el('issue').open||el('levels').open||el('atlas').open||el('about').open||el('club').open||el('postOffice').open
 function toast(msg,delay=2450){
  if(meeting?.framing()){meeting.notice(msg);return}
  clearTimeout(toastTimer)
@@ -392,6 +399,7 @@ async function identity(opening,admission,resumed=false){
   const entry=await (admission?.ticket||startVisit(c.id,userState,false,Promise.resolve()))
   if(!entry)return
   userState.student=student=entry.person
+  if(entry.temporary)userState.mode='memory'
   roleAccess(w,student.look)
   // 房号链接可以在首次办卡前就打开，此时先停在公用走廊，领卡后再对准这一侧。
   const startRoom=opening?.startsWith('code/')&&byCode(opening.slice(5))
@@ -421,17 +429,17 @@ async function identity(opening,admission,resumed=false){
 }
 async function editProfile(replay=false,fromPhone=false){
  if(!student||!viewer||busy||waiting||(!fromPhone&&!el('about').open))return
- let restorePhone=false
  waiting=true;resetInput();releaseMouse()
  try{
   const entry=await issueCard(c.id,userState.mode,userState.student,replay)
-  if(!entry){restorePhone=fromPhone;return}
+  if(!entry)return
   const old=viewer.pass,holder=makeHolder(entry.person,entry.paper)
   if(old?.right)holder.swap()
   if(old?.big)holder.zoom()
   if(old?.visible)holder.toggle(true)
   viewer.pass=holder;old?.dispose()
   userState.student=student=entry.person
+  if(entry.temporary)userState.mode='memory'
   roleAccess(w,student.look)
   if(c.id==='new')syncFestival()
   el('about').close()
@@ -453,12 +461,11 @@ async function editProfile(replay=false,fromPhone=false){
  }finally{
   waiting=false;lastTick=performance.now();markDirty()
   if(nextVisit){const path=nextVisit;nextVisit='';visitFromMenu(path)}
-  else if(restorePhone)pocket?.settings()
  }
 }
 let nextVisit=''
 function visitFromMenu(path){
- pocket?.dismiss()
+ bulletin.dismiss();pocket?.dismiss()
  leaveStory()
  if(busy||waiting){nextVisit=path;return}
  if(viewer?.pass?.visible)liftCard()
@@ -510,7 +517,7 @@ async function loadSite(id,opening=null,resume=null){
  flightInput.reset()
  if(busy||!['old','new'].includes(id))return
  if(loaded&&c?.id===id&&!opening)return
- pocket?.dismiss()
+ bulletin.dismiss();pocket?.dismiss()
  coverUI?.exit()
  paperUI?.exit(false)
  meeting?.cancelPhoto();meeting?.close()
@@ -776,7 +783,7 @@ function drawPins(){
  }
  let obstacles=[]
  const cut=small&&sh>540?124:sh<541?59:89
- for(let id of ['brand','switcher','moments','boxTap','utilities','mini','rail','dock','card','stick','jumpBtn','npcToggle']){
+ for(let id of ['brand','switcher','moments','boxTap','noticeTap','utilities','mini','rail','dock','card','stick','jumpBtn','npcToggle']){
   let u=el(id),r=u.getBoundingClientRect()
   if(!r.width||!r.height||getComputedStyle(u).visibility==='hidden')continue
   obstacles.push([r.left-5,r.top-6,r.right+5,r.bottom+7])
@@ -894,6 +901,28 @@ function leaveStory(){
  resetInput();lastTick=performance.now()
  canvas.focus({preventScroll:true});refresh();markDirty()
 }
+function nearbyNotice(range=11){
+ if(!viewer||!walk()||!foot||airborne()||guide||info||modal()||viewer.pass?.visible||!shown||meeting?.framing()||throwing())return
+ const b=stands[c.id]
+ if(b&&Math.hypot(foot.x-b.x,foot.z-b.z)<=range&&Math.abs(foot.level-b.y)<.65&&visibleLine(b,[b.x,b.y+1,b.z]))return b
+}
+// 用视线与牌面的交点判断点击。即使斜着看，也不会把旁边的空地算进来。
+function noticeTarget(x,y){
+ const b=nearbyNotice()
+ if(!b)return false
+ viewer.ray.setFromCamera({x:x/innerWidth*2-1,y:1-y/innerHeight*2},viewer.cam)
+ const {origin:o,direction:d}=viewer.ray.ray
+ const s=Math.sin(b.a),c=Math.cos(b.a),nx=o.x-b.x,nz=o.z-b.z
+ const dot=d.x*s+d.z*c
+ if(Math.abs(dot)<.001)return false
+ const t=-(nx*s+nz*c)/dot,h=o.y+t*d.y-b.y
+ return t>0&&h>.15&&h<1.73&&Math.abs((nx+t*d.x)*c-(nz+t*d.z)*s)<1.33
+}
+function noticeKey(){
+ if(noticeTarget(innerWidth/2,innerHeight/2))return true
+ const n=nearbyNotice(5),m=nearbyBox()
+ return n&&(!m||Math.hypot(n.x-foot.x,n.z-foot.z)<Math.hypot(m.x-foot.x,m.z-foot.z))
+}
 function nearbyBox(range=5){
  if(airborne())return
  if(!viewer||!walk()||!foot||guide||info||modal()||viewer.pass?.visible||!shown)return
@@ -909,9 +938,12 @@ function mailboxTarget(x,y){
  if(!behind&&Math.abs(cx-x)<Math.max(21,h*.51)&&y>cy-.91*h&&y<cy+1.08*h)return b
 }
 function mailHUD(){
- const tag=el('boxTap'),b=nearbyBox(10)
+ placeHint(el('boxTap'),nearbyBox(10),1.63)
+ placeHint(el('noticeTap'),nearbyNotice(),1.7)
+}
+function placeHint(tag,b,dy){
  if(!b){tag.hidden=true;return}
- const [x,y,off]=viewer.project([b.x,b.y+1.63,b.z])
+ const [x,y,off]=viewer.project([b.x,b.y+dy,b.z])
  const minY=isTouch()&&innerWidth>innerHeight?Math.min(130,innerHeight*.3):Math.min(176,innerHeight*.38)
  if(off||x<64||x>innerWidth-64||y<minY||y>innerHeight-88){tag.hidden=true;return}
  if(tag.hidden)tag.hidden=false
@@ -994,6 +1026,7 @@ function closeCard(){
  info=null;refresh()
 }
 function jump(p,flash=true){
+ pocket?.forget()
  if(!viewer)return
  coverUI?.exit()
  paperUI?.exit(false)
@@ -1025,6 +1058,7 @@ function animateAir(target){
  markDirty()
 }
 function overhead(p=null){
+ pocket?.forget()
  if(!viewer)return
  coverUI?.exit()
  paperUI?.exit(false)
@@ -1104,6 +1138,7 @@ function rotate(dx,dy){
 }
 
 function startWalk(key,station='1'){
+ pocket?.forget()
  if(!viewer||c.id!=='old'||!Object.prototype.hasOwnProperty.call(campusWalks,key))return
  tags=false
  const list=campusWalks[key]
@@ -1141,6 +1176,7 @@ function enterPath(route,p,index=-1,list=c.tour){
  resetInput();refresh()
 }
 function routeTo(target,p=null){
+ pocket?.forget()
  if(!viewer)return
  if(airborne()){finishFlight();refresh()}
  let from=walk()?[foot.x,foot.z,foot.level]:[c.points[0].vx,c.points[0].vz]
@@ -1573,6 +1609,7 @@ function adjacentLevel(dir){
  routeTo(null,hallPose(b,n,s.x,s.x>=b.x?-1:1))
 }
 async function travelTo(site,position){
+ pocket?.forget()
  if(busy||waiting||!viewer)return
  releaseMouse()
  if(viewer.pass?.visible)liftCard()
@@ -1777,6 +1814,7 @@ function helpPage(i){
 }
 function drawGallery(site){
  el('trailLinks').hidden=site!=='old'||!viewer
+ el('viewTip').textContent=site==='old'?'全景若打不开，点下方图片直接进入校园':'点击画面进入模型'
  pressed('viewOld',site==='old');pressed('viewNew',site==='new')
  resetGallery()
  let wall=el('thumbnails')
@@ -1795,11 +1833,13 @@ function drawGallery(site){
   if(q.link){a.href=q.link.replace(/^\.\/rooms\.html/,location.protocol==='file:'?'大余中学·房间回忆标注.html':'https://dayucampus.github.io/dayu-campus/rooms.html');a.target='_blank';a.rel='noopener noreferrer'}
   else a.className='photoCredit'
   a.textContent=q.source
-  item.append(b,a);wall.appendChild(item)
+  item.append(b,a)
+  wall.appendChild(item)
  }
  el('views').scrollTop=0
 }
 function positionShot(key,flash=true){
+ pocket?.forget()
  const matches=s=>s.site===c.id&&s.id===key
  const q=shots.find(matches)||(!usePersonal&&reviewShots.find(matches))
  if(!q||!viewer)return false
@@ -1874,6 +1914,7 @@ function pointerDown(e){
   else if(e.button===0){
    if(throwing()){paperUI.press('mouse');return}
    if(touchBin(innerWidth/2,innerHeight/2)||pen.open([innerWidth/2,innerHeight/2]))return
+   if(noticeTarget(innerWidth/2,innerHeight/2)){bulletin.open(c.id);return}
    const target=mailboxTarget(innerWidth/2,innerHeight/2)
    if(target)openMail(pickPrint(viewer,target,innerWidth/2,innerHeight/2))
   }
@@ -1926,6 +1967,7 @@ function pointerUp(e){
   if(e.pointerType==='mouse'&&!e.altKey&&mouseFollows())inputUI.capture()
   return
  }
+ if(noticeTarget(p.x,p.y)){bulletin.open(c.id);return}
  const mailbox=mailboxTarget(p.x,p.y)
  if(mailbox){openMail(pickPrint(viewer,mailbox,p.x,p.y));return}
  if(walk()&&e.pointerType==='mouse'&&!e.altKey&&!e.shiftKey&&!info&&inputUI.capture())return
@@ -1996,6 +2038,7 @@ function toggleNPCs(){
  markDirty()
 }
 function hideUI(){
+ pocket?.forget()
  if(!viewer)return
  clock.close()
  shown=!shown
@@ -2017,7 +2060,7 @@ async function fullscreen(){
 }
 function photo(){meeting?.shoot(!!viewer?.pass?.visible)}
 function keydown(e){
- if(pocket?.active()||meeting?.gallery?.visible)return
+ if(bulletin.active()||pocket?.active()||meeting?.gallery?.visible)return
  if(pen?.active()||meeting?.modal()||meeting?.key(e))return
  if(coverUI?.key(e))return
  const writing=e.isComposing||e.target.isContentEditable||e.target.matches?.('input,textarea,select')
@@ -2089,6 +2132,7 @@ function keydown(e){
   KeyQ:()=>inputUI.freeWalk(),KeyE:()=>{
    if(coverUI.start()||pen.open(null,!e.shiftKey))return
    if(foot?.seat&&walk())sit()
+   else if(noticeKey())bulletin.open(c.id)
    else if(nearbyBox())openMail()
    else if(climbAvailable())climb()
    else if(readyForStory())playStory()
@@ -2137,6 +2181,7 @@ function joinSchool(){
  return together({
   site:()=>c.id,name:()=>student?.name,guest:()=>temporaryVisitor,canPose,
   albums:pen.files,roomInk:(book,prompt)=>pen.share(book,prompt),followInk:key=>pen.follow(key),
+  returnToCampus:()=>pocket?.forget(),
   club:()=>companions.show(),toast,dirty:()=>{dirty=true},
   viewer:()=>viewer,sky:()=>clock.snapshot(),toggleNPCs,
   scenery(){pen.frame({printOnly:true},performance.now())},
@@ -2217,9 +2262,10 @@ function bind(){
  })
  on('npcToggle',toggleNPCs)
  on('campusBoard',()=>openMail())
- on('mapMail',()=>{if(busy||!loaded)return;el('atlas').close();openMail()})
+ on('mapMail',()=>{if(busy||!loaded)return;pocket.deeper('atlas',()=>openMail())})
+ on('noticeTap',()=>{if(nearbyNotice())bulletin.open(c.id)})
  on('boxTap',()=>openMail())
- on('postOfficeLink',()=>{el('about').close();openMail()})
+ on('postOfficeLink',()=>{pocket.deeper('about',()=>openMail())})
  on('nightPrompt',playStory);on('nightScreen',leaveStory)
  if(usePersonal){
   companions=club({
@@ -2237,9 +2283,9 @@ function bind(){
    travelTo(frame.site,()=>{meeting.scenery(frame)})
   })
   on('friendsBtn',()=>meeting.active()?meeting.open():companions.show())
-  on('meetTab',()=>{el('club').close();meeting.open()})
-  on('meetHelp',()=>{el('about').close();meeting.open()})
-  on('memoButton',()=>{el('levels').close();companions.show(true)})
+  on('meetTab',()=>{pocket.deeper('club',()=>meeting.open())})
+  on('meetHelp',()=>{pocket.deeper('about',()=>meeting.open())})
+  on('memoButton',()=>{pocket.deeper('levels',()=>companions.show(true))})
  }
  inputUI=controls({beginWalk:()=>{
   if(busy||!loaded||!viewer||waiting||modal()||viewer.pass?.visible)return false
@@ -2329,8 +2375,8 @@ function bind(){
   if(el('viewMore').getAttribute('aria-expanded')==='true'&&!el('rail').contains(e.target))viewTools(false)
  },true)
  on('hideView',()=>{el('about').close();hideUI()})
- on('chooseWeather',()=>{el('about').close();clock.open('weatherPage')})
- on('chooseStars',()=>{el('about').close();clock.open('starPage')})
+ on('chooseWeather',()=>{pocket.deeper('about',()=>clock.open('weatherPage'))})
+ on('chooseStars',()=>{pocket.deeper('about',()=>clock.open('starPage'))})
  on('north',orient);on('tour',()=>makeTour());on('help',showHelp);on('showui',hideUI)
  on('tag',()=>{tags=!tags;refresh()})
  on('wallToggle',()=>{tags=!tags;refresh()})
@@ -2353,7 +2399,7 @@ function bind(){
  on('editProfile',()=>editProfile());on('reopenLetter',()=>editProfile(true))
  on('closeHelp',()=>el('about').close());on('closeMap',()=>el('atlas').close())
  on('floors',()=>openLevels());on('enterBlock',()=>openLevels(buildingFor(info)))
- on('enterMap',()=>{el('atlas').close();openLevels(buildingFor(chosen))})
+ on('enterMap',()=>{pocket.deeper('atlas',()=>openLevels(buildingFor(chosen)))})
  on('sit',sit);on('climb',climb);on('locationText',()=>openLevels())
  on('upOne',()=>adjacentLevel(1));on('downOne',()=>adjacentLevel(-1))
  on('closeLevels',()=>el('levels').close())
@@ -2392,6 +2438,7 @@ pocket=mountPocket({
  },
  map:node=>plan?.draw(node,mapState()),
  travel:target=>loadSite(target,target==='old'?'east':'main'),
+ bulletin:(key,back)=>bulletin.open(c.id,key,back),
  welcomeMail:show=>correspondence.welcome(show),mail:action=>openMail(null,action),
  gallery:()=>meeting?.gallery.open({post:postPhoto}),
  help:page=>showHelp(page),meet:()=>meeting?.open(),friends:()=>companions?.show(),
@@ -2425,7 +2472,7 @@ if(usePersonal&&parent!==window&&(hostedScene||lightScene)){
   if(point)return {point,clock:clock.handoff()}
  }
  window.addEventListener('message',e=>{
-  if(e.source!==parent||e.data?.type!=='dy:prepare-update'||!e.ports[0])return
+  if(!fromHost(e)||e.data?.type!=='dy:prepare-update'||!e.ports[0])return
   if(!hostedScene&&(e.origin!==location.origin||parent.dayuLoading?.frame?.contentWindow!==window))return
   const port=e.ports[0]
   try{port.postMessage(handoff()||null)}finally{port.close()}
@@ -2441,7 +2488,7 @@ if(usePersonal&&firstVisit)firstVisit.then(a=>{
 else start()
 if(hostedScene&&parent!==window){
  window.addEventListener('message',e=>{
-  if(e.source!==parent||e.data?.type!=='dy:visit')return
+  if(!fromHost(e)||e.data?.type!=='dy:visit')return
   const route=e.data.route
   if(typeof route!=='string'||!route||!/^[\w/-]{1,98}$/.test(route)&&!/^(?:old|new)\/camera\/c1(?:\.-?[0-9a-z]{1,6}){20}$/.test(route))return
   visitFromMenu(route)
@@ -2453,7 +2500,7 @@ window.addEventListener('hashchange',()=>{
  if(busy||waiting)return
  if(byCode(id)){pocket?.dismiss();start();return}
  if(!campuses[id])return
- pocket?.dismiss()
+ bulletin.dismiss();pocket?.dismiss()
  if(id===c.id&&kind==='view'&&viewer){
   for(let k of ['about','levels','atlas','club','postOffice'])el(k).close()
   positionShot(key)

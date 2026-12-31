@@ -21,9 +21,11 @@
 
 ### 离线使用
 
-首次签收后进入校园，右上角显示版本号。选择“保存自动更新版”，即可把当前漫游、楼距图和校园角色卡带走。单文件可在断网时打开，首次查看完整的影像册需要联网，也可下载对照册。浏览器清除网站数据或处于无痕模式时，本地存档与离线缓存可能不会保留。
+进校后点「手机 → 设置 → 版本与更新」，或在原界面点右上角的版本号。选择“保存自动更新版”，即可把当前漫游、楼距图和校园角色卡带走。单文件可在断网时打开，首次查看完整的影像册需要联网，也可下载对照册。浏览器清除网站数据或处于无痕模式时，本地存档与离线缓存可能不会保留。
 
 主页和自动更新文件在打开、恢复联网或长时间停留时检查版本。完整网页需要通过项目签名和散列校验后才能作为新版启用。校验完成后自动启用，慢网下先用本机版本。已进校的等到漫游空闲再接续，联机、写信、取景时不打断。版本菜单可以提前重新进校、回到已保留的上一版或恢复自动更新。旧版只有在本机已有存档时才可回退。浏览器不支持更新所需的接口时仍可使用文件内置版。
+
+版本窗口在支持的浏览器中会显示空间提示。可选择「申请保留本机数据」，是否批准由浏览器决定。存储受限时先导出校牌、照片、板书和房间标注。新校牌未能保存可以重试，或仅本次进入校园。临时修改不覆盖原校牌。
 
 独立的 `scene.html` 只包含漫游。校牌使用浏览器的本地存储，与更新包分开。每台设备和浏览器各有自己的存档。角色可以自行导出，房间标注请保留 JSON 备份。更新服务只读取站点的版本清单和对应页面。
 
@@ -65,6 +67,10 @@ npm run test:pages
 完整构建先生成房间表、角色卡、楼距图，再离屏渲染两个校区的视点，刷新 `thumbs.js` 并打包离线漫游与影像对照。浏览器字体和图形驱动会影响渲染结果。若只想改动并查看漫游，`npm run build` 可以复用仓库内的模型缩略图。用 `npm run export` 可生成标准 GLB，`npm run validate` 检查导出文件。
 
 `npm run test:release` 在临时目录验证下载、回退和异常处理。`npm run test:pages` 使用本地静态目录演练正式页面间的切换，包含两种浏览方式、楼距、校庆、角色卡、更新和离线打开。
+
+### 开门、查公告和回到原处
+
+先从两座校门和校园手机走一遍，再验证离线文件。用 `node release/updates.cjs` 和 `npm run test:bulletin` 核对新旧条目、单张、逐张与长图。用 `npm run test:pocket` 测返回，用 `npm run test:imports` 和 `npm run test:transfer` 测导入边界。激活前另跑 `npm run test:worker`，核验单文件、入口签名与缓存回退。入口签名绑定清单正文、网页入口文件长度及 SHA-256，保留旧客户端读取的原清单字段。请勿手动替换单文件或拼接别次构建的清单。
 
 ## 共建簿与校友留言
 
@@ -128,6 +134,8 @@ node community/test.cjs --owner
 
 ## 一起逛校园与书写
 
+4.2.4 的快捷邀请需要双方使用新版。核对重新邀请、移出同学后换链接、15 分钟到期时不打断同游。访客只能撤销自己的字，擦板和整页操作由房主确认。联机测试只用虚构访客。
+
 1. 在 `source` 用 `npm ci` 安装锁定的依赖，运行 `npm run build`。用 `npm run test:meet` 测试两份独立浏览器会话的局域网卡、名称、视角和 PNG。再运行 `npm run test:chalk` 和 `npm run test:pass`，检查共写、合并和三人传纸条。地图有变化时先运行 `node meet/print-map.cjs` 更新纪念版底图。运行 `npm run release:stage` 后，`node meet/web.cjs` 和 `node meet/web.cjs --lite` 分别从标准和轻量入口测试快捷邀请。加 `--live` 指向正式网站。这三种快捷链接测试会以虚构昵称连接公共信令。请勿记录或提交可用的邀请链接、配对卡和实际局域网地址。
 2. [局域网程序](source/lan/)使用 Go 1.26 或更高版本。在 `source` 完成网页构建后运行 `npm run lan`，再用 `npm run test:lan` 通过环回地址验证。不需要公网入站端口。将 `outputs/distribution/dayu-lan-windows.zip` 与其他下载件一起发布并更新校验值。只发布压缩包，构建中间文件和测试邀请不入库。
 3. [联机与合影教程](docs/together/index.html)使用九张只含虚构昵称的演示图。改动后以手机、电脑宽度检查排版，用浏览器打印预览核对一页 A4。运行 `node meet/help.cjs` 可单独生成离线图文教程。局域网打包也会自动收录它。
@@ -177,12 +185,24 @@ ffmpeg -i dayu-walk.mp4 -an -vf "scale=1280:720:flags=lanczos,format=yuv420p" -c
 
 1. 发布渠道由 `source/release/channel.json` 中的账号、仓库名、分支和公钥确定。私钥只在维护者设备上，用 `npm run release:check` 核对。代码和独立网页的构建都不依赖私钥。
 2. 更新 `source/package.json`、锁文件的版本号和 `source/release/notes.json` 的简短说明。在 [历次更新](UPDATES.md) 对应系列的第一条写上版本号、标题和主要变化，保留全角空格。每版一条，按新到旧排列。公开说明只介绍常规功能、场景变化和修复。可在 `source` 下运行 `node release/updates.cjs` 单独生成 `docs/updates.html`。完整构建并通过测试后，在 `source` 下运行 `npm run release:stage`。程序读取 `outputs` 的四份 HTML，写入 `docs` 并生成签名清单、主页和离线缓存脚本。对同一份内容重复运行会沿用现有修订号。
+   - 非代码贡献按意愿使用获准昵称或匿名，在 `source/release/thanks.json` 中登记，并核对公告栏、`CONTRIBUTORS.md`、`docs/contributors.html` 和版本致谢。私下收到的安全报告留在仓库外。根据已验证的变化写发布说明，区分实发版本和跳号趣闻，只有实发版本才创建标签与发行包。
    - 维护 [GitHub 贡献记录](CONTRIBUTORS.md) 时，先在 `source/release/credits-data.cjs` 里按贡献者和改动主题补上普通提交，合并提交与同步记录由脚本单列。只概括公开的常规变化。到 `source` 下用已登录的 GitHub CLI 运行 `node release/credits.cjs --refresh <主线完整提交号>`，核对提交、PR、正式审阅与合入人。`docs/contributions.json` 保存本次核对所用的公开字段，日期按北京时间显示。在本地运行 `node release/credits.cjs` 即可从这份记录重新生成网页和仓库文字版。
 3. 更新房间数据时，运行 `npm run rooms:stage`，将标注成品分别更新到 `docs/rooms.html` 和 `docs/new-rooms.html`，同步对应的印刷图、PDF 与表格。它们可独立访问，另行维护。
    - 画笺的独立页面和画稿在 `docs/postcards/`。在 `source` 依次运行 `npm run resources`、`npm run postcards`、`npm run test:resources`、`npm run test:postcards`。将 `outputs/distribution/` 的 `dayu-postcards.zip`、`dayu-card-models.zip` 随版本发布并纳入校验清单。换画请看[画笺说明](source/postcards/README.md)，避免将本机照片或个人文字写进公共素材。
    - 《回家》的老校区册、新校区册、单独的 A4 实物标尺、采集登记表和手机查点页放在 `docs/field/`。维护时核对 `source/community/special.js` 的下载路径、`home-covers.json` 的封面和文件格式。线上表格的共享地址等校友提供后再写入，保留可上传的空白 Excel。迁移兼容站只保留入口，不再复制体积较大的采影文件。
 4. 运行 `npm run test:pages`。先检查差异，确认没有个人资料、相册、原始影像、访问凭据和临时文件。将对应的源码、许可和静态文件一次提交到发布分支。Pages 使用 `main` 的 `/docs`。发布后运行 `node release/smoke.cjs --live`，用临时浏览器打开正式网址，核对版本与离线重开。
 5. 完整 GLB、视频和离线合集通过 GitHub Releases 分发。对每个下载文件计算 SHA-256，核对平台回报的摘要，随发布附件和 `docs/SHA256SUMS.txt` 各保留一份清单。网页另保留一份 720p 影片供点播。与本版本相同的源码和渲染资源遵守项目许可。第三方标识和校友保存在本机的资料不在开放许可内。
+
+### 核对离线发行文件
+
+从 4.2.4 开始，下载件旁多一份 `SHA256SUMS.sig.json`。把它和 `SHA256SUMS.txt` 放到下载件所在目录。使用自己信任的同版代码和公钥，从仓库根目录运行以下命令。第一行只查一个文件，第二行查全部文件。
+
+```sh
+node source/release/assets.cjs 下载目录 dayu-campus.html
+node source/release/assets.cjs 下载目录
+```
+
+维护者先逐项检查待发布的文件和清单，确认 `docs/SHA256SUMS.txt` 与发行目录一致，运行 `node source/release/assets.cjs --sign 发行目录`，再按上面的第二行重验。将两份清单文件同时放入网页和该版 Release，核对平台显示的每个文件大小与摘要。签名覆盖渠道、版本号与清单摘要。签名前后都要核对公钥来源，防止把新下载的未知密钥当成原渠道。
 
 ## 迁移组织和保留旧网址
 

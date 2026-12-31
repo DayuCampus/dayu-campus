@@ -1,6 +1,5 @@
 import {choices,appearance,kitOrder,colors} from './profile.js'
-import {fitting} from './fitting.js'
-import {shells,cards,cropPhoto,readPhoto,printCard,renderCase,preloadPhoto} from './passart.js'
+import {shells,cards,cropPhoto,printCard,renderCase} from './passart.js'
 import {personal} from './vault.js'
 import {mailArt} from './mailArt.js'
 import {mailFlow,allowedYear,yearOf} from './mailFlow.js'
@@ -38,7 +37,7 @@ function template(){
  '<p id="privatenote"></p><p id="idError" role="alert"></p><div id="confirmBar"><button type="button" id="idBack">上一步</button><button id="idNext" type="submit" class="primary"></button></div></form></section>'
 }
 export async function prepareCard(q){
- const {portrait,photoStudio}=await studioReady
+ const {portrait,photoStudio,preloadPhoto}=await studioReady
  if(!valid(q))throw Error('这张纪念校牌的数据不完整。')
  const person={...q,look:appearance(q.look)}
  const photo=await preloadPhoto(person.photo).catch(()=>null)
@@ -119,12 +118,12 @@ export async function startVisit(site,state,replay,ready,receipt,resume){
 export async function issueCard(site,mode,original=null,replay=false,required=false,receipt=null){
  const dlg=el('issue'),existing=!!original,editing=existing&&!required
  const lookOnly=mode==='meet'
- const savedPhoto=existing&&!lookOnly?await preloadPhoto(original.photo).catch(()=>null):null
+ const savedPhoto=existing&&!lookOnly&&original.photo?await studioReady.then(s=>s.preloadPhoto(original.photo)).catch(()=>null):null
  const withMail=!editing||replay
  dlg.innerHTML=template()+(withMail?mailArt():'')
  dlg.classList.toggle('editing',editing)
  const form=el('makeID'),field=form.elements,pm=el('passView'),preview=el('personView')
- let studio=null,photoStudio,portrait
+ let studio=null,photoStudio,portrait,fitting,readPhoto
  const setup=()=>studio||(studio=photoStudio(preview,[480,690]))
  const look=appearance(original?.look||{kit:site==='old'?1:0})
  let p={schema:'dayu.student.1',name:'',year:'',grade:'',kind:0,shell:0,look},step=0,pic=null,using=false,fullPortrait=null,card,doing=false,accept,angle=-.16,captured=false,warm=1,near=false
@@ -190,7 +189,7 @@ export async function issueCard(site,mode,original=null,replay=false,required=fa
  async function startStudio(){
   const views=await withPhoto(studioReady,'正在准备人物')
   if(ended)return false
-  photoStudio=views.photoStudio;portrait=views.portrait
+  photoStudio=views.photoStudio;portrait=views.portrait;fitting=views.fitting;readPhoto=views.readPhoto
   return true
  }
  const mail=withMail?mailFlow({dlg,field,clean,editing,cancel,mode,startStudio,proceed(){show(0)}}):null
@@ -337,11 +336,13 @@ export async function issueCard(site,mode,original=null,replay=false,required=fa
   if(!p.grade||p.grade==='0'){warning('请填写班级，例如 6 或 理科2。');field.group.focus();return}
   if(step===1){show(2);return}
   doing=true;el('idNext').disabled=true;el('idBack').disabled=true
+  const q=JSON.parse(JSON.stringify(p))
+  const useOnce=()=>finish({person:q,paper:card,fresh:!editing,temporary:true})
   try{
-   const q=JSON.parse(JSON.stringify(p))
    q.admission=admissionEdition
    if(existing)q.updated=Math.max(Date.now(),(original.updated||0)+1)
    else q.created=Date.now()
+   if(mode==='memory'){useOnce();return}
    const {item}=await personal(existing?'revise':'seal',q)
    if(!valid(item))throw Error('未能取回校牌')
    const same=JSON.stringify(item)===JSON.stringify(q)
@@ -349,7 +350,13 @@ export async function issueCard(site,mode,original=null,replay=false,required=fa
    finish({...bundle,fresh:!editing&&same})
   }catch{
    doing=false;el('idNext').disabled=false;el('idBack').disabled=false
-   warning('未能保存。请检查浏览器的本地存储空间，或返回使用捏脸头像。')
+   warning('浏览器未能保存校牌。可以重试，也可以只在本次使用，关闭网页后本次修改会消失。')
+   const once=document.createElement('button')
+   once.id='idTemporary';once.type='button'
+   once.textContent=editing?'仅本次使用':'仅本次进入校园'
+   once.onclick=useOnce
+   el('idError').append(' ',once)
+   once.scrollIntoView({block:'nearest'})
   }
  }
  if(mail){

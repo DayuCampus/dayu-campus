@@ -1,4 +1,5 @@
 // 只存本项目的静态校园分段。缓存、主站和同一仓库的备用副本都按本页清单校验。
+import {roomFor} from '../storage.js'
 const raw='https://raw.githubusercontent.com/DayuCampus/dayu-campus/main/docs/mobile/'
 const home='https://dayucampus.github.io/dayu-campus/'
 let store
@@ -73,7 +74,7 @@ export async function readPart(file,bytes,hash,control,attempt,report,priority='
    })
   }
   // 每个文件名只保存最近校验成功的一个版本，不累积历史版本。
-  if(store&&!signal.aborted)store.then(cache=>cache.put(key,new Response(result,{headers:{'X-Dayu-Hash':hash}}))).catch(()=>{})
+  if(store&&!signal.aborted)store.then(async cache=>await roomFor(bytes)&&cache.put(key,new Response(result,{headers:{'X-Dayu-Hash':hash}}))).catch(()=>{})
   return result
  }finally{
   clearTimeout(timeout);clearTimeout(delayed)

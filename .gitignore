@@ -16,6 +16,10 @@ source/lan/*.exe
 *.dpapi
 .env*
 *.pfx
+*.p12
+*.pk8
+*.pkcs8
+*.der
 *.zip
 *.glb
 *.mp4
