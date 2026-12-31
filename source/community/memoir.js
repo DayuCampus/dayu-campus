@@ -22,6 +22,15 @@ press.forEach((row,i)=>anthology.splice(2+i*stride,0,row))
 const origin=new Set(anthology)
 export const excerptLabel=r=>pressSet.has(r)?'校园剪报':'回忆录摘选'
 export const isExcerpt=r=>origin.has(r)
+// 置顶作者信占一行，但不作为投稿或抽读条目。目录两端用同一种计数口径。
+export function letterTally(amount,pinned,kind,short=false){
+ if(kind==='press')return amount+(short?' 则':' 则剪报')
+ if(kind==='memoir')return amount+(short?' 条':' 条摘选')
+ const unit=short?' 条':kind==='all'?' 条留言与摘选':' 条留言'
+ if(!pinned)return amount+unit
+ if(!amount)return '1 封作者信'
+ return amount+unit+' ＋ 作者信'
+}
 export const nameOfExcerpt=(r,index=false)=>r.alias&&(index||!pressSet.has(r))?r.topic+' · '+r.alias:r.topic
 
 function external(href,label,title){

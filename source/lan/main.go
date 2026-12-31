@@ -252,6 +252,20 @@ func (s *room) upgrade(w http.ResponseWriter, r *http.Request, local bool) {
 			}
 			continue
 		}
+		if p.Op == "rotate" {
+			s.mu.Lock()
+			if s.owner != c {
+				s.mu.Unlock()
+				return
+			}
+			s.peerKey = secret()
+			next := s.peerKey
+			s.mu.Unlock()
+			if !send(c, "rotated", 0, next) {
+				return
+			}
+			continue
+		}
 		s.mu.Lock()
 		dst := s.guests[p.ID]
 		s.mu.Unlock()

@@ -9,6 +9,7 @@ import {receiveDraft} from '../community/draft.js'
 const $=id=>document.getElementById(id)
 const txt=(id,v)=>$(id).textContent=v
 const hidden=(id,v)=>$(id).hidden=v
+import {space} from '../storage.js'
 const on=(id,f)=>$(id).onclick=f
 const embedded=$('embedded')
 const gate=window.dayuLoading
@@ -27,7 +28,7 @@ const decoder=new TextDecoder()
 const controlsKey='dayu.control.v1'
 let view='scene',pageToken=0,frames={},lastCheck=0,ready=false,pending=false
 // 只有当前漫游页确认能从资料馆打开这些入口，才收起站点页签。老版本仍用原导航。
-let phoneActive=false
+let phoneActive=false,boardFrame=null,boardReturn=null
 function usePhone(on){
  phoneActive=on
  document.body.classList.toggle('phoneCampus',on&&view==='scene')
@@ -56,7 +57,7 @@ function attributes(r){
  try{controls=JSON.parse(localStorage.getItem(controlsKey))}catch{}
  const q=new URLSearchParams(location.search)
  const visit=q.get('walk')==='1'?'walk':q.get('still')==='1'||location.hash==='#still'?'still':''
- return '<meta name="dayu-host" content="launcher"><meta name="dayu-media" content="2"><meta name="dayu-draw" content="1"><meta name="dayu-can-revise" content="1"><meta name="dayu-letter" content="'+(q.get('mail')==='1'?'1':'0')+'"><meta name="dayu-visit" content="'+visit+'"><meta name="campus-route" content="'+routeOf(r)+'"><meta name="dayu-controls" content="'+encodeURIComponent(JSON.stringify(dataOf(controls)))+'">'
+ return '<meta name="dayu-host" content="launcher"><meta name="dayu-origin" content="'+location.origin+'"><meta name="dayu-media" content="2"><meta name="dayu-draw" content="1"><meta name="dayu-can-revise" content="1"><meta name="dayu-letter" content="'+(q.get('mail')==='1'?'1':'0')+'"><meta name="dayu-visit" content="'+visit+'"><meta name="campus-route" content="'+routeOf(r)+'"><meta name="dayu-controls" content="'+encodeURIComponent(JSON.stringify(dataOf(controls)))+'">'
 }
 // 保持漫游页的视角。外部出处由新窗口打开，不会在校牌所在的框内导航。
 function links(){
@@ -91,7 +92,7 @@ function put(k,source,r,resume){
  const bridge='<script>('+links.toString()+')()</script>'
  let html=decoder.decode(source).replace(/<head\b[^>]*>/i,h=>h+meta)
  if(k==='scene'&&pkg.current.near)html=html.replace('<html ','<html data-near-campus ').replace('img-src data:', 'img-src https://dayucampus.github.io/dayu-campus/mobile/views/ data:')
- if(k!=='scene')html=html.replace(/<\/body>/i,()=>bridge+'</body>')
+ if(k!=='scene')html=html.replace(/<body\b[^>]*>/i,s=>s+bridge)
  if(k==='scene')f.addEventListener('load',()=>{
   if(!$('firstDesk')?.takeReceipt)uncover()
   else setTimeout(uncover,10500)
@@ -149,8 +150,25 @@ function receive(e){
  const k=Object.keys(frames).find(k=>frames[k]?.contentWindow===e.source)
  if(!k)return
  if(k==='scene'&&(e.origin==='null'||gate?.frame===frames.scene&&e.origin===location.origin)){
+  if(e.data?.type==='dy:joined'){
+   if(/^#(?:new|old)\/meet\/[a-f0-9]{48}$/.test(location.hash)){
+    const url=new URL(location.href);url.hash=url.hash.split('/')[0]
+    history.replaceState(history.state,'',url)
+   }
+   return
+  }
   if(e.data?.type==='dy:pocket'&&typeof e.data.on==='boolean'){
+   boardFrame=e.data.bulletin===true?e.source:null
+   txt('historyLink',boardFrame?'历次更新':'历次更新 ↗')
    usePhone(e.data.on);sendBooks()
+   return
+  }
+  if(view==='scene'&&e.data?.type==='dy:bulletin-back'&&boardReturn?.frame===e.source){
+   const {top,link}=boardReturn
+   boardReturn=null
+   $('versions').click()
+   link.focus({preventScroll:true})
+   $('settings').scrollTop=top
    return
   }
   if(view==='scene'&&e.data?.type==='dy:book'&&phoneActive&&!$('settings').open){
@@ -180,6 +198,7 @@ function receive(e){
   storyMode(data.active===true);uncover()
  }else if(k==='scene'&&view==='scene'&&data?.type==='dy:request-light'&&gate&&!gate.chosen){
   const draft=data.draft
+  boardFrame=boardReturn=null
   usePhone(false)
   frames.scene.remove()
   delete frames.scene
@@ -312,6 +331,7 @@ async function replaceScene(back,resume){
  if(gate?.chosen){gate.retire();uncover()}
  for(const f of Object.values(frames))f.remove()
  frames={}
+ boardFrame=boardReturn=null
  usePhone(false)
  storyMode(false)
  if($('expand').hidden)hidden('bar',false)
@@ -366,6 +386,7 @@ function enableStandard(){
 }
 async function restoreStandard(){
  const draft=await gate.resume(gate.frame.contentWindow)
+ boardFrame=boardReturn=null
  usePhone(false)
  gate.frame.remove();gate.retire()
  delete frames.scene
@@ -382,16 +403,39 @@ async function boot(){
  $('direct').href=pkg.site+'scene.html'
  $('historyLink').href=pkg.site+'updates.html'
  $('creditsLink').href=pkg.site+'contributors.html'
+ async function showSpace(request=false){
+  const stats=await space()
+  if(!stats)return
+  const store=navigator.storage
+  let kept=false
+  try{kept=request?await store.persist():await store.persisted?.()}catch{}
+  const mb=n=>(n/1048576).toFixed(1)+' MB'
+  const hint=kept?'浏览器已允许长期保留数据。':request?'未获长期保留，重要照片记得另存。':'请将重要照片另存到设备。'
+  txt('spaceHint','本站已用约 '+mb(stats.usage)+'，浏览器可用配额约 '+mb(Math.max(0,stats.quota-stats.usage))+'。'+hint)
+  hidden('spaceHint',false)
+  hidden('keepLocal',kept||!store.persist||location.protocol==='file:')
+ }
+ on('keepLocal',()=>showSpace(true))
  function settings(){
   if(!ready)return
   txt('saved','')
   downloads.display()
   $('settings').showModal()
+  showSpace()
   $('settings').scrollTop=0
  }
  on('shrink',()=>hideBar(true))
  on('expand',()=>{hideBar(false);if($('versions').classList.contains('ready'))settings()})
  on('versions',settings)
+ for(const [id,page] of [['historyLink','updates'],['creditsLink','credits']]){
+  on(id,e=>{
+   if(e.ctrlKey||e.metaKey||e.shiftKey||view!=='scene'||!boardFrame||boardFrame!==frames.scene?.contentWindow)return
+   e.preventDefault()
+   boardReturn={frame:boardFrame,top:$('settings').scrollTop,link:$(id)}
+   $('settings').close()
+   boardFrame.postMessage({type:'dy:bulletin',page},'*')
+  })
+ }
  on('back',()=>{$('settings').close()})
  $('settings').onclose=()=>frames[view]?.focus()
  on('check',check);on('switch',()=>change(false));on('follow',()=>change(false));on('previous',()=>change(true))

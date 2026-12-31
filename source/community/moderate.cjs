@@ -20,8 +20,10 @@ const why={
 }
 function signedCommand(key,p,time=Date.now()){
  const body=JSON.stringify(p)
- const signature=crypto.sign('sha256',Buffer.from('dayu.edit.1\n'+time+'\n'+body),{key,dsaEncoding:'ieee-p1363'}).toString('base64url')
- return {method:'POST',headers:{'Content-Type':'application/json',Authorization:'DayuEdit '+time+'.'+signature},body,redirect:'error',cache:'no-store'}
+ const nonce=crypto.randomUUID()
+ const data=['dayu.edit.2',require('./server/public-keys.json').kid,time,nonce,'/api/moderate',body].join('\n')
+ const signature=crypto.sign('sha256',Buffer.from(data),{key,dsaEncoding:'ieee-p1363'}).toString('base64url')
+ return {method:'POST',headers:{'Content-Type':'application/json',Authorization:'DayuEdit '+time+'.'+nonce+'.'+signature},body,redirect:'error',cache:'no-store'}
 }
 const allowed={sealed:['manual','blocked'],held:['manual','blocked'],auto:['withdrawn'],manual:['withdrawn'],blocked:['sealed'],withdrawn:['manual']}
 function mailbox({box=reader(),key=openKey(),editKey=openEditor(),url=origin,archive=archives().rows}={}){

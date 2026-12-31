@@ -2,6 +2,15 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://dayucampus.github.io/dayu-campus/mobile/; media-src blob:; worker-src 'self' blob:; frame-src 'self' https://dayucampus.github.io/dayu-campus/print/scenery.html; connect-src 'self' __CAMPUS_SITE__ __CAMPUS_RAW__ https://dayucampus.github.io/dayu-campus/ https://raw.githubusercontent.com/DayuCampus/dayu-campus/main/docs/mobile/ https://dayu-campus-mail.jelsonwang.chatgpt.site/api/ https://formspree.io/f/ wss://0.peerjs.com">
+<meta name="description" content="从建桂街的东大门出发，去庾岭大道看看新校园。在大余中学双校区 3D 漫游里找教室、拍合影，给校友留一封信。">
+<link rel="canonical" href="__CAMPUS_SITE__">
+<meta property="og:type" content="website">
+<meta property="og:title" content="江西省大余中学 · 双校区漫游">
+<meta property="og:description" content="在老校区的教室坐一会儿，再骑小电驴去新校区。拍一张合影，留一封信。">
+<meta property="og:url" content="__CAMPUS_SITE__">
+<meta property="og:image" content="__CAMPUS_SITE__resources/old-guide.png">
+<meta property="og:image:alt" content="大余中学老校区彩色导览图">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#154d43">
 <meta name="referrer" content="no-referrer">
@@ -136,6 +145,8 @@ dialog .quiet{font-size:12px;font-weight:500;background:none;color:#556e62;text-
 </div>
 <progress id="assetProgress" aria-label="素材下载进度" hidden></progress>
 <p id="assetState" role="status"></p><p id="assetInfo"></p>
+<p id="spaceHint" role="status" hidden></p>
+<button id="keepLocal" class="quiet" hidden>申请保留本机数据</button>
 </section>
 <section>
 <h3>另存到设备</h3>

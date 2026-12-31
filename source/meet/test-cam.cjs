@@ -17,6 +17,7 @@ module.exports=async({a,b,wait,shot,save})=>{
  await member(a,'Request');await shot(a,'camera-invite')
  await a.click('#mlDecline')
  await b.waitForFunction(()=>document.querySelector('#mlHint').textContent.includes('没有加入'))
+ await wait(3200) // 给对方留出拒绝后的短暂冷却时间。
  await send(b,'重新邀请')
  await a.click('#mlJoin')
  await member(a,'Break')

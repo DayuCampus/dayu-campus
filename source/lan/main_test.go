@@ -95,6 +95,15 @@ func TestRoom(t *testing.T) {
 	if msg := get(client, "data"); msg.Body != "欢迎" {
 		t.Fatal("同学未收到")
 	}
+	send(owner, "rotate", 0, "")
+	next := get(owner, "rotated").Body
+	if next == key || len(next) != 48 {
+		t.Fatal("邀请应当更换")
+	}
+	if msg := get(connect(b.URL, key), "bye"); msg.Body != "invalid" {
+		t.Fatal("原来的邀请已失效")
+	}
+	key = next
 	for i := 0; i < 4; i++ {
 		get(connect(b.URL, key), "guest")
 		get(owner, "enter")

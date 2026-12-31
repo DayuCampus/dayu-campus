@@ -2,6 +2,9 @@ import * as T from 'three'
 import samples from './samples.json'
 import {localPreview} from './localPreview.js'
 import {figure,appearance} from './figure.js'
+// 试衣间和照片校验在人物准备好后才用到，跟随人物分段，不占签收首屏。
+export {fitting} from './fitting.js'
+export {readPhoto,preloadPhoto} from './passart.js'
 export function photoStudio(canvas,rect=[450,600]){
  canvas.width=rect[0];canvas.height=rect[1]
  const options={antialias:true,alpha:true,preserveDrawingBuffer:true}

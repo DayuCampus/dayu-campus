@@ -29,12 +29,15 @@ function render(groups){
  const nav=groups.map(({id,key})=>'<a href="#'+id+'">'+key+'</a>').join('')
  const content=groups.map(({id,key,heading,items})=>{
   const entries=items.map(({id,version,title,body})=>
-   '<article id="'+id+'"><h3><a href="#'+id+'">'+version+'</a><span>'+escape(title)+'</span></h3><p>'+escape(body)+'</p></article>'
+   '<article id="'+id+'"><h3><a href="#'+id+'">'+version+'</a><span>'+escape(title)+'</span></h3><p>'+escape(body).replaceAll('　','</p><p>')+'</p></article>'
   ).join('\n')
   return '<section id="'+id+'"><h2><small>'+key+'</small>'+escape(heading)+'</h2>\n'+entries+'\n</section>'
  }).join('\n')
  const template=fs.readFileSync(path.join(__dirname,'updates.html'),'utf8').replace(/\r\n/g,'\n')
- return template.replace('{{LATEST}}',groups[0].items[0].version).replace('{{NAV}}',()=>nav).replace('{{SECTIONS}}',()=>content)
+ const css=fs.readFileSync(path.resolve(__dirname,'../bulletin/history.css'),'utf8')
+ const js=require('esbuild').buildSync({entryPoints:[path.resolve(__dirname,'../bulletin/history-page.js')],
+  bundle:true,minify:true,charset:'utf8',target:'es2020',write:false}).outputFiles[0].text
+ return template.replace('{{HISTORY_CSS}}',()=>css).replace('{{HISTORY_JS}}',()=>js.replace(/<\/script/gi,'<\\/script')).replace('{{LATEST}}',groups[0].items[0].version).replace('{{NAV}}',()=>nav).replace('{{SECTIONS}}',()=>content)
 }
 function write(){
  const groups=parse(fs.readFileSync(path.join(root,'UPDATES.md'),'utf8'))

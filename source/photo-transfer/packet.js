@@ -1,4 +1,5 @@
 // 跨应用传图只走用户主动复制的剪贴板，不把照片放进网址、站点存储或网络请求。
+import {inspectPhoto} from './inspect.js'
 export const maxBytes=12*1024*1024
 const maxText=4*Math.ceil(maxBytes/3)+64
 export const instructions='请粘贴校园里复制的照片码，或直接粘贴一张 PNG、JPG 图片。'
@@ -29,26 +30,5 @@ export function unpackPhoto(text){
 export async function dimensions(blob){
  if(!blob?.size||!['image/jpeg','image/png'].includes(blob.type))throw Error(instructions)
  if(blob.size>maxBytes)throw Error('请使用不超过 12 MB 的 PNG 或 JPG 图片。')
- const bytes=new Uint8Array(await blob.slice(0,524288).arrayBuffer())
- const v=new DataView(bytes.buffer)
- let width,height
- if(blob.type==='image/png'&&bytes.length>=33&&v.getUint32(0)===0x89504e47&&v.getUint32(4)===0x0d0a1a0a&&v.getUint32(12)===0x49484452){
-  width=v.getUint32(16);height=v.getUint32(20)
- }else if(blob.type==='image/jpeg'&&bytes[0]===255&&bytes[1]===216){
-  let i=2
-  while(i+9<bytes.length&&bytes[i]===255){
-   while(bytes[i]===255)i++
-   const tag=bytes[i++]
-   if(i+7>=bytes.length||tag===218||tag===217)break
-   const length=v.getUint16(i)
-   if(length<2||i+length>bytes.length)break
-   if([192,193,194].includes(tag)&&length>=8){
-    width=v.getUint16(i+5);height=v.getUint16(i+3);break
-   }
-   i+=length
-  }
- }
- if(!width||!height)throw Error('图片格式不完整，请重新复制。')
- if(width*height>24000000||Math.max(width,height)>16384)throw Error('图片尺寸过大，请复制轻巧版。')
- return {width,height}
+ return inspectPhoto(blob,24000000)
 }

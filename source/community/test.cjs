@@ -190,7 +190,7 @@ async function run(){
   await scratch(page,'home')
   await page.clock.install({time:new Date(2026,11,28,23,45)})
   await go('?site=old&spot=view-lunchwish#board')
-  await page.waitForFunction(()=>document.querySelector('#state').textContent.includes('条留言'))
+  await page.waitForFunction(()=>document.querySelector('#state').textContent.includes('条留言与摘选 ＋ 作者信'))
   assert(await page.isHidden('#addLocation'))
   assert.equal(await page.locator('#where').count(),0)
   assert.equal(await page.getAttribute('#body','maxlength'),'1125')

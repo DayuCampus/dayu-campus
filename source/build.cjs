@@ -9,7 +9,7 @@ const pictures=JSON.parse(fs.readFileSync('thumbs.js','utf8').split('export cons
 const slides=require('./release/previews.cjs').slides()
 // 信箱字体和作文纸纹理跟随漫游界面到达。签收桌需要的样式留在首屏。
 const letters=['desk','reply','grid-latin','grid-fang','manuscript','leaflet'].map(k=>fs.readFileSync('community/'+k+'.css','utf8')).join('\n')
-const campusControls=fs.readFileSync('meet/style.css','utf8')+fs.readFileSync('camera/style.css','utf8')+fs.readFileSync('camera/album.css','utf8')+fs.readFileSync('meet/note.css','utf8')+fs.readFileSync('pen/editor.css','utf8')+fs.readFileSync('controls.css','utf8')+fs.readFileSync('afterClass/story.css','utf8')+fs.readFileSync('people/club.css','utf8')
+const campusControls=fs.readFileSync('bulletin/desk.css','utf8')+fs.readFileSync('bulletin/history.css','utf8')+fs.readFileSync('meet/style.css','utf8')+fs.readFileSync('camera/style.css','utf8')+fs.readFileSync('camera/album.css','utf8')+fs.readFileSync('meet/note.css','utf8')+fs.readFileSync('pen/editor.css','utf8')+fs.readFileSync('controls.css','utf8')+fs.readFileSync('afterClass/story.css','utf8')+fs.readFileSync('people/club.css','utf8')
 const postcardStyles=fs.readFileSync('postcards/desk.css','utf8')+fs.readFileSync('people/reader.css','utf8')
 // 手机壁纸只在漫游时使用，随场景样式分段加载，签收页不预取。
 const pocketStyles=require('./pocket/styles.cjs')

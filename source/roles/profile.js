@@ -99,8 +99,10 @@ export async function readRole(file){
  if(file.size>15500000)throw Error('角色包过大')
  let s
  if(/\.zip$/i.test(file.name)){
-  let count=0
+  let count=0,entries=0,total=0
   const data=unzipSync(new Uint8Array(await file.arrayBuffer()),{filter:entry=>{
+   if(++entries>32||entry.name.length>256||!Number.isSafeInteger(entry.originalSize)||entry.originalSize<0||
+      (total+=entry.originalSize)>24*1024**2)throw Error('角色包里的文件过多或过大，请重新导出角色卡。')
    if(entry.name!=='角色.json')return false
    if(++count!==1||entry.originalSize>70000||entry.size>70000)throw Error('角色文件不符合格式')
    return true

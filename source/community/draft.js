@@ -67,6 +67,11 @@ function manage(store,action,input){
    r.state==='draft'?++d<=8:r.receipt?++n<=20:true)
  }
  const text=JSON.stringify(records)
+ // 已有待寄信不轮替，超预算时保留所有旧稿和重试、取回回执的能力。
+ if(action!=='forget'&&(text.length>640*1024||records.filter(r=>r.packet).length>48)){
+  const old=store.getItem(copiesKey)||'[]'
+  if(text.length>old.length&&!records[0]?.receipt)return {ok:false,full:true}
+ }
  store.setItem(copiesKey,text)
  return {ok:store.getItem(copiesKey)===text,records}
 }
@@ -123,10 +128,16 @@ function access({action,draft}){
   if(['copies','keep','forget'].includes(action))return manage(store,action,draft)
   if(action==='read'){
    const text=store.getItem(key)
-   return {ok:true,value:text?checked(JSON.parse(text)):null}
+   if(!text)return {ok:true,value:null}
+   const value=checked(JSON.parse(text))
+   if(value.contact){
+    value.contact=''
+    if(store.getItem(key)===text)store.setItem(key,JSON.stringify(value))
+   }
+   return {ok:true,value}
   }
-  const value=checked(draft),text=JSON.stringify(value),old=store.getItem(key)
-  const prior=old?checked(JSON.parse(old)):null
+  const value=checked({...draft,contact:''}),text=JSON.stringify(value),old=store.getItem(key)
+  const prior=old?checked({...JSON.parse(old),contact:''}):null
   let archived=false
   if(action==='save'||action==='discard'||action==='restore'){
    // 整段误删、覆盖旧稿或换稿前留一份。普通输入仍只写当前草稿。
@@ -211,7 +222,7 @@ export function draftSession(guide,fields,clock,apply){
    const full={...value,started:value.started||Date.now()}
    const old=snapshot()
    if(value.title===old.title&&value.body===old.body&&value.alias===old.alias&&value.year===old.year)full.contact=old.contact
-   storage('restore',full,answer=>{
+   storage('restore',{...full,contact:''},answer=>{
     if(current!==revision||!active)return
     if(answer.ok){
      cancelReset();clock.set(full.started);apply(full)
@@ -230,14 +241,14 @@ export function draftSession(guide,fields,clock,apply){
  }
  function request(action,value,message){
   const current=++revision
-  storage(action,value,result=>{
+  storage(action,value?{...value,contact:''}:null,result=>{
    if(current!==revision||!active)return
    if(!result.ok){
     status('本机存储不可用，请复制留存',true)
     return
    }
    if(action==='read'){
-    if(result.value&&JSON.stringify(result.value)!==JSON.stringify(snapshot())){
+    if(result.value&&JSON.stringify(result.value)!==JSON.stringify({...snapshot(),contact:''})){
      clock.set(result.value.started)
      apply(result.value)
      message='已恢复本机草稿'
@@ -295,7 +306,7 @@ export function draftSession(guide,fields,clock,apply){
    const value=snapshot()
    reset.hidden=empty(value)
    if(reset.hidden)clock.set(0)
-   request(reset.hidden?'discard':'save',value,reset.hidden?'草稿随输入存到本机':'草稿已存本机（含选填项）')
+   request(reset.hidden?'discard':'save',value,reset.hidden?'草稿随输入存到本机':'草稿已存本机，联系方式不保存')
   },
   sent(){
    request('sent',snapshot(),'已投递')

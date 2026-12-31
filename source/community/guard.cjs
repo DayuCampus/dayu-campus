@@ -62,13 +62,14 @@ const common=words(`
 const dict=new Map()
 for(const [terms,mask] of [[common,0],[places,1],[good,2]])for(const t of terms)dict.set(t,(dict.get(t)||0)|mask)
 const longest=Math.max(...Array.from(dict.keys(),t=>t.length))
-function classifyLine(line){
- // 按整句分词，走不通时不能依靠某一个关键词放行。
- const f=new Int8Array(line.length+1).fill(-1);f[0]=0
- for(let i=0;i<line.length;i++)if(f[i]>=0){
+function classifyLine(line,start){
+ // 位 k 表示存在一条完整的切词路径能得到 k。不能把互斥路径的词义拼到一起。
+ const f=new Uint8Array(line.length+1);f[0]=start
+ for(let i=0;i<line.length;i++)if(f[i]){
   for(let j=i+1;j<=Math.min(i+longest,line.length);j++){
    const mask=dict.get(line.slice(i,j))
-   if(mask!==undefined)f[j]=f[j]<0?f[i]|mask:f[j]|f[i]|mask
+   if(mask===undefined)continue
+   for(let k=0;k<4;k++)if(f[i]&(1<<k))f[j]|=1<<(k|mask)
   }
  }
  return f[line.length]
@@ -87,14 +88,14 @@ function classify(m){
  const text=flat(body)
  if(text.length<4&&!['爱余中','爱母校','想余中','想母校'].includes(text)||/(.{1,10})\1{3}/u.test(text)||/([^\s])\1{4}/u.test(title+body))return 'unusual'
  if(!/^[\u4e00-\u9fff，。、！？；：“”‘’（）…—,.!?;:「」 \u3000\n]*$/u.test(title+body))return 'unknown'
- let mask=0
+ if(/[，。、！？；：“”‘’（）…—,.!?;:「」 　\n]{3}/u.test(title+body)||/为信|给我写信|找我/u.test(all)||/ {2}/.test(y))return 'manual'
+ let paths=1
  for(const chunk of (title+'\n'+body).split(/[，。、！？；：“”‘’（）…—,.!?;:「」 \u3000\n]+/u)){
   if(!chunk)continue
-  const flags=classifyLine(chunk)
-  if(flags<0)return 'unknown'
-  mask|=flags
+  paths=classifyLine(chunk,paths)
+  if(!paths)return 'unknown'
  }
- return mask===3?'auto':'context'
+ return (paths&8)?'auto':'context'
 }
 function extract(m){
  const note={}

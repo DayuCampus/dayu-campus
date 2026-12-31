@@ -17,6 +17,8 @@ function cleanText(value,max,required=false){
 }
 function checkPublic(text){
  text=text.normalize('NFKC').replace(/[\u200b-\u200f\u2060]/g,'')
+ const codes=text.replace(/[零〇一幺二两三四五六七八九]/g,x=>String('零一二三四五六七八九'.indexOf(x==='〇'?'零':x==='幺'?'一':x==='两'?'二':x)))
+ if(/1[3-9](?:[ .。·-]*\d){9}|(?:^|\n)\s*[1-9]\d{5,10}\s*(?=\n|$)|(?:电话|手机|微信|qq|学号|身份证|住址)[号为是:：\s]*(?:[ .。·-]*\d){5,}/i.test(codes))throw Error('请删掉联系方式、个人号码后再提交。')
  if(/(?:\b1[3-9](?:[\s-]?\d){9}\b|\d{15,18}[xX]?|\S+@\S+[.。]\S+|(?:电话|手机|微信|qq|学号|身份证|住址)\s*[号为是:：\s]*[a-zA-Z0-9_+.-]{5,}|(?:gh[pousr]_|github_pat_|sk-)[a-z0-9_]{12,})/i.test(text))throw Error('请删掉联系方式、个人号码或密钥后再提交。')
 }
 function readContent(v){
