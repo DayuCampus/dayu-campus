@@ -1,3 +1,4 @@
+import {committedInput} from '../community/ime.js'
 import {postSlip} from '../community/deliver.js'
 import {sealWithId} from '../community/seal.js'
 import {readContent} from '../community/mail.cjs'
@@ -127,7 +128,7 @@ export function paperDesk({me,student,list,post,app}){
   show('Write',writable);show('Target',mine());show('Send',mine())
   show('Stop',current.state==='waiting')
   text('Left',left?'还可以写 '+left+' 格。换行也占格。':'写满了。直接传递，或另起一张继续。')
-  if(writable&&field.value!==current.draft)field.value=current.draft
+  if(writable&&!ime.active&&field.value!==current.draft)field.value=current.draft
   if(!writable)field.value=''
   const at=current.stamps.at(-1)
   text('Time',at?when(at[0])+'\n'+at[1][0]+' · '+where(at[1][1])+'\n→ '+at[2][0]+' · '+where(at[2][1]):'对方接到时，记下双方昵称、时间和地图位置。')
@@ -142,7 +143,7 @@ export function paperDesk({me,student,list,post,app}){
   text('Result',row?.status||'');show('Result',!!row?.status)
  }
  function turn(n){
-  if(n<0)return
+  if(n<0||!ime.ready())return
   if(n>=current.pages.length){
    if(!mine()||n>=32)return
    if(current.draft.trim())current.pages=sheets()
@@ -176,6 +177,7 @@ export function paperDesk({me,student,list,post,app}){
   if(!on){studio.close();redraw()}
  }
  function open(note){
+  if(note&&note!==current){ime.ready();ime.reset()}
   current=note||current||noteList().at(-1)
   if(!root.open)root.showModal()
   layout(false)
@@ -188,6 +190,7 @@ export function paperDesk({me,student,list,post,app}){
  function close(){
   if(root.open)root.close()
   studio.close()
+  ime.ready();ime.reset()
   details=opening=false;field.value=''
  }
  function clearAll(){
@@ -199,6 +202,7 @@ export function paperDesk({me,student,list,post,app}){
   incoming.replaceChildren();badge()
  }
  function print(full){
+  if(!ime.ready())return
   const pages=sheets()
   const stamps=[...current.stamps]
   if(!stamps.length){
@@ -218,30 +222,27 @@ export function paperDesk({me,student,list,post,app}){
  launcher.onclick=()=>open()
  $('List').onchange=e=>open(notes.get(e.target.value))
  $('To').onchange=()=>{current.to=to.value===''?-1:+to.value;$('Send').disabled=!to.value;current.message='';page()}
- let composing=false
  function input(){
-  if(!current||!mine()||composing)return
+  if(!current||!mine()||!root.open)return
   const ok=trimDraft(current,field.value,me())
   current.message='';page()
   if(ok)keep()
   else msg('这张纸写满了，可以继续写下一张。')
  }
- field.oncompositionstart=()=>{composing=true}
- field.oncompositionend=()=>{composing=false;input()}
- field.oninput=input
+ const ime=committedInput(field,input)
  on('Start',()=>startTo(student(current?.to)?current.to:available()[0]?.id))
  on('Close',close)
  on('Prev',()=>turn(current.page-1));on('Next',()=>turn(current.page+1))
  on('Stop',()=>stop(current))
  on('Send',()=>{
-  if(composing||!mine())return
+  if(!ime.ready()||!mine())return
   if(!current.pages.at(-1).length&&current.pages.length>1&&!current.draft.trim()){
    current.pages.pop();current.draft='';current.page=current.pages.length-1;page()
   }
   msg(offer(current))
  })
  on('Post',async()=>{
-  if(!current||composing||$('Post').disabled)return
+  if(!current||!ime.ready()||$('Post').disabled)return
   const rows=sheets()[current.page],key=pageKey(rows)
   const entry=submitted.get(key)||{}
   entry.pending=true;entry.status='正在密封本页文字…'

@@ -34,7 +34,9 @@ function usePhone(on){
 }
 function sendBooks(){
  if(!ready||!phoneActive||!frames.scene)return
- frames.scene.contentWindow.postMessage({type:'dy:books',version:'v'+pkg.current.m.version,newer:$('versions').classList.contains('ready')},'*')
+ const newer=$('versions').classList.contains('ready')
+ const update=pkg.pin?'pin':!newer?'auto':pkg.latest.m.revision>pkg.current.m.revision?'idle':pending?'loading':'retry'
+ frames.scene.contentWindow.postMessage({type:'dy:books',version:'v'+pkg.current.m.version,newer,update},'*')
 }
 function routeOf(raw){
  return typeof raw==='string'&&(/^[\w/-]{1,98}$/.test(raw)||/^(?:old|new)\/camera\/c1(?:\.-?[0-9a-z]{1,6}){20}$/.test(raw))?raw:''
@@ -47,14 +49,14 @@ function at(k){return Object.prototype.hasOwnProperty.call(labels,k)}
 function dataOf(v){
  const scheme=['touch','mouse','auto'].includes(v?.scheme)?v.scheme:'auto'
  const sensitivity=+v?.sensitivity,moveSpeed=+v?.moveSpeed
- return {...(['classic','full'].includes(v?.pocket)?{pocket:v.pocket}:{}),...(v?.pocketMotion===false?{pocketMotion:false}:{}),...(v?.ambient===false?{ambient:false}:{}),scheme,moveSpeed:moveSpeed>=.5&&moveSpeed<=2.5?moveSpeed:1,viewMode:['still','classic'].includes(v?.viewMode)?v.viewMode:'stable',dragOnly:v?.dragOnly===true,sensitivity:sensitivity>=35&&sensitivity<=180?sensitivity:100}
+ return {...(['classic','full'].includes(v?.pocket)?{pocket:v.pocket}:{}),...(typeof v?.pocketMotion==='boolean'||v?.pocketMotion==='auto'?{pocketMotion:v.pocketMotion}:{}),...(v?.ambient===false?{ambient:false}:{}),scheme,moveSpeed:moveSpeed>=.5&&moveSpeed<=2.5?moveSpeed:1,viewMode:['still','classic'].includes(v?.viewMode)?v.viewMode:'stable',dragOnly:v?.dragOnly===true,sensitivity:sensitivity>=35&&sensitivity<=180?sensitivity:100}
 }
 function attributes(r){
  let controls
  try{controls=JSON.parse(localStorage.getItem(controlsKey))}catch{}
  const q=new URLSearchParams(location.search)
  const visit=q.get('walk')==='1'?'walk':q.get('still')==='1'||location.hash==='#still'?'still':''
- return '<meta name="dayu-host" content="launcher"><meta name="dayu-can-revise" content="1"><meta name="dayu-letter" content="'+(q.get('mail')==='1'?'1':'0')+'"><meta name="dayu-visit" content="'+visit+'"><meta name="campus-route" content="'+routeOf(r)+'"><meta name="dayu-controls" content="'+encodeURIComponent(JSON.stringify(dataOf(controls)))+'">'
+ return '<meta name="dayu-host" content="launcher"><meta name="dayu-media" content="2"><meta name="dayu-draw" content="1"><meta name="dayu-can-revise" content="1"><meta name="dayu-letter" content="'+(q.get('mail')==='1'?'1':'0')+'"><meta name="dayu-visit" content="'+visit+'"><meta name="campus-route" content="'+routeOf(r)+'"><meta name="dayu-controls" content="'+encodeURIComponent(JSON.stringify(dataOf(controls)))+'">'
 }
 // 保持漫游页的视角。外部出处由新窗口打开，不会在校牌所在的框内导航。
 function links(){
@@ -257,7 +259,7 @@ function automatic(){
  // 版本页、角色卡或漫游任务正使用旧场景时不抢焦点。超时等同于尚未就绪。
  const scene=frames.scene,token=pageToken
  const idle=()=>!pending&&!changing&&!document.hidden&&view==='scene'&&scene&&scene===frames.scene&&
-  token===pageToken&&!$('settings').open&&(gate?.chosen||!$('firstDesk')?.takeReceipt)
+  token===pageToken&&!$('dayuSave')&&!$('settings').open&&(gate?.chosen||!$('firstDesk')?.takeReceipt)
  const later=()=>{probeTimer=setTimeout(automatic,1600)}
  if(!idle()){later();return}
  const pipe=new MessageChannel()

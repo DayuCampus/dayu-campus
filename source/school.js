@@ -10,7 +10,7 @@ import {stairWindow,frontStairWindow} from './stairGlass.js'
 import {porch,porchGalleries,galleryPiers} from './lizePorch.js'
 import {readingFront} from './readingFront.js'
 import {westTerrace} from './westTerrace.js'
-import {W,at,cyl,box,ell,item,beam,face,sign,zone,floorplan,block,pad,shadow,mark,loc} from './world.js'
+import {W,at,cyl,box,glassPanel,ell,item,beam,face,sign,zone,floorplan,block,pad,shadow,mark,loc} from './world.js'
 import {PI,TAU,mix,clamp,rng} from './data.js'
 import {arch,centreArch,pitched,glass,footing} from './architecture.js'
 import {initDecks,barrier} from './storey.js'
@@ -72,7 +72,7 @@ function windowBand(b,f,l,r,z,kind='rear'){
     gatheredCurtain(a,top+.11,z,head-base+.274,1,col)
     gatheredCurtain(v,top+.11,z,head-base+.274,-1,col)
    }
-   face([[a,bottom,p],[a,top,p],[v,top,p],[v,bottom,p]],g?'#364c53':'#42626a','veil')
+   face([[a,bottom,p],[a,top,p],[v,top,p],[v,bottom,p]],g?'#668991':'#79979d','veil')
    box((a+v)*.5,bottom-.059,z-.128,v-a+.132,.093,.135,'#c7c8c0')
    // 由食堂南窗看向萤竹楼。只沿教室后窗布置，楼梯和背门留空。
    if(b.id==='ying'&&x<61){
@@ -88,9 +88,9 @@ function windowBand(b,f,l,r,z,kind='rear'){
    box(cx,y+(base+head)/2,z,j%2===0?.051:.032,head-base,.074,fw)
   }
   if(!m&&!grille&&!(fore&&classroomWall)){
-    if(!fore&&f>0)box((a+v)/2,y+head-.238,z+.025,v-a,.486,.037,'#8da6b0','glass')
     for(let j=0;j<(fore||!f?4:1);j++)box((a+v)/2,y+1.24+.351*j,z+s*.074,v-a,.021,.025,'#657475')
-  }else if(m)box((a+v)/2,y+head-.223,z,v-a,.45,.041,'#87a6aa','glass')
+  }
+  if(fore)glassPanel((a+v)/2,y+(base+head)/2,z,v-a,head-base)
  }
 }
 function rail(b,f,l,r,z,style='plaster'){
@@ -200,11 +200,11 @@ export function landing(b,s,f){
   slab(l,r,b.N,b.F,y,.145)
  }else if(!b.interior)slab(l,r,z,b.F,y)
  if(f===0&&s.rear){
-  // 首层穿廊和梯后相通。楼梯下方只在净高不足的第一跑保留碰撞，平台下可横穿。
+  // 首层穿廊和梯后相通。楼梯下方只在净高不足的第一跑保留碰撞，平台下可横穿，实验楼的杂物间除外。
   slab(l,r,b.N,z,y,.177,'#c8cac7','floor')
-  const span=z-b.T-.34
-  block(x+s.dir*(s.w/4-.044),b.T+span/2,s.w*.5+.088,span,b.H)
-  box(x,y+2.113,b.N+.74,1.27,.068,.152,'#fffae3','light')
+  const start=s.store?.front??b.T,span=z-start-.34
+  block(x+s.dir*(s.w/4-.044),start+span/2,s.w*.5+.088,span,b.H)
+  box(s.store?x-s.w*.25:x,y+2.113,b.N+.74,1.27,.068,.152,'#fffae3','light')
   if(!b.lab)for(let j of [.29,.62])box(x,y-.054-(j>.4?.056:0),b.N-j,s.w-.227,.093,.38,'#c4c5bd','stone')
  }else if(f===0&&s.entry){
   const {back,join,width}=b.lobby,{pass,start,far}=s.entry
@@ -257,7 +257,7 @@ function corridorWall(b,r,f,F){
   const p=x+pitch*s
   lineWall(b,f,p-.8,p-.7,F,.227)
   lineWall(b,f,p+.7,p+.8,F,.227)
-  box(p,y+2.69,F,1.574,.412,.118,'#6f8887','glass')
+  glassPanel(p,y+2.69,F,1.5,.42,{tint:'#9abaaf'})
   box(p,y+(2.892+H)/2,F,1.62,H-2.892,.221,tile)
   for(let j of [-1,1])box(p+j*.722,y+1.286,F+side*.071,.074,2.539,.14,modern?'#37454b':b.id==='guang'&&!f?'#4b3c36':'#465d51')
   box(p,y+2.473,F,1.536,.079,.282,metal)
@@ -400,7 +400,7 @@ function yingEnd(b,r,f){
    box(x+s*w*.332,y+.573,front,w*.336,1.146,.237,plaster)
    box(x+s*w*.164,y+.694,front,.056,.884,.097,'#93969a','metal')
   }
-  box(x,y+.678,front,w*.32,.71,.048,'#9cb4ba','glass')
+  glassPanel(x,y+.665,front,w*.328,.682,{tint:'#a7c6ca'})
   box(x,y+.162,front,w*.352,.324,.237,plaster)
   for(const v of [1.006,1.127])box(x,y+v,front,w*.343,.047,.085,'#9c9e99','metal')
   barrier(b,f,x,front,w,.24)
@@ -606,7 +606,8 @@ function cabinet(b,f){
      for(let s of [-1,1]){
        box(u+s*1.289,y+1.4,z+.168,.079,2.81,.139,metal)
      }
-     box(u,y+2.969,z,2.569,.326,.157,'#607476','glass')
+     glassPanel(u,y+2.969,z,2.57,.326)
+     box(u,y+2.808,z,2.604,.053,.121,metal,'metal')
      box(u,y+3.12+(b.y(1)-y-3.12)/2,z,2.659,b.y(1)-y-3.12,.257,tile)
     }
     for(let a of [-1,1]){
@@ -847,9 +848,7 @@ export function schoolBlocks(){
    const {left:l,right:r,near,far,cuts:[a,c],rise}=eastBridge
    W.part='萤竹楼与梅国楼 · 小天桥'
    slab(l,r,far,near,mei.y(0))
-   // 一楼楼缝有两道实体边界，保留东西向通行。
-   wall(ying,0,(l+r)/2,far,r-l,.215,white,1.07)
-   box((l+r)/2,mei.y(0)+1.097,far,r-l,.071,.241,edge)
+   // 首层北侧直通车棚，南侧沿用萤竹楼的实体外墙。楼上两侧均有护栏。
    mark((l+r)/2,(near+far)/2,r-l,near-far,'#d8c6a1',4.1)
    for(let f=1;f<mei.n;f++){
     const high=ying.y(f),low=mei.y(f)

@@ -32,7 +32,7 @@ export function controls({refresh,walking,beginWalk,canLock,rotate,reset,toast,h
   const data={scheme,sensitivity,moveSpeed,dragOnly,viewMode}
   if(!$('natureSound').checked)data.ambient=false
   if(['classic','full'].includes($('pocketScheme').value))data.pocket=$('pocketScheme').value
-  if(!$('pocketMotion').checked)data.pocketMotion=false
+  data.pocketMotion=$('pocketMotion').value==='auto'?'auto':$('pocketMotion').value==='on'
   if(changeView)clearVisit()
   else if(override){
    data.viewMode=storedView
@@ -49,7 +49,7 @@ export function controls({refresh,walking,beginWalk,canLock,rotate,reset,toast,h
   dragOnly=x?.dragOnly===true
   $('natureSound').checked=x?.ambient!==false
   $('pocketScheme').value=['full','classic'].includes(x?.pocket)?x.pocket:'quick'
-  $('pocketMotion').checked=x?.pocketMotion!==false
+  $('pocketMotion').value=x?.pocketMotion===false?'off':x?.pocketMotion==='auto'?'auto':'on'
   if(['stable','classic','still'].includes(x?.viewMode))viewMode=x.viewMode
  }catch{}
  storedView=viewMode;storedDrag=dragOnly

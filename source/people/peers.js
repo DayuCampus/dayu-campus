@@ -128,7 +128,9 @@ export function friends(w,scene,items,mark,light){
    current=best;index=0;draw=shuffleLines(best.q.words.length);current.since=t;show()
   }
  }
- function frame(view,t,allow){
+ function frame(view,t,allow,shown=true){
+  group.visible=shown
+  if(!shown){if(current)hide();last=null;return}
   now=t;near(t,view,allow)
   const visible=others.filter(p=>{
    p.d3=Math.hypot(view.x-p.x,view.y-p.y-1.25,view.z-p.z)

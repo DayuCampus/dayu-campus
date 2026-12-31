@@ -38,9 +38,12 @@ export function labWing(){
  const {lab1w:a,lab1e:e}=oldHalls
  const {z,depth:d,H}=a,left=labCourt.west,right=90.52
  const x=82.18,F=z+d/2,front=F-2.14
- const s={x,w:4.36,l:80,r:84.36,index:0,key:'s',kind:'S',dir:-1,rear:true,label:'楼梯',short:'楼梯'}
+ // 站在北侧花坛看，第一跑贴左手的东墙。西半跨是走到南门的通道。
+ const s={x,w:4.36,l:80,r:84.36,index:0,key:'s',kind:'S',dir:1,rear:true,label:'楼梯',short:'楼梯'}
  const b={id:'lab1',name:'第一实验楼',group:'lab1',lab:true,x,z,d,H,n:e.floors,width:right-left,
   left,right,N:z-d/2,F,front,hall:(front+F)/2,B:z+1.55,T:z-2.41,steps:12,stairs:[s],y:f=>homeY+labCourt.rise+f*H}
+ // 平台下的杂物间向北开一扇小铁门，进深按门洞和平台估计。
+ s.store={front:b.N+1.12,left:x+.018,right:s.r-.114}
  const section=(l,r,label,kind='X')=>({l,r,x:(l+r)/2,w:r-l,kind,label,short:label})
  b.levels=Array.from({length:b.n},(_,f)=>({
   f,y:b.y(f),left:f<a.floors?left:s.l,right,rooms:[],

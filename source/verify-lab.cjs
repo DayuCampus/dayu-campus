@@ -41,7 +41,18 @@ run(async({page,call,click,shot,wait})=>{
  await go('s',()=>art.session().foot.z<4.8)
  assert.equal((await pose()).level,0)
  console.log('PASS 从主干道沿旗台西侧窄路走到前坪，再原路返回')
- await call('view',83.24,27.91,0,-.04)
+ // 北侧花坛望向入口时，左侧是储藏室及上行梯，右侧整段穿廊仍畅通。
+ await call('view',82.7,10.66,Math.PI,.17)
+ await shot('lab-store-exterior')
+ await call('view',83.08,14.54,Math.PI,-.11)
+ await shot('lab-store-door')
+ const storage=await page.evaluate(()=>{
+  const {w,stepY}=art.session(),b=w.buildings.find(q=>q.id==='lab1'),s=b.stairs[0]
+  const front=s.store.front,walk=(x,z)=>stepY(w,x,z,b.y(0),.25)!=null
+  return [s.dir,walk(83.08,front-.42),walk(83.08,front-.06),walk(83.08,front+.55),walk(81.12,front+.55)]
+ })
+ assert.deepEqual(storage,[1,true,false,false,true])
+ await call('view',81.12,27.91,0,-.04)
  await go('ArrowUp',()=>art.session().foot.z<20.4)
  assert.match(await loc(),/第一实验楼 · 一层 · 梯下穿廊/)
  assert(Math.abs((await pose()).level-.473)<.01)

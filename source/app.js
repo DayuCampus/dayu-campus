@@ -10,8 +10,7 @@ import {newSite} from './new.js'
 import {ceremonyTitle} from './ceremonyPlan.js'
 import {beginTextures} from './materials.js'
 import {Viewer} from './render.js'
-import {atmosphere,civilDay} from './atmosphere.js'
-import {dayIndex} from './sunlight.js'
+import {cameraLight} from './camera/light.js'
 import {campusClock} from './campusClock.js'
 import {campusWalks,trailPath} from './walks.js'
 import {Navigator, guidePath, BODY} from './nav.js'
@@ -290,7 +289,7 @@ function followCamera(v){
  // 贴近足球时从肩后看脚下；从点球点瞄准时，镜头仍指向前方约 11 米。
  const ballView=viewer.football?.framing(v)||0
  const pitch=clamp(v.pitch-.16-ballView*clamp(.055+v.pitch*.64,-.23,.055),-1.25,1.15)
- const offset=.34*(viewer.neighbors?.shoulder(v)||0)+.47*ballView
+ const offset=.34*(viewer.hideNPCs?0:viewer.neighbors?.shoulder(v)||0)+.47*ballView
  const now=performance.now()
  const continuous=boom&&boom.owner===foot&&Math.hypot(v.x-boom.x,v.z-boom.z)<2
  const dt=continuous?clamp((now-boom.time)/1000,0,.1):0
@@ -571,7 +570,7 @@ async function loadSite(id,opening=null,resume=null){
    if(tilesReady)await Promise.race([tilesReady,new Promise(res=>setTimeout(res,55))])
    await viewer.load(w,clock.read(c.angle))
    pen.connect(w,viewer)
-   viewer.meet=meeting?.actors
+   viewer.roomActors=meeting?.actors
   }
   performance.mark('materials');if(usePersonal&&student&&viewer)companions.world(w,viewer)
   mode='air';air=defaultAir();foot=pose(c.points[0]);tags=true
@@ -777,7 +776,7 @@ function drawPins(){
  }
  let obstacles=[]
  const cut=small&&sh>540?124:sh<541?59:89
- for(let id of ['brand','switcher','moments','boxTap','utilities','mini','rail','dock','card','stick','jumpBtn']){
+ for(let id of ['brand','switcher','moments','boxTap','utilities','mini','rail','dock','card','stick','jumpBtn','npcToggle']){
   let u=el(id),r=u.getBoundingClientRect()
   if(!r.width||!r.height||getComputedStyle(u).visibility==='hidden')continue
   obstacles.push([r.left-5,r.top-6,r.right+5,r.bottom+7])
@@ -788,6 +787,8 @@ function drawPins(){
    let active=p===info,entry=p.rank===4
    if(!active){
     let d=walkMode?Math.hypot(p.x-foot.x,p.z-foot.z):dist
+    // 从东门外看校庆拱门时，金球雕塑的指示牌会盖住横幅。
+    if(celebration&&c.id==='old'&&walkMode&&foot.x>188&&p.id==='sculpt'){node.hidden=true;continue}
     if(count>=cap||(walkMode?(d<6||d>(entry?24:95)||current===p):(entry?dist>124:p.rank>=(dist>535?2:dist>315?3:4)))){
      node.hidden=true;continue
     }
@@ -1414,9 +1415,10 @@ function step(now){
  const inRoom=walk()&&wingAt(w,foot.x,foot.z)&&!viewer.software
  const precipitation=!lowMotion&&(viewer.winter.flakes?.visible||viewer.winter.rain?.visible)
  const transition=!!viewer.lightTransition
- const renderCard=viewer.pass?.animate(now/1000)||(!lowMotion&&viewer.friends?.active(view))
+ const renderCard=viewer.pass?.animate(now/1000)
  // 固定镜头下，风杯和附近角色自行活动，无须重排地点标记和小地图。
- const actors=renderCard||(!lowMotion&&(viewer.neighbors?.active(view)||viewer.cats?.active(view)||viewer.station?.active(view)))
+ const npcs=!lowMotion&&!viewer.hideNPCs&&(viewer.friends?.active(view)||viewer.neighbors?.active(view)||viewer.cats?.active(view))
+ const actors=renderCard||npcs||(!lowMotion&&viewer.station?.active(view))
  const idleFigure=view.follow?.show&&!view.follow.quiet&&!viewer.software
  if(!dirty&&!transition&&!actors&&!precipitation&&idleFigure&&now-lastRender<(viewer.lite?110:76))return
  if(!dirty&&!transition&&(actors||precipitation)&&now-lastRender<(viewer.pass?.fast(now/1000)?16:viewer.software?250:viewer.lite?63:45))return
@@ -1981,6 +1983,18 @@ function stopStick(e){
  el('thumb').style.transform=''
 }
 let hintUntil=0,hintTimer
+function toggleNPCs(){
+ if(!viewer||busy||waiting||activeStory)return
+ const hidden=viewer.hideNPCs=!viewer.hideNPCs
+ for(const id of ['npcToggle','mlNpc']){
+  const button=el(id)
+  if(!button)continue
+  pressed(id,hidden)
+  button.querySelector('span').textContent=hidden?'显示 NPC':'隐藏 NPC'
+  button.title=hidden?'显示所有 NPC':'隐藏所有 NPC，保留自己和联机同学'
+ }
+ markDirty()
+}
 function hideUI(){
  if(!viewer)return
  clock.close()
@@ -2078,9 +2092,9 @@ function keydown(e){
    else if(nearbyBox())openMail()
    else if(climbAvailable())climb()
    else if(readyForStory())playStory()
-   else if(!viewer?.friends?.talk())sit()
+   else if(viewer?.hideNPCs||!viewer?.friends?.talk())sit()
   },KeyJ:()=>showHelp(2),KeyB:()=>openLevels(),KeyC:toggleFestival,KeyV:toggle,KeyG:()=>guide?endTrip():makeTour(),KeyR:overviewReset,
-  KeyU:()=>meeting?.open(),KeyN:()=>companions?.show(),KeyK:()=>readyForStory()?playStory():viewer?.friends?.talk(),
+  KeyU:()=>meeting?.open(),KeyN:()=>e.shiftKey?toggleNPCs():companions?.show(),KeyK:()=>readyForStory()?playStory():!viewer?.hideNPCs&&viewer?.friends?.talk(),
   KeyI:liftCard,KeyP:photo,KeyF:fullscreen,KeyH:hideUI,KeyT:()=>e.shiftKey?syncTime():el('time').click(),KeyM:openAtlas,KeyY:togglePerspective,
   KeyL:()=>{tags=!tags;refresh()},Slash:showKeys,Digit1:()=>loadSite('old'),Digit2:()=>loadSite('new'),
   Equal:()=>zoom(.83),Minus:()=>zoom(1.205),NumpadAdd:()=>zoom(.83),NumpadSubtract:()=>zoom(1.205)
@@ -2124,15 +2138,12 @@ function joinSchool(){
   site:()=>c.id,name:()=>student?.name,guest:()=>temporaryVisitor,canPose,
   albums:pen.files,roomInk:(book,prompt)=>pen.share(book,prompt),followInk:key=>pen.follow(key),
   club:()=>companions.show(),toast,dirty:()=>{dirty=true},
-  viewer:()=>viewer,sky:()=>clock.snapshot(),
+  viewer:()=>viewer,sky:()=>clock.snapshot(),toggleNPCs,
   scenery(){pen.frame({printOnly:true},performance.now())},
   light(settings,preview=false){
    if(!viewer)return
    if(!settings){viewer.setTime(clock.read(c.angle));return}
-   const {date,minute,weather,palette,stars,chart=false}=settings
-   const when=new Date(date+'T12:00:00')
-   const light={...atmosphere(minute,dayIndex(when),c.angle,civilDay(when),weather,palette),
-    year:when.getFullYear(),season:Math.floor(((when.getMonth()+10)%12)/3),chart,showStars:stars}
+   const light=cameraLight(settings,c.angle)
    viewer.setTime(light,preview)
    return light
   },
@@ -2204,6 +2215,7 @@ function bind(){
   onOpen(){resetInput();releaseMouse();if(guide&&!guide.paused)pause()},
   onClose(){lastTick=performance.now();markDirty()}
  })
+ on('npcToggle',toggleNPCs)
  on('campusBoard',()=>openMail())
  on('mapMail',()=>{if(busy||!loaded)return;el('atlas').close();openMail()})
  on('boxTap',()=>openMail())
@@ -2380,7 +2392,7 @@ pocket=mountPocket({
  },
  map:node=>plan?.draw(node,mapState()),
  travel:target=>loadSite(target,target==='old'?'east':'main'),
- mail:action=>openMail(null,action),
+ welcomeMail:show=>correspondence.welcome(show),mail:action=>openMail(null,action),
  gallery:()=>meeting?.gallery.open({post:postPhoto}),
  help:page=>showHelp(page),meet:()=>meeting?.open(),friends:()=>companions?.show(),
  revise:replay=>editProfile(replay,true)
@@ -2398,7 +2410,7 @@ if(usePersonal&&parent!==window&&(hostedScene||lightScene)){
   },{capture:true,passive:true})
  }
  function handoff(){
-  if(document.hidden||performance.now()-lastAction<3500)return
+  if(el('dayuSave')||document.hidden||performance.now()-lastAction<3500)return
   const desk=el('issue')
   if(!student&&!edited&&desk.open&&desk.classList.contains('mailOpen')&&
     !desk.classList.contains('depart')&&!desk.querySelector('button#continueMail:disabled')&&

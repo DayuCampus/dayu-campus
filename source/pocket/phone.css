@@ -18,8 +18,11 @@ body[data-pk=full] #pkDock button:not(#pkPhone),body:is(.holding,.travelling,.de
 }
 #pkScreen #pkApps [data-run=meet][data-count]:after{top:2%;right:8%}
 #pkTools kbd,#pkDock kbd,#pkScreen .pkFoot kbd{border:1px solid #32545244;padding:0 4px;border-radius:5px;background:#fff7;color:#395855;font:normal 11px/16px system-ui;box-shadow:none}
-#pkScreen .pkGrid button[data-key] span{position:relative}
-#pkScreen .pkGrid button[data-key]:before{content:attr(data-key);position:absolute;right:7%;bottom:12%;background:#fff9;color:#325057;border:1px solid #31525042;border-radius:5px;min-width:16px;text-align:center;font:normal 11px/16px system-ui}
+#pkScreen .pkGrid button[data-key]:before{
+ content:attr(data-key);position:absolute;z-index:1;right:6%;top:max(0px,calc(50% - 49*var(--u)));
+ background:#fffffff0;color:#365558;border:1px solid #36555836;border-radius:5px;padding:0 2px;min-width:16px;
+ text-align:center;font:600 11px/16px system-ui;box-shadow:0 1px 3px #09262019;pointer-events:none
+}
 #pkDock #pkPhone kbd{border:1px solid #fff8;padding:0 4px;border-radius:5px;background:#fff1;font:normal 12px/17px system-ui;color:inherit;box-shadow:none}
 .onTouch :is(#pkTools,#pkDock,#pkScreen) kbd,#pkScreen:not([data-shape=fold]) .pkGrid button[data-key]:before,.onTouch #pkScreen .pkGrid button[data-key]:before{display:none}
 #pkInfo{top:var(--top);left:var(--left);border-radius:18px;padding:4px}
@@ -50,6 +53,9 @@ body[data-pk=full] #pkDock button:not(#pkPhone),body:is(.holding,.travelling,.de
  body[data-pk=quick]:not(.onTouch,.no3d,.holding,.travelling,.detail,.meetFraming,.photoOnly,.skyOpen,.pkInHand) #ui:has(#pkHints:not([hidden])) #dock{bottom:calc(var(--bottom) + 23px)}
 }
 @media(max-width:874px){#pkHints span:nth-child(n+6):not(:last-child){display:none}}
+@media(max-width:740px) and (orientation:portrait){
+ body:is([data-pk=quick],[data-pk=full]) #ui #npcLine{bottom:calc(var(--bottom) + 63px)}
+}
 #pkInfo,#pkTools,#pkDock,#pkScreen{font-family:var(--ui)}
 body[data-pk=quick] #localFloor{top:calc(var(--top) + 68px)}
 body[data-pk=full] #localFloor{top:var(--top)}
@@ -208,7 +214,7 @@ body.pkInHand #pkDock{pointer-events:none}
 #pkScreen .pkGrid button{flex-direction:column;position:relative;gap:calc(var(--u)*7);font-size:clamp(12px,calc(15*var(--u)),18px);font-weight:500;min-width:0;min-height:0;color:#152f40}
 #pkScreen .pkGrid button span{white-space:nowrap}
 #pkScreen #pkApps svg{width:calc(60*var(--u));height:calc(60*var(--u));flex:none;max-height:66%;filter:drop-shadow(0 calc(2.5*var(--u)) calc(3*var(--u)) #132b4724)}
-#pkScreen #pkApps button[aria-pressed=true]:after{content:"";position:absolute;right:10%;top:11%;width:calc(11*var(--u));height:calc(11*var(--u));border-radius:50%;background:#f9c84c;border:2px solid white}
+#pkScreen #pkApps button[aria-pressed=true]:after{content:"";position:absolute;left:10%;top:11%;width:calc(11*var(--u));height:calc(11*var(--u));border-radius:50%;background:#f9c84c;border:2px solid white}
 #pkScreen #pkViews .pi{width:calc(48*var(--u));height:calc(48*var(--u));padding:calc(11*var(--u));border-radius:calc(17*var(--u));background:#ffffffc9;color:#21546a}
 #pkScreen #pkLayouts{flex:1;display:flex;flex-direction:column;justify-content:center;gap:calc(12*var(--u));padding:0 calc(23*var(--u))}
 #pkScreen #pkLayouts button{padding:calc(17*var(--u));text-align:left;justify-content:space-between;background:#e4ede6}
@@ -335,4 +341,7 @@ body.pkInHand #pkDock{pointer-events:none}
 #pkScreen[data-shape=fold][data-phase] .pkRight:after{display:block;box-shadow:none;position:absolute;content:"";inset:0;width:100%;height:100%;background:#001d1c;transform:translateZ(.3px);pointer-events:none;border-radius:var(--shape)}
 #pkScreen[data-shape=fold][data-phase=in] .pkRight:after{animation:pkShadeIn 605ms linear both,pkCornerIn 605ms linear both}
 #pkScreen[data-shape=fold][data-phase=out] .pkRight:after{animation:pkShadeOut 302ms linear both,pkCornerOut 302ms linear both}
-@media(prefers-reduced-motion:reduce){#pkScreen *,#pkScreen::backdrop{animation:none!important}}
+#pkScreen #pkMotionOffer{padding:0 .8em;min-height:32px;white-space:nowrap;border-radius:20px;color:#075d50;background:#d5ede5;font-size:clamp(11px,calc(13*var(--u)),16px)}
+@media(max-width:779px),(max-height:475px){#pkScreen #pkMotionOffer{display:none}}
+#pkScreen[data-shape=phone] #pkMotionOffer{display:none}
+@media(prefers-reduced-motion:reduce){body:not([data-pk-motion=on]) #pkScreen *,body:not([data-pk-motion=on]) #pkScreen::backdrop{animation:none!important}}

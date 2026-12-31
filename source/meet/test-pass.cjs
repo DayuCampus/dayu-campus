@@ -78,6 +78,22 @@ module.exports=async({open,wait,visible,press,shot,enter,join,a,b})=>{
  await yes(a)
  await a.waitForFunction(()=>document.querySelector('#pnPage').getAttribute('aria-label').includes('再走一圈'))
  assert.deepEqual(await colored(a),[true,true])
+ // 对方已经写过的部分和未确认的拼音不得挤掉最后两个格子。
+ const left=72-Array.from(note+'我们再走一圈吧。').length
+ await a.bringToFront()
+ const cdp=await a.context().newCDPSession(a)
+ try{
+  await text(a,'灯'.repeat(left-2))
+  await a.locator('#pnText').evaluate(e=>e.setSelectionRange(e.value.length,e.value.length))
+  await cdp.send('Input.imeSetComposition',{text:'huijia',selectionStart:6,selectionEnd:6})
+  assert.match(await a.inputValue('#pnText'),/huijia$/)
+  assert.match(await a.innerText('#pnLeft'),/还可以写 2 格/)
+  assert(!/huijia/.test(await body(a)))
+  await cdp.send('Input.insertText',{text:'回家'})
+  await until(a,'#pnLeft:has-text("写满了")')
+  assert.match(await a.inputValue('#pnText'),/回家$/)
+  assert((await body(a)).includes('回家'))
+ }finally{await cdp.detach()}
  await text(a,'灯'.repeat(140))
  await until(a,'#pnLeft:has-text("写满了")')
  assert.equal([...await a.inputValue('#pnText')].length+Array.from(note+'我们再走一圈吧。').length,72)

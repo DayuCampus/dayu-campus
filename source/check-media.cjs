@@ -1,8 +1,8 @@
 // 检查手机看到的是一张可长按的图，下载原件后仍能回到原来的相机、纸条或画笺。
 const assert=require('node:assert/strict')
-module.exports=async function saveMobile(page,movie=false,root=page,long=false){
+module.exports=async function saveMobile(page,movie=false,root=page,long=false,timeout=24000){
  const dialog=root.locator('#dayuSave dialog')
- await dialog.waitFor({timeout:24000})
+ await dialog.waitFor({timeout})
  const status=dialog.locator('#saveState'),action=dialog.locator('#saveFile')
  const media=root.locator(movie?'#dayuSave video':'#dayuSave img[src]')
  if(!movie){

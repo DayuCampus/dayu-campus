@@ -135,11 +135,10 @@ function makeTile(key,paper,rng){
  }
  if(key==='glass'||key==='lampglass'){
   let gr=g.createLinearGradient(0,0,0,N)
-  ;['#586678','#88a7bd','#abc6d0','#557275','#2a454f','#394b56'].forEach((c,i)=>gr.addColorStop([0,.08,.42,.6,.74,1][i],c))
+  // 无室内的远景窗以渐变表现天光，避免同一团树影和斜线在每扇窗上重复。
+  ;['#7e93a0','#acc3d0','#b9cdd4','#869f9e','#658181','#667a80'].forEach((c,i)=>gr.addColorStop([0,.12,.42,.62,.8,1][i],c))
   rect(0,0,N,N,gr)
-  for(let i=0;i<32;i++)circ(rnd(0,N),rnd(146,184),rnd(8,46),'rgba(30,57,56,0.24)')
-  for(let i=0;i<24;i++)rect(rnd(0,N),0,rnd(2,14),N,'rgba(255,255,255,.035)')
-  for(let i=0;i<3;i++)ln(i*131-46,246,i*131+64,1,rnd(7,19),'rgba(224,250,255,.11)')
+  for(let i=0;i<12;i++)rect(rnd(0,N),0,rnd(3,26),N,'rgba(255,255,255,.026)')
   rect(0,0,N,10,'#314555');rect(0,0,N,3,'#e6e6e4')
   for(let i of [0,84,168,252]){rect(i,0,5,N,'#243f4b');rect(i+1,0,1.75,N,'#e7eee9')}
   rect(0,56,N,5,'#253840');rect(0,55,N,2,'#e0e3dc')
@@ -419,7 +418,7 @@ export function makeMat(key,meshFaces=false,outdoor=null) {
  mat.vertexColors=true
  if(key==='veil'){
    // 走廊窗面只在室外产生浅反射，室内望向操场仍能看到前景。
-   mat.side=T.FrontSide;mat.transparent=true;mat.depthWrite=false;mat.opacity=.56
+   mat.side=T.FrontSide;mat.transparent=true;mat.depthWrite=false;mat.opacity=.37
    mat.onBeforeCompile=shader=>{
      shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',[
       'vec3 eyeDir=normalize(vViewPosition);',
@@ -455,7 +454,17 @@ export function makeMat(key,meshFaces=false,outdoor=null) {
   // 夜色中檐下与栏板上的灯带从远处仍能看清，塔身保留山间雾色。
   mat.fog=false
  }
- if(key==='clearPane'){mat.transparent=true;mat.opacity=.185;mat.depthWrite=false;mat.side=T.DoubleSide;mat.forceSinglePass=true}
+ if(key==='clearPane'){
+   mat.transparent=true;mat.opacity=.185;mat.depthWrite=false;mat.side=T.DoubleSide;mat.forceSinglePass=true
+   // 正面能看清背景，斜看玻璃边缘时反光略强。夜间仍随环境光变暗。
+   mat.onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',[
+     'float edge=1.0-clamp(abs(dot(normal, normalize(vViewPosition))),0.0,1.0);',
+     'diffuseColor.a=opacity+0.27*edge*edge;',
+     '#include <opaque_fragment>'
+    ].join('\n'))
+   }
+ }
  if(key==='backboard'){mat.transparent=true;mat.opacity=.326;mat.depthWrite=false}
  if(key==='leaves'){mat.alphaTest=.52;mat.alphaToCoverage=true;mat.shadowSide=T.DoubleSide}
  if(key==='line'||key==='paint'){mat.polygonOffset=true;mat.polygonOffsetFactor=-.25;mat.polygonOffsetUnits=-1}
@@ -475,7 +484,7 @@ export function makeMat(key,meshFaces=false,outdoor=null) {
     T.ShaderChunk.map_fragment.replace('texture2D( map, vMapUv )','textureGrad( map, vMapUv, 2.35*dFdx(vMapUv), 2.35*dFdy(vMapUv) )'))
   }
  }
- mat.customProgramCacheKey=()=>filter?(meshFaces?'filtered-face':'filtered-instance'):key==='veil'||key==='blade'||key==='stainless'?key:metre&&!meshFaces?'scaled':'plain'
+ mat.customProgramCacheKey=()=>filter?(meshFaces?'filtered-face':'filtered-instance'):key==='veil'||key==='clearPane'||key==='blade'||key==='stainless'?key:metre&&!meshFaces?'scaled':'plain'
  mat.userData.key=key==='marbleTile'?'paving':key;mat.userData.period=metre
  return mat
 }

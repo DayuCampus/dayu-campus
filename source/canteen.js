@@ -1,4 +1,4 @@
-import {W,at,box,cyl,ell,sign,wall,block,shadow,pad,zone,floorplan} from './world.js'
+import {W,at,box,glassPanel,cyl,ell,sign,wall,block,shadow,pad,zone,floorplan} from './world.js'
 import {PI,TAU} from './data.js'
 import {oldHalls,diningWestZ} from './dimensions.js'
 import {glass,windowRow} from './architecture.js'
@@ -143,7 +143,7 @@ function westPorch(){
  const white='#e7e3db',frame='#a8adab',base='#676864',front=-2.13
  const south=-(diningWestZ+65.68),north=91.92+diningWestZ
  const panel=(x,y,z,w,h)=>{
-  box(x,y,z,w,h,.052,'#506966','glass')
+  glassPanel(x,y,z,w,h)
   for(const s of [-1,1]){
    box(x+s*w/2,y,z,.062,h+.04,.098,frame,'metal')
    box(x,y+s*h/2,z,w+.023,.074,.099,frame,'metal')

@@ -64,6 +64,7 @@ function stage(pack,dir,local){
   .replace('/*PARTS*/',()=>JSON.stringify(web?web.parts.map(p=>[p.name,p.hash]):[]))
  for(const [name,data]of [['.nojekyll',''],['index.html',index],['sw.js',sw],['channel.json',JSON.stringify(ticket)+'\n']])fs.writeFileSync(path.join(dir,name),data)
  if(local){
+  require('../photo-transfer/build.cjs').write(dir)
   fs.writeFileSync(path.join(local,autoName),portable)
   fs.writeFileSync(path.join(dir,'dayu-campus.html'),portable)
   require('./mobile.cjs').mobile(fs.readFileSync(path.join(local,outputNames.scene)),dir,manifest.version)

@@ -107,7 +107,7 @@ async function run(){
     }
     return r.abort()
    })
-   for(const id of ['role','atlas','rooms','newroom','postcards','join','watch','guide','cooperate','pass','home']){
+   for(const id of ['role','atlas','rooms','newroom','postcards','transfer','join','watch','guide','cooperate','pass','home']){
     if(process.argv.includes('--no3d')&&['pass','home'].includes(id))continue
     if(id==='home')await require('./people/fixture.cjs')(cx,{classic:false})
     const p=await cx.newPage()
@@ -121,7 +121,7 @@ async function run(){
      if(save||q.fails.length)await p.screenshot({path:'test-images/opts-'+mode+'-'+id+name+'.jpg',quality:87})
     }
     try{
-     const target=files[id]?pathToFileURL(path.join(out,files[id])).href+(id==='home'?'?walk=1#old/east':''):base+(id==='postcards'?'postcards/index.html':id==='join'?'join.html#add':id+'.html')
+     const target=files[id]?pathToFileURL(path.join(out,files[id])).href+(id==='home'?'?walk=1#old/east':''):base+(id==='transfer'?'save/index.html':id==='postcards'?'postcards/index.html':id==='join'?'join.html#add':id+'.html')
      await p.goto(target,{waitUntil:'domcontentloaded',timeout:60000})
      await p.waitForTimeout(410)
      if(id==='home'){
@@ -133,7 +133,13 @@ async function run(){
       await back()
       await app('places');await spot('-places')
       await p.click('#pxFavorite');await spot('-ride',true);await back();await back()
-      await app('campusBoard');await spot('-box',true);await back()
+      await app('campusBoard')
+      await p.waitForSelector('#postOffice[open] .authorNote')
+      await spot('-author')
+      await p.click('#deskLetters .postscript');await spot('-chat')
+      await p.click('#closeDesk')
+      await p.waitForSelector('#pkScreen[open] [data-run=mail-read]')
+      await spot('-box',true);await back()
       await app('help');await spot('-pocketSettings',true)
       await p.selectOption('#pkScreen [data-link="pocketScheme"]','classic')
       await p.click('#pkScreen .pxClose:visible')
@@ -159,7 +165,10 @@ async function run(){
        watch:['B202','reunion','atgate'],join:['home','board','letter-author','letter-chatgpt','progress','add']
       }
       for(const tag of anchors[id]||[]){
-       await p.evaluate(fragment=>{location.hash=fragment},tag)
+       if(id==='join'&&tag==='letter-chatgpt'){
+        await p.click('#boardLetters .postscript')
+        await p.waitForSelector('#boardLetters .chatLetter')
+       }else await p.evaluate(fragment=>{location.hash=fragment},tag)
        if(id==='join')await p.waitForFunction(h=>{
         const letter=h.startsWith('letter-')
         return document.querySelector('nav a[aria-current]')?.hash==='#'+(letter?'board':h)

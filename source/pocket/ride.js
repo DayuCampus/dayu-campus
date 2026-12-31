@@ -78,12 +78,13 @@ export function journey({api,scr,leave,minimal}){
   const track=find('pxTrack'),meter=scr.querySelector('.pxMeter i'),wheels=scr.querySelectorAll('.pxSpokes'),say=find('pxRideLine')
   const up=target==='new',startAt=performance.now()
   const left=find('pxRemaining'),estimate=minutes(target)
-  let last=0
+  let last=startAt,elapsed=0
   function update(now){
    if(!target||!scr.open)return
-   if(now-last<30){frame=requestAnimationFrame(update);return}
+   if(now!==startAt&&now-last<30){frame=requestAnimationFrame(update);return}
+   elapsed+=Math.min(120,now-last)
    last=now
-   const t=Math.max(0,Math.min(1,(now-startAt-640)/3660))
+   const t=Math.max(0,Math.min(1,(elapsed-640)/3660))
    const p=way.getPointAtLength(t*length)
    bike.setAttribute('visibility','visible')
    bike.setAttribute('transform','translate('+p.x+' '+p.y+')')

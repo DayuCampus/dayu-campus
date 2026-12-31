@@ -71,6 +71,15 @@ export function face(pts,col,mat='flat',uv=null) {
   if(j>=2)batch.i.push(i,i+j-1,i+j)
  }
 }
+// 可看穿的门窗用一片双面玻璃。side 表示门扇沿本地 Z 轴展开，框料只占四边。
+export function glassPanel(x,y,z,w,h,{side=false,tint='#a3bfc1',frame,rail=.055,depth=.079}={}){
+ const l=-w/2,r=w/2,lo=y-h/2,hi=y+h/2
+ const point=(u,v)=>side?[x,v,z+u]:[x+u,v,z]
+ face([point(l,lo),point(r,lo),point(r,hi),point(l,hi)],tint,'clearPane')
+ if(!frame)return
+ for(const u of [l,r])box(...point(u,y),side?depth:rail,h,side?rail:depth,frame,'metal')
+ for(const v of [lo,hi])box(x,v,z,side?depth:w+rail,rail,side?w+rail:depth,frame,'metal')
+}
 export function dial(x,y,z,r,a=0){
  if(W.render&&!W.skipAsset)W.dials.push({p:loc(x,y,z),r,a:W.a+a,asset:W.asset})
 }

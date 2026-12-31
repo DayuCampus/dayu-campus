@@ -68,7 +68,7 @@ npm run test:pages
 
 ## 共建簿与校友留言
 
-特别来信保存在 `source/community/special.json`。共建簿与校门信箱按王怀信、ChatGPT 的顺序展示两封信，文末互相链接。保留 `author` 和 `chatgpt` 两个键，确保 `join.html#letter-author` 和 `join.html#letter-chatgpt` 的分享地址长期有效。改稿时依次运行 `npm run build`、`npm run community`、`npm run test:mailbox` 和 `npm run test:community`，再按漫游发布流程更新网页。寄语的三栏作文纸共 1125 格，超过 1000 字以淡红色提示。题目、段落和空白按实际占格计算。地点提议仍限 400 字。草稿和倒计时保存在本机。共建页和漫游共用排版及校验逻辑，自动更新入口通过场景专用的消息通道读写本机草稿，测试时同时验证常规页和隔离页。
+特别来信保存在 `source/community/special.json`。两封特别来信都不参与随机抽取。首次开信箱与置顶入口展示作者信，点信末一行打开 ChatGPT 的附信。保留 `author` 和 `chatgpt` 两个键。旧的 `join.html#letter-chatgpt` 书签先打开作者信。改稿时依次运行 `npm run build`、`npm run community`、`npm run test:mailbox` 和 `npm run test:community`，再按漫游发布流程更新网页。寄语的三栏作文纸共 1125 格，超过 1000 字以淡红色提示。题目、段落和空白按实际占格计算。地点提议仍限 400 字。草稿和倒计时保存在本机。共建页和漫游共用排版及校验逻辑，自动更新入口通过场景专用的消息通道读写本机草稿，测试时同时验证常规页和隔离页。
 
 `npm run community` 将共建页和缩略图写到 `docs`。留言板保留同站 `docs/community.json` 中的历史记录，更新页面不会清空已收录的记录。共建页与漫游均由浏览器直接把密封信交给[校友信箱](https://dayu-campus-mail.jelsonwang.chatgpt.site)。提交和查看公开页面都不需要账号。只有在确认写入并读回对应记录后才显示回执。收件服务与数据表见 [server](source/community/server/README.md)。
 
@@ -136,7 +136,7 @@ node community/test.cjs --owner
 
 ### 相机与投递检查
 
-重建两种入口后，用 `npm run test:return` 验证回访和门牌直达。用 `npm run test:aerial` 首次从鸟瞰进入取景器，记录首帧时间和 GPU 新增程序，验证快门、图片、即时退出和再进。再用 `npm run test:save` 检查手机预览、保存与取消。浏览器模拟通过后仍需用真机核实系统菜单。
+重建两种入口后，用 `npm run test:return` 验证回访和门牌直达。用 `npm run test:aerial` 首次从鸟瞰进入取景器，记录首帧时间和 GPU 新增程序，验证快门、图片、即时退出和再进。再用 `npm run test:save` 检查手机预览、保存与取消。`npm run release:stage` 同时生成 `docs/save/index.html`，也可单独运行 `node photo-transfer/build.cjs`。运行 `npm run test:transfer` 核对跨浏览器原图、轻巧版、复制失败和截断提示。取图页禁用对外请求，静态发布后用无个人内容的测试照片验证 `/dayu-campus/save/` 可访问。浏览器模拟通过后仍需用真机核实系统菜单。
 
 用 `npm run test:labels` 检查页面文字与系统高对比度下的选中项，`npm run test:camera` 验证照片、录像、专业模式、跨页存取、附图和公开来信。用 `npm run test:meet` 核对邀请进校、改形象和受邀合影。用 `node camera/test-attachments.cjs --owner` 核对本机模拟投递的密封内容。测试不能向真实信箱发信。
 

@@ -61,7 +61,7 @@ export function lens(app,actors,room){
   $('Movie').setAttribute('aria-pressed',String(!!r))
   $('Movie').querySelector('span').textContent=r?'停止':'录像'
   const working=s.opening||s.film.busy
-  progress(s.opening?'正在取景':r?.ending?'正在保存录像':s.film.busy&&!r?s.processing||'正在准备录像':'')
+  progress(s.opening?'正在取景':r?.ending?(r.ready?'正在保存录像':'正在等待录像首帧'):s.film.busy&&!r?s.processing||'正在准备录像':'')
   $('Ratio').disabled=working||!!s.guest
   for(const b of $('Cameras').children)b.disabled=working
   $('Snap').disabled=$('Shelf').disabled=working
@@ -82,6 +82,7 @@ export function lens(app,actors,room){
   const fixed=!!s.fixed,guest=!!s.guest
   $('Peer').hidden=fixed||s.mode!=='peer'
   $('Mode').hidden=fixed||!s.trip
+  $('Npc').hidden=!!s.printOnly
   $('Names').hidden=s.printOnly||!s.trip&&!room.active()
   $('Invite').hidden=guest||!room.active()||!s.trip
   $('Tripod').hidden=guest||!s.trip
@@ -287,6 +288,7 @@ export function lens(app,actors,room){
  $('Exit').onclick=end
  $('Mode').onchange=e=>{s.mode=e.target.value;reset();info()}
  $('Peer').onchange=e=>{s.peer=Number(e.target.value);sync();info()}
+ $('Npc').onclick=app.toggleNPCs
  $('Names').onchange=e=>{s.names=e.target.value;sync()}
  $('Timer').onchange=()=>{s.count=0;$('Count').hidden=true}
  $('Reset').onclick=reset
@@ -398,6 +400,8 @@ export function lens(app,actors,room){
    else if(s.count){s.count=0;$('Count').hidden=true}
    else if(s.motion)s.film.stop()
    else end()
+  }else if(!e.repeat&&e.shiftKey&&e.code==='KeyN'&&!s.printOnly&&!e.target.matches?.('input,textarea,select')&&!e.target.isContentEditable){
+   e.preventDefault();app.toggleNPCs()
   }else if(!e.repeat&&e.code==='KeyP'){e.preventDefault();$('Snap').click()}
   else if(s.fixed&&s.trip&&!e.target.matches?.('input,textarea,select')&&['KeyZ','KeyX','KeyY'].includes(e.code)){
    e.preventDefault()

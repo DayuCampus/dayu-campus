@@ -1,5 +1,5 @@
 import {studyDesk,modernFront,boardLabels} from './classFurniture.js'
-import {W,at,box,cyl,beam,ell,face,sign,block,shadow,loc,item,dial} from './world.js'
+import {W,at,box,glassPanel,cyl,beam,ell,face,sign,block,shadow,loc,item,dial} from './world.js'
 import {PI,TAU,rng,mix} from './data.js'
 import {deskRows} from './decks.js'
 import {barrier} from './storey.js'
@@ -246,16 +246,20 @@ export function classroom(b,r,f){
    let xx=x+k*(r.w/2-.31),zz=b.front-.74
    const walnut=b.id==='guang'&&!f
    let color=modern?'#454f52':walnut?'#523a32':'#386e61'
-   box(xx,y+1.173,zz,.074,2.337,1.225,color,modern?'metal':'wood')
+   const lo=modern?1.409:1.36,hi=modern?2.217:1.982,span=modern?1.043:.953
+   const edge=(1.225-span)/2,mat=modern?'metal':'wood'
+   box(xx,y+lo/2,zz,.074,lo,1.225,color,mat)
+   box(xx,y+(hi+2.342)/2,zz,.074,2.342-hi,1.225,color,mat)
+   for(const s of [-1,1])box(xx,y+(lo+hi)/2,zz+s*(span+edge)/2,.074,hi-lo,edge,color,mat)
+   glassPanel(xx,y+(lo+hi)/2,zz,span,hi-lo,{side:true})
    box(xx-k*.04,y+.666,zz,.042,.964,1.048,modern?'#4b5658':walnut?'#684737':'#43786b','wood')
    if(modern){
-    box(xx-k*.044,y+1.813,zz,.029,.808,1.043,'#70848a','glass')
     for(let i=-2;i<=2;i++){
      const p=zz+i*.16
      for(let v of [-1,1])beam([xx-k*.067,y+1.429,p-v*.147],[xx-k*.067,y+2.192,p+v*.147],.011,color,'metal',5)
     }
-   }else for(let j=0;j<4;j++)box(xx-k*.044,y+1.671,zz+(j-1.5)*.253,.031,.621,.194,'#86a0a5','glass')
-   if(!modern){
+   }else{
+    for(let j=-1;j<=1;j++)box(xx,y+1.671,zz+j*.253,.074,hi-lo,.059,color,mat)
     let pt=a=>[xx-k*.056,y+2.037+.221*Math.sin(a),zz+.471*Math.cos(a)]
     for(let j=0;j<14;j++){
      let a=PI*j/14,d=a+PI/14
@@ -276,19 +280,22 @@ export function classroom(b,r,f){
  }
 }
 // 保留靠窗和书架两端的通道。模型、椅背和书架的阻挡用相同中心线。
-export const readingLayout={row:2.132,shelf:4.14,shelfLength:5.18}
+export const readingLayout={row:2.132,shelf:3.97,shelfLength:5.18,shelfWidth:.828,desk:2.79}
 export function stacks(b,r,f){
- const {row,shelfLength}=readingLayout,shelf=Math.min(readingLayout.shelf,r.w/2)
- let x=r.x,z=r.cz,y=b.y(f)
+ const {row,shelfLength,shelfWidth,shelf,desk}=readingLayout
+ // 窗柱固定在开间分界。每张桌子收短 17 厘米，柱边与书架两侧都留出可通行的净宽。
+ const mid=desk/2+.157
+ // 阅览室六跨共用一套实例。将桌、架和碰撞一起向室内退，给东梯间的墙体留出厚度。
+ const x=Math.min(r.x,r.r-.21-shelfWidth/2-shelf),z=r.cz,y=b.y(f)
  repeat(b.id+'-阅览桌',x,y,z,()=>{
    const random=rng(485)
    for(let j of [-1,1]){
     const d=j*row
     for(let s of [-1,1]){
-     box(s*1.637,.761,d,2.96,.076,1.52,'#f1e4c5','wood')
-     for(let k of [-1,1])box(s*1.637+k*1.24,.36,d,.12,.731,1.357,'#dbd8cb')
+     box(s*mid,.761,d,desk,.076,1.52,'#f1e4c5','wood')
+     for(let k of [-1,1])box(s*mid+k*1.24,.36,d,.12,.731,1.357,'#dbd8cb')
      for(let k of [-1,1])for(let i of [-.793,.0,.793]){
-      let u=s*1.637+i
+      let u=s*mid+i
       box(u,.468,d+k*1.002,.508,.099,.535,'#578ca9')
       box(u,.691,d+k*1.253,.508,.485,.074,'#6996ab')
       for(let a of [-1,1])box(u+.202*a,.253,d+k*.99,.04,.5,.431,iron)
@@ -305,6 +312,6 @@ export function stacks(b,r,f){
     for(let z of [-2.54,-1.27,0,1.27,2.54])box(u,.339+.42*k,z,.811,.429,.066,'#c18e61','wood')
    }
  })
- for(let j of [-1,1])barrier(b,f,x,z+j*row,6.246,2.598)
- barrier(b,f,x+shelf,z,.828,shelfLength)
+ for(let j of [-1,1])barrier(b,f,x,z+j*row,2*mid+desk+.012,2.598)
+ barrier(b,f,x+shelf,z,shelfWidth,shelfLength)
 }

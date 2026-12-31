@@ -103,7 +103,7 @@
 #pkScreen .pxScroll{margin:0 var(--pad) var(--pad);padding-right:calc(5*var(--u));flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#7290876b transparent}
 #pkScreen .pxScroll label{display:flex;align-items:center;justify-content:space-between;min-height:max(38px,calc(44*var(--u)));gap:calc(9*var(--u));border-bottom:1px solid #dce5ed;font-weight:500}
 #pkScreen .pxScroll select{font-family:inherit;font-size:var(--hint);color:#193646;background:#fff;max-width:67%;height:max(30px,calc(34*var(--u)));padding:0 7px;border-radius:9px;border:1px solid #cadbe4;color-scheme:light;cursor:pointer}
-#pkScreen .pxScroll option,#pocketScheme option{background:white;color:#173e33}
+#pkScreen .pxScroll option,#pocketScheme option,#pocketMotion option{background:white;color:#173e33}
 #pkScreen .pxScroll input{cursor:pointer;accent-color:#087f71;margin:0}
 #pkScreen .pxScroll input[type=range]{width:44%;flex:1}
 #pkScreen .pxScroll output{font-size:var(--hint);min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
@@ -120,8 +120,7 @@
 #pocketSettings p{font-size:13px;margin:6px 0 0;color:#446258}
 #pocketSettings>div,#pocketSettings label{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 #pocketSettings>div{justify-content:space-between;margin-top:8px}
-#pocketScheme{color:#13443b;background:#fff;border:1px solid #c8d9d1;border-radius:8px;padding:6px;font:inherit;color-scheme:light}
-#pocketMotion{width:17px;height:17px;accent-color:#13594c}
+#pocketScheme,#pocketMotion{color:#13443b;background:#fff;border:1px solid #c8d9d1;border-radius:8px;padding:6px;font:inherit;color-scheme:light}
 #pkScreen[data-shape=phone] .pxPane{--pad:calc(17*var(--u));--circle:max(34px,calc(42*var(--u)))}
 #pkScreen[data-shape=phone] .pxNav{height:max(42px,calc(57*var(--u)))}
 #pkScreen[data-shape=phone] .pxNav .pxClose{display:flex}
