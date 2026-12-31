@@ -65,7 +65,7 @@ for(const [id,path] of lanes.entries()){
  }
 }
 assert.deepEqual(lanes[2],[[-132,crossZ],[136,crossZ]])
-assert.equal(walkWidth,2)
+assert.equal(walkWidth,5)
 for(const [x,z] of [[-127.4,-180],[-66,-277.4]])assert.equal(w.height(x,z),.2)
 for(const [x,z,before] of [[-97,-215,2.8],[-53,-253,7.35],[-10,-220,10.72]])assert(w.height(x,z)>before+.25,'环路中段抬高')
 const paving=w.faces.stone.p
@@ -73,7 +73,7 @@ assert(paving.some((x,i)=>i%3===0&&x===-85&&paving[i+2]===-215&&Math.abs(paving[
 assert(w.height(-53,-245)-w.height(-53,-245.3)>4)
 assert(!w.walk(-53,-245.1,BODY))
 assert(w.batches['box:flat'].filter(([p,s])=>p[2]===-245.085&&Math.abs(s[0]-.8)<1e-6&&s[1]===.4).length>300)
-for(const offset of [.45,1,1.55])test(walkEdge(offset),'书院水泥步道 '+offset)
+for(const offset of [.45,2.5,4.55])test(walkEdge(offset),'书院水泥步道 '+offset)
 const roses=rosePlants()
 assert(roses.length>435&&roses.length<470&&new Set(roses.map(p=>p.color)).size===3)
 assert(w.batches['gardenRose:petal'].length>=2*roses.length&&w.batches['gardenRose:petal'].length<=5*roses.length)

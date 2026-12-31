@@ -74,7 +74,7 @@ for(let id of ['old','new']){
    check(level(x,z)===0,'山脚外场地应与篮球场同高',x,z)
   }
   // 原先的平地现在位于两条道路之间，全段应有坡度。
-  for(const x of [-66,-29,-22,-16])check(level(x,-269)>level(x,-273)&&level(x,-273)>0,'北侧外坡未接到路边',x)
+  for(const x of [-66,-29,-22,-16])check(level(x,-266)>level(x,-270)&&level(x,-270)>0&&level(x,-276)===0,'北侧外坡未接到路边',x)
   check(level(-53,-269)>0&&level(-53,-276)<level(-53,-269),"北梯折返处填土收坡")
   for(const x of [-76,-65,-53,-36,-30]){
    check(level(x,-245)>7,'书院北墙下方缺土',x)

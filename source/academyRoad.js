@@ -70,7 +70,7 @@ const last=curb.at(-1),prev=curb.at(-2)
 last[0]+=(prev[0]-last[0])*(end-last[1])/(prev[1]-last[1])
 last[1]=end
 const normals=roadAxes(curb)
-export const walkWidth=2,walkRise=.2
+export const walkWidth=5,walkRise=.2
 export const walkEdge=offset=>curb.map(([x,d],i)=>[x-offset*normals[i][0],-(d-offset*normals[i][1])])
 const toeLine=walkEdge(walkWidth).map(([x,z])=>[x,-z])
 export const walkOutline=[...walkEdge(0),...walkEdge(walkWidth).reverse()]

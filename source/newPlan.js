@@ -1,4 +1,4 @@
-import {academyBank,walkRise} from './academyRoad.js'
+import {academyBank,walkRise,walkWidth} from './academyRoad.js'
 import {hillScale,academyFloor} from './dimensions.js'
 import {crossZ,roadAxes,yardXY,dormStart,yardCorners,yardTurn} from './fitnessPlan.js'
 
@@ -64,11 +64,13 @@ for(const plan of academyStairs){
  plan.levels=plan.path.map(([x,z],i)=>i===3?.11+walkRise:academyBank(x,-z,academyFloor-.049)+[plan.apron?.01:.07,.16,.18][i])
  plan.runs=plan.path.slice(1).map(([u,v],i)=>{
   const [x,z]=plan.path[i],length=Math.hypot(u-x,v-z),dx=(u-x)/length,dz=(v-z)/length
-  const start=i?2.25:4.35,end=length-(i===2?(plan.apron?2.9:6.15):2.25)
+  // 末级随步道内缘退让，保留原路面上的接入点。
+  const setback=i===2?walkWidth-2+(plan.apron?0:.4):0
+  const start=i?2.25:4.35,end=length-(i===2?(plan.apron?2.9:6.15):2.25)-setback
   const point=(s,t=0)=>[x+s*dx-t*dz,z+s*dz+t*dx]
   // 梯段、转角平台及路口共用栏杆的角平分线，不在栏外塑坡。
   const edge=(j,side)=>plan.path[j].map((v,k)=>v+side*stairHalf*axes[j][k])
-  const entry=3.55,exit=length-4.7+(plan.apron||0)
+  const entry=3.55,exit=length-4.7+(plan.apron||0)-setback
   const upper=side=>i?edge(i,side):point(entry,side*stairHalf)
   const lower=side=>i===2?point(exit,side*stairHalf):edge(i+1,side)
   const outline=[upper(-1),lower(-1),lower(1),upper(1)]

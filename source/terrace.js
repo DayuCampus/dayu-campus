@@ -115,7 +115,7 @@ export function academySteps(){
 
     // 铺石接到步道，栏杆止于步道内缘。
     at(...point((a+b)/2),angle,()=>stair(0,0,half*2,Math.abs(a-b)+.01,h,h))
-    const railEnd=!turn&&!upper?length-(apron?2.8:6.15):b
+    const railEnd=!turn&&!upper?end+(apron?.1:0):b
     for(const s of [-1,1])rail(point(a,s*half),turn?edge(s):point(railEnd,s*half),h,h)
    }
   }
