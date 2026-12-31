@@ -61,7 +61,7 @@ export function lens(app,actors,room){
   $('Movie').setAttribute('aria-pressed',String(!!r))
   $('Movie').querySelector('span').textContent=r?'停止':'录像'
   const working=s.opening||s.film.busy
-  progress(s.opening?'正在取景':r?.ending?'正在保存录像':s.film.busy&&!r?s.processing||'正在准备录像':'')
+  progress(s.opening?'正在取景':r?.ending?(r.ready?'正在保存录像':'正在等待录像首帧'):s.film.busy&&!r?s.processing||'正在准备录像':'')
   $('Ratio').disabled=working||!!s.guest
   for(const b of $('Cameras').children)b.disabled=working
   $('Snap').disabled=$('Shelf').disabled=working

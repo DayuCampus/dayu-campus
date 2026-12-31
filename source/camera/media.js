@@ -141,13 +141,15 @@ export function film(app,lens,report,done,progress){
   current.ending=true
   progress('正在保存录像')
   current.endTime=performance.now()
-  // 有的浏览器会在编码第一帧之前接受停止，结果是零字节。最后一帧保留到编码器接手。
+  // 高分辨率录像在繁忙的手机上可能等几秒才收到 start。用户已经按停时只重送最后一帧，
+  // 不延长取景或计时。编码器始终不响应时也要收尾并恢复快门。
   function finish(){
    if(current.writer.state==='inactive')return
-   if(!current.ready&&performance.now()-current.endTime<2200){
+   const waiting=performance.now()-current.endTime
+   if(!current.ready&&waiting<10000){
     current.track.requestFrame?.()
     current.paper.repeat()
-    setTimeout(finish,75)
+    setTimeout(finish,waiting<1000?75:160)
     return
    }
    current.writer.stop()
@@ -192,7 +194,7 @@ export function film(app,lens,report,done,progress){
    writer.onstop=async()=>{
     stream.getTracks().forEach(q=>q.stop())
     try{
-     if(!chunks.length)throw Error()
+     if(r.size<=1){report('没能录到第一帧，请等画面稳定后再试。');return}
      const duration=Math.max(1,Math.round(((r.endTime||performance.now())-t)/1000))
      const type=(writer.mimeType||chunks[0].type).split(';')[0]
      const file=new Blob(chunks,{type})

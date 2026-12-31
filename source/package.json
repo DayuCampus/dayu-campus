@@ -40,7 +40,7 @@
     "test:save": "node test-save-media.cjs",
     "test:transfer": "node photo-transfer/test.cjs",
     "test:aerial": "node camera/test-aerial.cjs",
-    "test:camera": "node camera/test.cjs && node camera/test.cjs --phone && node camera/test-public.cjs && node camera/test-attachments.cjs",
+    "test:camera": "node camera/test.cjs && node camera/test.cjs --phone && node camera/test-public.cjs && node camera/test-attachments.cjs && node camera/test-slow.cjs",
     "test:weather": "node verify-weather.cjs",
     "test:sky": "node verify-sky.cjs",
     "test:stations": "node verify-stations.cjs",
