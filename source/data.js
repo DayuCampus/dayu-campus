@@ -115,6 +115,7 @@ export function ground(x,z,which) {
  const base=stairCut(x,z,campusLevel(x,z))
  return base-roadCut(x,z,base)
 }
+export const westRim=d=>mix(-83,-76.5,smooth((d-195.5)/7.5))
 export function campusLevel(x,z){
  const edge=smooth((-x-137.7)/13), center=1-smooth((Math.abs(x)-16)/14)
  const top=mix(2.4+10.6*center,34,edge),bottom=mix(10+20*center,51,edge)
@@ -133,7 +134,7 @@ export function campusLevel(x,z){
  const crest=mix(u,v,clamp((d-a)/(b-a),0,1))
  // 西面以院墙、环山路两缘、球场路内缘为控制线，整段线性放坡。
  // 正面阶席西端接上平台，再沿最后一段台阶退至院墙。
- const rim=mix(-83,-76.5,smooth((d-195.5)/7.5))
+ const rim=westRim(d)
  if(x<=rim&&d<=225){
   const h=roadSection(-97,z,1).h
   if(x<=-97)return h*clamp((x-westFoot)/(-100.6-westFoot),0,1)

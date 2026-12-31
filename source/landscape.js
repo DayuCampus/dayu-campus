@@ -1,7 +1,7 @@
 import {wallFoot} from './academyRoad.js'
 import {clearStairs} from './newPlan.js'
 import {W,random as R,choose,loc,pos,at,mark,polyMark,lineMark,block,curb,item,box,ell,cyl,beam,face,sign,seg,strip,arc,rounded,pad,shadow,wall,zone} from './world.js'
-import {TAU,PI,D,oldCourt,fieldBank,terraceBanks,terraceKnots,campusLevel,ground,clamp,mix,rng,smooth,inside} from './data.js'
+import {TAU,PI,D,oldCourt,fieldBank,westRim,terraceBanks,terraceKnots,campusLevel,ground,clamp,mix,rng,smooth,inside} from './data.js'
 const shades=['#709641','#48723a','#769c4b','#648839','#47733e','#658e4d','#91a845','#568347']
 const bright=['#92b758','#7aa443','#628937','#61954c','#6f9d4a','#809947','#96b353','#74a545']
 const bark=['#7b6448','#604f3b','#84705c','#80654a','#594531']
@@ -34,13 +34,40 @@ export function groundBase(c){
     for(const poly of stairs?clearStairs(cell):splitRoadBanks(cell)){
      // 墙脚和墙顶共用平面坐标，分两侧取高，避免草地斜穿砖墙。
      const x=(l+r)/2,d=-(zs[j-1]+zs[j])/2
-     const concrete=d>=203&&d<245&&x< -76.5&&Math.hypot(Math.min(x+69,0),Math.max(d-225,0))<24.4
      const tone=['#bcbab1','#bdbbb2','#bab9af'][Math.abs(Math.floor(d/5)*7+Math.floor(x/4)*5)%3]
+     // 在阶席上段按坡顶线切分网格，避免按格心换材质形成锯齿。
+     if(d>195.5&&d<203&&l>=-83&&r<=-76.5){
+      const bank=[],lawn=[]
+      let a=poly.at(-1),u=a[0]-westRim(-a[1])
+      for(const b of poly){
+       const v=b[0]-westRim(-b[1])
+       if(u*v<0){
+        const cut=a.map((n,k)=>mix(n,b[k],u/(u-v)))
+        bank.push(cut);lawn.push(cut)
+       }
+       if(v<=0)bank.push(b)
+       if(v>=0)lawn.push(b)
+       a=b;u=v
+      }
+      for(const part of [bank,lawn])if(part.length>=3){
+       face(part.map(([u,z])=>[u,ground(u,z,c.id)-.049,z]),part===bank?tone:'#94b867',part===bank?'stone':'grass')
+      }
+      continue
+     }
+     const concrete=d>=149&&d<245&&x<westRim(d)&&Math.hypot(x+69,Math.max(d-225,0))<24.8
      const points=poly.map(([u,z])=>{
       let h=stairs?campusLevel(u,z):ground(u,z,c.id)
       if(d>245&&z===-245)h=wallFoot(u,245,h)
       return [u,h-.049,z]
      })
+     // 西北角沿砖墙端面切平，封住护坡从墙脚到弯道路缘的侧面。
+     if(concrete&&zs[j-1]===-245){
+      const side=[l,r].map(u=>{
+       const h=ground(u,-245,c.id)
+       return [[u,h-.049,-245],[u,wallFoot(u,245,h)-.049,-245]]
+      })
+      face([...side[0],...side[1].reverse()],tone,'stone')
+     }
      face(points,concrete?tone:'#94b867',concrete?'stone':'grass')
     }
    }

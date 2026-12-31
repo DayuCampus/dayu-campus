@@ -70,6 +70,8 @@ for(const [x,z] of [[-127.4,-180],[-66,-277.4]])assert.equal(w.height(x,z),.2)
 for(const [x,z,before] of [[-97,-215,2.8],[-53,-253,7.35],[-10,-220,10.72]])assert(w.height(x,z)>before+.25,'环路中段抬高')
 const paving=w.faces.stone.p
 assert(paving.some((x,i)=>i%3===0&&x===-85&&paving[i+2]===-215&&Math.abs(paving[i+1]-ground(x,-215,'new')+.049)<.001),'西侧水泥护坡')
+for(const d of [158,180,195.5,203])assert(paving.some((x,i)=>i%3===0&&x===-86&&paving[i+2]===-d),'阶席西侧护坡 '+d)
+assert(w.height(-76.5,-245)-w.height(-76.5,-245.3)>4,'西北角与砖墙齐平')
 assert(w.height(-53,-245)-w.height(-53,-245.3)>4)
 assert(!w.walk(-53,-245.1,BODY))
 assert(w.batches['box:flat'].filter(([p,s])=>p[2]===-245.085&&Math.abs(s[0]-.8)<1e-6&&s[1]===.4).length>300)

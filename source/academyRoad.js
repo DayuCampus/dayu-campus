@@ -94,10 +94,10 @@ function profile(r,top,inner,outer,toe,h,crest){
  if(r>outer)return h*Math.max(0,(toe-r)/(toe-outer))
  return h
 }
-// 北墙处保留路肩，草坡在墙脚收口。两端逐渐接回转弯段。
+// 北墙处保留路肩，草坡在墙脚收口。西端切齐墙面，东端逐渐接回转弯段。
 export function wallFoot(x,d,h){
- if(d<245||d>249.4||x<=-76.5||x>=-29.5)return h
- const t=Math.min(1,(x+76.5)/3,(-29.5-x)/3)
+ if(d<245||d>249.4||x<=-84||x>=-29.5)return h
+ const t=Math.min(1,(-29.5-x)/3)
  const road=roadSection(x,-d,1)
  return h-t*Math.max(0,h-road.h-Math.max(0,road.distance-3.6)*.28)
 }
