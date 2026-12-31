@@ -1,5 +1,6 @@
+import {clearStairs} from './newPlan.js'
 import {W,random as R,choose,loc,pos,at,mark,polyMark,lineMark,block,curb,item,box,ell,cyl,beam,face,sign,seg,strip,arc,rounded,pad,shadow,wall,zone} from './world.js'
-import {TAU,PI,D,oldCourt,fieldBank,terraceBanks,terraceKnots,ground,clamp,mix,rng,smooth,inside} from './data.js'
+import {TAU,PI,D,oldCourt,fieldBank,terraceBanks,terraceKnots,campusLevel,ground,clamp,mix,rng,smooth,inside} from './data.js'
 const shades=['#709641','#48723a','#769c4b','#648839','#47733e','#658e4d','#91a845','#568347']
 const bright=['#92b758','#7aa443','#628937','#61954c','#6f9d4a','#809947','#96b353','#74a545']
 const bark=['#7b6448','#604f3b','#84705c','#80654a','#594531']
@@ -28,7 +29,10 @@ export function groundBase(c){
    for(let i=1;i<columns.length;i++){
     const l=columns[i-1],r=columns[i]
     const cell=[[l,zs[j-1]],[l,zs[j]],[r,zs[j]],[r,zs[j-1]]]
-    for(const poly of splitRoadBanks(cell))face(poly.map(([x,z])=>[x,ground(x,z,c.id)-.049,z]),'#94b867','grass')
+    const stairs=l<20&&r> -62&&zs[j-1]< -242&&zs[j]> -286
+    for(const poly of stairs?clearStairs(cell):splitRoadBanks(cell)){
+     face(poly.map(([x,z])=>[x,(stairs?campusLevel(x,z):ground(x,z,c.id))-.049,z]),'#94b867','grass')
+    }
    }
   }
   box(0,-9.45,0,1800,1.15,1800,'#819f55','grass')

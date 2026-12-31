@@ -1,5 +1,5 @@
 import {W,at,box,ell,beam,face,block,mark,pad,seg,stair,lineMark} from './world.js'
-import {ground,rng} from './data.js'
+import {ground,rng,campusLevel} from './data.js'
 import {steps} from './architecture.js'
 import {tree,lamp} from './landscape.js'
 
@@ -71,14 +71,19 @@ export function terrace(){
 
 
 import {academyStairs,stairHalf as half} from './newPlan.js'
-import {roadAxes} from './fitnessPlan.js'
 export function academySteps(){
  const stone='#d9d2bf',brick='#996855',cap='#f0e9d9',metal='#53483f'
  function rail(a,b,low,high=low){
   seg(a,b,l=>{
    // 侧墙下埋到草坡，石压顶与扶手沿踏步坡度连续上升。
    const p=-l/2,q=l/2
-   face([[p,low-6,0],[q,high-6,0],[q,high+.23,0],[p,low+.23,0]],brick,'block')
+   // 坡面高过踏步时，挡墙沿栏外的实际地面封边。
+   const count=Math.ceil(l/.35)
+   const rim=t=>[p+l*t,Math.max(low+(high-low)*t+.23,campusLevel(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t)),0]
+   for(let i=0;i<count;i++){
+    const u=rim(i/count),v=rim((i+1)/count)
+    face([[u[0],low-6,0],[v[0],low-6,0],v,u],brick,'block')
+   }
    for(const [h,r,c] of [[.24,.105,cap],[.57,.024,metal],[1.01,.047,metal]]){
     beam([p,low+h,0],[q,high+h,0],r,c,'metal',8)
    }
@@ -89,7 +94,6 @@ export function academySteps(){
  }
  for(const {name,path,runs,apron=0} of academyStairs){
   W.part='道源书院 · '+name
-  const axes=roadAxes(path)
   for(const r of runs.slice(1))stair(r.x,r.z,3,3,r.top,r.top)
   lineMark(path,half*2,'#ddd1bd',3)
   for(const [i,r] of runs.entries()){
@@ -103,17 +107,14 @@ export function academySteps(){
    // 两段扶手在角平分线上相接，平台中间不设横栏。
    for(const upper of [true,false]){
     const j=i+(upper?0:1),turn=j>0&&j<path.length-1
-    const a=upper?start:end,b=turn?(upper?0:length):(upper?3.55:length-2.7)
+    const a=upper?start:end,b=turn?(upper?0:length):(upper?r.entry:r.exit)
     const h=upper?top:base
-    const edge=s=>turn?path[j].map((v,k)=>v+s*half*axes[j][k]):point(b,s*half)
+    const edge=upper?r.upper:r.lower
     const xyz=([x,z])=>[x,h,z]
     face([point(a,-half),point(a,half),edge(1),edge(-1)].map(xyz),stone,'stone')
-    if(!turn&&!upper&&apron){
-     const lip=b+apron
-     face([point(b,-half),point(b,half),point(lip,half),point(lip,-half)].map(xyz),stone,'stone')
-    }
+
     // 下端铺石搭到路边，碰撞止于路肩，主路保持原有标高。
-    const stop=!turn&&!upper?length-4.15:b
+    const stop=!turn&&!upper&&!apron?length-4.15:b
     at(...point((a+stop)/2),angle,()=>stair(0,0,half*2,Math.abs(a-stop)+.01,h,h))
     for(const s of [-1,1])rail(point(a,s*half),edge(s),h,h)
    }

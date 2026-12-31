@@ -1,6 +1,6 @@
 const src=`
 import {strict as assert} from 'node:assert'
-import {campuses,len,ground} from './data.js'
+import {campuses,len,ground,campusLevel} from './data.js'
 import {use} from './world.js'
 import {groundBase} from './landscape.js'
 import {Navigator,guidePath,BODY} from './nav.js'
@@ -8,7 +8,7 @@ import {stepY,route3} from './storey.js'
 import {washApproach,wrongSide} from './washroomPlan.js'
 import {codeOf,cellInfo} from './rooms/doors.js'
 import {byCode} from './rooms/catalog.js'
-import {lanes,academyStairs,savedHillLevel} from './newPlan.js'
+import {lanes,academyStairs,clearStairs,savedHillLevel} from './newPlan.js'
 import {academyBank} from './academyRoad.js'
 import {roadAxes} from './fitnessPlan.js'
 import {newSite} from './new.js'
@@ -72,13 +72,21 @@ for(const z of [-165,-190,-203,-210,-215,-220,-225]){
    assert(Math.abs(h-low-(high-low)*t)<1e-5,'西侧断面 '+[a,z,t,h])
   }
  }
- assert(Math.abs(w.height(9,z))<.01)
+ assert(Math.abs(w.height(39,z))<.01)
 }
 assert(Math.abs(w.height(-53,-221)-4*4.02)<.01)
 // 北、东直段和弯道按整条断面校验。原坡面单测，栏外填土另测。
 const crest=ground(-53,-221,'new')
-function section(point,top,inner,outer,toe){
+function section(point,top,inner,outer){
  const level=r=>academyBank(...point(r),crest)
+ let a=outer,b=outer+60
+ for(let i=0;i<45;i++){
+  const mid=(a+b)/2
+  if(level(mid)>1e-9)a=mid
+  else b=mid
+ }
+ const toe=b
+ assert(toe-outer>15)
  assert(Math.abs(level(top)-crest)<1e-6)
  assert(Math.abs(level(toe))<1e-6)
  for(const [a,b] of [[top,inner],[outer,toe]]){
@@ -90,11 +98,11 @@ function section(point,top,inner,outer,toe){
   }
  }
 }
-for(const x of [-68,-53,-39])section(d=>[x,d],245,249.4,256.6,265)
-for(const [d,x] of [[214,-20.5],[219,-20],[225,-20.5]])section(u=>[u,d],x,-13.6,-6.4,8)
+for(const x of [-68,-53,-39])section(d=>[x,d],245,249.4,256.6)
+for(const [d,x] of [[214,-20.5],[219,-20],[225,-20.5]])section(u=>[u,d],x,-13.6,-6.4)
 const diagonal=Math.SQRT2
-section(r=>[-69-r/diagonal,225+r/diagonal],7.5*diagonal,24.4,31.6,40*diagonal)
-section(r=>[-38+r/diagonal,225+r/diagonal],(17.4/1.4)*diagonal,24.4,31.6,33.5*diagonal)
+section(r=>[-69-r/diagonal,225+r/diagonal],7.5*diagonal,24.4,31.6)
+section(r=>[-38+r/diagonal,225+r/diagonal],(17.4/1.4)*diagonal,24.4,31.6)
 const summit=w.height(-53,-221)
 assert.equal(savedHillLevel(-53,-221,9.62,summit),summit)
 assert.equal(stepY(w,-53,-221,summit,BODY),summit)
@@ -107,7 +115,12 @@ assert(courtFlags[1][0][1]>courtFlags[0][0][1])
 assert(w.flags.some(q=>q[4]==='national'&&Math.abs(q[0][0]+139.48)<.01))
 assert(w.badges.some(b=>b.p[2]<-65&&b.gilt))
 assert(w.signs.some(o=>o.t==='大余县第二中学'))
-for(const x of [-7.62,0,7.62])test([[x,44],[x,13],[x,0],[x,-12]],'大门 '+x)
+assert(!w.walk(-8.45,-3.46,BODY),'校门内公告栏碰撞')
+for(const x of [-7.62,0,7.62]){
+ const path=[[x,44],[x,13],[x,0]]
+ if(x<0)path.push([-6,-2],[-6,-6])
+ test([...path,[x,-12]],'大门 '+x)
+}
 for(const side of [-1,1]){
  const x=-53+side*12.566
  test([[-53,-137],[-53,-175.5],[x,-175.5],[x,-193.6],[-53,-193.6],[-53,-221]],'书院 '+side)
@@ -125,11 +138,17 @@ for(const {name,path,runs} of academyStairs){
   const track=path.map(([x,z],j)=>[x+shift*axes[j][0],z+shift*axes[j][1]])
   test(track,name+' 偏移 '+shift)
  }
+ for(const r of runs)for(let i=0;i<=24;i++){
+  const t=i/24
+  const corner=(s,v)=>r.point(r.start+(r.end-r.start)*t+s,v)
+  assert.equal(clearStairs([corner(-.01,-1.44),corner(.01,-1.44),corner(.01,1.44),corner(-.01,1.44)]).length,0,name+'踏步上不能有草地')
+ }
  for(const r of runs)for(const side of [-1,1]){
   for(const t of [.15,.5,.85]){
    const p=r.point(r.start+t*(r.end-r.start),side*1.55)
-   const gap=r.top+(r.base-r.top)*t-ground(...p,'new')
-   assert(gap>0&&gap<.18,name+' 栏外土坡 '+gap)
+   assert.equal(ground(...p,'new'),campusLevel(...p),name+'栏外直坡')
+   const q=r.point(r.start+t*(r.end-r.start),side*1.4)
+   assert(ground(...q,'new')<r.top+(r.base-r.top)*t,name+'踏步露出')
   }
   assert(!w.walk(...r.point((r.start+r.end)/2,side*1.5),BODY),name+'侧栏碰撞')
  }

@@ -115,7 +115,7 @@ export function ground(x,z,which) {
  const base=stairCut(x,z,campusLevel(x,z))
  return base-roadCut(x,z,base)
 }
-function campusLevel(x,z){
+export function campusLevel(x,z){
  const edge=smooth((-x-137.7)/13), center=1-smooth((Math.abs(x)-16)/14)
  const top=mix(2.4+10.6*center,34,edge),bottom=mix(10+20*center,51,edge)
  const entry=-3.6*clamp((z-top)/(bottom-top),0,1)
@@ -125,7 +125,7 @@ function campusLevel(x,z){
   const bank=clamp((x-147)/6,0,1)*clamp((202-x)/20,0,1)*clamp((d-17)/23,0,1)*clamp((147-d)/23,0,1)
   return entry-2.114*bank
  }
- if(x<=-128.4||x>=8||d<=132||d>=265)return entry+yardHeight(x,d,0)
+ if(x<=-128.4||x>=40||d<=132||d>=278.4||(x>=8&&d<=203))return entry+yardHeight(x,d,0)
  // 书院是独立山包。中轴按台阶断面升到院基，北侧在食堂横路前收坡。
  let j=1
  while(j+1<ridge.length&&ridge[j][0]<d)j++

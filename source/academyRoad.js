@@ -1,3 +1,4 @@
+import {yardRoads,roadAxes,yardXY} from './fitnessPlan.js'
 import {hillScale} from './dimensions.js'
 /* 两条路共用中心线里程。圆弧与直线相切，横断面左右共用一个标高。 */
 function alignment(x,z){
@@ -56,7 +57,10 @@ export function roadSection(x,z,index){
 export const gardenRim=[[23.5,-21],[26,-17],[28,-12],[31,-7],[32.5,-1],[33,5],[32.5,10],[31,14],[28,18],[23.5,21]]
 const topEdge=[[-76.5,203],[-76.5,245],...gardenRim.map(([x,z])=>[x-53,224-z])]
 const westToe=courtRoad.map(p=>[p.x+p.half*p.nx,-p.z-p.half*p.nz])
-const eastToe=[[-38,265],[-32,265],[-16,258.5],[8,258.5],[8,203]]
+// 坡脚沿球场路、宿舍横路、健身场西侧和教学区纵路的内缘连续展开。
+const lowerRoad=[yardXY(-102,-43),[-38,-280],...yardRoads.west.slice(0,2),...yardRoads.teaching.slice().reverse()]
+const axes=roadAxes(lowerRoad)
+const toeLine=[...westToe,...lowerRoad.map(([x,z],i)=>[x+2.8*axes[i][0],-z-2.8*axes[i][1]])]
 
 // 从弯心沿半径求与院墙、路缘或坡脚折线的交点。
 function intercept(cx,cd,u,v,points){
@@ -85,14 +89,14 @@ export function academyBank(x,d,crest){
   const offset=Math.max(0,213.75-d)
   const inner=Math.sqrt(16.4**2-offset**2)-30,outer=Math.sqrt(23.6**2-offset**2)-30
   const edge=Math.max(inner,Math.min(outer,x))
-  return profile(x,top-38,inner,outer,8,roadSection(edge,-d,1).h,crest)
+  return profile(x,top-38,inner,outer,intercept(0,d,1,0,toeLine),roadSection(edge,-d,1).h,crest)
  }
- if(x>=-69&&x<=-38)return profile(d,245,249.4,256.6,265,roadSection(x,-253,1).h,crest)
+ if(x>=-69&&x<=-38)return profile(d,245,249.4,256.6,intercept(x,225,0,1,toeLine)+225,roadSection(x,-253,1).h,crest)
  const west=x< -69,cx=west?-69:-38
  const r=Math.hypot(x-cx,d-225),u=(x-cx)/r,v=(d-225)/r
  const top=intercept(cx,225,u,v,topEdge)
  if(r<=top)return crest
- const toe=west?Math.min(40/v,intercept(cx,225,u,v,westToe)):intercept(cx,225,u,v,eastToe)
+ const toe=intercept(cx,225,u,v,toeLine)
  // 每个直角弯由 20 段弦拼成，按弦求实际路缘，路内保留道路纵坡。
  const step=Math.PI/40,offset=Math.atan2(v,Math.abs(u))%step-step/2
  const scale=Math.cos(step/2)/Math.cos(offset)
