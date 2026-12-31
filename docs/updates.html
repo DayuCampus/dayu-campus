@@ -40,8 +40,8 @@ header .wrap{padding:18px 0 26px}
 header svg{width:51%;right:-2%}
 h1{margin:28px 0 7px;font-size:34px}
 header p,.brand{font-size:13px}
-nav .wrap{min-height:49px;gap:0;justify-content:space-between}
-nav a{padding:0 3px;font-size:15px}
+nav .wrap{height:49px;width:100%;gap:6px;padding:0 14px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+nav a{padding:0 4px;font-size:15px;white-space:nowrap;flex-shrink:0}
 nav .home{margin:0;font-size:13px}
 section{padding-top:28px}
 h2{gap:10px;padding-bottom:10px;margin:0;font-size:22px}
@@ -73,12 +73,45 @@ h3{font-size:13pt}
 article{padding:10pt 0;break-inside:avoid}
 article p{margin:2pt 0 0}
 }
+.dyHistoryBar,.dyHistoryItem,.dyBatch{font:500 14px/1.5 system-ui,"Microsoft YaHei",sans-serif;color:#17473f}
+.dyHistoryBar{position:sticky;top:0;z-index:3;display:flex;align-items:center;flex-wrap:wrap;gap:5px 10px;background:#fcfaf1;padding:9px 0;border-bottom:1px solid #d5dace}
+.dyHistoryBar>div,.dyHistoryItem,.dyHistoryItem label,.dyBatch div:not(.dyFiles){display:flex;align-items:center;gap:6px}
+.dyHistoryBar>div{flex:1 0 260px;max-width:100%}
+.dyHistoryBar output{flex:1;font-size:13px;text-wrap:balance;overflow-wrap:anywhere}
+.dyHistoryBar input[type=search]{flex:1 1 130px;min-width:72px;width:120px;font:inherit;font-size:16px;color:#183c37;background:#fffefa;border:1px solid #c2cdc5;border-radius:8px;min-height:38px;padding:5px 9px;user-select:text}
+:is(.dyHistoryItem,.dyHistoryBar,.dyBatch) button{appearance:none;color:#18534a;font:inherit;font-weight:600;padding:6px 10px;margin:0;background:#fffef8;white-space:nowrap;min-height:36px;border:1px solid #b6c7bd;border-radius:8px;cursor:pointer;box-shadow:none}
+:is(.dyHistoryBar,.dyBatch) button:disabled{opacity:.48;cursor:default}
+.dyHistoryBar [data-long],.dyBatch .dyAllFiles{background:#16594d;color:white;border-color:transparent}
+.dyHistoryItem{float:right;margin-left:6px;position:relative;z-index:1}
+.dyHistoryItem label{gap:5px;cursor:pointer;padding:5px 6px;min-height:36px}
+.dyHistoryItem input[type=checkbox]{appearance:auto;accent-color:#0e6557;width:17px;height:17px;min-height:0;margin:0;cursor:pointer}
+.dyHistoryItem button{min-height:34px}
+dialog.dyBatch{background:#fffdf6;color:#183e38;border:1px solid #f8efd2;border-radius:17px;width:min(92vw,470px);padding:16px;max-height:82vh;max-height:82dvh;overflow:auto;overscroll-behavior:contain;margin:auto;box-shadow:0 18px 60px #12242233}
+.dyBatch::backdrop{background:#0b2823a1}
+.dyBatch>div:first-child{position:sticky;top:-16px;background:#fffdf6;justify-content:space-between;padding:8px 0;font-size:17px}
+.dyBatch output{display:block;min-height:28px;padding:7px 0;color:#8e4126}
+.dyFiles>div{border-top:1px solid #dfe3db;justify-content:space-between;padding:9px 0}
+.dyFiles button{min-width:70px}
+@media(max-width:570px){
+ .dyHistoryBar>div{flex-basis:100%}
+ .dyHistoryBar button,.dyHistoryItem button{font-size:13px;padding:5px 8px}
+ .dyHistoryItem label span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .dyHistoryItem label{padding-inline:8px}
+ .dyHistoryItem{gap:1px}
+}
+@media(max-height:470px){.dyHistoryBar{position:static}}
+
+.dyHistoryBar{top:56px;z-index:1;background:var(--paper)}
+article{display:flow-root}article p{clear:both}article:has(input:checked){background:#eff4ec}
+section,article{scroll-margin-top:133px}
+@media(max-width:700px){.dyHistoryBar{top:49px}section,article{scroll-margin-top:165px}article h3{flex-wrap:wrap;gap:0 8px}}
+@media(max-height:470px){.dyHistoryBar{position:static}section,article{scroll-margin-top:64px}}
 </style>
 </head>
 <body id="top">
 <header><div class="wrap">
 <a class="brand" href="https://dayucampus.github.io/dayu-campus/">大余中学 · 双校区漫游</a>
-<h1>历次更新</h1><p>初版　—　4.2.2</p>
+<h1>历次更新</h1><p>初版　—　4.2.4</p>
 <svg viewBox="0 0 500 210" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
 <defs>
  <g id="bay"><path d="M0 50V7h47v43M3 27h41M23.5 10v37M0 54h47M0 59h47"/></g>
@@ -100,62 +133,142 @@ article p{margin:2pt 0 0}
 <nav aria-label="按版本浏览"><div class="wrap"><a href="#series-4.2">4.2</a><a href="#series-4.1">4.1</a><a href="#series-4.0">4.0</a><a href="#series-3.4">3.4</a><a href="#series-3.3">3.3</a><a href="#series-3.2">3.2</a><a href="#series-3.1">3.1</a><a href="#series-3.0">3.0</a><a href="#early">早期版本</a><a class="home" href="https://dayucampus.github.io/dayu-campus/">进入校园 ↗</a></div></nav>
 <main>
 <section id="series-4.2"><h2><small>4.2</small>下一站，另一座校园</h2>
-<article id="v4.2.2"><h3><a href="#v4.2.2">4.2.2</a><span>从东门回家</span></h3><p>想独自看一眼教室，点右下角「隐藏 NPC」或按 Shift + N，联机同学仍在。按 C 或打开校园手机里的校庆，门口挂起灯笼和“回家”展板，沿路能看到升旗台的新布置和光华楼的贺幅。第一实验楼的楼梯贴着墙，梯下多了一扇上锁的小铁门。萤竹楼的书架退回了阅览室，玻璃门和楼上小平台的玻璃能看穿了。从萤竹楼和梅国楼之间的一楼过道，可以直接走到车棚。第一次打开校友信箱，先读王怀信的信，点信末的“你好人类，点我看看呗”才会打开附信，整封能存成一张白底长图。两封都留在随机抽读之外。新添了 36 张小笺，信箱与等候页会错开刚读过的内容。新来信按收录日期排在前面，随信照片可以和文字一起保存。写便签能点「投递」自动撕下，拼音选字不占格。新校区生活区的路和宿舍位置更新了，可从庾岭大道转入荣兴路。掏手机、展开折叠屏和骑行动画默认开启，也能在设置里选「跟随系统」或关闭。手机上长按存不了图时，还能下载小图、复制图片或换浏览器取图。</p></article>
-<article id="v4.2.1"><h3><a href="#v4.2.1">4.2.1</a><span>灯亮了，坐一会儿吧</span></h3><p>联网默认自动更新，空闲时在原处接着逛。图书馆的六角亭前又空出来了，想坐一坐，去老樟树下找那张石桌。萤竹楼一楼沿街是整排玻璃窗，楼梯旁的深红双开门常锁，从中间进阅览室。夜里教室亮灯，桌上的书、吊扇和同学也一起亮起来。右上角可以调时间，随时回到此刻。拍照能对着天色选日落和晚霞，架好相机后，人可以自在转身。电脑上的按键提示留在画面下沿。校友信箱可以抽到 ChatGPT 的长信和小笺，五页长信能直接存成一张图。随信带来了《回家》两本采影纪念册、A4 标尺、点位登记表和手机查点页。等候时，翻过的回忆和插画会留到下一轮再见。</p></article>
-<article id="v4.2.0"><h3><a href="#v4.2.0">4.2.0</a><span>骑着小电驴去看你</span></h3><p>点「手机」或按 O，从口袋里拿出一部带着校门彩绘的手机。电脑上能看见外屏和镜头，翻开后，地图、相机、图库和校友信箱都在手边。选地图里的收藏地点，戴上藏青色小头盔，从建桂街骑到庾岭大道。路线图上去新校区约 22 分钟，回老校区约 24 分钟，漫游中几秒就到。喜欢原来的操作，可以在设置里切回去，也能单独关掉动画。新校区的六栋教学楼、荣兴路和宿舍前的大台阶重新对齐了，去田径场和乒乓球场的路接通了，房间图和班牌也一起更新。</p></article>
+<article id="v4.2.4"><h3><a href="#v4.2.4">4.2.4</a><span>校门口见</span></h3><p>以前路过校门口那块牌子，最怕在上面看到自己的名字。现在倒盼着能看见了。老校区东大门的棚子前、新校区正大门进校左手边，各有一块校园公告栏。走近点一下，翻翻余中是怎么一点点搭起来的。挑几页，分张存，或者连成一张长图。</p><p>要是刚好记得一扇门往哪边开，也请告诉我们。公告栏里有《回家》的拍摄点、还想看清的细节和贡献登记的写法。轻量版也能在校门口查，不用另开网页。</p><p>校园手机的「设置」里能看版本和更新了。从二级页面返回，接着看刚才那一页。说好校门口见，总不能一回头就得从头来过。</p><p>特别致谢 · 一位校友</p><p>这位校友在年末寄来一封长信，替我们留意到不少容易忽略的地方。这一版给信箱多加了几道检查，给导入的图片和文件划了大小上限，更新时也会核对入口。约同学一起回来，记得用新版重新发邀请，快捷链接每 15 分钟换一次。一起写黑板，整板擦除留给房主。谢谢这位校友，也谢谢每个路过时愿意停下来，帮我们照看校园的人。</p></article>
+<article id="v4.2.3"><h3><a href="#v4.2.3">4.2.3</a><span>我就非要跳过，略略略</span></h3><p>体育老师说，跳远的时候别踩线。于是 4.2.2 一蹬腿，落在了 4.2.4。这个号只在公告栏点个名，没有安装包。</p></article>
+<article id="v4.2.2"><h3><a href="#v4.2.2">4.2.2</a><span>从东门回家</span></h3><p>从东门进来，门口的灯笼和展板在说「回家」。按 C 或在校园手机里选校庆，顺路看看升旗台和光华楼的贺幅。想一个人坐回教室，点右下角「隐藏 NPC」或按 Shift + N，约好的联机同学还在。</p><p>第一实验楼的楼梯往墙边靠了靠，梯下小铁门依旧锁着。萤竹楼的书架总算肯老实待在阅览室里，玻璃门和楼上小平台都透了光。从萤竹楼和梅国楼之间的一楼过去，车棚就在那头。新校区也理顺了生活区的路和宿舍位置，从庾岭大道能转进荣兴路。</p><p>第一次开信箱，先读王怀信的信。看到最后那句“你好人类，点我看看呗”再点一下，才轮到 ChatGPT 出场。附信可以存成一张白底长图，两封长信都不参加抽读。新添的 36 张小笺会在信箱和等候页里跟大家见面，刚读过的先歇一歇。新收的信排在前面，照片跟着文字一起存。选字前的拼音不占格，便签点「投递」就自己撕下来。</p><p>掏手机、展开折叠屏和骑行动画默认播放，可以关掉或跟随系统。手机上长按没反应，还能存小图、复制图片或换浏览器取图。</p></article>
+<article id="v4.2.1"><h3><a href="#v4.2.1">4.2.1</a><span>灯亮了，坐一会儿吧</span></h3><p>有一盏教室的灯，之前只管照亮桌子，忘了照人。现在书本、吊扇和同学都能分到光了。萤竹楼一楼临街的一排玻璃窗后面是阅览室，楼梯旁那扇深红双开门常锁，记得从中间进。图书馆六角亭前腾出了空地，石桌留在老樟树下。</p><p>右上角能拨时间，想回来就跟现实同步。相机里可以对着天色挑日落和晚霞，架好相机，人也能自己转身。电脑按键提示挪到了画面下沿。联网有新版时，等你空下来再换，换完还站在原处。</p><p>那时信箱里还能抽到 ChatGPT 的长信和小笺，五页长信能合成一张图。随信捎来两本《回家》采影纪念册、A4 标尺、点位登记表和手机查点页。等候时翻过的回忆和插画，下一轮再见。</p></article>
+<article id="v4.2.0"><h3><a href="#v4.2.0">4.2.0</a><span>骑着小电驴去看你</span></h3><p>建桂街到庾岭大道，去程约 22 分钟，回来约 24 分钟。放心，漫游里只借你几秒。点「手机」或按 O，掏出一部画着校门的手机。电脑上先看到外屏和镜头，翻开才是地图、相机、图库和校友信箱。点地图里的收藏地点，戴好藏青色小头盔，出发。</p><p>到了新校区，六栋教学楼、荣兴路和宿舍前的大台阶重新对齐，去田径场和乒乓球场的路接通了，房间图和班牌也跟着改了。想念原来的操作，到设置里就能切回去，也可以单独关动画。</p></article>
 </section>
 <section id="series-4.1"><h2><small>4.1</small>记得看镜头</h2>
-<article id="v4.1.1"><h3><a href="#v4.1.1">4.1.1</a><span>你们就在我记忆里继续吵吧</span></h3><p>“你们就在我记忆里继续吵吧。”这句话来自《余中回忆录》。新选 140 段校友原文，把上课时的口头禅、南门的小吃、生日会和放学路上的风，连同原来的 60 段，编进八个篇章。等候小笺添了 100 段回忆、40 张 ChatGPT 写的短笺，打开目录就能跳到喜欢的一组。手机保存照片、信纸、画笺或板书时，先显示可长按的大图，也可以选择系统分享或下载原文件。相机里的照片仍在网页图库里。回校时可以直接回到上次站的地方。鸟瞰打开相机时复用已有画面程序，取景、冲印、存录像和翻相册时都有提示。信箱里的自由署名不代表身份已核实，点灰框就能展开，再点收起。修复了画册加载较慢时，传笺纪念图的落款提示会被盖掉的问题。</p></article>
-<article id="v4.1.0"><h3><a href="#v4.1.0">4.1.0</a><span>把晚霞装进口袋</span></h3><p>进入校园相机，选 CCD、手机或单反，拍照或录像。可以把时间拨到想念的黄昏，也能用光圈和对焦让背景虚化。架好相机，邀同学站进画面，各自按下快门。访客打开邀请就能捏脸换装，进了房间也能改。照片和短片保存在本机图库，可多选下载。信和便签能附上漫游里的风景，公开来信也能存成纪念图。丽泽楼一到四楼的外廊补齐了两侧的方柱。新校区荣兴路下沉五米，连上东北宿舍大台阶，乒乓区向北扩展。修正了部分设备的选项文字、颜色和校园音效。</p></article>
+<article id="v4.1.1"><h3><a href="#v4.1.1">4.1.1</a><span>你们就在我记忆里继续吵吧</span></h3><p>“你们就在我记忆里继续吵吧。”《余中回忆录》里这句话，读起来有声音。新选的 140 段校友原文和原来的 60 段编成八章，装着上课的口头禅、南门的小吃、生日会和放学路上的风。等候时多了 100 段回忆、40 张 ChatGPT 写的小笺，翻目录就能去想看的那一组。</p><p>再进校，可以从上次停下的地方接着走。鸟瞰拍照沿用已有的画面程序，取景、冲印、存录像和翻相册时都有人报个进度。手机上保存照片、信纸、画笺和板书，会先摊开一张能长按的大图，也能系统分享或下载原文件。相机拍的照片还留在网页图库里。</p><p>信箱允许自由署名，名字未必就是本人。点灰框展开，再点收起。画册来得慢时，也不会再挡住传笺纪念图的落款提示了。</p></article>
+<article id="v4.1.0"><h3><a href="#v4.1.0">4.1.0</a><span>把晚霞装进口袋</span></h3><p>拍集体照的人，这回也能站进照片里。架好相机，喊同学过来，各自拍一张。选 CCD、手机或单反，拨回那天的黄昏，调光圈、对焦，把身后的操场虚掉一点。照片和录像存在本机图库，可以多选下载。收到邀请的访客也能捏脸换装，进了房间照样能改。</p><p>信和便签可以夹一张漫游里的风景，公开来信能存成纪念图。丽泽楼一到四楼外廊两边补齐了方柱。新校区荣兴路往下挪了五米，接上东北宿舍大台阶，乒乓区向北多出一块。还修好了部分设备上的选项文字、颜色和校园音效。</p></article>
 </section>
 <section id="series-4.0"><h2><small>4.0</small>放学路上</h2>
-<article id="v4.0.1"><h3><a href="#v4.0.1">4.0.1</a><span>从铁栅到红跑道</span></h3><p>第一实验楼和广场一同抬高一级，铺砖向西延伸到楼角。东侧花坛移回楼旁，小路收窄到能让三四个人并行，直通主干道。门廊右边补上了墙，沿一层铁栅外廊往西走，尽头通到综合楼旁。第二实验楼前的气象站移到门廊右侧。丽泽楼两侧的楼梯窗前去掉了多余的平台和栏杆。老校区萤竹楼一楼四处都是女厕，楼上女厕靠外，走廊一侧的入口敞开。东梯从六楼继续向上，穿过小门便是屋面。　新校区萤竹楼南北两栋的黑板移到东墙，课桌和进门视角也跟着调整。操场和西看台比教学区低半米，沿台阶或红色塑胶坡就能下到跑道。南球门后添了蓝色器材室，北弯有两块铅球训练场。道源书院的东北折梯也已连通山脚和内庭。　梅国楼东端的「積健為雄」保留了石上的残漆，东门的「回家」按校庆留影描摹。四楼走廊又能望见魁星塔。校正楼后自行车场的落脚点。低头提东西时手臂自然垂落，走动时物品会轻轻摆动。用鼠标转头时，关闭物品格就能接着走。　校门口的信箱多了一排明信片。挑一张，翻到背面写几个字，就能存到手机里。「余中画笺」收录两座校园的取景插画和插页，可自选画稿打印，或挂成一串相纸带进模型。　等候进校时，可以翻翻校友的回忆和 ChatGPT 写的小笺。投寄时多了一叠彩色便签，捏着纸角揭到底就能投递。教室黑板可以写字、画画和擦除。图书馆旁，蘸水在石板上写下的字会慢慢变干。　想和同学再拍一张合影？在「同学」里点「联机」，发一个邀请链接，或在同一网络下扫码。找到对方后，可以站到镜头前，也可以借同学的视角看自己。　同房能一起写黑板和石板，散场后再决定怎样留住黑板字。点同学名字旁边的「传纸条」，收到的人能续写，也能转交。想带走这张纸，可以给它配一幅画和两张小地图。</p></article>
-<article id="v4.0.0"><h3><a href="#v4.0.0">4.0.0</a><span>把校服穿回去</span></h3><p>领校牌时可以边选发型、五官和校服，边转动人物看效果。教室挂钟和钟楼跟着校园时间走。走到第二实验楼前，还能看看气象站里的风向标。新校区的课堂、看台和书院长廊也添上了实景细节。漫游可收起名牌、单独关闭环境音效。改进了人物落脚和夜间路灯的绘制。网页更新时能复用已保存的视点相册。开放素材里增加了校服与校园设施模型。</p></article>
+<article id="v4.0.1"><h3><a href="#v4.0.1">4.0.1</a><span>从铁栅到红跑道</span></h3><p>下课了，三四个人并排往外走，第一实验楼花坛旁的小路刚刚好。楼和广场一同抬高一级，地砖铺到西边楼角，东花坛移回楼边，小路直通主干道。门廊右边补了墙，沿一楼铁栅外廊向西走到头，就是综合楼旁。第二实验楼的气象站移到门廊右手边。丽泽楼两侧楼梯窗前撤去了多余的平台和栏杆。</p><p>老校区萤竹楼一楼四处都是女厕，楼上女厕靠外，走廊侧的入口敞开。沿东梯上到六楼还没到头，再走几步，穿过小门就是屋面。梅国楼东端「積健為雄」几个字还留着残漆，东门的「回家」照着校庆留影描过。四楼走廊又望得见魁星塔，楼后自行车场也能落稳脚了。</p><p>新校区萤竹楼南北两栋的黑板搬到东墙，课桌和进门视角也跟着转。操场和西看台比教学区低半米，顺台阶或红色塑胶坡下去就到跑道。南球门后有蓝色器材室，北弯有两块铅球训练场。道源书院东北的折梯接上了山脚和内庭。</p><p>低头看看，提东西的手垂在身边，走路时东西会轻轻晃。用鼠标转头时，关掉物品格就能接着走。校门口的信箱摆了一排明信片，翻过来写几个字就能存进手机。「余中画笺」里的两校取景插画和插页，可以选出来印，也能挂成一串相纸带进模型。</p><p>等着进校的工夫，翻翻校友的回忆和 ChatGPT 的小笺。写完彩色便签，捏住纸角一揭到底就寄出了。教室黑板可以写写画画，写错了有擦子。图书馆旁的石板更省事，蘸水写的字，风会帮你擦掉。</p><p>在「同学」里点「联机」，发邀请链接，或在同一网络下扫码。一起写黑板和石板，借同学的视角看看自己，站到镜头前合张影。散场后再决定怎么留住黑板字。点名字旁的「传纸条」，收到的人可以往下写、接着传。想带走它，还能配上一幅画、两张小地图。</p></article>
+<article id="v4.0.0"><h3><a href="#v4.0.0">4.0.0</a><span>把校服穿回去</span></h3><p>领校牌时转个身，看看这身校服还合不合适。发型、五官、衣服都能边选边看。教室挂钟和钟楼终于对好了表，路过第二实验楼，还能看看气象站的风向标。新校区的课堂、看台和书院长廊添了些实景细节。</p><p>想安静逛逛，可以收起名牌、单独关掉环境音效。脚下站得更稳，夜里的路灯也重新画过。网页换版能接着用存好的视点相册。校服和校园设施模型放进了开放素材里。</p></article>
 </section>
 <section id="series-3.4"><h2><small>3.4</small>同一片天空</h2>
-<article id="v3.4.0"><h3><a href="#v3.4.0">3.4.0</a><span>把时间拨到放学以后</span></h3><p>点右上角的时钟，看四季里不同的日出、晚霞、雨雪和星空。沿着操场走到暗处，能看见更多星星。按 H 暂时收起界面，再按一次恢复。进校先加载场景，视点照片可以随看随取，也能在版本菜单里提前下载。发现新版时，点红点就能看更新简介。</p></article>
+<article id="v3.4.0"><h3><a href="#v3.4.0">3.4.0</a><span>把时间拨到放学以后</span></h3><p>操场边最暗的地方，反倒是看星星的好位置。点右上角的时钟，翻一翻四季的日出、晚霞、雨雪和星空。按 H 藏起界面，看够了再按一下。</p><p>先让人进校，视点照片看到哪张取哪张，也可以去版本菜单提前下载。那时有新版，点一下小红点就知道改了什么。</p></article>
 </section>
 <section id="series-3.3"><h2><small>3.3</small>从清晨到晚自习</h2>
-<article id="v3.3.1"><h3><a href="#v3.3.1">3.3.1</a><span>沿着老校区的楼梯走一趟</span></h3><p>丽泽楼穿堂两侧改成折返梯，最后四级通向二楼走廊。圆窗办公室的前后门都能走。梅国楼和萤竹楼之间接上了两级台阶，食堂西门内收，楼梯移到了室外。校门、车棚和篮球场边的旗台也按实景调整。页面上也能按账号查阅 GitHub 贡献记录了。</p></article>
-<article id="v3.3.0"><h3><a href="#v3.3.0">3.3.0</a><span>校园有了自己的钟</span></h3><p>打开校园，天色跟着设备时间变化。点右上角的时钟，可以把夕阳留在喜欢的那一分钟。课桌上换了九科教材、六种教辅和周练卷。两座校园的六张地图、模型和场景数据也开放下载了。</p></article>
+<article id="v3.3.1"><h3><a href="#v3.3.1">3.3.1</a><span>沿着老校区的楼梯走一趟</span></h3><p>今天不抄近路，把丽泽楼穿堂两侧的折返梯走一遍。数到最后四级，二楼走廊就到了。圆窗办公室前后门都通，梅国楼和萤竹楼之间补上两级台阶。食堂西门往里收了收，楼梯挪到室外。校门、车棚和篮球场边的旗台也对照实景调过了。想知道谁在搭这座校园，网页上能按账号翻 GitHub 贡献记录。</p></article>
+<article id="v3.3.0"><h3><a href="#v3.3.0">3.3.0</a><span>校园有了自己的钟</span></h3><p>把夕阳留在最喜欢的那一分钟，办法是点一下右上角的钟。不去碰它，校园就跟着你的设备天亮天黑。课桌上多了九科教材、六种教辅，还有躲不掉的周练卷。两所校园的六张地图、模型和场景数据也能下载了。</p></article>
 </section>
 <section id="series-3.2"><h2><small>3.2</small>再走一遍上学的路</h2>
-<article id="v3.2.20"><h3><a href="#v3.2.20">3.2.20</a><span>丽泽楼的三个字</span></h3><p>对照校庆老照片，重新勾画三扇圆窗上方的毛体「麗澤樓」，补回白色字牌下的横架。新校区西侧球场、看台边的草坡、乒乓球桌和蓝顶泳馆也做了调整。</p></article>
-<article id="v3.2.19"><h3><a href="#v3.2.19">3.2.19</a><span>三款校服</span></h3><p>补上白衣藏青袖、红白条纹领的中间款，三款都换成带纽扣的 Polo 翻领。坐下低头能看到手和膝盖。丽泽楼二楼两侧梯间补齐地板，进校相册改为随机播放。</p></article>
-<article id="v3.2.18"><h3><a href="#v3.2.18">3.2.18</a><span>东大门的百年纪念墙</span></h3><p>老校区东门的纪念墙平日也能看到，入夜亮起灯带。来信里部分容易引起误会的字句用灰框遮住，点开仍能读到原话。</p></article>
-<article id="v3.2.17"><h3><a href="#v3.2.17">3.2.17</a><span>翻翻旧剪报</span></h3><p>信箱新增 44 则《余中回忆录》摘选和 10 则校园剪报。可以按作者、来源或篇名查找，点篇名读原文。</p></article>
-<article id="v3.2.16"><h3><a href="#v3.2.16">3.2.16</a><span>投信只点一次</span></h3><p>没收到回执时，系统会自动通过备用通道转寄同一封密封信。新校区道源书院东侧平台与道路的接缝也修好了。</p></article>
-<article id="v3.2.15"><h3><a href="#v3.2.15">3.2.15</a><span>寄出后还能看原稿</span></h3><p>备用投递后能回看原文，减少重复寄信。开场相册按需加载，断线重开能接着用已经下载好的内容。</p></article>
-<article id="v3.2.14"><h3><a href="#v3.2.14">3.2.14</a><span>从信夹里重寄</span></h3><p>写完信可以直接投递，少一步勾选。没有回执的信也能从本机信夹转寄，不用再复制一长串密文。</p></article>
-<article id="v3.2.13"><h3><a href="#v3.2.13">3.2.13</a><span>多一条投递通道</span></h3><p>信寄出去却没等到回执，可以在网页里手动选择备用投递，寄出的仍是密封信。</p></article>
-<article id="v3.2.12"><h3><a href="#v3.2.12">3.2.12</a><span>先存一份，再投信</span></h3><p>投递前自动把副本存进本机信夹。没收到回执，重开网页仍能找回原稿、沿用原编号重试，也能复制或保存原文。</p></article>
-<article id="v3.2.11"><h3><a href="#v3.2.11">3.2.11</a><span>长信能读到最后一格</span></h3><p>修复手机读到卷末时自动弹回的问题。不到一栏的来信换成小纸条。打开信箱先显示已有内容，再补上新信。</p></article>
-<article id="v3.2.10"><h3><a href="#v3.2.10">3.2.10</a><span>找得到写过的信</span></h3><p>「我的信」可以找回用这台设备投递、已经公开的信。全部来信支持按标题、作者和正文搜索，并收录首批 16 则《余中回忆录》摘选。新校区三层环廊、北楼柱廊和芷宾楼侧门开放通行。</p></article>
-<article id="v3.2.9"><h3><a href="#v3.2.9">3.2.9</a><span>手机也能跑起来</span></h3><p>摇杆在圈内走，推过外圈就跑，收回圈内恢复步行。两座校园的步速都调快了，新校区室外更快。</p></article>
-<article id="v3.2.8"><h3><a href="#v3.2.8">3.2.8</a><span>校友来信陆续上墙</span></h3><p>符合规则的寄语自动公开，其余交给维护者复核。联系方式单独保留，寄信人可凭回执申请更正或撤下。</p></article>
-<article id="v3.2.7"><h3><a href="#v3.2.7">3.2.7</a><span>仿宋字与落款日期</span></h3><p>修正手机上文字压线、偏格的问题。右下角自动写上日期，也可以手改。倒计时剩十五分钟时会提醒一次。</p></article>
-<article id="v3.2.6"><h3><a href="#v3.2.6">3.2.6</a><span>把作文纸铺回课桌</span></h3><p>写信和读信换成三栏作文答题卡。标题自动居中，回车空两格，电脑看整卷，手机逐栏写。草稿随写随存，超过 1000 字的部分用淡红色标出。50 分钟倒计时结束后仍能继续写。</p></article>
-<article id="v3.2.5"><h3><a href="#v3.2.5">3.2.5</a><span>给读者的一封信</span></h3><p>王怀信的《给读者的一封信》刊出。整理了两校区的补拍清单和 A4 正北标尺，方便回校时记录位置和方向。</p></article>
-<article id="v3.2.4"><h3><a href="#v3.2.4">3.2.4</a><span>第一实验楼的穿廊</span></h3><p>从南侧雨棚下可以沿楼梯上到四楼，也可以从梯下穿到楼后。四楼外廊也与楼梯口接通了。</p></article>
-<article id="v3.2.3"><h3><a href="#v3.2.3">3.2.3</a><span>长信也能慢慢读</span></h3><p>信箱和共建簿支持阅读长信。收起信纸，刚才写到一半的寄语还在。</p></article>
-<article id="v3.2.2"><h3><a href="#v3.2.2">3.2.2</a><span>换个角度看自己</span></h3><p>可以在第一人称和第三人称之间切换。老校区萤竹楼二至四层西端阳台与走廊打通，新校区补上坡下停车场、银色护栏和健身操场。</p></article>
-<article id="v3.2.1"><h3><a href="#v3.2.1">3.2.1</a><span>穿过丽泽楼</span></h3><p>向外延伸丽泽楼穿堂，校准三扇圆窗和三道拱门的位置。老校区东门道闸会随人靠近抬起。新校区成人礼按入学年份显示届别。</p></article>
-<article id="v3.2.0"><h3><a href="#v3.2.0">3.2.0</a><span>手机轻装进校</span></h3><p>校园迁到 DayuCampus，旧书签和二维码仍可用。网络慢时可以先用轻量版，标准版准备好后原地切换。两校区都支持跳跃和连续跳跃。</p></article>
+<article id="v3.2.20"><h3><a href="#v3.2.20">3.2.20</a><span>丽泽楼的三个字</span></h3><p>为了写对三个字，又把校庆老照片翻了出来。三扇圆窗上方的毛体「麗澤樓」重新勾过，白字牌底下那根横架也回来了。新校区西侧的球场、看台边的草坡、乒乓球桌和蓝顶泳馆都挪了挪。</p></article>
+<article id="v3.2.19"><h3><a href="#v3.2.19">3.2.19</a><span>三款校服</span></h3><p>那件白衣藏青袖、领口带红白条纹的校服，差点从三款里落了单。这次找齐了，三款都缝上纽扣，翻好 Polo 领。坐下低头，手和膝盖就在眼前。丽泽楼二楼两边梯间补好了地板，进校的相册每次也能换个开头。</p></article>
+<article id="v3.2.18"><h3><a href="#v3.2.18">3.2.18</a><span>东大门的百年纪念墙</span></h3><p>校庆散场了，东门那面百年纪念墙没撤。白天经过能看，晚上经过，灯带还亮着。信里有些容易叫人误会的字句，先用灰框盖了盖，轻点一下仍能读到原话。</p></article>
+<article id="v3.2.17"><h3><a href="#v3.2.17">3.2.17</a><span>翻翻旧剪报</span></h3><p>这一摞旧剪报，有人按年份收，有人只想先找一个名字。信箱添了 44 则《余中回忆录》摘选和 10 则校园剪报。按作者、来源或篇名都能找，点篇名就能读原文。</p></article>
+<article id="v3.2.16"><h3><a href="#v3.2.16">3.2.16</a><span>投信只点一次</span></h3><p>终于可以把悬在「投递」上方的手指收回去了。点一次，等不到回执就自动走备用通道，转寄的还是同一封密封信。顺手补好了新校区道源书院东侧平台和道路之间的接缝。</p></article>
+<article id="v3.2.15"><h3><a href="#v3.2.15">3.2.15</a><span>寄出后还能看原稿</span></h3><p>“刚才最后一句，我到底写了什么？”走备用通道寄出的信也能回看原稿了，别急着再寄一遍。进校相册翻到哪儿载到哪儿，断线重开，已经下载的还能接着用。</p></article>
+<article id="v3.2.14"><h3><a href="#v3.2.14">3.2.14</a><span>从信夹里重寄</span></h3><p>少勾一个框，少抄一长串密文。写完就能投，没等到回执的信，翻开本机信夹直接转寄。写信费点心思就够了，寄信可以省点事。</p></article>
+<article id="v3.2.13"><h3><a href="#v3.2.13">3.2.13</a><span>多一条投递通道</span></h3><p>信走到半路，回执却迟迟不来。我们给它留了另一条路。那时得在网页里手动选「备用投递」，换条路，信封照旧封得好好的。</p></article>
+<article id="v3.2.12"><h3><a href="#v3.2.12">3.2.12</a><span>先存一份，再投信</span></h3><p>有些话，写第二遍就不一样了。从这一版起，投递前先在本机信夹留一份。没等到回执就关了网页也没关系，重开能找回原稿，沿用原编号重试，还能复制或保存原文。</p></article>
+<article id="v3.2.11"><h3><a href="#v3.2.11">3.2.11</a><span>长信能读到最后一格</span></h3><p>信都读到最后一格了，手机偏要把人送回开头。这个毛病改了。写不满一栏的来信换成小纸条。打开信箱，手边有的先读，新来的随后补上。</p></article>
+<article id="v3.2.10"><h3><a href="#v3.2.10">3.2.10</a><span>找得到写过的信</span></h3><p>在一箱来信里认自己的字迹有点难，认这台设备就容易多了。「我的信」收着用它投递并且已经公开的信。也能按标题、作者和正文找全部来信。首批 16 则《余中回忆录》摘选到了。新校区三层环廊、北楼柱廊和芷宾楼侧门也走得通了。</p></article>
+<article id="v3.2.9"><h3><a href="#v3.2.9">3.2.9</a><span>手机也能跑起来</span></h3><p>预备铃一响，大拇指往外多推一点。手机摇杆在圈里是走，推过外圈就跑，收回来又是走。两座校园的步子都快了些，新校区室外尤其快。</p></article>
+<article id="v3.2.8"><h3><a href="#v3.2.8">3.2.8</a><span>校友来信陆续上墙</span></h3><p>校门口开始有人停下来看信了。那时符合规则的寄语会自动上墙，其余由维护者复核。联系方式另放，寄信人留好回执，想改几个字或把信取下来都用得上。</p></article>
+<article id="v3.2.7"><h3><a href="#v3.2.7">3.2.7</a><span>仿宋字与落款日期</span></h3><p>把跑到格子外面的仿宋字请了回来，手机上不再压线、偏格。右下角的日期会自己写好，也能亲手改。还剩十五分钟时，会轻轻提醒你一声，别忘了落款。</p></article>
+<article id="v3.2.6"><h3><a href="#v3.2.6">3.2.6</a><span>把作文纸铺回课桌</span></h3><p>熟悉的三栏作文答题卡，又铺在课桌上了。标题居中，回车空两格。电脑上摊开整卷，手机上一栏一栏写。草稿随写随存，超过 1000 字的部分会泛起淡红。还有 50 分钟倒计时，不过这次响铃以后，真的可以接着写。</p></article>
+<article id="v3.2.5"><h3><a href="#v3.2.5">3.2.5</a><span>给读者的一封信</span></h3><p>王怀信寄来《给读者的一封信》。这一回，也给准备回校的人塞了点东西进书包，里面有两校区的补拍清单和一张 A4 正北标尺，方便记下站在哪儿、镜头朝哪儿。</p></article>
+<article id="v3.2.4"><h3><a href="#v3.2.4">3.2.4</a><span>第一实验楼的穿廊</span></h3><p>在第一实验楼南侧雨棚下，有两条路可选。上楼，能一路走到四楼外廊。不上楼，弯到梯子底下，就穿到楼后去了。</p></article>
+<article id="v3.2.3"><h3><a href="#v3.2.3">3.2.3</a><span>长信也能慢慢读</span></h3><p>想说的话慢慢写，想读的信慢慢读。信箱和共建簿都装得下长信了。中途收起信纸，刚才写了一半的寄语还在等你。</p></article>
+<article id="v3.2.2"><h3><a href="#v3.2.2">3.2.2</a><span>换个角度看自己</span></h3><p>走了这么久，终于能回头看看自己走路的样子了。第一人称和第三人称可以切换。老校区萤竹楼二到四层的西端阳台通了走廊，新校区添了坡下停车场、银色护栏和健身操场。</p></article>
+<article id="v3.2.1"><h3><a href="#v3.2.1">3.2.1</a><span>穿过丽泽楼</span></h3><p>东门道闸终于认得有人来了，走近就抬杆。穿过丽泽楼，抬头数数三扇圆窗，再看看三道拱门。穿堂往外延了一截，窗和门也对准了。去新校区参加成人礼，届别会跟着入学年份走。</p></article>
+<article id="v3.2.0"><h3><a href="#v3.2.0">3.2.0</a><span>手机轻装进校</span></h3><p>余中搬到了 DayuCampus，旧书签和旧二维码还认得路。网慢就穿轻装，先用轻量版进校，等标准版备好，站在原地换。两边校区也都能跳了。一下不过瘾，还能接着跳。</p></article>
 </section>
 <section id="series-3.1"><h2><small>3.1</small>从一封录取通知书开始</h2>
-<article id="v3.1.1"><h3><a href="#v3.1.1">3.1.1</a><span>再收一次录取通知书</span></h3><p>进校前可以拆信、翻看通知书和办理校牌。两校区的校门信箱共用一本留言册，不登录也能投信。影像视点增至 143 处，补上食堂二楼小卖部和烽火台砖梯。</p></article>
-<article id="v3.1.0"><h3><a href="#v3.1.0">3.1.0</a><span>从南门走到教学楼</span></h3><p>复原老校区南门中轴、图书馆内廊、宿舍和食堂，细化两校区教室与夜景。新校区增加竖式班牌和高三成人礼。影像视点增至 126 处，校友共建簿开放。</p></article>
+<article id="v3.1.1"><h3><a href="#v3.1.1">3.1.1</a><span>再收一次录取通知书</span></h3><p>有一封拆过一次，还想再拆一次的信。进校前拆开录取通知书，翻一翻，再去办校牌。两座校门口的信箱共用一本留言册，不用登录就能寄信。影像视点添到了 143 处，食堂二楼小卖部和烽火台的砖梯也找回来了。</p></article>
+<article id="v3.1.0"><h3><a href="#v3.1.0">3.1.0</a><span>从南门走到教学楼</span></h3><p>从南门进来，沿中轴走，拐进图书馆内廊，再绕到宿舍和食堂。老校区这一路接起来了。两校的教室和夜景添了细节，新校区挂起竖式班牌，也有了高三成人礼。影像视点增至 126 处。校友共建簿翻开第一页，等大家来写。</p></article>
 </section>
 <section id="series-3.0"><h2><small>3.0</small>把两座校园带回家</h2>
-<article id="v3.0.2"><h3><a href="#v3.0.2">3.0.2</a><span>离线校园和模型包</span></h3><p>校准金球对面的三面旗、图书馆前的水池与小亭，修正房间图朝向。提供完整离线版和两校区独立模型包。</p></article>
-<article id="v3.0.1"><h3><a href="#v3.0.1">3.0.1</a><span>楼梯转弯更顺了</span></h3><p>丽泽楼两座中梯的转弯平台留出了通行空间。领校牌时转动手机，合影会跟着横竖屏调整。</p></article>
-<article id="v3.0.0"><h3><a href="#v3.0.0">3.0.0</a><span>两座校园有了共同主页</span></h3><p>把三维漫游、校牌、角色卡和影像对照放在同一个入口。可以翻看 59 个视点、对照 91 组楼距，也可以下载能自动更新的单文件版。</p></article>
+<article id="v3.0.2"><h3><a href="#v3.0.2">3.0.2</a><span>离线校园和模型包</span></h3><p>把金球对面的三面旗排好，把图书馆前的水池和小亭放回记忆里的位置，房间图也转对了方向。这次可以把校园整个带回家，断网照样逛。想单独看看哪一边，还有两校各自的模型包。</p></article>
+<article id="v3.0.1"><h3><a href="#v3.0.1">3.0.1</a><span>楼梯转弯更顺了</span></h3><p>丽泽楼的两座中梯，把转弯的地方让宽了一点。人走得过去了，合影也转得过来了。领校牌时把手机横过来、竖回去，照片会跟着调整。</p></article>
+<article id="v3.0.0"><h3><a href="#v3.0.0">3.0.0</a><span>两座校园有了共同主页</span></h3><p>两座校园头一回共用一扇网页大门。进门能漫游、领校牌、看角色卡，还能把眼前的楼和影像对一对。那时有 59 个视点、91 组楼距，和一份能自动更新的单文件版。</p></article>
 </section>
 <section id="early"><h2><small>早期版本</small>从校门走进去</h2>
-<article id="v2.0"><h3><a href="#v2.0">2.0</a><span>走进教学楼</span></h3><p>可以从室外进楼、上下楼梯、走进教室坐下，也能切换校庆场景，对照影像寻找熟悉的角度。</p></article>
-<article id="first"><h3><a href="#first">初版</a><span>从空中落到校道</span></h3><p>在建桂街老校区和庾岭大道新校区之间切换。可以俯瞰校园、打开地图、沿路步行，也可以跟着导览走一圈。</p></article>
+<article id="v2.0"><h3><a href="#v2.0">2.0</a><span>走进教学楼</span></h3><p>第一次从室外走进教学楼，顺着楼梯上去，在教室里找了个位置坐下。也能切到校庆那天，拿着影像，在楼前找回当年按快门的角度。</p></article>
+<article id="first"><h3><a href="#first">初版</a><span>从空中落到校道</span></h3><p>一开始，建桂街和庾岭大道之间，只隔着一次切换。先从空中认一认两座校园，打开地图，落到校道上。还记得路，就自己走。记不清了，跟着导览绕一圈。</p></article>
 </section>
 </main>
 <footer><a href="https://dayucampus.github.io/dayu-campus/">进入校园</a><a href="contributors.html">贡献记录</a><a href="https://dayucampus.github.io/dayu-campus/resources/">校园开放素材 ↗</a><a href="#top">回到页首 ↑</a></footer>
+<script>(()=>{var P=(t,n,o)=>()=>{if(o)throw o[0];try{return t&&(n=t(t=0)),n}catch(e){throw o=[e],e}};var ct=(t,n)=>()=>{try{return n||t((n={exports:{}}).exports,n),n.exports}catch(o){throw n=0,o}};function _(t,n,o){let e=[],d=n.match(/[\da-zA-Z]+(?:\.[\da-zA-Z]+)*|./gu)||[],i="",l=0;for(let c of d){let a=t.measureText(c).width;if(i&&l+a>o&&i.length>1){let h=/[“「《（]$/u.test(i)||/^[。，！；、？：”」》）]/u.test(c)?Array.from(i).pop():"";e.push(i.slice(0,i.length-h.length).trimEnd()),i=h,l=t.measureText(i).width}!i&&!c.trim()||(i+=c,l+=a)}return i&&e.push(i.trimEnd()),e}function dt(t,n,o){let e=n.length>1,d=o?34:39,i=o?53:65,l=944,c=[],a=e?179:207;for(let r of n){let h=a,m=(o?43:49)+"px "+j;t.font="bold "+m;let s=_(t,r.title,l-184);a+=s.length*(o?57:69)+17,t.font=d+"px "+H;let p=r.body.split("　").filter(Boolean).map(g=>_(t,g,l-3)),b=a;a+=p.reduce((g,y)=>g+y.length*i,0)+(p.length-1)*18,c.push({top:h,item:r,titles:s,bodyTop:b,paragraphs:p,head:m}),a+=o?72:96}return{blocks:c,size:d,step:i,height:a+(o?60:78)}}function pt(t,n,o){let{blocks:e,height:d,size:i,step:l}=n,c=(s,p,b,g,y)=>{t.fillStyle=y,t.fillRect(s,p,b,g)},a=(s,p,b,g,y,k=!1)=>{t.fillStyle=y,t.font=g,t.textAlign=k==="center"?"center":k?"right":"left",t.fillText(s,p,b)};t.textBaseline="middle",c(0,0,1080,d,"#fffdf4"),c(0,0,1080,16,T),c(0,16,1080,5,"#d3b076");let r=1012,h=o.length===1,m=h?98:85;a("大余中学",68,m,"bold 52px "+j,T),c(306,m-20,2,40,"#a69474"),a("双校区漫游  ·  校园公告栏",334,m,"bold 31px "+H,T),t.save(),t.translate(r-105,m),t.rotate(-.044),t.lineWidth=3,t.strokeStyle=W,t.strokeRect(-103,-33,206,66),t.strokeRect(-97,-27,194,54),a(h?"更 新 留 念":"合 订 · "+o.length+" 期",0,0,"bold 31px "+j,W,"center"),t.restore(),c(68,m+57,944,3,T);for(let{top:s,item:p,titles:b,bodyTop:g,paragraphs:y,head:k}of e){if(s!==e[0].top)for(let w=68;w<r-6;w+=18)c(w,s-29,9,2,"#c5bca8");a(p.version,68,s+28,"bold 38px "+H,W);let S=s+28;for(let w of b)a(w,246,S,"bold "+k,T),S+=i===34?57:69;S=g+l/2;for(let w of y){for(let E of w)a(E,68,S,i+"px "+H,lt),S+=l;S+=18}}c(68,d-115,944,2,T),a("建桂街   /   庾岭大道",68,d-65,"bold 28px "+j,T),a("dayucampus.github.io/dayu-campus/",r,d-65,"26px "+H,T,!0)}async function D(t){if(!t.length)throw Error("请先选一条更新");let n=document.createElement("canvas"),o=n.getContext("2d",{alpha:!1});if(!o)throw Error("请换浏览器保存图片");let e=dt(o,t,t.length>=8),d=Math.min(1,15700/e.height,Math.sqrt(145e5/(e.height*1080)));try{for(let i of[d,d*.72,d*.5])try{n.width=Math.ceil(1080*i),n.height=Math.ceil(e.height*i),o.setTransform(n.width/1080,0,0,n.height/e.height,0,0),pt(o,e,t);let l=await new Promise(c=>n.toBlob(c,"image/png"));if(l?.size)return l}catch{}throw Error("图片太长了，可以分两次选取，或选择逐张保存")}finally{n.width=n.height=1}}var lt,T,W,j,H,V=P(()=>{lt="#203f38",T="#115448",W="#a2392c",j='"Songti SC","STSong","SimSun","Noto Serif CJK SC",serif',H='system-ui,"Microsoft YaHei",sans-serif'});var Y=P(()=>{});function I(t){return new Promise((n,o)=>{let e=new FileReader;e.onerror=e.onabort=()=>o(Error("读图失败，请回原图再试。")),e.onload=()=>n(e.result),e.readAsDataURL(t)})}function Z(t,n){return"DAYUIMG1|"+n+"|"+t+"|END"}var F,zt,O=P(()=>{Y();F=12*1024*1024,zt=4*Math.ceil(F/3)+64});function ut(t,n){return new Promise((o,e)=>t.toBlob(d=>d?o(d):e(Error()),"image/jpeg",n))}async function K(t){t.naturalWidth||await t.decode();let n=t.naturalWidth,o=t.naturalHeight,e=document.createElement("canvas"),d=n*2<o?6500:1920,i=Math.min(1,d/Math.max(n,o),Math.sqrt(36e5/(n*o)));try{for(let l=0;l<7;l++){e.width=Math.max(1,Math.round(n*i)),e.height=Math.max(1,Math.round(o*i));let c=e.getContext("2d");c.fillStyle="white",c.fillRect(0,0,e.width,e.height),c.imageSmoothingQuality="high",c.drawImage(t,0,0,e.width,e.height);let a=await ut(e,l===0?.9:l===1?.83:.77);if(a.size<=240*1024||l===6)return{blob:a,width:e.width,height:e.height};l>0&&(i*=Math.min(.88,Math.sqrt(220*1024/a.size)))}}finally{e.width=e.height=1}}function X(t,n,o,e,d){let i=t("saveText"),l=t("saveCode"),c=t("copyState"),a=e.size<=F&&["image/png","image/jpeg"].includes(e.type);t("saveFull").hidden=!a;let r=async()=>({blob:e,width:o.naturalWidth,height:o.naturalHeight}),h=0,m;async function s(p){let b=++h;m="",l.disabled=!0,i.value="",i.hidden=!0,c.textContent="",t("saveFull").setAttribute("aria-pressed",String(p)),t("saveLight").setAttribute("aria-pressed",String(!p)),t("saveInfo").textContent="正在本机准备图片…";try{let{blob:g,width:y,height:k}=await(p?r():d()),S=await I(g);if(b!==h||!n.open)return;m=Z(S,g.size),t("saveInfo").textContent=(p?"原图":"压缩 JPG")+" · "+y+" × "+k+" · "+Math.ceil(g.size/1024)+" KB"+(p&&g.size>25e4?"。复制不完整时可改用轻巧版。":""),l.disabled=!1}catch{b===h&&(t("saveInfo").textContent="暂时无法准备，请返回长按图片。")}}return t("saveLight").onclick=()=>s(!1),t("saveFull").onclick=()=>s(!0),l.onclick=async()=>{let p=h,b=!1;try{await navigator.clipboard.writeText(m),b=!0}catch{}if(!(p!==h||!n.open)){if(!b){i.hidden=!1,i.value=m,i.focus(),i.select();try{b=document.execCommand("copy")}catch{}}i.hidden=b,b&&(i.value="",t("savePage").focus({preventScroll:!0})),c.textContent=b?"照片码已复制。接着打开取图页。":"请长按文本框，选“全选”再点“复制”。",t("savePage").scrollIntoView({block:"nearest"})}},()=>s(a&&e.size<=240*1024)}var Q,$=P(()=>{O();Q=`<section id="saveTransfer" hidden>
+ <p>在聊天窗口里存不了图？把照片复制到剪贴板，用手机浏览器取回来。</p>
+ <h3>1　复制照片码</h3>
+ <p class="muted">照片码包含整张图，只留在自己的设备上。别发给别人，取图后可复制其他文字覆盖。</p>
+ <div class="sizes"><button id="saveLight" type="button">轻巧版</button><button id="saveFull" type="button">原图</button></div>
+ <p class="muted" id="saveInfo"></p>
+ <button id="saveCode" class="main" type="button" disabled>复制照片码</button>
+ <textarea id="saveText" readonly hidden aria-label="全选后手动复制照片码" autocapitalize="off" spellcheck="false"></textarea>
+ <p role="status" id="copyState"></p>
+ <h3>2　打开取图页</h3>
+ <p class="muted">点下方按钮，再从右上角菜单选“浏览器打开”。在取图页粘贴，途中别复制网址。</p>
+ <a id="savePage" rel="noreferrer noopener" target="_blank" href="https://dayucampus.github.io/dayu-campus/save/">打开取图页 ↗</a>
+</section>`});function R(){return!!navigator.userAgentData?.mobile||/Android|iPhone|iPad|iPod|Mobile|HarmonyOS|OpenHarmony|ArkWeb/i.test(navigator.userAgent)||navigator.maxTouchPoints>0&&(matchMedia("(pointer:coarse)").matches||navigator.platform==="MacIntel")}function tt(t,n){let o=document.createElement("a"),e=URL.createObjectURL(t);o.href=e,o.download=n,document.body.append(o),o.click(),o.remove(),setTimeout(()=>URL.revokeObjectURL(e),6e4)}function mt(t,n){let o=et(t),e=o.startsWith("video/"),d=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>0,i=document.createElement("div");i.id=gt;let l=i.attachShadow({mode:"open"}),c=/QQ\/|MicroMessenger|Weibo|\bwv\b/i.test(navigator.userAgent);l.innerHTML=`<style>${ft}</style><dialog aria-labelledby="saveTitle" aria-describedby="saveHint">
+  <header><h2 id="saveTitle"></h2><button type="button" id="saveClose" aria-label="关闭保存窗口" autofocus>×</button></header>
+  <figure><slot></slot></figure><button type="button" id="back">返回</button>
+  <p id="saveHint"></p>
+  <footer>
+   <button type="button" class="main" id="saveShare" hidden>系统分享</button>
+   <button type="button" id="saveCopy" hidden>复制图片</button>
+   <a id="saveFile">下载原件</a>
+  </footer>
+  <div class="actions" hidden><a id="saveJpg" hidden>下载 JPG</a><button type="button" id="saveMore">换浏览器取图 ↗</button></div>
+  <p role="status" id="saveState"></p>
+  ${e?"":Q}
+ </dialog>`;let a=x=>l.getElementById(x),r=l.querySelector("dialog"),h=l.querySelector("figure"),m=e?"保存录像":"保存图片";a("saveTitle").textContent=m;let s=document.createElement(e?"video":"img"),p=x=>{a("saveState").textContent=x},b=n.replace(/[\\/<>:"|?*\u0000-\u001f\u007f]/g,"_"),g=d?"请在“文件”里查看下载记录。":"请在“文件管理 → 下载”中查看。",y="下载没反应？点“换浏览器取图”，无需重拍。",k=URL.createObjectURL(t),S=a("saveFile");S.href=k,S.download=b,S.onclick=()=>p("已请求下载，不一定进相册。"+(c&&!e?y:g));let w=a("saveShare"),E;try{E={files:[new File([t],b,{type:o})]},w.hidden=!(navigator.share&&navigator.canShare?.(E))}catch{}!w.hidden&&d&&(w.textContent=e?"分享或存视频":"分享或存图"),w.onclick=async()=>{w.disabled=!0;try{await navigator.share(E),p("已交给系统处理，请在你选择的位置查看。")}catch(x){p(x.name==="AbortError"?"已取消，原件还在这里。":"当前浏览器不能分享这份文件。"+(e?"请点“下载原件”。":"请长按图片或换浏览器取图。"))}finally{w.disabled=!1}},a("saveHint").textContent=e?"保存到相册的选项由手机系统提供。":"长按图片，选“保存图片”或“存储图像”。轻点可全屏查看。",p(c&&!e?y+(d?g:""):(w.hidden?"":d?"分享时选择“存储"+(e?"视频":"图像")+"”。":"系统分享可选择接收应用。")+g);let u=()=>!r.classList.contains("large")&&!r.classList.contains("transfer")?!1:(r.classList.remove("large","transfer"),e||(a("saveTransfer").hidden=!0),a("saveTitle").textContent=m,a("saveClose").setAttribute("aria-label","关闭保存窗口"),a("saveClose").textContent="×",r.scrollTop=0,!0);if(e)s.controls=!0,s.playsInline=!0,s.preload="metadata",h.append(s);else{i.append(s),s.alt="可长按保存的原图",s.onload=()=>{r.classList.toggle("tall",s.naturalHeight>s.naturalWidth*2),v()},s.onclick=()=>{r.classList.toggle("large"),h.scrollTop=0},a("back").onclick=u;let x=a("saveCopy");o==="image/png"&&navigator.clipboard?.write&&window.ClipboardItem&&(x.hidden=!1,w.hidden&&(x.className="main"),x.onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({"image/png":t})]),p("已复制图片，可以粘贴到聊天或备忘录里。这一步不会存入相册。")}catch{p("浏览器没能复制图片。可长按图片保存，或换浏览器取图。")}});let M,z=()=>M??(M=K(s).catch(N=>{throw M=null,N})),A=X(a,r,s,t,z),L=a("saveMore");L.parentElement.hidden=!1,w.hidden&&x.hidden&&(L.className="main"),L.onclick=()=>{r.classList.add("transfer"),a("saveTransfer").hidden=!1,a("saveTitle").textContent="换浏览器取图",a("saveClose").setAttribute("aria-label","返回原图"),a("saveClose").textContent="←",r.scrollTop=0,A()};let q=a("saveJpg");s.addEventListener("load",async()=>{if(!(!i.isConnected||o==="image/jpeg"))try{let N=await z(),st=await I(N.blob);if(!i.isConnected)return;q.href=st,q.download=b.replace(/\.[^.]+$/,"_轻巧版.jpg"),q.textContent="下载小图 JPG",q.hidden=!1,q.onclick=()=>p("已请求下载压缩 JPG。"+(c?y:g))}catch{}},{once:!0})}let f;s.onerror=()=>{if(s.src!==k){s.src=k;return}p("当前浏览器无法预览，仍可下载原文件。")},!e&&t.size<=8*1024*1024?(f=new FileReader,f.onload=()=>{s.src=f.result},f.onerror=()=>{s.src=k},f.readAsDataURL(t)):s.src=k;let v=()=>{let x=window.visualViewport,M=innerWidth,z=x?.scale===1?Math.min(x.height,innerHeight):innerHeight,A=M>=z*1.2&&z<=600&&M>=410;r.classList.toggle("compact",M<=350||z<=550),r.classList.toggle("wide",A),r.style.setProperty("--screen-w",M+"px"),r.style.setProperty("--screen-h",z+"px");let L=Math.min(M*(A?.97:.96),A?920:560);r.style.setProperty("--paper-w",L+"px"),s.naturalWidth&&r.style.setProperty("--photo-h",Math.min(z*.58,(L-28)*s.naturalHeight/s.naturalWidth)+"px"),r.style.setProperty("--paper-h",Math.min(z*.94,880)+"px")},C=()=>r.close();a("saveClose").onclick=()=>{u()||C()},r.addEventListener("keydown",x=>{x.stopPropagation(),x.key==="Escape"&&u()&&x.preventDefault()}),r.oncancel=x=>{u()&&x.preventDefault()};let U=()=>{window.removeEventListener("resize",v),window.visualViewport?.removeEventListener("resize",v),B===C&&(B=null),f?.readyState===1&&f.abort(),s.onerror=null,e&&s.pause(),s.removeAttribute("src"),setTimeout(()=>URL.revokeObjectURL(k),6e4),i.remove()};B?.(),document.body.append(i),r.onclose=U,v(),window.addEventListener("resize",v),window.visualViewport?.addEventListener("resize",v);try{r.showModal(),B=C}catch{throw U(),Error("暂时无法打开原图。")}}function J(t,n){if(!t?.size)throw Error("未能生成文件，请重试。");if(!R()||!Object.hasOwn(ht,et(t)))return tt(t,n),!1;function o(){try{mt(t,n)}catch{tt(t,n)}}if(parent!==window&&location.href.split("#")[0]==="about:srcdoc"&&document.querySelector('meta[name="dayu-host"]')?.content==="launcher"&&document.querySelector('meta[name="dayu-media"]')?.content==="2"){let{port1:e,port2:d}=new MessageChannel,i=c=>{clearTimeout(l),e.close(),c||o()},l=setTimeout(()=>i(!1),1e3);e.onmessage=({data:c})=>{c==="ready"?(clearTimeout(l),l=setTimeout(()=>i(!1),4e3),e.postMessage({blob:t,name:n})):i(c==="shown")},parent.postMessage({type:"dy:save-media"},"*",[d])}else o();return!0}var ht,et,gt,ft,B,nt=P(()=>{$();O();ht={"image/png":"png","image/jpeg":"jpg","image/webp":"webp","video/mp4":"mp4","video/webm":"webm"},et=t=>t.type.split(";")[0].toLowerCase(),gt="dayuSave",ft=`
+:host{all:initial;display:block;color-scheme:light;pointer-events:auto}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden],dialog:not([open]){display:none!important}
+dialog{position:fixed;inset:0;margin:auto;max-width:none;max-height:var(--paper-h);width:var(--paper-w);height:fit-content;
+ display:flex;flex-direction:column;gap:11px;overflow:auto;padding:14px 16px 18px;background:#fffefb;color:#163c35;border:0;border-radius:22px;
+ box-shadow:0 18px 70px #001e2060;font:15px/1.5 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:0;text-align:left;overscroll-behavior:contain;
+ pointer-events:auto;-webkit-text-size-adjust:100%;touch-action:auto}
+dialog::backdrop{background:#0b2525c9}
+header,footer,.actions,.sizes{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h2{font:700 21px/1.3 "STZhongsong","Songti SC",serif;letter-spacing:.06em;margin:0}
+button,a{display:flex;align-items:center;justify-content:center;text-decoration:none;border:1px solid #d8e2dc;min-height:44px;border-radius:24px;background:#f3f7f4;color:#104f44;line-height:1.25;font-family:inherit;font-size:15px;font-weight:600;padding:7px;cursor:pointer;touch-action:manipulation}
+:is(button,a):focus-visible{outline:2px solid #147462;outline-offset:1px}
+button:disabled{opacity:.6}
+:is(button,a):active{transform:scale(.98)}
+header button{width:44px;height:44px;font-size:24px;line-height:1;background:none;border:none}
+footer>*,.actions>*,.sizes>*{flex:1;white-space:nowrap}
+.main,.sizes [aria-pressed=true]{background:#075b4d;border-color:#075b4d;color:white}
+#saveMore:not(.main){background:transparent;border-color:transparent}
+.actions>*{font-size:14px;min-height:40px}
+figure{display:grid;place-items:center;flex:1 1 auto;height:var(--photo-h,310px);min-height:110px;min-width:0;position:relative;margin:0;background:#ebf0ea;border-radius:12px;overflow:hidden}
+::slotted(img),video{position:absolute!important;inset:0;width:100%!important;height:100%!important;max-height:none!important;max-width:none!important;object-fit:contain;pointer-events:auto!important;touch-action:pinch-zoom!important;-webkit-user-select:auto!important;user-select:auto!important;-webkit-touch-callout:default!important}
+::slotted(img){cursor:zoom-in}
+p{margin:0;overflow-wrap:anywhere}
+#saveHint{font-weight:600}
+#saveState,.muted,#copyState{font-size:13px;color:#495e59;line-height:1.5}
+#saveState{min-height:3em}
+#saveTransfer{padding:2px 1px 0}
+#saveTransfer p{margin:0 0 8px}
+#saveTransfer h3{font-size:16px;margin:16px 0 5px}
+#saveInfo{padding-top:6px}#saveCode{width:100%}#copyState{margin-top:6px!important;color:#006654;font-weight:600}
+#saveText{display:block;margin:6px auto;width:100%;height:60px;font-size:16px;background:white;color:#163c35;resize:none;border:1px solid #a7beb5;word-break:break-all;-webkit-user-select:text;user-select:text}
+dialog.transfer{display:block}
+.transfer header{position:sticky;top:-14px;background:#fffefb;padding:2px 0 8px;z-index:1}
+dialog.transfer>:not(header,section){display:none}
+dialog.large{padding:0;gap:0;width:var(--screen-w);height:var(--screen-h);max-height:none;border-radius:0;background:#141e1f}
+.large figure{border-radius:0;background:transparent;height:100%;min-height:0}
+.large header,.large p,.large footer,.large .actions{display:none}
+.large ::slotted(img){cursor:zoom-out}
+.tall.large figure{display:block;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom}
+.tall.large ::slotted(img){position:static!important;width:100%!important;height:auto!important;display:block;touch-action:pan-y pinch-zoom!important}
+#back{display:none}
+.large #back{display:block;position:absolute;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));background:#fffef9e8;padding:0 17px;animation:away .25s 1.3s forwards}
+@keyframes away{to{opacity:0}}
+#back:focus-visible{animation:none}
+dialog.compact:not(.large){padding:8px 12px 12px;gap:6px;border-radius:15px}
+.compact h2{font-size:19px}.compact #saveHint{font-size:14px}
+.compact footer>*,.compact .actions>*{font-size:13px;padding:5px}
+dialog.wide:not(.large,.transfer){display:grid;height:var(--paper-h);grid-template-columns:minmax(105px,1fr) minmax(242px,38%);grid-template-rows:auto 1fr auto auto auto;gap:5px 13px}
+.wide figure{grid-column:1;grid-row:1/6;height:100%}.wide :is(header,p,footer,.actions){grid-column:2}
+.wide #saveHint{align-self:center}
+@media(forced-colors:active){button,dialog,a{border:1px solid ButtonText}}
+`,B=null});function ot(t){return"余中_更新留念_"+(t.length>1?t[0].version+"至"+t[t.length-1].version+"_"+t.length+"条":t[0].version)+".png"}function bt(t){let n=document.createElement("dialog");n.className="dyBatch",n.setAttribute("aria-label","逐张保存更新"),n.innerHTML="<div><strong>逐张保存 · "+t.length+' 张</strong><button type="button" data-finish>完成</button></div><p>手机上点每一张的「保存」，长按成图或用系统分享。电脑可允许连续下载，也能在下面单独补存。</p><button type="button" class="dyAllFiles">全部下载</button><output role="status"></output><div class="dyFiles"></div>',document.body.append(n);let o=n.querySelector(".dyAllFiles"),e=n.querySelector("output"),d=n.querySelector(".dyFiles");o.hidden=R(),n.querySelector("[data-finish]").onclick=()=>n.close(),n.onclose=()=>n.remove();let i=!1;async function l(c){if(i)return;i=!0,o.disabled=!0;let a=0;try{for(let r of c){if(!n.open)return;let h=t[r];e.textContent="正在排印 "+h.version+" …";let m=await D([h]);if(!n.open)return;J(m,ot([h])),a++,d.children[r].querySelector("button").textContent="再保存",c.length>1&&await new Promise(s=>setTimeout(s,390))}e.textContent=R()?"保存后可继续选下一张。":"已请求下载 "+a+" 张，请在浏览器下载记录中核对。"}catch(r){e.textContent=r.message}finally{o.disabled=i=!1}}t.forEach((c,a)=>{let r=document.createElement("div");r.innerHTML='<span></span><button type="button">保存</button>',r.firstChild.textContent=c.version+"　"+c.title,r.lastChild.onclick=()=>l([a]),d.append(r)}),o.onclick=()=>l(t.map((c,a)=>a)),n.showModal()}function it(t,n,o={}){let e=o.selected??(o.selected=new Set),d=document.createElement("div");d.className="dyHistoryBar",d.innerHTML='<div><input type="search" aria-label="搜索历次更新" placeholder="搜版本、地点或故事"><button type="button" data-pick>全选</button><button type="button" data-reset>清空</button></div><div><output aria-live="polite"></output><button type="button" data-each>逐张保存</button><button type="button" data-long>存长图</button></div>',t.prepend(d);let i=u=>d.querySelector(u),l=i("input"),c=i("[data-pick]"),a=i("[data-reset]"),r=i("[data-each]"),h=i("[data-long]"),m=i("output");l.value=o.query||"";let s=[...t.querySelectorAll("article")],p=[],b=[...t.querySelectorAll("section")],g=!1,y=[];function k(){m.textContent=e.size?"已选 "+e.size+" 条":y.length?"共 "+y.length+" 条 · 可多选":"没有匹配的版本",r.disabled=h.disabled=g||!e.size,a.disabled=!e.size,c.disabled=!y.length,c.textContent=y.length&&y.every(u=>e.has(u))?"取消全选":"全选"}function S(){let u=(o.query=l.value).toLowerCase().trim(),f=n.find(v=>v.version===u||"v"+v.version===u);y=[];for(let[v,{version:C,title:U,body:x,id:M}]of n.entries()){let z=f?C===f.version:!u||[C,U,x,M].join(" ").toLowerCase().includes(u);s[v].hidden=!z,z&&y.push(v)}for(let v of b)v.hidden=!v.querySelector("article:not([hidden])");k()}async function w(u){if(!(g||!u.length)){g=!0,k(),m.textContent="正在排印…";try{let f=await D(u);if(d.isConnected){let v=J(f,ot(u));m.textContent=v?"请在预览中保存":"已请求下载"}}catch(f){m.textContent=f.message}finally{g=!1,r.disabled=h.disabled=!e.size}}}for(let[u,f]of s.entries()){let v=document.createElement("div");v.className="dyHistoryItem",v.innerHTML='<label><input type="checkbox"><span>选择</span></label><button type="button">存图</button>';let C=v.querySelector("input"),U=v.querySelector("button");C.setAttribute("aria-label","选择 "+n[u].version),U.setAttribute("aria-label","保存 "+n[u].version+" 图片"),C.checked=e.has(u),C.onchange=()=>{C.checked?e.add(u):e.delete(u),k()},U.onclick=()=>w([n[u]]),f.prepend(v),p.push(C)}c.onclick=()=>{let u=!y.every(f=>e.has(f));for(let f of y)p[f].checked=u,u?e.add(f):e.delete(f);k()},a.onclick=()=>{for(let u of e)p[u].checked=!1;e.clear(),k()};let E=()=>n.filter((u,f)=>e.has(f));r.onclick=()=>e.size===1?w(E()):bt(E()),h.onclick=()=>w(E()),l.oninput=S,S()}var at=P(()=>{V();nt()});var vt=ct(()=>{at();var G=document.querySelector("main"),yt=[...G.querySelectorAll("article")].map(t=>({id:t.id,version:t.querySelector("h3 a").textContent,title:t.querySelector("h3 span").textContent,body:[...t.querySelectorAll("p")].map(n=>n.textContent).join("　")}));it(G,yt);function rt(){let t=document.getElementById(location.hash.slice(1));if(!t||!G.contains(t))return;let n=G.querySelector("input[type=search]");n.value&&(n.value="",n.dispatchEvent(new Event("input"))),t.scrollIntoView()}window.addEventListener("hashchange",rt);rt()});vt();})();
+</script>
 </body>
 </html>

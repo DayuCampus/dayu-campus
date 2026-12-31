@@ -148,7 +148,19 @@ const uri=site+'?still=1&v='+id.revision+'#old/view/archway'
   await capture('version')
   assert.equal(await p.locator('#historyLink').getAttribute('href'),site+'updates.html')
   assert.equal(await p.locator('#creditsLink').getAttribute('href'),site+'contributors.html')
-  const [record]=await Promise.all([p.waitForEvent('popup'),p.locator('#historyLink').click()])
+  const pageCount=c.pages().length
+  for(const link of ['historyLink','creditsLink']){
+   await p.locator('#'+link).click()
+   const board=q('#campusBulletin[open]')
+   await board.waitFor()
+   if(link==='historyLink')assert.equal(await board.locator('.nbRecords article summary small').first().innerText(),id.version)
+   else assert.match(await board.innerText(),/1141948197/)
+   await board.locator('[data-nb="close"]').click()
+   await p.locator('#settings[open]').waitFor()
+   assert.equal(c.pages().length,pageCount)
+  }
+  const record=await c.newPage()
+  await record.goto(site+'updates.html',{waitUntil:'domcontentloaded'})
   try{
    await record.locator('article h3 a').first().waitFor()
    assert.equal(await record.locator('article h3 a').first().textContent(),id.version)

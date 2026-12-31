@@ -38,7 +38,8 @@ export function wifi(owner,key,table,events){
   if(Op==='owner'&&owner){
    if(!/^[0-9.]+:\d+\/[a-f0-9]{48}$/.test(Body))return fail('invalid')
    clearTimeout(timeout);events.ready(...Body.split('/'))
-  }else if(Op==='guest'&&!owner){
+  }else if(Op==='rotated'&&owner&&/^[a-f0-9]{48}$/.test(Body))events.rotate(Body)
+  else if(Op==='guest'&&!owner){
    clearTimeout(timeout);attach(0)
   }else if(Op==='enter'&&owner)attach(ID)
   else if(Op==='exit'&&owner)sessions.get(ID)?.end()
@@ -46,5 +47,5 @@ export function wifi(owner,key,table,events){
   else if(Op==='bye')fail(Body)
  }
  ws.onerror=ws.onclose=()=>fail('lost')
- return {stop}
+ return {stop,rotate(){if(owner)send('rotate')}}
 }

@@ -1,6 +1,7 @@
 import {W,at,loc,block,box,ell,cyl,beam,face,sign,seg,mark,pad,shadow,wall,zone} from './world.js'
 import {PI,eastTablet} from './data.js'
 import {glass} from './architecture.js'
+import {noticeStand} from './bulletin/stand.js'
 import {nameWall} from './gateDetails.js'
 
 // 老校区影集 563uzcws 的正面照、百年校庆相册 4wzeleq9 的门前和塔下照片。
@@ -145,16 +146,7 @@ function northWall(){
  // 门房旁检查棚有封闭侧板和一块斜靠的导览板。
  wall(178.22,-15.18,.094,4.72,2.95,'#65717b','metal')
  for(let j=-3;j<=3;j++)box(178.163,1.542,-15.18+j*.622,.02,2.711,.022,'#515e66','metal')
- at(179.78,-12.47,0,()=>{
-  for(const x of [-1.11,1.11]){
-   for(const s of [-1,1])beam([x,.13,s*.39],[x,1.76,0],.029,'#727976','metal')
-  }
-  box(0,1.051,0,2.49,1.32,.068,'#a83e36')
-  box(0,1.046,.043,2.375,1.173,.03,'#ecdfc9')
-  for(const x of [-.61,.61])for(let k=0;k<4;k++)
-   box(x,1.32-k*.176,.065,k===3?.66:.92,.062,.022,k?'#acaaa0':'#bd5b46')
-  block(0,0,2.49,.72,1.76)
- })
+ noticeStand('old')
  // 箭头与排水箅在北侧行车带，箭头向西并有右转支线。
  pad(171,-11.39,2.28,.117,.135,'#f2efdf','line')
  face([[169.04,.139,-11.39],[170.08,.139,-11.65],[170.08,.139,-11.13]],'#f2efdf','paint')

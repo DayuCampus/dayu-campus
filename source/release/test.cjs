@@ -48,7 +48,7 @@ function watch(p){
 async function main(){
  fs.mkdirSync(folder,{recursive:true})
  const name=path.join(folder,'index.html'),uri=pathToFileURL(name).href
- stage(v1,folder)
+ stage(v1,folder,null,privateKey)
  const b=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome',headless:true})
  try{
   let state={pack:v2,failRaw:true}
@@ -130,16 +130,30 @@ async function main(){
   await m.locator('body.phoneCampus').waitFor()
   assert(!await m.locator('#bar').isVisible())
   const books=async id=>{
-   await a('#pkPhone').tap()
-   await a('#pkShelf').tap()
+   if(!await a('#pkScreen[open]').count())await a('#pkPhone').tap()
+   if(!await a('#pkScreen[data-app=shelf]').count())await a('#pkShelf').tap()
    await a('#pkScreen [data-run=page-'+id+']').tap()
   }
+  await a('#pkPhone').tap()
+  await a('#pkApps [data-run=help]').tap()
+  await a('#pkScreen .pxPersonal [data-run=page-version]').tap()
+  for(const [id,page] of [['historyLink','updates'],['creditsLink','credits']]){
+   await m.locator('#settings[open]').waitFor()
+   await m.tap('#'+id)
+   await a('#campusBulletin[open] nav [data-nb='+page+'][aria-current=page]').waitFor()
+   await a('#campusBulletin [data-nb=back]').tap()
+   await m.locator('#settings[open]').waitFor()
+   assert.equal(mobile.pages().length,1)
+  }
+  await m.tap('#back')
+  await a('#pkScreen[open][data-app=help] .pxNav [data-run=back]').tap()
   await books('version')
   await m.locator('#settings[open]').waitFor();await m.tap('#back')
+  await a('#pkScreen[open][data-app=shelf]').waitFor()
   await books('guide')
   await m.locator('#standby #return').waitFor()
   assert.match(await m.locator('#message').innerText(),/联网重试/)
-  await m.tap('#return');await a('#pkPhone').waitFor()
+  await m.tap('#return');await a('#pkScreen[open][data-app=shelf]').waitFor()
   // 只让影像册从模拟站点取得测试资源，其他请求不出浏览器。
   let offered=real
   await fake(mobile,()=>({pack:offered}))
@@ -148,11 +162,11 @@ async function main(){
    await books(k)
    await m.locator('#frame-'+k).waitFor()
    assert(await m.locator('#bar').isVisible())
-   await m.tap('[data-page=scene]');await a('#pkPhone').waitFor()
+   await m.tap('[data-page=scene]');await a('#pkScreen[open][data-app=shelf]').waitFor()
    assert(!await m.locator('#bar').isVisible())
   }
   await mobile.setOffline(true)
-  await a('#pkPhone').tap();await a('#pkApps [data-run=help]').tap()
+  await a('#pkScreen .pxNav [data-run=back]').tap();await a('#pkApps [data-run=help]').tap()
   assert.equal(await a('#pocketMotion').inputValue(),'on')
   await a('#pkScreen [data-link=pocketMotion]').selectOption('auto')
   await a('#pkScreen [data-link=pocketScheme]').selectOption('classic')

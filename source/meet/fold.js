@@ -50,7 +50,7 @@ export function trimDraft(note,text,mine){
 }
 // 所有对象都由本次同游持有。只把已被接收的正文交给下一位，手上的照片与旧交接地点都不转交。
 export function exchanges({post,self,student,notify}){
- const notes=new Map(),offers=new Map(),outbox=new Map()
+ const notes=new Map(),offers=new Map(),outbox=new Map(),nextOffer=new Map()
  const act=(to,kind,code,data=null)=>post(to,[kind,code,data])
  function start(to){
   const note={id:randomKey(),to,tone:'黄',pages:[[]],draft:'',stamps:[],state:'mine',page:0}
@@ -61,11 +61,13 @@ export function exchanges({post,self,student,notify}){
   const to=note.to
   if(note.state!=='mine'||!student(to)||to===self())return '先选一位在线同学。'
   if([...outbox.values()].some(x=>x.to===to))return '这位同学还有一张在等接收。'
+  if((nextOffer.get(to)||0)>Date.now())return '先等几秒，再问问同学愿不愿意接。'
   const pages=note.draft.trim()?visiblePages(note,self()):note.pages
   if(!pages.at(-1).length)return '写几个字再传吧。'
   if(!pages.every(legitimate)||JSON.stringify(pages).length>47000)return '纸条太厚了。先存图，再写一张新的吧。'
   const code=randomKey()
   if(!act(to,'offer',code))return '同学已经离线。'
+  nextOffer.set(to,Date.now()+3000)
   outbox.set(code,{to,pages,note,until:Date.now()+120000})
   note.state='waiting';note.code=code;note.message='等'+student(to).name+'接收，还没有发出正文。'
   notify()
@@ -118,8 +120,11 @@ export function exchanges({post,self,student,notify}){
     !pages[i]||JSON.stringify(sheet)!==JSON.stringify(pages[i].slice(0,sheet.length))))){
     act(from,'no',code);notify('手里还有另一份，保留了原来的纸条。');return
    }
-   // 双方昵称以房间名单为准，不接受正文指定的名字。
-   stamp[1][0]=peer.name;stamp[2][0]=mine.name
+   // 见过的笔迹不能被改写，新行也不能冒作本人的字。时间和位置以接收时的场景为准。
+   if(pages.some((page,i)=>page.slice(original?.pages[i]?.length||0).some(([id])=>id===self()))){
+    act(from,'no',code);notify('这份纸条与本机的笔迹记录不符。');return
+   }
+   stamp[0]=Date.now();stamp[1]=person(peer);stamp[2]=person(mine)
    const note={id,tone,pages,received:pages.length,draft:'',page:pages.length-1,to:from,state:'mine',message:'从'+peer.name+'手里接到。',stamps:[...(original?.stamps||[]),[...stamp,false]]}
    notes.set(id,note)
    act(from,'got',code)
@@ -146,5 +151,5 @@ export function exchanges({post,self,student,notify}){
    else stop(item.note,'对方已离开或邀请过期，纸条还在。')
   }
  }
- return {notes,offers,receive,offer,start,stop,decide,tick,clear(){notes.clear();offers.clear();outbox.clear()}}
+ return {notes,offers,receive,offer,start,stop,decide,tick,clear(){nextOffer.clear();notes.clear();offers.clear();outbox.clear()}}
 }

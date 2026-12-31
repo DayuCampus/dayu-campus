@@ -1,5 +1,6 @@
 // 人物、房间板书和经同意的纸条分开处理。协议没有私人照片、班级或校牌字段。
 import {decode as cameraView} from '../camera/negative.cjs'
+import {checkIn} from './check-in.js'
 import {relay} from './relay.js'
 import {inkChannel} from './inkChannel.js'
 import {roomBook} from '../pen/roomBook.js'
@@ -11,7 +12,7 @@ export {randomKey}
 export const inviteRoute=/^(old|new)\/meet\/([0-9a-f]{48})$/
 export const inviteURL=(site,key)=>'https://dayucampus.github.io/dayu-campus/#'+site+'/meet/'+key
 export function nickname(s){
- return Array.from(String(s||'').normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f\u061c\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff<>]/g,'').trim()).slice(0,10).join('').trim()
+ return Array.from(String(s||'').normalize('NFKC').replace(/[\u0000-\u001f\u007f-\u009f\u061c\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff<>]/g,'').replace(/房\s*主/g,'').trim()).slice(0,10).join('').trim()
 }
 const round=n=>Math.round(n*1000)/1000
 export function pack(name,look,foot,site,eye,air){
@@ -61,12 +62,20 @@ export function table(host,sample,events){
  const links=new Set(),people=new Map()
  let myId=host?0:-1,nextId=1,stopped=false,dirty=true,lastSent='',sentAt=0
  // 旧房间仍能同游。只有在握手中声明过相机支持的成员才会收到邀请。
- const lenses=new Set(host?[0]:[])
+ const lenses=new Set(host?[0]:[]),invited=new Map()
  const cameraMember=id=>people.has(id)&&lenses.has(id)
  function photo(from,to,cmd,id,code=''){
   if(!cameraMember(from)||!cameraMember(to)||from===to)return false
   if(typeof id!=='string'||!/^[0-9a-f]{16}$/.test(id))return false
   if(cmd==='invite'||cmd==='view'){
+   if(host&&cmd==='invite'){
+    const target=from+':'+to,now=Date.now()
+    if(now-(invited.get(target)||0)<3000){
+     photo(to,from,'no',id)
+     return false
+    }
+    invited.set(target,now)
+   }
    const p=cameraView(code)
    if(!p||p.site!==people.get(from)?.[2]?.[0]||p.site!==people.get(to)?.[2]?.[0])return false
   }else if(!['yes','no','end','left'].includes(cmd)||code!=='')return false
@@ -118,7 +127,7 @@ export function table(host,sample,events){
   if(stopped)return
   const now=Date.now()
   for(const link of links){
-   if(now-link.last>(link.id<0?18000:90000))drop(link,'timeout')
+   if(link.id<0?now-link.started>(link.proof?10000:18000):now-link.last>90000)drop(link,'timeout')
   }
   book.tick(now);slips.sweep(now)
   if(!host&&(myId<0||!people.has(0)))return
@@ -146,6 +155,22 @@ export function table(host,sample,events){
   if(!Array.isArray(data))return drop(link,'invalid')
   const [kind,arg,extra]=data
   link.last=now
+  if(link.proof){
+   if(kind==='bye')return drop(link,'invalid')
+   link.proof.step(data).then(({answer,ready})=>{
+    if(link.done)return
+    if(ready)link.proof=null
+    if(answer&&!send(link,JSON.stringify(answer)))return drop(link)
+    if(ready&&host&&!send(link,'["ok5"]'))drop(link)
+   }).catch(()=>{if(!link.done)refuse(link,'invalid')})
+   return
+  }
+  if(!host&&link.awaitingOK){
+   if(kind!=='ok5')return drop(link,'invalid')
+   link.awaitingOK=false
+   if(!send(link,JSON.stringify(['hi4','checked',sample(),'lens1'])))drop(link)
+   return
+  }
   if(kind==='frame'&&link.id>=0){
    if(data.length===5&&Number.isInteger(arg))
     photo(host?link.id:arg,host?arg:myId,extra,data[3],data[4])
@@ -182,15 +207,16 @@ export function table(host,sample,events){
    }else drop(link,'invalid')
   }
  }
- function add(socket,token,onReady,onEnd){
-  if(stopped||links.size>=(host?LIMIT+2:1)){socket.close();return}
+ function add(socket,token,onReady,onEnd,quick=false){
+  // 待确认连接独立计数，不占六个席位。
+  if(stopped||(host?[...links].filter(l=>l.id<0).length>=LIMIT:links.size>=1)){socket.close();return}
   const now=Date.now()
-  const link={id:-1,ink:inkChannel(),token,socket,last:now,count:0,since:now,done:false,ready:false,onReady,onEnd}
+  const link={id:-1,ink:inkChannel(),token:quick?'checked':token,proof:quick?checkIn(host,token):null,awaitingOK:quick&&!host,quick,started:now,socket,last:now,count:0,since:now,done:false,ready:false,onReady,onEnd}
   links.add(link)
   socket.listen(()=>{
    if(link.ready||link.done)return
    link.ready=true
-   if(!host)send(link,JSON.stringify(['hi4',token,sample(),'lens1']))
+   if(!host)send(link,JSON.stringify(link.proof?.first||['hi4',token,sample(),'lens1']))
   },text=>receive(link,text),()=>drop(link))
   return ()=>drop(link,'cancel')
  }
@@ -203,6 +229,7 @@ export function table(host,sample,events){
    if(!valid(q))return
    people.set(myId,q);change();tick()
   },
+  renew(){if(host)for(const link of links)if(link.quick&&link.id<0)refuse(link,'invalid')},
   kick(id){for(const link of links)if(link.id===id&&id>0)refuse(link,'removed')},
   close(){
    stopped=true;clearInterval(timer);book.stop();slips.reset()

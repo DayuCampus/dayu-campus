@@ -1,3 +1,4 @@
+import {roomFor} from '../storage.js'
 import {validPage,waterKey} from './store.js'
 // 只保存同游中真正改过的黑板，独立于个人笔迹。相册没有水迹、昵称、房间口令或纸条字段。
 const prefix='dayu.classwork/',table='notebooks',dbName='dayu-collective-chalk'
@@ -46,6 +47,7 @@ export async function collection(action,value){
   if((save||remove)&&!exact(value?.id))return {ok:false}
   if(save&&!check(value))return {ok:false}
   const item=save?{id:value.id,time:value.time,kept:value.kept===true,boards:value.boards.map(p=>({key:p.key,ops:p.ops}))}:null
+  if(item&&!await roomFor(JSON.stringify(item).length*2,true))return {ok:false,full:true}
   const db=await connect().catch(()=>null)
   if(!db)return fallback(item,remove,value?.id)
   return await new Promise((resolve,reject)=>{

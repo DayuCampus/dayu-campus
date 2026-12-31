@@ -19,7 +19,10 @@ async function receive(envelope,note){
    signal:ctrl.signal,credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',cache:'no-store'
   })
   if(response.status===403)return {problem:'当前网络未能接通收信站，请改用下方的备用方式。'}
-  if(response.status===429)return {problem:'来信较多，请稍后再试。'}
+  if(response.status===429){
+   const wait=Math.min(3600,Math.max(1,Math.ceil(Number(response.headers.get('Retry-After'))||60)))
+   return {limited:true,problem:'来信较多，请在 '+wait+' 秒后重试。'}
+  }
   if(!response.ok)throw Error()
   const ack=await response.json()
   if(ack?.schema!=='dayu.received.1'||ack.receipt!==expected||!Number.isSafeInteger(ack.received)||ack.received<=0)throw Error()
@@ -49,6 +52,7 @@ export async function postSlip(copy){
  const {envelope}=copy
  const r=await receive(envelope,null)
  if(r.receipt)return '已收稿 · 等待审核　'+r.receipt
+ if(r.limited)throw Error(r.problem)
  if(canForward&&await forwardSeal(envelope))return '备用站已接收密封稿 · 等待审核'
  throw Error('未收到回执。请联网重试，或先下载这一张。')
 }
@@ -64,6 +68,7 @@ export async function postPhoto(code){
   await keep(copy,r.published?'public':'received',r.receipt)
   return (r.published?'已收录到校友信箱':'已收稿，重复或集中投稿会留待复核')+'　'+r.receipt
  }
+ if(r.limited)throw Error(r.problem)
  if(canForward&&await forwardSeal(sealed.envelope)){
   await keep(copy,'forwarded')
   return '备用站已接收密封稿 · 等待补录'
@@ -256,7 +261,7 @@ export function outbox(el,{backId,onBack,onSent,onRecord,desk=false}){
   paint('正在投递…',note?'正在核对拟公开的寄语，联系方式已密封。':'信已在本机密封，正在等候回执。','busy')
   const safe=await keep(copy,'pending')
   if(n!==number)return
-  const {receipt,problem,published}=await receive(value,note)
+  const {receipt,problem,limited,published}=await receive(value,note)
   let kept=false
   if(receipt){
    if(record)onRecord?.(record)
@@ -281,6 +286,11 @@ export function outbox(el,{backId,onBack,onSent,onRecord,desk=false}){
   }else{
    const saved=safe?' 原文已存入「本机信夹」，可随时找回。':copy?' 本机信夹未能保存，请先复制原文或保存到文件。':' 请保存密封文件后再离开。'
    // 只转交本次投递已经密封的原件，候选公开字段仅供主站审核。
+   if(limited){
+    paint('请稍候再寄',problem+saved,'wait')
+    $('original').hidden=!copy
+    return
+   }
    if(canForward)return sendSpare('auto',saved)
    paint('还没确认收信',problem+saved,'fail')
    $('original').hidden=!copy

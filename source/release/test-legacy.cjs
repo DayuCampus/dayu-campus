@@ -87,7 +87,7 @@ async function run(){
     assert.throws(()=>withRedirect(config,pathName,files[name]),/重复/)
   }
   const pack=createPackage({config,privateKey,version:'3.1.1-test',notes:'本地验证',files,revision:original.revision+1})
-  stage(pack,fixture)
+  stage(pack,fixture,null,privateKey)
   const result=entry('new','--redirect',config,fixture)
   assert.equal(result.site,target)
   assert(!fs.existsSync(path.join(result.website,'fonts')))

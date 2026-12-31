@@ -11,7 +11,7 @@ import {consent} from './guard.cjs'
 import {signatureHint,byline} from './byline.js'
 import {foldedName} from './surname.cjs'
 import {letterFeed,unfold} from './board.js'
-import {letterFilter,isExcerpt,nameOfExcerpt,excerptLabel,showExcerpt} from './memoir.js'
+import {letterFilter,letterTally,isExcerpt,nameOfExcerpt,excerptLabel,showExcerpt} from './memoir.js'
 import {readNote,writingGrid} from './manuscript.js'
 import {locationOf,readJSON,idOf} from '../rooms/replies.js'
 import {stationery,outbox} from './deliver.js'
@@ -153,8 +153,7 @@ function listBoard(){
  $('morePlaces').hidden=edits.length<=addedCount
  if(!edits.length)$('added').append(empty('再添一笔','你熟悉的那扇门、那棵树，或者一段走过许多次的路，都能帮大家把校园补完整。'),link('去补充细节','./join.html#add'))
  const stamp=inbox.time?new Date(inbox.time).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}):''
- const unit=collection.kind==='press'?' 则剪报':collection.kind==='memoir'?' 条摘选':' 条留言'
- const count=(query?'找到 '+(filtered.length+featured):'共 '+(notes.length+featured))+unit
+ const count=(query?'找到 ':'共 ')+letterTally(filtered.length,pinned,collection.kind)
  const only=collection.curated
  $('state').toggleAttribute('data-loading',inbox.pending&&!only)
  const fail=inbox.failed||inbox.partial
@@ -220,15 +219,15 @@ $('randomNote').onclick=()=>{
  const r=draw(all,collection.kind,lastNote)
  if(!r)return
  lastNote=reading=r.id;$('filter').value=''
- showNote(r,all.length)
+ showNote(r)
 }
-function showNote(r,count){
+function showNote(r){
  $('state').removeAttribute('data-loading')
  $('state').removeAttribute('data-failed')
  const original=isOriginal(r)
  $('notes').replaceChildren(original?showOriginal(r):readyCard(r))
  unfold($('notes').firstElementChild)
- text('state',original?'ChatGPT 小笺':'从 '+count+' 条留言中抽取')
+ text('state',original?'ChatGPT 小笺':isExcerpt(r)?'抽到一篇摘选':'抽到一封校友来信')
  $('more').hidden=false;text('more','返回列表')
 }
 $('filter').oninput=()=>{reading=null;shown=8;listBoard()}

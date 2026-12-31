@@ -1,4 +1,5 @@
 // 仅下载本项目发布目录中列出的网页。场景、楼距图和角色卡作为同一版写入，影像按需保存。
+import {roomFor} from '../storage.js'
 const core=['scene','atlas','role']
 const caps={scene:16000000,atlas:7500000,role:7000000,guide:55000000}
 const decode=new TextDecoder()
@@ -86,6 +87,11 @@ export function client(embedded,preview=false){
  const imageCache=new Map()
  const savedImages=new Set()
  const changedGuide=new Set()
+ async function keep(build){
+  const size=core.reduce((n,k)=>n+build.files[k].byteLength,0)
+  if(!await roomFor(size))throw Error('本机空间有限，新版仅本次可用')
+  await run('builds','put',{ticket:build.ticket,files:build.files},build.m.revision)
+ }
  const guideProgress=new Map()
  async function read(ticket,isEmbedded=false){
   check(ticket&&typeof ticket.payload==='string'&&ticket.payload.length<16000&&typeof ticket.signature==='string'&&ticket.signature.length<256)
@@ -93,7 +99,7 @@ export function client(embedded,preview=false){
   if(supported){
    key??=await crypto.subtle.importKey('spki',bytes(c.key),{name:'ECDSA',namedCurve:'P-256'},false,['verify'])
    check(await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,bytes(ticket.signature),data))
-  }else check(isEmbedded)
+  }else check(isEmbedded&&location.protocol==='file:')
   let m=JSON.parse(decode.decode(data))
   check(m.schema==='dycampus.1'&&m.origin===origin&&Number.isSafeInteger(m.revision)&&m.revision>0)
   check(/^\d+\.\d+\.\d+(?:-[\w.-]+)?$/.test(m.version)&&m.version.length<=56&&typeof m.notes==='string'&&m.notes.length<=240&&Number.isFinite(Date.parse(m.date)))
@@ -116,10 +122,9 @@ export function client(embedded,preview=false){
  }
  async function trim(){
   const keep=new Set([latest.m.revision,current.m.revision,pin,previous()?.m.revision].filter(Boolean))
-  const hashes=new Set([baked.m.files.guide.sha256])
-  for(let n of keep){const a=all.get(n);if(a)hashes.add(a.m.files.guide.sha256)}
+  const hash=current.m.files.guide.sha256
   for(let n of await run('builds','getAllKeys'))if(n<latest.m.revision&&!keep.has(n))await run('builds','delete',n)
-  for(let h of await run('images','getAllKeys'))if(!hashes.has(h)){await run('images','delete',h);savedImages.delete(h)}
+  for(let h of await run('images','getAllKeys'))if(h!==hash){await run('images','delete',h);savedImages.delete(h)}
   for(let n of all.keys())if(!keep.has(n)&&n!==baked.m.revision)all.delete(n)
  }
  function previous(){
@@ -145,7 +150,7 @@ export function client(embedded,preview=false){
     }catch{}
    }
    current=all.get(pin)||latest
-   if(!baked.near&&!keys.includes(baked.m.revision))await run('builds','put',{ticket:baked.ticket,files},baked.m.revision)
+   if(!baked.near&&!keys.includes(baked.m.revision))await keep(baked)
    if(!all.has(pin))pin=null
   }catch{writable=false}
   else writable=false
@@ -160,7 +165,7 @@ export function client(embedded,preview=false){
   baked.files.scene=full
   baked.near=false
   try{
-   await run('builds','put',{ticket:baked.ticket,files:baked.files},baked.m.revision)
+   await keep(baked)
    writable=true
   }catch{writable=false}
  }
@@ -195,7 +200,7 @@ export function client(embedded,preview=false){
   const files={}
   await Promise.all(core.map(async k=>files[k]=await download(k,m,s)))
   const pack=await validate({ticket,files})
-  try{await run('builds','put',{ticket,files},m.revision);writable=true}
+  try{await keep(pack);writable=true}
   catch{writable=false}
   all.set(m.revision,pack);latest=pack
   if(writable)await trim().catch(()=>{})
@@ -229,7 +234,10 @@ export function client(embedded,preview=false){
    }
    progress(0)
    const data=await download('guide',pack.m,site,progress,signal)
-   try{await run('images','put',data,h);savedImages.add(h)}catch{}
+   if(pack===current&&await roomFor(data.byteLength))try{
+    await run('images','put',data,h);savedImages.add(h)
+    await trim()
+   }catch{}
    return data
   })().finally(()=>{
    guideProgress.delete(h);imageCache.delete(h)

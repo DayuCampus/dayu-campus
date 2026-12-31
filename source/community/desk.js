@@ -10,7 +10,7 @@ import {readContent,noteLimit} from './mail.cjs'
 import {signatureHint,byline} from './byline.js'
 import {letterPreview} from './folds.js'
 import {letterFeed,unfold} from './board.js'
-import {letterFilter,isExcerpt,nameOfExcerpt,excerptLabel,showExcerpt} from './memoir.js'
+import {letterFilter,letterTally,isExcerpt,nameOfExcerpt,excerptLabel,showExcerpt} from './memoir.js'
 import {consent} from './guard.cjs'
 import {readNote,writingGrid} from './manuscript.js'
 import {outbox,stationery} from './deliver.js'
@@ -47,7 +47,7 @@ function template(){
     <div id="noteSender">
      <label>昵称<input id="noteAlias" maxlength="16" title="选填"></label>
      <label>其他信息<input id="noteYear" maxlength="32" title="选填，如届别、班级"></label>
-     <label class="privateLine">联系方式<input id="noteContact" maxlength="64" autocomplete="off" spellcheck="false" title="选填，仅维护者可见"></label>
+     <label class="privateLine">联系方式<input id="noteContact" maxlength="64" autocomplete="off" spellcheck="false" title="选填，仅维护者可见，不存入本机草稿" placeholder="选填，不存入草稿"></label>
     </div>
     <textarea id="noteBody" maxlength="${noteLimit}" rows="6" aria-describedby="noteLength" aria-label="校友寄语" required placeholder="亲爱的余中校友，"></textarea>
     <output id="noteLength" for="noteBody">0 / ${noteLimit}</output>
@@ -188,8 +188,7 @@ export function letterDesk({onOpen,onClose,campus}){
   if(pinned)index.append(pinned)
   const total=items.length+Number(!!pinned)
   const heading={all:'全部来信',letters:'校友来信',memoir:'回忆录摘选',press:'校园剪报',mine:'我的信'}[collection.kind]
-  const unit=collection.kind==='press'?' 则':' 条'
-  txt('readerTitle',(filter?'找到 ':heading+' · ')+total+unit)
+  txt('readerTitle',(filter?'找到 ':heading+' · ')+letterTally(items.length,pinned,collection.kind,true))
   if(reset){amount=12;shelfTop=0}
   for(const r of items.slice(0,amount-index.childElementCount)){
    const leaf=document.createElement('button'),top=document.createElement('div')

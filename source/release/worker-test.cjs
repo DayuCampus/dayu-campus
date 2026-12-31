@@ -4,11 +4,24 @@ const {chromium}=require('playwright-core')
 const assert=require('node:assert/strict')
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path')
 const read=f=>fs.readFileSync(path.join(__dirname,'../../docs',f))
-const script=read('sw.js').toString()
+const {sha256,entryProof,createPackage}=require('./stage.cjs')
+const {privateKey,publicKey}=require('node:crypto').generateKeyPairSync('ec',{namedCurve:'prime256v1'})
+const initial='<!doctype html><title>New online</title>',old='<title>Previous</title>'
+const config={owner:'School',repo:'test',branch:'main',key:publicKey.export({format:'der',type:'spki'}).toString('base64')}
+const trust={origin:'School/test/main',key:config.key,hash:sha256(initial)}
+const script=read('sw.js').toString().replace(/^const trust=.*$/m,'const trust='+JSON.stringify(trust))
 const id=JSON.parse(script.match(/^const id=(.*)$/m)[1])
 const parts=JSON.parse(script.match(/^const parts=(.*)$/m)[1])
 const revision=JSON.parse(Buffer.from(JSON.parse(read('channel.json')).payload,'base64')).revision
-const prior=id.slice(0,-64)+'7'.repeat(64),bucket='dayu-verified-parts-v1'
+const newer='<title>Signed entry</title>'
+function listing(version){
+ const files=Object.fromEntries(['scene','atlas','guide','role'].map(k=>[k,Buffer.from('<html>'+k+'</html>')]))
+ const {ticket}=createPackage({config,privateKey,version:'9.9.9',revision:version,notes:'离线测试',files})
+ return {...ticket,entry:entryProof(config,ticket,newer,privateKey)}
+}
+const signed=listing(revision+1)
+let channel=null,current=initial
+const prior=id.slice(0,-64)+sha256(old),bucket='dayu-verified-parts-v1'
 const hits=[]
 const server=http.createServer((req,res)=>{
  const name=req.url.split('?')[0]
@@ -17,7 +30,8 @@ const server=http.createServer((req,res)=>{
  res.setHeader('Content-Type',name.endsWith('.js')?'text/javascript':'text/html')
  if(name==='/sw.js')res.end(script)
  else if(name==='/manual-copy')res.end(read('dayu-campus.html'))
- else if(name==='/index.html')res.end('<!doctype html><title>New online</title>')
+ else if(name==='/index.html')res.end(current)
+  else if(name==='/channel.json')res.end(JSON.stringify(channel))
  else{res.statusCode=404;res.end()}
 })
 async function test(){
@@ -40,6 +54,21 @@ async function test(){
   assert(!hits.includes('/dayu-campus.html'),'自动检查不能占用整包流量')
   await p.reload()
   assert.equal(await p.title(),'New online')
+  current=newer
+  for(const invalid of [null,{payload:signed.payload},{...signed,signature:''},{...signed,entry:listing(revision+2).entry},listing(revision)]){
+   channel=invalid
+   await p.reload()
+   assert.equal(await p.title(),'Previous')
+  }
+  channel=signed
+  current='<title>Mismatched!</title>'
+  await p.reload()
+  assert.equal(await p.title(),'Previous')
+  current=newer
+  await p.reload()
+  assert.equal(await p.title(),'Signed entry')
+  console.log('PASS 清单、入口、频道和版本绑定，拒绝错版与签名错配')
+  channel=null
   await c.setOffline(true)
   await p.reload()
   assert.equal(await p.title(),'Previous')
@@ -60,6 +89,9 @@ async function test(){
    await p.waitForTimeout(80)
   }while(Date.now()<deadline)
   assert.deepEqual(state,{old:false,kept:['/mobile/campus-00.bin','/mobile/'+parts[1][0]]})
+  channel=signed
+  await p.reload()
+  assert.equal(await p.title(),'Signed entry')
   const offline=await c.newPage()
   await c.setOffline(true)
   await offline.goto(home,{waitUntil:'commit'})
