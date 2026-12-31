@@ -27,7 +27,7 @@ import {byCode} from './rooms/catalog.js'
 import {recollections} from './rooms/memories.js'
 import {stepY,floorY,route3,stairFlight,inspectFloor,roomRay} from './storey.js'
 import {dormRows,dormRoads} from './newPlan.js'
-import {yardLocal,stairShift,yardLevel,yardRoads,yardXY,roadAxes,lot,splitRoadBanks,roadX} from './fitnessPlan.js'
+import {avenueZ,junctionX,yardLocal,stairShift,yardLevel,yardRoads,yardXY,roadAxes,lot,splitRoadBanks,roadX} from './fitnessPlan.js'
 import {roomFront,officeDoor} from './libraryPlan.js'
 import {homeY,roomPose,bearSpot} from './decks.js'
 let failures=[]
@@ -93,6 +93,13 @@ function test(id){
  if(id==='new'){
   const {u0,u1,u2,u3,v0,v1,v2,v3,depth}=lot,mid=(u1+u2)/2
   const at=(u,v)=>w.height(...yardXY(u,v))
+  for(const dx of [-8,0,8]){
+   const approach=[-125,-80,0,16,40,56,avenueZ].map(z=>[roadX(z)+dx,z])
+   traverse(approach,'荣兴路南端平交 '+dx,.03)
+   assert(Math.abs(w.height(junctionX+dx,56)+3.6)<1e-6)
+  }
+  traverse([[0,avenueZ],[390,avenueZ]],'庾岭大道东段',.03)
+  assert(w.nav.route([0,45],[roadX(-90),-90])?.length>1,'校门经东口可达荣兴路')
   for(const p of dormRoads.eastDorm)assert(Math.abs(yardLocal(...p)[0])<1e-6,'宿舍东路与活动场地双向车道共线')
   for(const [x,z,w] of dormRows)assert(yardLocal(x+w/2,z-6.928)[0]< -5,'宿舍端墙应在车道外留足一米')
   for(const [k,p] of Object.entries({...yardRoads,...dormRoads})){

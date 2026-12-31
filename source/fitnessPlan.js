@@ -33,7 +33,11 @@ const rim=[yardXY(u0,v0),yardXY(u0,v3),yardXY(u3,v3),yardXY(u3,v0)]
 const lo=[0,1].map(i=>Math.min(...rim.map(p=>p[i])))
 const hi=[0,1].map(i=>Math.max(...rim.map(p=>p[i])))
 // 荣兴路按同一中心线切分地面与步行高度。横向断面保留双向车道和路肩。
-export const rongxing=[[322,76],[287,16],[205,-131],[157,-223],[83,-360],[-29,-567],[-71,-649]]
+// 按荣兴路南段原有方向延长，庾岭大道中心 z=70，北侧路缘 z=56.5。
+export const avenueZ=70,avenueEdge=avenueZ-13.5
+const southX=z=>287+(z-16)*82/147
+export const junctionX=southX(avenueZ)
+export const rongxing=[[junctionX,avenueZ],[287,16],[205,-131],[157,-223],[83,-360],[-29,-567],[-71,-649]]
 export function roadX(z){
  let i=1
  while(i<rongxing.length-1&&z<rongxing[i][1])i++
@@ -43,9 +47,11 @@ export function roadX(z){
 // 仅将荣兴路西侧边坡向宿舍退让，空出的低平台接水泥梯。
 export const stairShift=24
 const bankShift=z=>stairShift*Math.max(0,Math.min(1,(z+450)/12,(-378-z)/12))
-export function roadCut(x,z){
+export function roadCut(x,z,base){
  const d=x-roadX(z)
- return 5*Math.max(0,Math.min(1,(24-d)/12,(24+d+bankShift(z))/12))
+ // 入口地形本身也在下降，按绝对标高从 -5 米缓接到 -3.6 米。
+ const depth=z<=-80?5:z>=40?0:base+5-1.4*(z+80)/120
+ return depth*Math.max(0,Math.min(1,(24-d)/12,(24+d+bankShift(z))/12))
 }
 export const dormStart=-303
 export function splitRoadBanks(poly){
@@ -98,7 +104,7 @@ function parkingClip(poly){
 // 宿舍、健身操场和教学区同高，仅护栏外的停车场下沉。
 // 浏览器和独立模型在相同的坡折处细分网格。
 export const yardBanks=[10,20,38,46,48.5,50.8,78,94,98,99,104,109,112,115,117,119,121,123,124.7,126,128,130,132,134,136,138,140,144]
-export const yardKnots=[...rongxing.map(p=>p[1]),-450,-438,-390,-378,-369,-366,-363,-300,-286,-271,-261,-257,-253,-250,-247,-245,-243,-241,-239,-238,-236,-234,-232,-230,-228,-226.2,-224,-222,-220,-216,-212,-209,-195,-161,-156,-147]
+export const yardKnots=[...rongxing.map(p=>p[1]),-80,10,40,avenueEdge,-450,-438,-390,-378,-369,-366,-363,-300,-286,-271,-261,-257,-253,-250,-247,-245,-243,-241,-239,-238,-236,-234,-232,-230,-228,-226.2,-224,-222,-220,-216,-212,-209,-195,-161,-156,-147]
 export function yardHeight(x,d,base){
  if(x>=lo[0]&&x<=hi[0]&&-d>=lo[1]&&-d<=hi[1]){
   const [u,v]=yardLocal(x,-d)

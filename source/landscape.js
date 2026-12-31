@@ -338,6 +338,8 @@ function mountains(cx,cz,modern){
     if(!k)h=-18
     else h=h*(.76+.19*Math.cos(a*4.83+k*.36)+.18*Math.sin(a*7.92-k*.65)+.08*Math.cos(a*22+k*.2)+R(-.085,.085))+Math.max(0,k-6)*22
     if(modern&&x>-251&&x<205&&z>-622&&z<96)h=-16
+    // 远山的粗网格不能盖过荣兴路南段和庾岭大道东口。
+    if(modern&&x>110&&x<470&&z> -245&&z<175)h=-16
     if(!modern&&k){
      // 大余县城沿河谷展开，西北侧西华山一带的山脊更高。雾层内用压缩距离的轮廓表示。
      const ridge=(centre,width)=>Math.exp(-(((a-centre)/width)**2))
