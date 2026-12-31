@@ -4,8 +4,11 @@
   "description": "大余中学 · 双校区三维漫游与独立模型",
   "private": true,
   "scripts": {
+    "community:photos": "node community/photos.cjs",
     "community": "node community/build.cjs",
     "test:inbox": "node community/test-inbox.cjs",
+    "test:rotation": "node community/test-rotation.cjs",
+    "test:pictures": "node community/test-pictures.cjs",
     "test:community": "node community/test.cjs",
     "test:moderation": "node community/test-moderation.cjs",
     "mail:review": "node community/moderate.cjs",

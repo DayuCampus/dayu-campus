@@ -60,7 +60,9 @@
 
 想拍自己，点「固定」，再用方向键或左下摇杆走进画面。停下后保持朝向。点「左转」「右转」各转 15°，点「面向镜头」看相机，对应 **Z**、**X**、**Y**。联机时谁都可以架相机。点「邀请同学」，勾选想一起拍的人。同意后大家从同一机位取景，各自走位、按快门、决定是否显示昵称，各自保存。
 
-照片和录像先存进当前浏览器的网页图库。手机上点开一张，点「保存」，长按大图，或通过系统分享存入相册。点「下载文件」后，在浏览器下载记录或手机的文件管理里找。「多选」可打包下载。换设备、换浏览器或清除网站数据前，记得另存。信和便签也能存成纪念图，公开来信可以边读边存。投稿或给信附图时，只能选漫游拍摄的照片。信箱收到的是镜头位置和光线参数，打开后用当前校园重绘风景，人物、黑板笔迹和本机照片不会一起发出。
+照片和录像先存进当前浏览器的网页图库。手机上点开一张，点「保存」，长按大图，或通过系统分享存入相册。点「下载文件」后，在浏览器下载记录或手机的文件管理里找。「多选」可打包下载。换设备、换浏览器或清除网站数据前，记得另存。信和便签也能存成纪念图，公开来信可以边读边存。投稿或给信附图时，只能选漫游拍摄的照片。信箱只接收镜头位置和光线参数，人物、黑板笔迹和本机原片不会一起发出。
+
+在[校友信箱](https://dayucampus.github.io/dayu-campus/join.html#board)可以点相纸看大图。保存时照片会和文字一起排好。长信优先贴在末栏空白处，放不下就接在纸边。点「看随信风景」或扫成图下方的二维码，可以回到拍摄地点。
 
 ## 在黑板上留一行字
 
@@ -287,9 +289,10 @@
 | 手机上保存作品 | 图片和短片走 [save-media.js](source/save-media.js)。保留长按原图、系统分享和原文件。压缩包、JSON 及电脑下载继续走文件。网页图库独立于系统相册，禁止把「发出下载请求」写成「已存入相册」。标准版由 [launcher.js](source/release/launcher.js) 校验活动场景并显示保存窗，不放宽沙盒权限。改动后重新生成共建、画笺、房间图、两种漫游及离线包。 |
 | 公开署名 | [surname.cjs](source/community/surname.cjs) 判断哪些署名默认收起，[byline.js](source/community/byline.js) 供目录、单封来信和共建页使用。灰框可逆，完整署名仍在公开数据里。与正文选段、投稿审核分别处理。不能用灰框公开隐私。存图跟随读者当前展开状态，目录里点灰框不应打开整封信。 |
 | 信箱、便签、附图 | [版面](source/community/leaflet.js)和[收件格式](source/community/mail.cjs)要兼容旧稿。便签 12 格 × 6 行，换行也占行。答题卡不足 70 字且排得下可转便签，没选颜色用浅黄。纯风景只收合法参数，附文走审核。纪念图中自选的本机图片不随信投递。附相机照片的信只印一套落款。公开信的取景二维码只用已校验的 `c1` 参数，本机稿件的二维码只到校园首页。同步检查[收件端](source/community/server/README.md)与旧客户端，测试只用模拟来信。 |
-| 抽读、长信与采影附件 | [抽信](source/community/draw.cjs)与[等候轮换](source/people/turn.cjs)独立，使用同一份 [ChatGPT 小笺](source/people/ai-notes.json)。标识只给随项目发布的原创，按署名无法识别来源。[随信附件](source/community/special.js)指向 [field/](docs/field/)，更新纪念册时同步核对封面、点号、标尺、表格和手机查点。网页按需载入 [画笺缩略图](docs/mobile/album/)，单文件只带精选图。换图后先运行 `node release/previews.cjs --cards`，再构建、签发，检查在线轮换及离线回退。信箱、共建页都要试长图和下载。 |
+| 随信相纸 | [公开相纸](source/community/picture.js)和[导出](source/community/keepsake.js)共用末栏留白规则。三个静态清单和在线来信按收录日期合排，同日有照片的先展示。保留 [机位清单](docs/community-camera.json)与冲印页的精确访问路径。只用通过校验的机位重绘，不能取代成本机照片。请读[冲印流程](PUBLISH.md#mail-photo)并运行 <code>node community/test-pictures.cjs</code>。 |
+| 抽读、长信与采影附件 | 首次信箱显示作者信，附信只从信末一行打开，旧附信网址先到作者信。两封都不进[抽信](source/community/draw.cjs)。白底长图与阅读页共用 [ChatGPT 字标](source/people/chatgpt.svg)。综合抽取每七篇五人两笺。抽信、共建簿与[等候轮换](source/people/turn.cjs)只共享本机编号及进度 `dayu.letter.rotation.v1`，不可存正文或姓名。无 `dayu-draw` 的旧沙盒和只读环境保留当前会话去重。标识只给随项目发布的原创，按署名无法识别来源。[随信附件](source/community/special.js)指向 [field/](docs/field/)，更新纪念册时同步核对封面、点号、标尺、表格和手机查点。网页按需载入 [画笺缩略图](docs/mobile/album/)，单文件只带精选图。换图后先运行 `node release/previews.cjs --cards`，再构建、签发，检查在线轮换及离线回退。信箱、共建页都要试长图和下载。 |
 | 审核来信 | 仅在维护者要求审稿时查收。主站与旧议题可用 `inbox` 列回执，Formspree 需[另查转寄](PUBLISH.md#forwarded-review)。按渠道核对，已撤回和重复件不收录。测试用模拟数据，不将邮箱转寄、私钥、原稿或收件目录放进仓库。 |
-| 校友回忆、等候小笺、画笺 | 保留 [memoir.json](source/community/memoir.json) 的条目编号、原意与出处。记录可公开的摘录，私人原稿和原照留在仓库外。校友文字和 ChatGPT 原创分开署名。[等候选集](source/people/keepsakes.cjs)按每 2 至 3 则真人内容配 1 则 AI 小笺。[篇章](source/community/chapters.cjs)按稳定编号分组，每条原文归到一章。续编时追加组，保留旧编号、顺序及本机进度 `dayu-reading-v1`。轮换队列只存序号，键为 `dayu-rotation-v2`。签收页与沙盒漫游共用进度，慢读不消耗轮次。网页版按需加载插画，单文件保留内嵌选图。不能把校友的话改写成 AI 短笺或反过来署名。同步检查漫游等待页、信箱和[画笺](source/postcards/README.md)。画作标明取景依据，不用插画替代实景证据。 |
+| 校友回忆、等候小笺、画笺 | 保留 [memoir.json](source/community/memoir.json) 的条目编号、原意与出处。记录可公开的摘录，私人原稿和原照留在仓库外。校友文字和 ChatGPT 原创分开署名。[等候选集](source/people/keepsakes.cjs)按每 2 至 3 则真人内容配 1 则 AI 小笺。[篇章](source/community/chapters.cjs)按稳定编号分组，每条原文归到一章。[小笺](source/people/ai-notes.json)与[等候组](source/people/leaf-ids.cjs)都只在末尾追加，每组按次序使用两张小笺，其余仅参与信箱抽取。保留旧编号、顺序及本机进度 `dayu-reading-v1`。轮换队列只存序号，键为 `dayu-rotation-v2`。签收页与沙盒漫游共用进度，慢读不消耗轮次。网页版按需加载插画，单文件保留内嵌选图。不能把校友的话改写成 AI 短笺或反过来署名。同步检查漫游等待页、信箱和[画笺](source/postcards/README.md)。画作标明取景依据，不用插画替代实景证据。 |
 | 校园手机、布局、跨校骑行 | [手机](source/pocket/phone.js)与[应用](source/pocket/apps.js)复用 [app.js](source/app.js) 的动作、地点、校牌和信箱。改原按钮或对话框时同步检查手机、热键与原界面。联机人数来自 `friendsBtn` 的 `data-count`。在设置里取消修改人物应回到手机设置。布局仍存 `dayu.control.v1`，无 `pocket` 为默认快捷布局，`full` 只留手机，`classic` 保留原界面。仅关闭动画时写 `pocketMotion:false`。同时维护 [controls.js](source/controls.js) 和 [启动页](source/release/launcher.js) 的设置过滤。不要改写旧校牌、落脚点、板书、图库或草稿。 |
 | 手机外壳、桌面与动画 | [金属边框](source/pocket/case.js)与[外壳样式](source/pocket/case.css)共享 `--depth` 和圆角半径。竖屏用整机，电脑左右各半，围绕同一根轴翻折。动画结束后隐藏侧面，保留静态底沿。改动画时一起看侧键、半展开上沿、减少动态效果和横竖屏切换。[应用图标](source/pocket/icons.js)使用局部 SVG 编号。天气图形随 [校园时钟](source/campusClock.js) 的 `data-glyph` 更新，无需再起计时器。 |
 | 手机资料馆、地图与壁纸 | 新漫游向启动页发送 `dy:pocket` 后才收起页签。宿主回送 `dy:books`，仅允许当前漫游用 `dy:book` 打开已有页签和版本窗口。旧宿主与独立页保留网站链接。地图使用校内现有定位，跨校按[方向分别画线](source/pocket/ride.js)，去新校区 22 分钟、回老校区 24 分钟，均沿用参考图作漫游示意。到达复用老校区 `east` 与新校区 `main`，取消时保留原位置。更换画笺 O01 或 N124 后运行 `node pocket/wallpaper.cjs` 并提交 `source/pocket/` 中对应的 WebP。[统一样式](source/pocket/styles.cjs) 同时供 `dev.cjs` 和 `build.cjs` 使用。壁纸和应用样式随场景分段加载，不能放进轻量签收页的首屏。 |

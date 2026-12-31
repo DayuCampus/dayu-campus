@@ -2,35 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
 const source=require('../community/memoir.json')
 const edition=require('../postcards/edition.json')
-const sets=[
- ['coin','cough','sleep','photo','shop'],
- ['rain','visit','orange','curtains','papers'],
- ['chalk','oil-cake','bookmark','evergreen','math'],
- ['oxalic','rice-skin','carton','pledge','wind'],
- ['dinner','running','late','passing','corridor'],
- ['snacks','werewolf','cheer','nap','birds'],
- ['shout','slow','wish','flower','try'],
- ['snow-rush','snow-day','snow-fell','glitter','day100'],
- ['cake','cake-reply','teacher-snack','group','jokes'],
- ['parents','years','half-year','walk-past','loud'],
- ['early','treat','miguo','beef','hurry'],
- ['tone','marks','moles','stop-here','answer'],
- ['stand','dialect','five-min','follow','fourth'],
- ['first-pick','ball-friends','exercise','ankle','fist'],
- ['outside','balcony','before-evening','pass-meiguo','physics-light'],
- ['bikes','cicadas','west-window','lize-five','endless-summer'],
- ['report','photo-return','capture','rollcall','read'],
- ['rows','nice-trees','sun-tree','under-trees','corners'],
- ['south','sauce','scallion','chili','snacks-away'],
- ['summer-ice','field-nap','novel','break','pe-snack'],
- ['no-way','freshman','vet','what','three-years'],
- ['anniversary','spark','film','our-song','sat'],
- ['geo','chem','math-help','invigilate','horses'],
- ['not-yet','repeat','run','goal','order'],
- ['thirteen','comfort','laugh','lasting','friends'],
- ['river-walk','homesick','tangpi','guilin','laughing'],
- ['evening-photo','graduating','grown','goodbye','reply']
-]
+const sets=require('./leaf-ids.cjs')
 // 按一次出现的顺序穿插。每七张恰有五段校友回忆、两张 ChatGPT 的短笺。
 const notes=require('./ai-notes.json')
 // 每组的首条校友摘录也是稳定的书签。只追加新组，以免打乱等待读者的进度。
@@ -61,7 +33,12 @@ const chapters=[
  '慢一点也行',
  '说不出口的话',
  '吹过河边的风',
- '忽然成了学姐'
+ '忽然成了学姐',
+ '南门的月亮',
+ '那间绿色的教室',
+ '开口就认得',
+ '小年想家',
+ '试卷上的往事'
 ]
 function editionForWait(){
  const human=new Map(source.map(r=>[r.key,r])),leaves=[]
@@ -80,7 +57,7 @@ function editionForWait(){
    }
   }
  }
- assert.equal(ai,notes.length)
+ assert.equal(ai,sets.length*2)
  assert.equal(chapters.length,sets.length)
  assert.equal(new Set(leaves.map(v=>v.key)).size,leaves.length)
  assert.equal(new Set(leaves.map(v=>v.body)).size,leaves.length)

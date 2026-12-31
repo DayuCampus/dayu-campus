@@ -47,7 +47,7 @@
 .manuscript .gridView{display:block;min-width:0;width:100%;font-size:0;line-height:0;position:relative}
 .manuscript .gridArea{-webkit-text-size-adjust:none;text-size-adjust:none;display:block;margin:auto;width:var(--areaWidth);position:relative}
 .manuscript .gridMarks{display:block;pointer-events:none;user-select:none;position:relative}
-.manuscript .parallel .gridMarks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--columnGap)}
+.manuscript .parallel .gridMarks{display:grid;grid-template-columns:repeat(var(--paperCount,3),minmax(0,1fr));column-gap:var(--columnGap)}
 .manuscript .squarePanel{position:relative;display:block;height:var(--panelHeight)}
 .manuscript .panelTrim{pointer-events:none;user-select:none;display:block;position:absolute;inset:calc(-1 * var(--gutter)) calc(-1 * var(--pad));border:1px solid #bd615ba6;border-radius:9px}
 .manuscript .panelTrim .blackRule{position:absolute;inset:12px 6px;display:block;border:1px solid #46403be3}
@@ -69,7 +69,7 @@
  position:absolute;inset:0 0 auto 0;display:block;width:100%;margin:0;padding:0;user-select:text;-webkit-user-select:text;
  border:0;outline:none;background:none;min-height:100%;max-height:none;orphans:1;widows:1;overflow-wrap:normal
 }
-.manuscript .parallel :is(.gridText,.gridWriting){column-count:3;column-gap:var(--columnGap);column-fill:auto}
+.manuscript .parallel :is(.gridText,.gridWriting){column-count:var(--paperCount,3);column-gap:var(--columnGap);column-fill:auto}
 .manuscript .gridWriting{
  font:400 var(--inkSize)/var(--gridLine) var(--examFang);
  font-kerning:none;font-variant-ligatures:none;letter-spacing:calc(var(--square) - var(--inkSize));text-indent:0;

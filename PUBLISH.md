@@ -72,7 +72,13 @@ npm run test:pages
 
 `npm run community` 将共建页和缩略图写到 `docs`。留言板保留同站 `docs/community.json` 中的历史记录，更新页面不会清空已收录的记录。共建页与漫游均由浏览器直接把密封信交给[校友信箱](https://dayu-campus-mail.jelsonwang.chatgpt.site)。提交和查看公开页面都不需要账号。只有在确认写入并读回对应记录后才显示回执。收件服务与数据表见 [server](source/community/server/README.md)。
 
-三个门口的信箱与 `join.html#board` 合并读取 `community.json`、`community-folded.json` 和信箱的 `/api/board`。两份静态清单分别保存普通记录和带灰框的来信，后者只供支持灰框的页面读取。云端也为旧版页面保留普通寄语列表，新版以 `Accept: application/vnd.dayu.board+json` 读取所有已公开的寄语。新寄语不记录校区、房间和地点。校牌和照片不会参与。密封附件可投到 [jelson@qq.com](mailto:jelson@qq.com)，审核时用文件路径代替议题号。
+三个门口的信箱与 `join.html#board` 合并读取 `community.json`、`community-folded.json`、`community-camera.json` 和信箱的 `/api/board`。三份静态清单分别保存普通记录、带灰框和带机位的来信。云端为旧客户端保留普通寄语列表，新版按 `source/community/mail.cjs` 的 `boardAccept` 读取。新寄语不记录校区、房间和地点，附图例外，只带校园相机生成的机位和光线参数。密封信仍可通过备用邮箱投递。
+
+<a name="mail-photo"></a>
+
+**随信相纸**　在 `source` 下运行 `node community/photos.cjs --new`，给新增的公开机位补静态相纸。连同 `docs/community-camera.json` 只提交本次新增的 `docs/print/c1.*.webp`。撤信时核对还有无其他公开信使用同一机位，撤下不再使用的相纸。无静态相纸的在线稿由浏览器按需重绘。切勿上传原片、聊天截图或本机图库。
+
+改镜头和场景后执行 `node community/photos.cjs`，更新 `docs/print/scenery.html`，不覆盖已有相纸。检查 `npm run community`、`node community/test-pictures.cjs`、`node community/test-rotation.cjs` 和 `node community/test.cjs --owner`（维护者设备）。在共建簿与重新构建的漫游内，分别测试不搜索时的首页顺序、放大、下载和扫码。
 
 ### 云端寄语和本机审稿桌
 

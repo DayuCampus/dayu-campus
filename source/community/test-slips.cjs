@@ -67,6 +67,38 @@ async function run(browser,width,height,desk=false){
  }
  try{
   await open()
+  // 让 Chromium 真正进入中文组词阶段，保留最后两个格子直到选字。与直接写入中文的 fill 不同。
+  async function spell(text){
+   await cdp.send('Input.imeSetComposition',{text,selectionStart:text.length,selectionEnd:text.length})
+  }
+  async function commit(text){
+   await cdp.send('Input.insertText',{text})
+   await p.waitForTimeout(36)
+  }
+  const caption=$(desk?'#noteLength':'#limit'),title=$(desk?'#noteBodyTitle':'#bodyTitle')
+  const endOf=async el=>el.evaluate(n=>{
+   n.focus()
+   if(n.isContentEditable){const s=getSelection();s.selectAllChildren(n);s.collapseToEnd()}
+   else n.setSelectionRange(n.value.length,n.value.length)
+  })
+  const prefix='雨'.repeat(require('./grid.cjs').noteLimit-2)
+  if(!desk||mobile){
+   await $(ink).fill(prefix)
+   await endOf($(ink))
+   const before=await caption.textContent()
+   await spell('hui');await spell('huijia')
+   assert.equal(await caption.textContent(),before)
+   assert.equal(await $(desk?'#noteBody':'#body').inputValue(),prefix)
+   await commit('回家')
+   assert.equal(await $(desk?'#noteBody':'#body').inputValue(),prefix+'回家')
+   assert((await caption.textContent()).includes('已满'))
+   await $(ink).fill('')
+   const stem='风'.repeat(31)
+   await title.fill(stem);await endOf(title);await spell('zhuang')
+   assert.equal(await title.inputValue(),stem+'zhuang')
+   await commit('装');assert.equal(await title.inputValue(),stem+'装')
+   await title.fill('')
+  }
   await $(ink).fill(testLetter)
   await pick.click()
   assert(!await $(trigger).isVisible())
@@ -77,6 +109,40 @@ async function run(browser,width,height,desk=false){
    assert.equal(await b.getAttribute('aria-pressed'),'true')
   }
   await $('.slipTools .slipTones [aria-label="青色"]').click()
+  const submit=$('.slipDeliver')
+  assert.equal(await submit.textContent(),'投递')
+  assert(await submit.isVisible())
+  await submit.click()
+  assert.equal(mail.sent.length,0)
+  const beginning='春'.repeat(70)
+  await txt.fill(beginning);await endOf(txt)
+  await spell('hui');await spell('huijia')
+  assert.match(await $('.slipCount').textContent(),/^70 /)
+  assert.equal(await txt.inputValue(),beginning+'huijia')
+  await commit('回家')
+  assert.equal(await txt.inputValue(),beginning+'回家')
+  assert.match(await $('.slipCount').textContent(),/已达上限/)
+  await txt.evaluate(n=>n.setSelectionRange(71,72))
+  await spell('xiang');await commit('乡')
+  assert.equal(await txt.inputValue(),beginning+'回乡')
+  await txt.fill(beginning+'余');await endOf(txt);await spell('zhong');await spell('')
+  await p.waitForTimeout(42)
+  assert.equal(await txt.inputValue(),beginning+'余')
+  assert.match(await $('.slipCount').textContent(),/^71 /)
+  // 部分输入法只有 input.isComposing，另一些先结束组词再发最终 input。
+  await txt.evaluate(n=>{
+   n.value+='zhong'
+   n.dispatchEvent(new InputEvent('input',{isComposing:true,data:'zhong',bubbles:true}))
+  })
+  assert.equal(await txt.inputValue(),beginning+'余zhong')
+  assert.match(await $('.slipCount').textContent(),/^71 /)
+  await txt.evaluate(n=>{
+   n.dispatchEvent(new CompositionEvent('compositionend',{data:'中',bubbles:true}))
+   n.value=n.value.slice(0,-5)+'中'
+   n.dispatchEvent(new InputEvent('input',{inputType:'insertFromComposition',data:'中',bubbles:true}))
+  })
+  assert.equal(await txt.inputValue(),beginning+'余中')
+  assert.match(await $('.slipCount').textContent(),/已达上限/)
   await txt.fill('春'.repeat(72))
   assert.equal((await txt.inputValue()).length,72)
   await p.keyboard.insertText('多')
@@ -116,6 +182,20 @@ async function run(browser,width,height,desk=false){
    await p.keyboard.down('Space')
    await p.waitForFunction(()=>!!document.querySelector('[data-peel="free"]'))
    await p.keyboard.up('Space')
+  }else if(width===390||width===1200){
+   await p.emulateMedia({reducedMotion:'no-preference'})
+   await submit.click()
+   await p.waitForFunction(()=>!!document.querySelector('[data-peel="lifting"]'))
+   assert.equal(mail.sent.length,0)
+   assert(await submit.isDisabled())
+   await p.keyboard.press('Escape')
+   await p.waitForFunction(()=>!!document.querySelector('[data-peel="flat"]'))
+   assert.equal(await txt.inputValue(),sample)
+   assert.equal(mail.sent.length,0)
+   await submit.click()
+   await submit.evaluate(b=>b.click())
+   await p.waitForFunction(()=>!!document.querySelector('[data-peel="lifting"]'))
+   await shot('delivery')
   }else await drag(.88)
   await $(result+'[data-phase=ok]').waitFor()
   assert.equal(mail.sent.length,1)

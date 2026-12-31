@@ -113,7 +113,9 @@ function slipDraft(store,action,draft){
  if(action==='slipSent'&&text===store.getItem(key))store.removeItem(key)
  return {ok:true}
 }
+import {nextLetter} from './rotation.cjs'
 function access({action,draft}){
+ if(action==='drawLetter')return nextLetter(draft)
  try{
   const store=window.localStorage
   if(['slipRead','slipSave','slipSent'].includes(action))return slipDraft(store,action,draft)

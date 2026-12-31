@@ -4,7 +4,8 @@ import {mountCards} from '../postcards/desk.js'
 import {pictureOf} from '../people/gallery.js'
 import {readTools} from './reader-art.js'
 import {specialLetters,showOriginal} from './special.js'
-import {drawLetters,isOriginal,reply} from './draw.cjs'
+import {deviceDraft} from './draft.js'
+import {drawLetters,isOriginal} from './draw.cjs'
 import {readContent,noteLimit} from './mail.cjs'
 import {signatureHint,byline} from './byline.js'
 import {letterPreview} from './folds.js'
@@ -99,7 +100,7 @@ export function letterDesk({onOpen,onClose,campus}){
  const feed=letterFeed(approvedURL,updateFeed)
  const inbox=feed.data
  const items=()=>collection.items(inbox.entries)
- const draw=drawLetters()
+ const draw=drawLetters(deviceDraft())
  function updateLength(){
   hidden('noteError',true)
  }
@@ -167,7 +168,7 @@ export function letterDesk({onOpen,onClose,campus}){
   try{
    const content=compose(),sealed=await seal(content)
    if(seq!==ticket)return
-   readNote($('dispatchBody'),content);txt('dispatchFrom',signature(content))
+   readNote($('dispatchBody'),content);paper.attach($('dispatchBody'),content);txt('dispatchFrom',signature(content))
    dispatch.start(sealed,false,content,backup)
    hidden('letterForm',true);hidden('letterDispatch',false);dlg.scrollTop=0
   }catch(err){
@@ -224,8 +225,8 @@ export function letterDesk({onOpen,onClose,campus}){
   hidden('deskSample',!original)
   $('deskSample').replaceChildren()
   if(original){
-   switchView('read',r===reply?'校友信箱 · ChatGPT 来信':'校友信箱 · ChatGPT 小笺')
-   $('letterRead').classList.toggle('excerpt',r!==reply)
+   switchView('read','校友信箱 · ChatGPT 小笺')
+   $('letterRead').classList.add('excerpt')
    const sample=showOriginal(r)
    $('deskSample').append(sample)
    unfold(sample)
@@ -252,7 +253,11 @@ export function letterDesk({onOpen,onClose,campus}){
  function pick(){
   const available=items()
   if(!available.length){switchView('shelf','校友来信');list();return}
-  openLetter(draw(available,collection.kind,active))
+  const seq=++request,kind=collection.kind
+  pendingAction=''
+  const show=r=>{if(r&&dlg.open&&request===seq&&kind===collection.kind)openLetter(r)}
+  const item=draw(available,kind,active,show)
+  if(item)show(item)
  }
  function readStatus(){
   const waiting=inbox.pending&&!collection.curated
@@ -303,6 +308,7 @@ export function letterDesk({onOpen,onClose,campus}){
   button('showPostcards',()=>openCards())
   special=specialLetters($('deskLetters'),{desk:true,onClose(){
    if(!welcome)return
+   if(welcome==='phone'){dlg.close();return true}
    write();$('writeLetter').focus({preventScroll:true})
    return true
   }})
@@ -355,7 +361,14 @@ export function letterDesk({onOpen,onClose,campus}){
    notify(false);onClose()
   }
  }
- return (print,action)=>{
+ function greet(phone=false){
+  welcome=phone?'phone':true
+  const label=phone?'收起信纸，返回校友信箱':'收起信纸，开始写信'
+  $('closeDesk').setAttribute('aria-label',label)
+  $('closeDesk').title=label
+  special.show('author',true)
+ }
+ function open(print,action){
   if(dlg.open)return
   if(!dlg.childElementCount)init()
   const view=campus?.()==='new'?'newlesson':'lesson'
@@ -369,6 +382,7 @@ export function letterDesk({onOpen,onClose,campus}){
   dlg.showModal();dlg.focus({preventScroll:true})
   if(print){openCards(print);collection.load(false);return}
   // 手机里的四个入口使用同一份草稿、筛选器与来信，保留实体信箱的首次开信流程。
+  if(action==='welcome'){greet(true);return}
   if(action==='write'){write();return}
   if(action==='cards'){openCards();return}
   if(action==='read'||action==='random'){
@@ -381,10 +395,17 @@ export function letterDesk({onOpen,onClose,campus}){
   collection.load(true,first=>{
    if(!dlg.open||seq!==request)return
    if(!first||!special.match('#letter-author')){write();return}
-   welcome=true
-   $('closeDesk').setAttribute('aria-label','收起信纸，开始写信')
-   $('closeDesk').title='收起信纸，开始写信'
-   special.show('author',true)
+   greet()
   })
  }
+ // 手机主屏和场景里的信箱共用首次开信记录。收起作者信后回到手机的收寄菜单。
+ open.welcome=show=>{
+  if(!dlg.childElementCount)init()
+  if(dlg.open||!special.match('#letter-author'))return
+  const seq=++request
+  collection.load(true,first=>{
+   if(first&&seq===request&&!dlg.open)show()
+  })
+ }
+ return open
 }

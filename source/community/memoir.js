@@ -109,7 +109,8 @@ export function letterFilter(host,search,onChange,initial='all',shortcut=null){
  }
  choose(initial)
  function items(rows){
-  const letters=rows.filter(r=>r.type==='note')
+  // 纯文字、折叠段落和随信风景来自不同清单，合起来按收录日期排序。
+  const letters=rows.filter(r=>r.type==='note').sort((a,b)=>b.date.localeCompare(a.date)||Number(!!b.shot)-Number(!!a.shot))
   if(kind==='mine')return letters.filter(r=>mine.has(r.id))
   if(kind==='memoir')return shelves.get(chapter.value)||excerpts
   if(kind==='press')return press
