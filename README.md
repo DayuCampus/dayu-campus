@@ -292,7 +292,7 @@
 | 教室亮灯、人物和道具 | [灯光](source/light.js)与[室内范围](source/bounce.js)要覆盖两校所有教学区和特殊层高。移动的人物按自身位置采光，复用 [渲染器](source/render.js) 的灯光信息。新增独立人物检查 `field.actor`，避免遗漏人物、书本和风扇，也别把窗外一同提亮。 |
 | 丽泽楼外廊、穿堂和双梯 | [school.js](source/school.js) 的横梁和 [lizePorch.js](source/lizePorch.js) 的廊柱共用 [decks.js](source/decks.js) 的教室轴线。一到四楼每侧两根梁下柱、一根开间交界柱，五楼沿用退台拱廊。调整开间时同步校对柱脚碰撞、壁灯、中央办公室和二楼梯口。用 `node verify-levels.cjs all` 核对实体柱和东西通行，再从楼下仰看、四楼朝两端看。 |
 | 隐藏 NPC | [漫游](source/app.js)和[相机](source/meet/lens.js)共用 `Viewer.hideNPCs`，默认关闭隐藏，切校区不重置。不写入校牌、浏览器偏好或联机协议。新角色接入[渲染器](source/render.js)时同步检查模型、影子、随身物、字幕、声音、互动和特写让位。保持 `roomActors`、玩家和独立剧情的角色各自控制。公开风景不带本机同学。 |
-| 道源书院与新校区铺地 | [尺寸](source/dimensions.js)里书院地板按萤竹楼四层层高之和定位。调整坡度时一起核对环山路、正面台地、北梯和东北梯的栏外土坡。原白色大理石场地与芷宾楼前广场共用 `plazaPaving` 和 `paving`。沿用原地点与存档编号，旧步行高度与原山坡断面吻合时按新坡面恢复，再检查碰撞。 |
+| 道源书院与新校区铺地 | [尺寸](source/dimensions.js)里书院地板按萤竹楼四层层高之和定位。[山坡断面](source/data.js)按环山路法线量内坡 A 约 60°、外坡 B 约 40°，正面 C 沿用台阶断面。调整坡度时一起核对环山路、正面台地、北梯和东北梯的栏外土坡。原白色大理石场地与芷宾楼前广场共用 `plazaPaving` 和 `paving`。沿用原地点与存档编号，旧步行高度与原山坡断面吻合时按新坡面恢复，再检查碰撞。 |
 | 新校区生活区及校外道路 | [道路坐标](source/fitnessPlan.js)、[生活区](source/newPlan.js)、[地形和步行边界](source/world.js)与[实体](source/new.js)要一起核对。房屋中心在步行范围外，墙角也可能伸进来。用 `wall` 显式登记碰撞，运行 `npm test` 检查荣兴路、庾岭大道、台阶和宿舍通行。 |
 | 捏脸、校服、角色动作 | [profile.js](source/people/profile.js) 的 `lookKeys` 顺序和各选项下标同时用于旧校牌、角色包和联机。保留原值，扩展时给旧记录默认值，改传输格式要校验新旧消息。访客和持牌同学都用 [issue.js](source/people/issue.js) 的同一套捏脸界面。检查加入前、加入后、取消、恢复、另一端看到的样子。临时装扮不改校牌，不传证件照。 |
 | 联机、纸条、合影 | [同游面板](source/meet/desk.js) 连接链接邀请、面对面配对和局域网。保留免注册直入。两端分别试接收、拒绝和断开。验证同一机位能各自走动、按快门和选昵称。传纸条只在房间内流转，投稿只送选中的一张文字和纸色。改入口同步[图文教程](docs/together/index.html)及离线版。 |
@@ -486,7 +486,7 @@ node verify-views.cjs
 | 自由步行与跳跃 | `npm run build` → `node verify-jump.cjs` → `node verify-controls.cjs real` → `node verify-ui.cjs` | 两校区越低栏、遇高障碍停下、长按连跳、松开落地、横竖屏双指操作，M 切地图、导览时空格暂停 |
 | 开盖与投纸团、独立班级桶 | `npm run test:paper` → `npm run preview:bin` | 桶盖与桶沿碰撞、手边轨迹、五投计分、手机瞄准与独立红桶模型预览 |
 | 老校区点球、第一实验楼 | `npm run test:football` → `npm run test:lab` | 球门碰撞、蓄力与仰角、短轨迹、复位、手机触控、梯下双向步行与楼层切换 |
-| 书院山坡与台阶 | `node verify-new.cjs` | 核对院基标高、梯侧土坡、双向通行与自动路线 |
+| 书院山坡与台阶 | `node verify-new.cjs` | 核对三侧坡角、院基标高、梯侧土坡、双向通行与自动路线 |
 | 场景、道路、地图、楼层 | `npm run build` → `npm test` → `npm run test:ui` | 穿门、上下楼、房号直达、地图定位、横竖屏切换 |
 | NPC 显隐 | `npm run build` → `npm run test:npcs` → `npm run test:cats` → `node verify-club.cjs` | 电脑与触屏初始显示，漫游、相机和跨校区状态一致，关闭后不留影子、字幕与猫叫，重开照常显示 |
 | 专项互动 | `npm run build` 后按需运行 `npm run test:neighbors`、`npm run test:dining`、`npm run test:wall`、`npm run test:washroom` 或 `npm run test:fireworks` | 正常进入、限制条件、退出和再次进入 |

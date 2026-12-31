@@ -67,6 +67,15 @@ for(const z of [-165,-190,-215]){
  assert(Math.abs(w.height(9,z))<.01)
 }
 assert(Math.abs(w.height(-53,-221)-4*4.02)<.01)
+// 按水平距离量西、北、东三面坡角，避开填土台阶与坡脚过渡。
+for(const [angle,a,b] of [
+ [60,[-85,-215],[-81,-215]],[40,[-104,-215],[-103,-215]],
+ [60,[-65,-248],[-65,-246]],[40,[-65,-260],[-65,-258]],
+ [60,[-16,-221],[-17,-221]],[40,[-2,-221],[-4,-221]]
+]){
+ const slope=Math.atan2(ground(...b,'new')-ground(...a,'new'),len(a,b))*180/Math.PI
+ assert(Math.abs(slope-angle)<.5,'书院坡角 '+a+' '+slope)
+}
 const summit=w.height(-53,-221)
 assert.equal(savedHillLevel(-53,-221,9.62,summit),summit)
 assert.equal(stepY(w,-53,-221,summit,BODY),summit)

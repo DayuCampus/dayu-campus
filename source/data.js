@@ -132,30 +132,38 @@ function campusLevel(x,z){
  const [a,u]=ridge[j-1],[b,v]=ridge[j]
  const crest=mix(u,v,clamp((d-a)/(b-a),0,1))
  const road=roadSection(x,z,1)
- const east=smooth((8-x)/32)
- const toe=265-6.5*smooth((x+32)/16)
- const core=crest*east*smooth((x+96)/13)*smooth((toe-d)/20)
- // 路肩以内接山顶，外侧直接落至平地，避免沿路挖出一道沟。
- const westBank=smooth((x+111)/9)
- // 两条蓝线短接路在环路外缘开始降坡。保持环路净宽内的高度。
- const apron=smooth((x+64)/6)*smooth((-36-x)/6)
- const northBank=mix(smooth((toe-d)/7),clamp((265-d)/7,0,1),apron)
- const eastBank=smooth((8-x)/13)
- const shoulder=road.h*westBank*northBank*eastBank
- // 北墙和环路间只有几米，山体在院基下收紧，不能让墙脚悬空。
- const foundation=Math.hypot(Math.max(0,Math.abs(x+53)-23.5),Math.max(0,d-245))
- const support=smooth((d-224)/16)*(1-smooth(foundation/5))
- const join=smooth((road.distance-5)/mix(8+4*smooth((d-234)/10),1.4,support))*(1-.25*support*smooth((d-239)/6))
+ // 环路两端在南面接入 C。其余三面按道路法线量水平距离。
+ const wrap=smooth((d-203)/10)
+ const weight=Math.max(wrap,smooth((-83-x+6*wrap)/(.25+5*wrap)))
+ let bank=0
+ if(weight>0){
+  const outside=Math.hypot(Math.max(0,-69-x,x+38),Math.max(0,d-225))>28
+  const run=Math.max(0,road.distance-4.5)
+  if(outside){
+   // B 坡在北侧横路、东侧场地前收平，折返梯处再由 stairCut 填土。
+   const toe=265-6.5*smooth((x+32)/16)
+   const limit=road.h*smooth((toe-d)/6)*smooth((8-x)/4)
+   bank=Math.min(limit,Math.max(0,road.h-run*Math.tan(40*D)))
+  }else{
+   // A 坡西侧在路肩和坡脚之间留缓台，向北弯逐渐收窄至挡墙。
+   const rise=Math.max(0,crest-road.h),grade=Math.tan(60*D)
+   const width=mix(9.5,14,wrap)
+   const bench=Math.max(0,width-rise/grade)*smooth((-x-69)/10)*(1-smooth((d-225)/18))
+   bank=road.h+Math.min(rise,Math.max(0,run-bench)*grade)
+  }
+  if(weight===1)return bank
+ }
+ // C 正面沿用原平台、阶席和最后一段上山路的断面。
+ const core=crest*smooth((8-x)/32)*smooth((x+96)/13)
+ const shoulder=road.h*smooth((8-x)/13)
+ const join=smooth((road.distance-5)/8)
  const landing=1-smooth((x+60)/10)*(1-smooth((x+36)/2))*(1-smooth((d-205)/10))
  // 阶席下方保持与中梯同坡，东端在环路南缘前接平。
  const seats=smooth(x+38)*(1-smooth((x+23)/4))*smooth((d-171)/5)*(1-smooth((d-190)/1.8))
  const seatHeight=mix(ridge[4][1],ridge[5][1],clamp((d-177)/13,0,1))
  const hill=mix(mix(core,shoulder,(1-join)*landing),seatHeight,seats)
- // 东北弯外侧按弧形路肩向下收坡，避免在草地上再次隆起。
- const bend=Math.hypot(Math.max(0,x+38),Math.max(0,d-225))-28
- if(bend<=5)return hill
- const outside=shoulder*(1-smooth((bend-5)/19))
- return mix(hill,outside,smooth((x+38)/12)*smooth((d-225)/12))
+ return mix(hill,bank,weight)
+
 }
 function place(id,name,x,z,h,vx,vz,tx,tz,pitch,desc,rank=3) {
  return {id,name,x,z,h,vx,vz,tx,tz,pitch:pitch*D,desc,rank}

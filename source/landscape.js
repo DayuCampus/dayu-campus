@@ -17,14 +17,14 @@ export function groundBase(c){
   let zs=[-675,-340,-302,-294,-287,-280,-269,-258,-246,-235,-224,-213,-202,-191,-180,-169,-158,-147,-134,-124,-96,-40,-17,0,2.4,3.8,5,6.5,8,10,11.8,13,16,19,22,25,28,30,34,42,51,72,112]
   xs=[...new Set(xs.concat(terraceBanks,yardBanks))].sort((a,b)=>a-b)
   zs=[...new Set(zs.concat(terraceKnots,yardKnots))].sort((a,b)=>a-b)
-  // 北梯与东北梯旁每半米取样，让草坡贴合转角平台和梯段。
-  const stairX=[...new Set(xs.concat(Array.from({length:173},(_,i)=>-64+i*.5)))].sort((a,b)=>a-b)
-  zs=[...new Set(zs.concat(Array.from({length:97},(_,i)=>-286+i*.5)))].sort((a,b)=>a-b)
+  // 环山路两侧和折返梯每半米取样，保留陡坡折线和平台边缘。
+  const stairX=[...new Set(xs.concat(Array.from({length:257},(_,i)=>-110+i*.5)))].sort((a,b)=>a-b)
+  zs=[...new Set(zs.concat(Array.from({length:181},(_,i)=>-286+i*.5)))].sort((a,b)=>a-b)
   // 加密操场周边，避免稀疏地形穿过两端弯道。
   const fieldX=[...new Set(xs.concat([fieldBank.toe,fieldBank.toe+fieldBank.run],Array.from({length:65},(_,i)=>-268+2*i)))].sort((a,b)=>a-b)
   zs=[...new Set(zs.concat(Array.from({length:101},(_,i)=>-162+2*i)))].sort((a,b)=>a-b)
   for(let j=1;j<zs.length;j++){
-   const columns=zs[j]>=-286&&zs[j]<=-238?stairX:zs[j]>=-162&&zs[j]<=38?fieldX:xs
+   const columns=zs[j]>=-286&&zs[j]<=-196?stairX:zs[j]>=-162&&zs[j]<=38?fieldX:xs
    for(let i=1;i<columns.length;i++){
     const l=columns[i-1],r=columns[i]
     const cell=[[l,zs[j-1]],[l,zs[j]],[r,zs[j]],[r,zs[j-1]]]
