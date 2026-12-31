@@ -2,6 +2,28 @@
   "schema": "dayu.board.1",
   "entries": [
     {
+      "id": "e8d7894679c1d8f05cbe72710be09fe6",
+      "date": "2026-12-31",
+      "type": "note",
+      "alias": "",
+      "year": "2026届",
+      "title": "〔青色便签〕",
+      "writtenOn": "2026-12-31",
+      "body": "我想吃天子开的麻辣厂做的麻辣，我还记得能做很多麻辣。下次我买麻辣去见天子吧",
+      "guess": false
+    },
+    {
+      "id": "2acdbed2d3190883ba05343a4da7036a",
+      "date": "2026-12-31",
+      "type": "note",
+      "alias": "匿名",
+      "year": "21",
+      "title": "〔绿色便签〕",
+      "writtenOn": "2026-12-30",
+      "body": "好可惜当时沉浸在学习中，没有多留点时间抬头看看周围的大家。",
+      "guess": false
+    },
+    {
       "id": "d62bc6f0dadf84d2eaf489eda639d007",
       "date": "2026-12-31",
       "type": "note",
