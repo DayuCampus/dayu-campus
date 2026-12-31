@@ -60,16 +60,22 @@ for(const [id,path] of lanes.entries()){
   }
  }
 }
-// 西坡脚距环路中心约 14 米，东坡在环路外收平，院基仍保持原高。
-for(const z of [-165,-190,-215]){
- assert(Math.abs(w.height(-112,z))<.01)
- assert(w.height(-101,z)>w.height(-109,z))
+// 两条路之间、路与院基之间逐点核对，防止只在中段达标、两端留下平地。
+for(const z of [-165,-190,-203,-210,-215,-220,-225]){
+ const top=z<=-203?-76.5:-83
+ for(const [a,b] of [[-128.4,-100.6],[-93.4,top]]){
+  const low=ground(a,z,'new'),high=ground(b,z,'new')
+  assert(high>low)
+  for(let i=0;i<=100;i++){
+   const t=i/100,h=ground(a+(b-a)*t,z,'new')
+   assert(Math.abs(h-low-(high-low)*t)<1e-5,'西侧断面 '+[a,z,t,h])
+  }
+ }
  assert(Math.abs(w.height(9,z))<.01)
 }
 assert(Math.abs(w.height(-53,-221)-4*4.02)<.01)
-// 按水平距离量西、北、东三面坡角，避开填土台阶与坡脚过渡。
+// 按水平距离量北、东坡角，避开填土台阶与坡脚过渡。
 for(const [angle,a,b] of [
- [60,[-85,-215],[-81,-215]],[40,[-104,-215],[-103,-215]],
  [60,[-65,-248],[-65,-246]],[40,[-65,-260],[-65,-258]],
  [60,[-16,-221],[-17,-221]],[40,[-2,-221],[-4,-221]]
 ]){

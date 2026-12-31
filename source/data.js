@@ -94,7 +94,7 @@ export function courtHeight(x,z){
 // 局部地形断面与台阶共用折点，走过两处平台时不越过中间斜墙。
 const ridge=[[149,0],[153,.324],[158,1.087],[174,3.743],[177,3.743],[192,6.942],[195.5,6.942],[203,9.571],[211,9.571]].map(([d,h])=>[d,h*hillScale])
 export const terraceKnots=[-249,-247,-245,...ridge.map(p=>-p[0]).reverse()].concat(Array.from({length:76},(_,i)=>-134-i*2))
-export const terraceBanks=[-86,-81,-77,-70,-53,-38,-37,-36,-29,-25,-20].concat(Array.from({length:76},(_,i)=>-144+i*2))
+export const terraceBanks=[-128.4,-100.6,-93.4,-76.5,-86,-81,-77,-70,-53,-38,-37,-36,-29,-25,-20].concat(Array.from({length:76},(_,i)=>-144+i*2))
 import {stairCut} from './newPlan.js'
 import {yardHeight,roadCut} from './fitnessPlan.js'
 // 跑道外沿、旗台和西看台共用低坪。东侧坡道和草坡共用同一断面。
@@ -125,16 +125,23 @@ function campusLevel(x,z){
   const bank=clamp((x-147)/6,0,1)*clamp((202-x)/20,0,1)*clamp((d-17)/23,0,1)*clamp((147-d)/23,0,1)
   return entry-2.114*bank
  }
- if(x<=-111||x>=8||d<=132||d>=265)return entry+yardHeight(x,d,0)
+ if(x<=-128.4||x>=8||d<=132||d>=265)return entry+yardHeight(x,d,0)
  // 书院是独立山包。中轴按台阶断面升到院基，北侧在食堂横路前收坡。
  let j=1
  while(j+1<ridge.length&&ridge[j][0]<d)j++
  const [a,u]=ridge[j-1],[b,v]=ridge[j]
  const crest=mix(u,v,clamp((d-a)/(b-a),0,1))
+ // 西面以院墙、环山路两缘、球场路内缘为控制线，整段线性放坡。
+ // 正面阶席西端接上平台，再沿最后一段台阶退至院墙。
+ const rim=mix(-83,-76.5,smooth((d-195.5)/7.5))
+ if(x<=rim&&d<=225){
+  const h=roadSection(-97,z,1).h
+  if(x<=-97)return h*clamp((x+128.4)/27.8,0,1)
+  return mix(h,crest,clamp((x+93.4)/(rim+93.4),0,1))
+ }
+ // 北、东坡沿环山路展开，南侧接入 C。
  const road=roadSection(x,z,1)
- // 环路两端在南面接入 C。其余三面按道路法线量水平距离。
- const wrap=smooth((d-203)/10)
- const weight=Math.max(wrap,smooth((-83-x+6*wrap)/(.25+5*wrap)))
+ const weight=smooth((d-203)/10)
  let bank=0
  if(weight>0){
   const outside=Math.hypot(Math.max(0,-69-x,x+38),Math.max(0,d-225))>28
@@ -145,11 +152,17 @@ function campusLevel(x,z){
    const limit=road.h*smooth((toe-d)/6)*smooth((8-x)/4)
    bank=Math.min(limit,Math.max(0,road.h-run*Math.tan(40*D)))
   }else{
-   // A 坡西侧在路肩和坡脚之间留缓台，向北弯逐渐收窄至挡墙。
+   // 北墙及东园挡墙承接剩余高差。
    const rise=Math.max(0,crest-road.h),grade=Math.tan(60*D)
-   const width=mix(9.5,14,wrap)
-   const bench=Math.max(0,width-rise/grade)*smooth((-x-69)/10)*(1-smooth((d-225)/18))
-   bank=road.h+Math.min(rise,Math.max(0,run-bench)*grade)
+   bank=road.h+Math.min(rise,run*grade)
+  }
+  // 弯道用两条路缘间的距离比例延续直坡，向北梯过渡。
+  if(d>225&&x< -69){
+   const span=Math.max(0,road.distance-3.6)
+   const edge=outside?Math.max(0,roadSection(x,z,0).distance-3.6):Math.max(0,-76.5-x)
+   const slope=mix(road.h,outside?0:crest,span/Math.max(.001,span+edge))
+   const blend=outside?(1-smooth((x+103)/27))*(1-smooth((d-242)/23)):1-smooth((d-225)/20)
+   bank=mix(bank,slope,blend)
   }
   if(weight===1)return bank
  }
