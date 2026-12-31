@@ -1,6 +1,6 @@
 import {courts,dormRoads,lanes,dormRows,academyStairs} from './newPlan.js'
 import {noticeCourt,readingPorches} from './campusDetails.js'
-import {courtRoad,academyRoad,roadSection} from './academyRoad.js'
+import {courtRoad,academyRoad,roadSection,gardenRim} from './academyRoad.js'
 import {W,random as R,choose,loc,pos,at,mark,polyMark,lineMark,block,curb,item,box,ell,cyl,beam,face,sign,seg,strip,arc,rounded,pad,shadow,wall,zone,floorplan,stair,dial} from './world.js'
 import {TAU,PI,D,clamp,mix,rng,inside,ground,pingHeight,fieldBank} from './data.js'
 import {academyFlowers} from './flowerBeds.js'
@@ -474,7 +474,7 @@ function academy(){
    })
    sign('道源书院',0,4.37,15.446,3.65,.84,'#e7c884','#462e28')
    // 东园外缘按东侧航拍拟合。弧段由同一条折线生成挡土墙、护栏和地图。
-   const rim=[[23.5,-21],[26,-17],[28,-12],[31,-7],[32.5,-1],[33,5],[32.5,10],[31,14],[28,18],[23.5,21]]
+   const rim=gardenRim
    polyMark([[21,-20],...rim,[21,21]],'#a2b772',3)
    lineMark(rim,1.6,'#706e68',3)
    for(let i=1;i<rim.length;i++){

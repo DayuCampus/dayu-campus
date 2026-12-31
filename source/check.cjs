@@ -1,7 +1,7 @@
 const esbuild=require('esbuild'),fs=require('node:fs')
 const src=`import {campuses,len,ground,pingSite} from './data.js'
 import {lanes} from './newPlan.js'
-import {courtRoad,academyRoad} from './academyRoad.js'
+import {courtRoad,academyRoad,roadSection} from './academyRoad.js'
 import {use} from './world.js'
 import {Navigator,guidePath,BODY} from './nav.js'
 import {route3} from './storey.js'
@@ -77,7 +77,13 @@ for(let id of ['old','new']){
   check(level(-53,-269)>0&&level(-53,-276)<level(-53,-269),"北梯折返处填土收坡")
   for(const x of [-76,-65,-53,-36,-30]){
    check(level(x,-245)>7,'书院北墙下方缺土',x)
-   for(let d=245;d<(x===-53?262:265);d++)check(level(x,-d)+.02>=level(x,-d-1),'书院北坡反坡',x,d)
+   for(let d=245;d<(x===-53?262:265);d++){
+    // 南北采样线斜穿弯道时沿路有纵坡，路内单独核对路面标高。
+    const a=roadSection(x,-d,1),b=roadSection(x,-d-1,1)
+    if(a.distance<=3.6&&b.distance<=3.6){
+     check(Math.abs(level(x,-d)-a.h)<.025&&Math.abs(level(x,-d-1)-b.h)<.025,'书院弯道路面',x,d)
+    }else check(level(x,-d)+.02>=level(x,-d-1),'书院北坡反坡',x,d)
+   }
   }
   for(const d of [165,190,215]){
    for(let x=-126;x<-78;x++)check(level(x,-d)<=level(x+1,-d)+.01,'环路西侧凹陷',x,d)

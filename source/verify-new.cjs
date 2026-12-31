@@ -9,6 +9,7 @@ import {washApproach,wrongSide} from './washroomPlan.js'
 import {codeOf,cellInfo} from './rooms/doors.js'
 import {byCode} from './rooms/catalog.js'
 import {lanes,academyStairs,savedHillLevel} from './newPlan.js'
+import {academyBank} from './academyRoad.js'
 import {roadAxes} from './fitnessPlan.js'
 import {newSite} from './new.js'
 const c=campuses.new,w=use(c)
@@ -74,14 +75,26 @@ for(const z of [-165,-190,-203,-210,-215,-220,-225]){
  assert(Math.abs(w.height(9,z))<.01)
 }
 assert(Math.abs(w.height(-53,-221)-4*4.02)<.01)
-// 按水平距离量北、东坡角，避开填土台阶与坡脚过渡。
-for(const [angle,a,b] of [
- [60,[-65,-248],[-65,-246]],[40,[-65,-260],[-65,-258]],
- [60,[-16,-221],[-17,-221]],[40,[-2,-221],[-4,-221]]
-]){
- const slope=Math.atan2(ground(...b,'new')-ground(...a,'new'),len(a,b))*180/Math.PI
- assert(Math.abs(slope-angle)<.5,'书院坡角 '+a+' '+slope)
+// 北、东直段和弯道按整条断面校验。原坡面单测，栏外填土另测。
+const crest=ground(-53,-221,'new')
+function section(point,top,inner,outer,toe){
+ const level=r=>academyBank(...point(r),crest)
+ assert(Math.abs(level(top)-crest)<1e-6)
+ assert(Math.abs(level(toe))<1e-6)
+ for(const [a,b] of [[top,inner],[outer,toe]]){
+  const high=level(a),low=level(b)
+  assert(high>low)
+  for(let i=1;i<100;i++){
+   const t=i/100
+   assert(Math.abs(level(a+t*(b-a))-high-(low-high)*t)<1e-6,'书院环坡 '+point(a)+' '+t)
+  }
+ }
 }
+for(const x of [-68,-53,-39])section(d=>[x,d],245,249.4,256.6,265)
+for(const [d,x] of [[214,-20.5],[219,-20],[225,-20.5]])section(u=>[u,d],x,-13.6,-6.4,8)
+const diagonal=Math.SQRT2
+section(r=>[-69-r/diagonal,225+r/diagonal],7.5*diagonal,24.4,31.6,40*diagonal)
+section(r=>[-38+r/diagonal,225+r/diagonal],(17.4/1.4)*diagonal,24.4,31.6,33.5*diagonal)
 const summit=w.height(-53,-221)
 assert.equal(savedHillLevel(-53,-221,9.62,summit),summit)
 assert.equal(stepY(w,-53,-221,summit,BODY),summit)

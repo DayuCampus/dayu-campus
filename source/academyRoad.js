@@ -51,3 +51,53 @@ export function roadSection(x,z,index){
  }
  return {distance:Math.sqrt(best),h}
 }
+
+// 东园挡墙与坡顶共用书院局部坐标。下面的断面以向北为正深度。
+export const gardenRim=[[23.5,-21],[26,-17],[28,-12],[31,-7],[32.5,-1],[33,5],[32.5,10],[31,14],[28,18],[23.5,21]]
+const topEdge=[[-76.5,203],[-76.5,245],...gardenRim.map(([x,z])=>[x-53,224-z])]
+const westToe=courtRoad.map(p=>[p.x+p.half*p.nx,-p.z-p.half*p.nz])
+const eastToe=[[-38,265],[-32,265],[-16,258.5],[8,258.5],[8,203]]
+
+// 从弯心沿半径求与院墙、路缘或坡脚折线的交点。
+function intercept(cx,cd,u,v,points){
+ for(let i=1;i<points.length;i++){
+  const [x,d]=points[i-1],dx=points[i][0]-x,dy=points[i][1]-d
+  const det=u*dy-v*dx
+  if(Math.abs(det)<1e-10)continue
+  const t=((x-cx)*v-(d-cd)*u)/det
+  if(t< -1e-8||t>1+1e-8)continue
+  const r=((x-cx)*dy-(d-cd)*dx)/det
+  if(r>=0)return r
+ }
+ return Infinity
+}
+function profile(r,top,inner,outer,toe,h,crest){
+ if(r<inner)return h+(crest-h)*Math.min(1,(inner-r)/(inner-top))
+ if(r>outer)return h*Math.max(0,(toe-r)/(toe-outer))
+ return h
+}
+export function academyBank(x,d,crest){
+ if(d<=225){
+  if(x<=-38)return crest
+  const top=intercept(-38,d,1,0,topEdge)
+  if(x+38<=top)return crest
+  // 东侧直路及接入正面平台的短弯。
+  const offset=Math.max(0,213.75-d)
+  const inner=Math.sqrt(16.4**2-offset**2)-30,outer=Math.sqrt(23.6**2-offset**2)-30
+  const edge=Math.max(inner,Math.min(outer,x))
+  return profile(x,top-38,inner,outer,8,roadSection(edge,-d,1).h,crest)
+ }
+ if(x>=-69&&x<=-38)return profile(d,245,249.4,256.6,265,roadSection(x,-253,1).h,crest)
+ const west=x< -69,cx=west?-69:-38
+ const r=Math.hypot(x-cx,d-225),u=(x-cx)/r,v=(d-225)/r
+ const top=intercept(cx,225,u,v,topEdge)
+ if(r<=top)return crest
+ const toe=west?Math.min(40/v,intercept(cx,225,u,v,westToe)):intercept(cx,225,u,v,eastToe)
+ // 每个直角弯由 20 段弦拼成，按弦求实际路缘，路内保留道路纵坡。
+ const step=Math.PI/40,offset=Math.atan2(v,Math.abs(u))%step-step/2
+ const scale=Math.cos(step/2)/Math.cos(offset)
+ const inner=24.4*scale,outer=31.6*scale
+ const edge=28*scale
+ const h=roadSection(cx+edge*u,-225-edge*v,1).h
+ return profile(r,top,inner,outer,toe,h,crest)
+}

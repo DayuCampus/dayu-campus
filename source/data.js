@@ -1,4 +1,4 @@
-import {roadSection} from './academyRoad.js'
+import {roadSection,academyBank} from './academyRoad.js'
 import {hillScale,schoolAxis,courtFront,labCourt} from './dimensions.js'
 export const PI=Math.PI, TAU=2*PI, D=PI/180, clamp=(a,x,y)=>Math.max(x,Math.min(y,a)), mix=(a,b,t)=>a+(b-a)*t, smooth=t=>(t=clamp(t,0,1),t*t*(3-2*t))
 // 东大门局部坐标。青瓦纪念墙、碰撞和校庆树灯共用一个位置。
@@ -93,7 +93,7 @@ export function courtHeight(x,z){
 }
 // 局部地形断面与台阶共用折点，走过两处平台时不越过中间斜墙。
 const ridge=[[149,0],[153,.324],[158,1.087],[174,3.743],[177,3.743],[192,6.942],[195.5,6.942],[203,9.571],[211,9.571]].map(([d,h])=>[d,h*hillScale])
-export const terraceKnots=[-249,-247,-245,...ridge.map(p=>-p[0]).reverse()].concat(Array.from({length:76},(_,i)=>-134-i*2))
+export const terraceKnots=[-256.6,-249.4,-249,-247,-245,...ridge.map(p=>-p[0]).reverse()].concat(Array.from({length:76},(_,i)=>-134-i*2))
 export const terraceBanks=[-128.4,-100.6,-93.4,-76.5,-86,-81,-77,-70,-53,-38,-37,-36,-29,-25,-20].concat(Array.from({length:76},(_,i)=>-144+i*2))
 import {stairCut} from './newPlan.js'
 import {yardHeight,roadCut} from './fitnessPlan.js'
@@ -140,32 +140,10 @@ function campusLevel(x,z){
   return mix(h,crest,clamp((x+93.4)/(rim+93.4),0,1))
  }
  // 北、东坡沿环山路展开，南侧接入 C。
+ const weight=smooth((d-203)/10.75)
+ const bank=weight>0?academyBank(x,d,crest):0
+ if(weight===1)return bank
  const road=roadSection(x,z,1)
- const weight=smooth((d-203)/10)
- let bank=0
- if(weight>0){
-  const outside=Math.hypot(Math.max(0,-69-x,x+38),Math.max(0,d-225))>28
-  const run=Math.max(0,road.distance-4.5)
-  if(outside){
-   // B 坡在北侧横路、东侧场地前收平，折返梯处再由 stairCut 填土。
-   const toe=265-6.5*smooth((x+32)/16)
-   const limit=road.h*smooth((toe-d)/6)*smooth((8-x)/4)
-   bank=Math.min(limit,Math.max(0,road.h-run*Math.tan(40*D)))
-  }else{
-   // 北墙及东园挡墙承接剩余高差。
-   const rise=Math.max(0,crest-road.h),grade=Math.tan(60*D)
-   bank=road.h+Math.min(rise,run*grade)
-  }
-  // 弯道用两条路缘间的距离比例延续直坡，向北梯过渡。
-  if(d>225&&x< -69){
-   const span=Math.max(0,road.distance-3.6)
-   const edge=outside?Math.max(0,roadSection(x,z,0).distance-3.6):Math.max(0,-76.5-x)
-   const slope=mix(road.h,outside?0:crest,span/Math.max(.001,span+edge))
-   const blend=outside?(1-smooth((x+103)/27))*(1-smooth((d-242)/23)):1-smooth((d-225)/20)
-   bank=mix(bank,slope,blend)
-  }
-  if(weight===1)return bank
- }
  // C 正面沿用原平台、阶席和最后一段上山路的断面。
  const core=crest*smooth((8-x)/32)*smooth((x+96)/13)
  const shoulder=road.h*smooth((8-x)/13)

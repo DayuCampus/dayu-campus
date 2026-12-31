@@ -74,7 +74,7 @@ export function stairCut(x,z,h){
  let best=6,target=h
  for(const {runs} of academyStairs)for(const r of runs){
   const u=x-r.x,v=z-r.z,s=u*r.dx+v*r.dz
-  const along=Math.max(0,r===runs[0]?1.9+2*(4.8-s):-s,s-r.length)
+  const along=Math.max(0,r===runs[0]?1.9+2*(3.25-s):-s,s-r.length)
   const dist=Math.hypot(along,v*r.dx-u*r.dz)
   if(dist>=best)continue
   best=dist
@@ -82,7 +82,7 @@ export function stairCut(x,z,h){
   target=r.top+(r.base-r.top)*k-.09
  }
  if(best===6)return h
- const t=Math.max(0,Math.min(1,(6-best)/4.1,(roadSection(x,z,1).distance-3.6)/1.2))
+ const t=Math.max(0,Math.min(1,(6-best)/4.1,(roadSection(x,z,1).distance-3.6)/.16))
  return h+(target-h)*t*t*(3-2*t)
 }
 
