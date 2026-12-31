@@ -1,4 +1,5 @@
-import {hillScale} from './dimensions.js'
+import {academyBank,walkRise} from './academyRoad.js'
+import {hillScale,academyFloor} from './dimensions.js'
 import {crossZ,roadAxes,yardXY,dormStart,yardCorners,yardTurn} from './fitnessPlan.js'
 
 // 按鸟瞰图两条直线定宿舍区边界，横路端点由交点计算。
@@ -55,11 +56,12 @@ export const dormRows=[
 // 由环路走向山脚。折点为平台中心，首尾分别接两条道路。
 export const stairHalf=1.5
 export const academyStairs=[
- {name:'北梯',path:[[-46,-253],[-46,-266],[-57,-268],[-53,-282]],levels:[7.815,4.52,3.54,.11]},
- {name:'东北梯',apron:2.4,path:[[-17,-244],[-9,-254],[3,-248],[16,-258]],levels:[9.63,7.04,5.26,.11]}
+ {name:'北梯',path:[[-46,-253],[-46,-266],[-57,-268],[-53,-282]]},
+ {name:'东北梯',apron:3.05,path:[[-17,-244],[-9,-254],[3,-248],[16,-258]]}
 ]
 for(const plan of academyStairs){
  const axes=roadAxes(plan.path)
+ plan.levels=plan.path.map(([x,z],i)=>i===3?.11+walkRise:academyBank(x,-z,academyFloor-.049)+[plan.apron?.01:.07,.16,.18][i])
  plan.runs=plan.path.slice(1).map(([u,v],i)=>{
   const [x,z]=plan.path[i],length=Math.hypot(u-x,v-z),dx=(u-x)/length,dz=(v-z)/length
   const start=i?2.25:4.35,end=length-(i===2?(plan.apron?2.9:6.15):2.25)

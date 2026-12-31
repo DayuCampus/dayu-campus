@@ -1,6 +1,6 @@
 import {courts,dormRoads,lanes,dormRows,academyStairs} from './newPlan.js'
 import {noticeCourt,readingPorches} from './campusDetails.js'
-import {courtRoad,academyRoad,gardenRim} from './academyRoad.js'
+import {courtRoad,academyRoad,gardenRim,wallFoot} from './academyRoad.js'
 import {W,random as R,choose,loc,pos,at,mark,polyMark,lineMark,block,curb,item,box,ell,cyl,beam,face,sign,seg,strip,arc,rounded,pad,shadow,wall,zone,floorplan,stair,dial} from './world.js'
 import {TAU,PI,D,clamp,mix,rng,inside,ground,pingHeight,fieldBank} from './data.js'
 import {roseWalk} from './roseWalk.js'
@@ -329,7 +329,24 @@ function chineseRoof(w,d,y,h,lift=1.74){
  box(0,y+h+.146,0,w-dep*1.13,.42,.47,'#40484c')
  for(let i of [-1,1])cyl(i*(wd-dep*.61),y+h+.51,0,.24,.66,'#3c4043','flat',.071,8)
 }
+// 北侧黄泥砖挡墙。整砖 80 × 40 厘米，错缝铺砌，两端收半砖。
+function northWall(){
+ W.part='道源书院 · 黄泥砖挡墙'
+ const top=academyFloor-.05,colors=['#d4a154','#dfb367','#d4a65d','#c99750','#dbac5e'],rand=rng(984)
+ box(-53,top-4.5,-245.055,47,9,.11,'#977446','flat')
+ for(let row=0;row<22;row++){
+  const y=top-.2-row*.412
+  for(let left=-76.5-(row%2)*.406;left< -29.5;left+=.812){
+   const a=Math.max(-76.5,left),b=Math.min(-29.5,left+.8)
+   if(b-a<.025||y+.21<wallFoot((a+b)/2,245,top)-.85)continue
+   box((a+b)/2,y,-245.085,b-a,.4,.14,colors[Math.floor(rand()*colors.length)],'flat')
+  }
+ }
+ block(-53,-245.065,47,.18,top,0)
+ mark(-53,-245.065,47,.18,'#c99750',4)
+}
 function academy(){
+ northWall()
  W.part='道源书院'
  const B=academyFloor
  at(-53,-224,0,()=>{

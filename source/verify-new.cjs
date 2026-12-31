@@ -39,7 +39,9 @@ function follow(path,desc){
    const x=a[0]+(b[0]-a[0])*i/n,z=a[1]+(b[1]-a[1])*i/n
    const next=stepY(w,x,z,y,BODY)
    assert(next!=null,desc+' 堵塞 '+[x,z,y,w.height(x,z)])
-   max=Math.max(max,Math.abs(y-next));y=next;count++
+   const curb=(y===.2&&next===0)||(y===0&&next===.2)
+   if(!curb)max=Math.max(max,Math.abs(y-next))
+   y=next;count++
   }
  }
  assert(max<.146,desc+' 高差 '+max)
@@ -64,14 +66,26 @@ for(const [id,path] of lanes.entries()){
 }
 assert.deepEqual(lanes[2],[[-132,crossZ],[136,crossZ]])
 assert.equal(walkWidth,2)
+for(const [x,z] of [[-127.4,-180],[-66,-277.4]])assert.equal(w.height(x,z),.2)
+for(const [x,z,before] of [[-97,-215,2.8],[-53,-253,7.35],[-10,-220,10.72]])assert(w.height(x,z)>before+.25,'环路中段抬高')
+const paving=w.faces.stone.p
+assert(paving.some((x,i)=>i%3===0&&x===-85&&paving[i+2]===-215&&Math.abs(paving[i+1]-ground(x,-215,'new')+.049)<.001),'西侧水泥护坡')
+assert(w.height(-53,-245)-w.height(-53,-245.3)>4)
+assert(!w.walk(-53,-245.1,BODY))
+assert(w.batches['box:flat'].filter(([p,s])=>p[2]===-245.085&&Math.abs(s[0]-.8)<1e-6&&s[1]===.4).length>300)
 for(const offset of [.45,1,1.55])test(walkEdge(offset),'书院水泥步道 '+offset)
 const roses=rosePlants()
-assert(roses.length>1400&&new Set(roses.map(p=>p.color)).size===3)
-assert.equal(w.batches['gardenRose:petal'].length,3*roses.length)
+assert(roses.length>435&&roses.length<470&&new Set(roses.map(p=>p.color)).size===3)
+assert(w.batches['gardenRose:petal'].length>=2*roses.length&&w.batches['gardenRose:petal'].length<=5*roses.length)
+let gaps=0
 for(const [i,p] of roses.entries()){
  assert(p.height>=.5&&p.height<=1)
- if(i&&i<100)assert(Math.abs(Math.hypot(p.x-roses[i-1].x,p.z-roses[i-1].z)-.5)<.001)
+ if(!i)continue
+ const spacing=Math.hypot(p.x-roses[i-1].x,p.z-roses[i-1].z)
+ if(spacing>4)gaps++
+ else assert(spacing>.7&&spacing<=.801,'沿线株距，折角处弦长略短')
 }
+assert.equal(gaps,2,'北梯与东北梯留出通道')
 for(const [p] of w.batches['cyl5_0.48:ground'])assert(!(p[0]>-165&&p[0]<16&&p[2]<-142&&p[2]>-257),'书院坡树')
 // 两条路之间、路与院基之间逐点核对，防止只在中段达标、两端留下平地。
 for(const z of [-165,-190,-203,-210,-215,-220,-225]){

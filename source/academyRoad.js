@@ -37,7 +37,10 @@ for(const p of academyRoad){
  const u=Math.min(1,(length-p.s)/14)
  p.half=1.7+1.9*u*u*(3-2*u)
  const t=(p.s+10*Math.min(1,p.s/16))/(length+10)
- p.h=6.942*hillScale*t*t*(3-2*t)
+ // 提高中段路面，内坡放缓、外坡变陡，两端标高和切线保持不变。
+ // 接入正面阶席的最后 24 米沿用原断面。
+ const lift=Math.min(1,Math.max(0,(length-p.s-24)/28))
+ p.h=6.942*hillScale*t*t*(3-2*t)+1.65*Math.sin(Math.PI*t)**2*lift
 }
 const sections=[courtRoad,academyRoad].map(path=>path.slice(1).map((b,i)=>{
  const a=path[i],dx=b.x-a.x,dz=b.z-a.z
@@ -67,9 +70,10 @@ const last=curb.at(-1),prev=curb.at(-2)
 last[0]+=(prev[0]-last[0])*(end-last[1])/(prev[1]-last[1])
 last[1]=end
 const normals=roadAxes(curb)
-export const walkWidth=2
+export const walkWidth=2,walkRise=.2
 export const walkEdge=offset=>curb.map(([x,d],i)=>[x-offset*normals[i][0],-(d-offset*normals[i][1])])
 const toeLine=walkEdge(walkWidth).map(([x,z])=>[x,-z])
+export const walkOutline=[...walkEdge(0),...walkEdge(walkWidth).reverse()]
 export const westFoot=toeLine[0][0]
 
 // 从弯心沿半径求与院墙、路缘或坡脚折线的交点。
@@ -89,6 +93,13 @@ function profile(r,top,inner,outer,toe,h,crest){
  if(r<inner)return h+(crest-h)*Math.min(1,(inner-r)/(inner-top))
  if(r>outer)return h*Math.max(0,(toe-r)/(toe-outer))
  return h
+}
+// 北墙处保留路肩，草坡在墙脚收口。两端逐渐接回转弯段。
+export function wallFoot(x,d,h){
+ if(d<245||d>249.4||x<=-76.5||x>=-29.5)return h
+ const t=Math.min(1,(x+76.5)/3,(-29.5-x)/3)
+ const road=roadSection(x,-d,1)
+ return h-t*Math.max(0,h-road.h-Math.max(0,road.distance-3.6)*.28)
 }
 export function academyBank(x,d,crest){
  if(d<=225){

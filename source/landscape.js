@@ -1,3 +1,4 @@
+import {wallFoot} from './academyRoad.js'
 import {clearStairs} from './newPlan.js'
 import {W,random as R,choose,loc,pos,at,mark,polyMark,lineMark,block,curb,item,box,ell,cyl,beam,face,sign,seg,strip,arc,rounded,pad,shadow,wall,zone} from './world.js'
 import {TAU,PI,D,oldCourt,fieldBank,terraceBanks,terraceKnots,campusLevel,ground,clamp,mix,rng,smooth,inside} from './data.js'
@@ -31,7 +32,16 @@ export function groundBase(c){
     const cell=[[l,zs[j-1]],[l,zs[j]],[r,zs[j]],[r,zs[j-1]]]
     const stairs=l<20&&r> -62&&zs[j-1]< -242&&zs[j]> -286
     for(const poly of stairs?clearStairs(cell):splitRoadBanks(cell)){
-     face(poly.map(([x,z])=>[x,(stairs?campusLevel(x,z):ground(x,z,c.id))-.049,z]),'#94b867','grass')
+     // 墙脚和墙顶共用平面坐标，分两侧取高，避免草地斜穿砖墙。
+     const x=(l+r)/2,d=-(zs[j-1]+zs[j])/2
+     const concrete=d>=203&&d<245&&x< -76.5&&Math.hypot(Math.min(x+69,0),Math.max(d-225,0))<24.4
+     const tone=['#bcbab1','#bdbbb2','#bab9af'][Math.abs(Math.floor(d/5)*7+Math.floor(x/4)*5)%3]
+     const points=poly.map(([u,z])=>{
+      let h=stairs?campusLevel(u,z):ground(u,z,c.id)
+      if(d>245&&z===-245)h=wallFoot(u,245,h)
+      return [u,h-.049,z]
+     })
+     face(points,concrete?tone:'#94b867',concrete?'stone':'grass')
     }
    }
   }
