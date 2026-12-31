@@ -1,7 +1,7 @@
 import {W,at,block,box,cyl,beam,ell,face,lineMark,loc,mark,pad,polyMark,sign} from './world.js'
 import {PI,rng} from './data.js'
 import {car,street} from './landscape.js'
-import {yardCorners,yardFrame,yardLevel,yardRoads,lot} from './fitnessPlan.js'
+import {activityPad,yardCorners,yardFrame,yardLevel,yardRoads,lot} from './fitnessPlan.js'
 
 const white='#f9f6e9',yellow='#f6cc59',tar='#697074',silver='#d7e2e7',steel='stainless'
 const {u0,u1,u2,u3,v0,v1,v2,v3,depth}=lot,mid=(u1+u2)/2
@@ -93,11 +93,11 @@ function upperRoad(){
  const first=v0-4,last=yardCorners[2][1]
  street([[0,first],[0,last]],8,y)
  for(const v of [first,last])cyl(0,y-.084,v,4,.16,'#797c7a','asphalt',4,24)
- for(const [u,a,b] of [[3.72,v0,v3],[-3.72,first,-25.75],[-3.72,-17.35,-3.66],[-3.72,3.32,46.7]]){
+ for(const [u,a,b] of [[3.72,v0,v3],[-3.72,first,-17],[-3.72,-11,46.7]]){
   box(u,y+.011,(a+b)/2,.115,.008,b-a,white,'line')
  }
  for(let v=first+2;v<=last-4;v+=4.4){
-  if([-23.2,0,21.4,48].some(k=>Math.abs(v-k)<3))continue
+  if([-14,21.4,48].some(k=>Math.abs(v-k)<3))continue
   box(0,y+.011,v,.138,.008,1.99,yellow,'line')
  }
  // 双向箭头、黄框路字与教学区东侧道路一致。
@@ -114,16 +114,16 @@ function upperRoad(){
  railing()
  for(const v of [-52,-39,-26,-13,0,13,26,39]){
   petalLamp(4.066,v)
-  if(v!==-26&&v!==0)petalLamp(-4.62,v)
+  if(v!==-13)petalLamp(-4.62,v)
  }
 }
 
 
 export function fitness(drawRoad){
  W.part='生活区东侧场地'
- const pts=[[29,-272],[63,-288],[87,-252],[49,-246]]
- face(pts.map(([x,z])=>[x,.035,z]),'#c9bd99','stone')
- polyMark(pts,'#e7e0c5',1)
+ const pts=activityPad
+ face(pts.map(([x,z])=>[x,.035,z]),'#398fc5','stone')
+ polyMark(pts,'#398fc5',1)
  for(const path of Object.values(yardRoads))drawRoad(path,5.6)
  const {x,z,a}=yardFrame,random=W.rand
  W.rand=rng(8402)

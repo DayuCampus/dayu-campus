@@ -26,6 +26,7 @@ import {arrive,groupNames} from './rooms/doors.js'
 import {byCode} from './rooms/catalog.js'
 import {recollections} from './rooms/memories.js'
 import {stepY,floorY,route3,stairFlight,inspectFloor,roomRay} from './storey.js'
+import {dormRoads} from './newPlan.js'
 import {yardLevel,yardRoads,yardXY,roadAxes,lot,splitRoadBanks,roadX} from './fitnessPlan.js'
 import {roomFront,officeDoor} from './libraryPlan.js'
 import {homeY,roomPose,bearSpot} from './decks.js'
@@ -92,7 +93,7 @@ function test(id){
  if(id==='new'){
   const {u0,u1,u2,u3,v0,v1,v2,v3,depth}=lot,mid=(u1+u2)/2
   const at=(u,v)=>w.height(...yardXY(u,v))
-  for(const [k,p] of Object.entries(yardRoads)){
+  for(const [k,p] of Object.entries({...yardRoads,...dormRoads})){
    const axes=roadAxes(p)
    for(const r of [-2.25,0,2.25]){
     const lane=p.map(([x,z],j)=>[x+r*axes[j][0],z+r*axes[j][1]])

@@ -7,16 +7,15 @@ export const yardLocal=(X,Z)=>[(X-x)*c-(Z-z)*s,(X-x)*s+(Z-z)*c]
 // v 沿上层车道，u 从黄线指向坡下。照片未给标高，先按两端各 24 m 的坡道衔接。
 export const lot={u0:4.6,u1:8.2,u2:24.4,u3:28.4,v0:-56,v1:-32,v2:20,v3:44,depth:3.6}
 const {u0,u1,u2,u3,v0,v1,v2,v3,depth}=lot
-export const yardCorners=[[-47.4,-4.75],[0,0],[0,55.2],[-44.9,34.35]]
-const [west,north,east,south]=yardCorners.map(p=>yardXY(...p))
-// 复用原停车场车道端点，接到现有宿舍横路与教学区蓝线。
+// 鸟瞰标注的四边路中心线。场地内缩，给柏油路和路灯留出净空。
+export const yardCorners=[[-59,-14],[0,-14],[0,48],[-59,48]]
+export const activityPad=yardCorners.map(([u,v])=>yardXY(u?u+4:-5,v<0?v+4:v-4))
+export const [yardTurn,north,east,south]=yardCorners.map(p=>yardXY(...p))
 export const yardRoads={
- west:[[-47,-282],[-17,-279],[8,-277],west,north],
- teaching:[[36,-134],[36,-194],[36,-233],[52,-243],[78,-248],east],
+ west:[[-17,-279],yardTurn,north],
+ teaching:[[36,-134],south],
  east:[east,[112,-245],[119,-241],[126.95,-232],[132.35,-222],[135,-212]],
- diagonal:[[36,-233],south,west],
- dorm:[[37,-366],yardXY(0,v0-4)],
- cross:[[30,-323],[39.3,-315],yardXY(0,-23.2)]
+ perimeter:[yardTurn,south,east]
 }
 // 同一个弯道切面用于铺路和计算高度，内弯不会在两段路之间跳变。
 export function roadAxes(pts){
