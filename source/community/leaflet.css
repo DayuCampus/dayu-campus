@@ -23,6 +23,8 @@
  color:#283439;font:400 6.32cqi/9.4cqi DayuGrid,DayuFang,STFangsong,FangSong,"仿宋",serif;letter-spacing:0;text-indent:0;
  overflow:hidden;white-space:pre-wrap;word-break:break-all;line-break:anywhere;user-select:text;touch-action:auto
 }
+/* 最后一行暂借下边距显示候选拼音。确认后按原来六行校验。 */
+:is(#compose,#postOffice) .slipPad textarea.slipInput[data-preedit]{height:71%}
 :is(#compose,#postOffice) .slipPad textarea.slipInput::placeholder{color:#494630b8;opacity:1}
 :is(#compose,#postOffice) .slipPad .slipCorner{
  appearance:none;position:absolute;bottom:0;right:0;margin:0;width:24%;aspect-ratio:1;min-width:42px;min-height:42px;border-radius:0;border:0;padding:0;
@@ -75,7 +77,9 @@
 .slipOptions{width:100%}
 .slipOptions span{font-size:14px;text-align:center;width:100%}
 :is(#compose,#postOffice) .slipTransfer button{border:1px solid #7968507d;background:#fffdf4;color:#173f38;font-size:14px;padding:6px 15px;min-height:36px;border-radius:22px;font-weight:600}
-:is(#compose,#postOffice) .slipTransfer button:first-child{color:white;background:#135c51}
+:is(#compose,#postOffice) .slipTransfer button.slipDeliver{color:white;background:#135c51;border-color:#135c51;font-size:16px;font-weight:650;min-width:112px;min-height:44px;border-radius:22px}
+:is(#compose,#postOffice) .slipTransfer button.slipDeliver:disabled{background:#43675f;color:#fff}
+:is(#compose,#postOffice) .slipTransfer button.slipDeliver:hover:not(:disabled){background:#0b493f}
 @media(max-width:660px){.answerTint{gap:4px;padding:9px 8px}.answerTint .slipTones{margin:auto}.slipTools input{height:32px}}
 
 :is(#compose,#postOffice) .letterArt{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0;font:14px/1.5 "Microsoft YaHei UI",sans-serif}
@@ -112,3 +116,29 @@
 .readArt small:empty{display:none}
 .readArt small:not(:empty){color:#5f5640;font-size:12px;flex-basis:100%;text-align:center}
 .readArt .savePublic:before{content:"↓";font-size:17px;line-height:1;margin-right:.42em}
+
+/* 相纸藏在便签的纸边下。答题卡只借用最后一栏的空行，单栏或满卷的照片另贴在末尾。 */
+.printSlot{display:flex;align-items:center;justify-content:center;margin:24px auto 20px;isolation:isolate;line-height:1;max-width:506px}
+.printSlot.underSlip{margin:-23px auto 13px;position:relative;z-index:0}
+.slipPage:has(.underSlip) .slipFace{position:relative;z-index:1;transform:rotate(.65deg)}
+.printSlot.onGrid{position:absolute;z-index:3;inset:auto auto auto 0;top:calc(var(--printPanel)*var(--panelHeight) + var(--usedRows)*var(--gridLine));width:var(--lineWidth);height:calc(var(--freeRows)*var(--gridLine));max-width:none;margin:0}
+.parallel .printSlot.onGrid{left:calc((var(--columnGap) + var(--lineWidth))*var(--printPanel));top:calc(var(--usedRows)*var(--gridLine))}
+:is(#postOffice,#writing,body) .printSlot button.schoolPrint{
+ position:relative;box-sizing:border-box;display:block;min-height:0;max-width:100%;width:89%;margin:0;padding:2.3% 2.3% 0;
+ border:1px solid #33221017;border-radius:2px;background:#fffefa;color:#435045;box-shadow:0 1px 1px #3f332134,0 4px 7px #392d1a1c,0 15px 23px -11px #301f153b;
+ cursor:zoom-in;transform:rotate(-3.1deg);container-type:inline-size;overflow:visible;transition:transform .2s ease
+}
+:is(#postOffice,#writing,body) .underSlip button.schoolPrint{padding-top:35px;transform:rotate(-4deg)}
+:is(#postOffice,#writing,body) .onGrid button.schoolPrint{transform:rotate(2.8deg)}
+.schoolPrint img{display:block;width:100%;height:auto;max-height:none;max-width:none;object-fit:contain;margin:0;border:0;border-radius:0}
+.schoolPrint span{display:block;white-space:nowrap;text-align:center;padding:.62em 0 .77em;font:500 12px/1.12 system-ui,sans-serif;font-size:clamp(8px,4.25cqi,16px);font-variant-numeric:tabular-nums;letter-spacing:.04em;color:#4a534a}
+.printSlot:not(.underSlip) .schoolPrint:before{content:"";position:absolute;left:33%;width:34%;top:0;height:10px;height:6.5cqi;background:#ebdcaddb;box-shadow:0 1px 2px #2e241324;transform:translateY(-47%) rotate(-5deg);pointer-events:none}
+.printSlot:not(.printed) .schoolPrint img{background:linear-gradient(125deg,#e8e5d8,#f6f1df,#e8e5d8);background-size:280% 100%;animation:printWash 2s ease-in-out infinite alternate;color:transparent}
+.printSlot.printError .schoolPrint img{animation:none}
+@keyframes printWash{to{background-position:98% 0}}
+@media(prefers-reduced-motion:reduce){.printSlot:not(.printed) .schoolPrint img{animation:none}}
+@media(hover:hover){:is(#postOffice,#writing,body) .printSlot button.schoolPrint:hover{transform:rotate(-.7deg)}}
+dialog.viewPrint{padding:8px;border:0;border-radius:3px;width:fit-content;height:fit-content;max-width:96vw;max-height:96vh;margin:auto;text-align:center;box-sizing:border-box;background:white}
+dialog.viewPrint::backdrop{background:#04120fec}
+dialog.viewPrint img{display:block;width:auto;height:auto;max-width:calc(96vw - 16px);max-height:calc(94vh - 68px);margin:auto;object-fit:contain;user-select:text;-webkit-touch-callout:default}
+dialog.viewPrint button{margin:7px auto 0;min-height:36px;border:0;border-radius:22px;padding:6px 17px;font:600 14px/1.5 system-ui;color:#134f43;background:#f0f4ef}

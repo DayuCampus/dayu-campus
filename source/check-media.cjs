@@ -4,7 +4,7 @@ module.exports=async function saveMobile(page,movie=false,root=page,long=false){
  const dialog=root.locator('#dayuSave dialog')
  await dialog.waitFor({timeout:24000})
  const status=dialog.locator('#saveState'),action=dialog.locator('#saveFile')
- const media=dialog.locator(movie?'video':'img[src]')
+ const media=root.locator(movie?'#dayuSave video':'#dayuSave img[src]')
  if(!movie){
   const picture=await media.evaluate(async el=>{
    await el.decode()

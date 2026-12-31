@@ -58,7 +58,7 @@
 }
 .chatLetter .specialHead{display:flex;align-items:center;gap:9px;margin:0;padding:12px 21px;border-bottom:1px solid var(--chatRule);font-size:13px;color:#4e5051}
 .chatBrand{display:flex;align-items:center;gap:8px;margin-right:auto;color:#171717}
-.chatBrand b{font:600 19px/1.5 "Segoe UI",Arial,sans-serif;letter-spacing:-.04em}
+.chatBrand img{display:block;width:139px;height:auto;margin:-6px -9px -6px -12px}
 .chatBrand>span{font-size:12px;padding:1px 8px;border-radius:33px;background:#f3f3f3;color:#626262}
 .chatLetter .specialHead .returnToBoard,#postOffice .chatLetter .specialHead .returnToBoard{color:#595959;text-decoration:none}
 .chatLetter .chatStream,.chatLetter .specialEnd{margin:auto;max-width:740px;padding:clamp(18px,3vw,31px) clamp(17px,3vw,32px)}
@@ -102,7 +102,7 @@
 .chatLetter .modelLabel{position:sticky;bottom:0;z-index:1;text-align:right;padding:7px 21px;color:#626262;font:500 12px/1.6 "Segoe UI",Arial,sans-serif;border-top:1px solid #f1f1f1;background:#fffffff5;border-radius:0 0 16px 16px;letter-spacing:.01em}
 @media(max-width:560px){
  .chatLetter .specialHead{gap:6px;padding:9px 12px;font-size:12px}
- .chatBrand{gap:6px}.chatBrand b{font-size:17px}.chatBrand svg{width:21px}
+ .chatBrand{gap:6px}.chatBrand img{width:120px}
  .chatBrand>span{padding-inline:6px}
  .chatLetter .chatQuestion{font-size:15px;margin-bottom:20px}
  .chatLetter .getFiles,#postOffice .chatLetter .getFiles{font-size:12px;padding-inline:8px}

@@ -5,6 +5,7 @@ import {letters} from './grid.cjs'
 import {sceneryLink} from '../camera/print.js'
 import {decode,types} from '../camera/negative.cjs'
 
+import {attachPrint} from './picture.js'
 import {foldedName} from './surname.cjs'
 
 // 只从已经展示的信件取文字。灰框按当前的展开状态保留，联系栏和投递回执不入画。
@@ -21,7 +22,7 @@ function visible(r,host,key,selector){
  }
  return result+text.slice(last)
 }
-function printPublic(r,host,series){
+async function printPublic(r,host,series,getPhoto){
  const slip=host.querySelector('.slipFace')
  const data=r.folds?{body:visible(r,host,'body','.inkRow'),title:visible(r,host,'title','.titleRow')}:
   series?{body:r.body,title:r.topic}:slip?unpack(r):r
@@ -30,11 +31,13 @@ function printPublic(r,host,series){
   series?'摘自《余中回忆录》':''
  const hiddenName=!series&&host.closest('article')?.querySelector('.nameMask[aria-expanded=false]')?foldedName(r.alias):null
  const row={title,body,hiddenName,alias:r.alias||(series?'':'一位校友'),year:r.year,writtenOn:r.writtenOn,
-  date:r.date,credit,series,publicShot:r.shot,dense:!fit(body).fits}
- return saveLetter(row,slip?(shades[tone]||'#fff8d7'):null)
+  date:r.date,credit,series,publicShot:r.shot,dense:!fit(body).fits,masked:!!r.folds}
+ const compact=slip||(!series&&!r.folds&&!row.dense)
+ return saveLetter(row,compact?(shades[tone]||'#fff8d7'):null,await getPhoto?.())
 }
 const two=n=>String(n).padStart(2,'0')
 export function readTools(r,host,series='',special=false){
+ const getPhoto=attachPrint(host,r.shot)
  const group=document.createElement('div')
  group.className='readArt'
  const detail=document.createElement('small')
@@ -42,18 +45,18 @@ export function readTools(r,host,series='',special=false){
  const save=document.createElement('button')
  save.className='savePublic';save.type='button';save.textContent='保存图片'
  if(r.folds||(!isOriginal(r)&&!series&&!special&&foldedName(r.alias)))detail.textContent='图片按当前展开状态保存。'
- else if(special&&r.paragraphs.join('').length>1125){
+ else if(special?.brand){
   save.textContent='保存长图'
-  detail.textContent='整封信按页从上到下排成一张图片。'
+  detail.textContent='按阅读版式保存为一张白底长图，含随信附件目录。'
  }
  save.onclick=async()=>{
   if(save.disabled)return
   save.disabled=true
   const status=t=>{detail.textContent=t}
-  status('正在排版…')
+  status(getPhoto?'正在把照片和信纸排在一起…':'正在排版…')
   try{
-   const preview=special?await saveEdition(r,status):
-    isOriginal(r)?await saveShort(r,host.querySelector('.leafBy img')):await printPublic(r,host,series)
+   const preview=special?await saveEdition(r,status,special):
+    isOriginal(r)?await saveShort(r,host.querySelector('.leafBy img')):await printPublic(r,host,series,getPhoto)
    status(preview?'已生成图片，可再次打开保存。':'已请求下载，请查看浏览器下载记录。')
   }catch(e){status(e.message||'图片暂时没能保存。')}
   finally{save.disabled=false}
@@ -71,7 +74,7 @@ export function readTools(r,host,series='',special=false){
    if(!a.dispatchEvent(new CustomEvent('dayu-scenery',{detail:r.shot,bubbles:true,cancelable:true})))e.preventDefault()
   }
   group.append(a)
-  detail.textContent='风景可单独保存。下载信纸后也能扫码回到取景处。'
+  detail.textContent='轻点相纸看大图。保存图片会带上风景，扫码可回到取景处。'
  }
  group.append(save,detail)
  return group

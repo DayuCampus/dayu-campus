@@ -1,5 +1,5 @@
-// 背胶沿斜线脱开。只在松手的瞬间确认，滚动、失焦、取消和中途放开均回贴。
-export function peel(pad,corner,meter,{verify,send}){
+// 背胶沿斜线脱开。手撕到底松开或点投递自动撕到底才会寄出。失焦、中断或手撕中途松开都会回贴。
+export function peel(pad,corner,meter,{verify,send,button}){
  const front=pad.querySelector('.slipFront'),back=pad.querySelector('.slipBack'),shade=pad.querySelector('.slipShade')
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  let drag=null,frame=0,depth=0
@@ -21,6 +21,10 @@ export function peel(pad,corner,meter,{verify,send}){
   const prev=drag;drag=null
   if(prev&&prev.id!=null&&corner.hasPointerCapture(prev.id))corner.releasePointerCapture(prev.id)
   if(prev)pad.classList.remove('peeling')
+  if(prev?.auto){
+   button.disabled=false
+   button.textContent='投递'
+  }
  }
  function cancel(){
   reset()
@@ -79,7 +83,28 @@ export function peel(pad,corner,meter,{verify,send}){
  // 保留原生键盘关闭操作。关闭窗口或切走时绝不投递。
  window.addEventListener('blur',cancel)
  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel()})
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drag)cancel()},true)
+ document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape'||!drag)return
+  e.preventDefault();e.stopPropagation();cancel()
+ },true)
  paint(0)
+ function auto(){
+  if(!begin({auto:true}))return
+  button.disabled=true
+  button.textContent='正在撕下…'
+  const rect=pad.getBoundingClientRect()
+  if(rect.top<0||rect.bottom>innerHeight)pad.scrollIntoView({block:'center',behavior:'instant'})
+  const at=performance.now(),duration=reduced.matches?140:760
+  function tick(t){
+   if(!drag?.auto)return
+   if(document.hidden||!pad.isConnected||!pad.getClientRects().length){cancel();return}
+   const p=Math.min(1,Math.max(0,(t-at)/duration))
+   if(!reduced.matches||p===1)paint(p*p*(3-2*p))
+   if(p<1)frame=requestAnimationFrame(tick)
+   else finish()
+  }
+  frame=requestAnimationFrame(tick)
+ }
+ button.onclick=auto
  return {cancel}
 }

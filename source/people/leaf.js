@@ -1,4 +1,9 @@
 import {validDraw,turn} from './turn.cjs'
+import {history as readingHistory,remember} from '../community/rotation.cjs'
+import groups from './leaf-ids.cjs'
+const byIndex=groups.flatMap(([a,b,c,d,e],i)=>[
+ 'memoir-'+a,'memoir-'+b,'gpt-'+(i*2+1),'memoir-'+c,'memoir-'+d,'gpt-'+(i*2+2),'memoir-'+e
+])
 // 保留旧版数字进度。洗牌队列另存，即使旧网页写回数字也能接着往下翻。
 const key='dayu-reading-v1',queue='dayu-rotation-v2'
 let next=0,pile={},memory=false
@@ -23,7 +28,9 @@ export function position(){
 }
 export function nextIndex(d){
  const draw=validDraw(d)
- const index=count(),page=draw?turn(load(),index,d):index
+ const recent=draw&&d.groups?readingHistory():null
+ const index=count(),page=draw?turn(load(),index,d,Math.random,recent&&(i=>recent.recent.includes(byIndex[i]))):index
+ if(recent)remember(recent,byIndex[page.leaf])
  if(!draw||d.groups)next=index+1
  if(!memory)try{
   if(!draw||d.groups)localStorage.setItem(key,String(next))

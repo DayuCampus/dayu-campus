@@ -162,6 +162,7 @@ async function run(){
    if(simulated&&name==='community-folded.json')return route.fulfill({json:companion})
    if(simulated&&name==='community.json')return route.fulfill({json:broken?{schema:'bad'}:board})
    if(live)return route.continue()
+   if(name.startsWith('print/')&&require('./photos.cjs').shots().some(id=>name==='print/'+id+'.webp'))return route.fulfill({path:path.join(docs,name)})
    if(!/^(?:join\.html|community(?:-folded|-camera)?\.json|fonts\/dayu-fang-2d55eb51\.woff2|fonts\/dayu-ink-[0-9a-f]{8}\.woff2?|mobile\/(?:school\.webp|school-name\.png|favicon\.png)|film\/[a-zA-Z0-9]+\.webp)$/.test(name)){
     failures.push('非预期资源 '+name);return route.abort()
    }
@@ -269,7 +270,7 @@ async function run(){
   await scratch(page,'board')
   const issue=require('./special.json')
   const pinnedAuthor=page.locator('#notes .pinnedLetter')
-  assert.equal(await pinnedAuthor.count(),0)
+  assert.equal(await pinnedAuthor.count(),1)
   await page.click('#noteKinds [data-kind=all]')
   assert.equal(await page.locator('#notes > :first-child .letterPin').count(),1)
   await page.fill('#filter',issue.chatgpt.title)

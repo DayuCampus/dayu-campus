@@ -2,7 +2,7 @@ import {paperChoices} from './leaflet.js'
 import {stamp} from './postmark.js'
 import {readTools} from './reader-art.js'
 import {specialLetters,showOriginal} from './special.js'
-import {drawLetters,isOriginal,reply} from './draw.cjs'
+import {drawLetters,isOriginal} from './draw.cjs'
 import gallery from './gallery.json'
 import records from './records.json'
 import {locations,locate,caption} from './catalog.js'
@@ -121,7 +121,7 @@ function empty(title,description){
 }
 const feed=letterFeed('./community.json',refreshFeed,r=>{if(r.type==='place')locate(r)})
 const inbox=feed.data
-let shown=8,addedCount=6,issueTime=0,syncing=false,openedAll=false
+let shown=8,addedCount=6,issueTime=0,syncing=false
 const cards=new WeakMap()
 function readyCard(row){
  if(row.folds||foldedName(row.alias))return card(row)
@@ -131,14 +131,13 @@ function readyCard(row){
 const special=specialLetters($('boardLetters'))
 const args=new URLSearchParams(location.search),from=args.get('from')
 const collection=letterFilter($('noteKinds'),$('filter'),()=>{
- openedAll=collection.kind==='all'
  reading=null;shown=8;listBoard()
 },['memoir','press'].includes(from)?from:'all')
 function listBoard(){
  const notes=collection.items(inbox.entries)
  const filtered=collection.find(notes)
  const query=$('filter').value.trim()
- const pinned=collection.kind==='all'&&(openedAll||!!query)&&!reading?special.pinned(query):null
+ const pinned=collection.kind==='all'&&!reading?special.pinned(query):null
  const featured=Number(!!pinned)
  $('randomNote').disabled=!notes.length
  if(reading)return
@@ -179,7 +178,7 @@ function refreshFeed(){
 function reload(force=false){
  if(force)feed.cancel()
  if(inbox.pending)return
- feed.load()
+ feed.load(force)
  if(!inbox.pending)return
  collection.load(false)
  refreshFeed()
@@ -210,7 +209,7 @@ function refresh(){
  if(page==='board'||page==='progress')reload()
  if(page==='progress')activity()
 }
-$('more').onclick=()=>{if(reading)openedAll=true;reading=null;shown+=8;listBoard()}
+$('more').onclick=()=>{reading=null;shown+=8;listBoard()}
 $('morePlaces').onclick=()=>{addedCount+=6;listBoard()}
 let lastNote,reading
 const draw=drawLetters()
@@ -219,6 +218,7 @@ $('randomNote').onclick=()=>{
  const all=collection.items(inbox.entries)
  if(!all?.length)return
  const r=draw(all,collection.kind,lastNote)
+ if(!r)return
  lastNote=reading=r.id;$('filter').value=''
  showNote(r,all.length)
 }
@@ -227,18 +227,8 @@ function showNote(r,count){
  $('state').removeAttribute('data-failed')
  const original=isOriginal(r)
  $('notes').replaceChildren(original?showOriginal(r):readyCard(r))
- if(r===reply){
-  const again=node('button','outline','再抽一封')
-  again.type='button'
-  again.onclick=()=>{
-   $('randomNote').click()
-   $('randomNote').focus({preventScroll:true})
-   $('randomNote').scrollIntoView({block:'start'})
-  }
-  $('notes').firstElementChild.append(again)
- }
  unfold($('notes').firstElementChild)
- text('state',original?(r===reply?'ChatGPT 来信':'ChatGPT 小笺'):'从 '+count+' 条留言中抽取')
+ text('state',original?'ChatGPT 小笺':'从 '+count+' 条留言中抽取')
  $('more').hidden=false;text('more','返回列表')
 }
 $('filter').oninput=()=>{reading=null;shown=8;listBoard()}
@@ -405,7 +395,7 @@ function deliver(token,m,backup=false){
  text('envelopeInfo',m?.type==='note'?'校友寄语':m?caption(m)+(m.guess?' · 有些细节记不太准':''):'')
  text('signature',m?[m.alias||'一位校友',m.year].filter(Boolean).join('　·　'):'')
  $('sentPaper').hidden=!m;$('preview').hidden=!m
- if(m?.type==='note')readNote($('preview'),m)
+ if(m?.type==='note'){readNote($('preview'),m);paper.attach($('preview'),m)}
  else text('preview',m?.body||'')
  dispatch.start(token,!m,m,backup)
  $('delivery').hidden=false;$('relay').hidden=true;$('compose').hidden=true
@@ -437,11 +427,11 @@ collection.load(false)
 function navigate(){
  paper.cancel()
  const letter=special.match(location.hash)
+ if(letter==='author'&&location.hash==='#letter-chatgpt')history.replaceState(null,'','#letter-author')
  const value=letter?'board':location.hash.slice(1),next=['board','add','progress'].includes(value)?value:'home'
  function showLetter(){
   $('writing').classList.toggle('letterOpen',!!letter)
   const title=special.show(letter,true)
-  if(letter)openedAll=true
   document.title=(title||document.querySelector('nav [aria-current]').textContent)+' · 余中共建簿'
  }
  if(page===next){

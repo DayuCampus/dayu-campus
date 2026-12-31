@@ -6,6 +6,8 @@ import {letters,measure} from './grid.cjs'
 import {localDay} from './day.cjs'
 import {deviceDraft} from './draft.js'
 import {readContent,titleLimit} from './mail.cjs'
+import {committedInput} from './ime.js'
+import {attachPrint} from './picture.js'
 import {peel} from './peel.js'
 
 // 纸色写进可读的题目。正文原样经过密封、审核、回执和公开流程。
@@ -92,7 +94,7 @@ export function paperChoices(form,terms,editor){
    <label>昵称<input maxlength="16" placeholder="选填" class="slipAlias"></label>
    <label>届别等<input maxlength="32" placeholder="选填" class="slipYear"></label>
    <div class="slipState" role="status"></div>
-   <div class="slipHint">从右下角慢慢往上撕，撕到底再松手投递。中途放开，便签会贴回去。</div>
+   <div class="slipHint">点「投递」会自动撕下。也可以从右下角向上撕到底，松手投递。中途松手会贴回去。</div>
    <div class="slipProgress"><i></i></div>
   </div>
  </div><div class="slipMessage" role="alert"></div>`
@@ -100,7 +102,7 @@ export function paperChoices(form,terms,editor){
  const get=cl=>area.querySelector('.slip'+cl)
  const input=get('Input'),alias=get('Alias'),year=get('Year'),pad=get('Pad'),state=get('State')
  const access=deviceDraft()
- let tone='黄',current='',selected=false,enabled=false,loaded=false,composing=false
+ let tone='黄',current='',selected=false,enabled=false,loaded=false
  let revision=0,permitted=false,sending=false
  const active=()=>enabled&&selected
  const paperTint=element('section','answerTint'),caption=element('div','tintCaption')
@@ -139,7 +141,7 @@ export function paperChoices(form,terms,editor){
  attach.onclick=()=>album().open({pick:selectPhoto})
  drop.onclick=()=>selectPhoto(null)
  savePicture.onclick=async()=>{
-  if(composing||sending)return
+  if(sending||!(active()?ime.ready():editor.ready()))return
   const photo=selectedPhoto(),isSlip=active()
   const row=isSlip?{...snapshot(),writtenOn:localDay(Date.now())}:
    {body:editor.text.value,title:editor.title.value,alias:editor.autograph.alias.value,year:editor.autograph.year.value,writtenOn:editor.writtenOn.value}
@@ -147,7 +149,10 @@ export function paperChoices(form,terms,editor){
   status.textContent='正在生成…'
   try{
    const pic=photo?await fileOf(photo.id):null
-   await saveLetter(row,isSlip?shades[row.tone]:null,pic)
+   const small=fit(row.body).fits
+   const tone=isSlip?shades[row.tone]:small||short(row.body)?shades[choice]||'#fff8d7':null
+   if(photo&&!pic)throw Error('没有读到已选照片，请重新选择。')
+   await saveLetter({...row,dense:!small,localShot:photo?.code},tone,pic)
    status.textContent='已生成图片。'+(photo?'下载版含本机原片。':'')+'没有投递。'
   }catch(e){status.textContent=e.message||'未能生成，请稍后重试。'}
   finally{savePicture.disabled=false}
@@ -189,21 +194,17 @@ export function paperChoices(form,terms,editor){
  editor.text.addEventListener('papertint',refreshTint)
  refreshTint()
  const transfer=element('div','slipTransfer')
- const toSheet=element('button','','转到答题卡'),sendTip=element('button','','撕下投递')
+ const toSheet=element('button','','转到答题卡'),deliver=element('button','slipDeliver','投递')
  const options=element('div','slipOptions')
  const combine=element('button','','另起一段追加'),back=element('button','','暂不转入')
  const keep=element('span','','答题卡上已有文字。追加会保留原有的内容和署名。')
  options.append(keep,combine,back)
  options.hidden=true
- transfer.append(sendTip,toSheet,options)
+ deliver.setAttribute('aria-describedby',terms)
+ transfer.append(deliver,toSheet,options)
  area.append(transfer)
- sendTip.onclick=()=>{
-  get('Corner').focus({preventScroll:true})
-  pad.scrollIntoView({block:'center',behavior:'smooth'})
-  message('向上拖动便签的右下角。撕到顶后松手，也可按住空格键撕开。')
- }
  function move(confirmed=false){
-  if(sending||composing||!active())return
+  if(sending||!ime.ready()||!editor.ready()||!active())return
   const prior=editor.text.value,whole=overflowText||current
   if(!whole.trim()){message('请先写几句话。');return}
   if(prior.trim()&&prior!==whole&&!confirmed){options.hidden=false;return}
@@ -248,9 +249,8 @@ export function paperChoices(form,terms,editor){
  function message(value=''){get('Message').textContent=value}
  function count(){
   const stats=fit(current)
-  get('Count').textContent=stats.remaining?stats.count+' / 72 字 · 还可写 '+stats.remaining+' 字':'已达上限 · 可撕下投递或转到答题卡'
+  get('Count').textContent=stats.remaining?stats.count+' / 72 字 · 还可写 '+stats.remaining+' 字':'已达上限 · 可投递或转到答题卡'
   options.hidden=true
-  sendTip.hidden=stats.remaining!==0
   toSheet.hidden=!current.trim()&&!overflowText
   toSheet.textContent=overflowText?'把粘贴的全文转到答题卡':'转到答题卡'
  }
@@ -275,7 +275,7 @@ export function paperChoices(form,terms,editor){
   })
  }
  function accept(){
-  if(composing)return
+  input.scrollTop=0
   const next=input.value.replace(/\t/g,'　')
   if(!fit(next).fits||(input.clientWidth>0&&(input.scrollHeight>input.clientHeight+2||input.scrollWidth>input.clientWidth+2))){
    const pos=Math.max(0,input.selectionStart-Math.max(0,next.length-current.length))
@@ -287,11 +287,9 @@ export function paperChoices(form,terms,editor){
   if(input.value!==next)input.value=next
   if(current!==next){overflowText='';current=next;count();save()}
  }
- input.oncompositionstart=()=>{composing=true}
- input.oncompositionend=()=>{composing=false;accept()}
- input.oninput=accept
+ const ime=committedInput(input,accept,()=>{revision++})
  input.onpaste=e=>{
-  if(!e.clipboardData||composing)return
+  if(!e.clipboardData||!ime.ready())return
   e.preventDefault()
   const [a,b]=[input.selectionStart,input.selectionEnd],delta=e.clipboardData.getData('text/plain').replace(/\r\n?/g,'\n').replace(/\t/g,'　')
   const large=delta.length>16384
@@ -311,11 +309,12 @@ export function paperChoices(form,terms,editor){
  }
  alias.oninput=year.oninput=()=>{message();save()}
  function compose(){
-  if(composing||input.value!==current||!fit(current).fits)throw Error('请先完成输入，再撕下便签。')
+  if(!ime.ready()||input.value!==current||!fit(current).fits)throw Error('请先完成输入，再撕下便签。')
   return readContent(withShot({schema:'dayu.mail.1',type:'note',title:titleOf(tone),body:current,
    alias:alias.value,year:year.value,writtenOn:localDay(Date.now()),allow:true,evidence:'',guess:false}))
  }
  const lift=peel(pad,get('Corner'),get('Progress').firstElementChild,{
+  button:deliver,
   verify(){
    if(sending||!active())return false
    try{compose();message();return true}
@@ -327,6 +326,7 @@ export function paperChoices(form,terms,editor){
    try{form.requestSubmit()}finally{permitted=false}
   }
  })
+ form.addEventListener('input',()=>{if(pad.classList.contains('peeling'))lift.cancel()})
  get('Corner').setAttribute('aria-describedby',terms)
  function sync(on){
   enabled=on
@@ -340,7 +340,7 @@ export function paperChoices(form,terms,editor){
   if(use)load()
  }
  function select(value){
-  if(sending)return
+  if(sending||!ime.ready()||!editor.ready())return
   selected=value
   message()
   form.dispatchEvent(new Event('input',{bubbles:true}))
@@ -349,27 +349,37 @@ export function paperChoices(form,terms,editor){
  sheet.onclick=()=>select(false);slip.onclick=()=>select(true)
  tint(tone);count()
  form.addEventListener('submit',e=>{
-  if(!active())return
+  if(!active()){
+   if(enabled&&!editor.ready()){e.preventDefault();e.stopImmediatePropagation()}
+   return
+  }
   if(!permitted||sending){
    e.preventDefault();e.stopImmediatePropagation()
-   if(!sending)message('请从便签右下角向上撕，整张撕开后才会投递。')
+   if(!sending)message('请点「投递」，也可以从右下角向上撕到底再松手。')
    return
   }
   sending=true;permitted=false
+  deliver.disabled=true;deliver.textContent='投递中…'
   for(const el of [input,alias,year])el.readOnly=true
  },true)
  return {sync,active,compose,cancel:lift.cancel,
+  attach(host,m){
+   const photo=selectedPhoto()
+   if(m.shot&&photo?.thumb&&photo.code===m.shot)attachPrint(host,m.shot,photo.thumb)
+  },
   style:note=>enabled?withShot(markSlip(note,choice)):note,
   resetStyle(){preview.open=false;setStyle('');selectPhoto(null)},
   focus(){input.focus({preventScroll:true})},
   ready(){
    if(!sending)return
    sending=false;lift.cancel()
+   deliver.disabled=false;deliver.textContent='投递'
    for(const el of [input,alias,year])el.readOnly=false
   },
   sent(){
    selectPhoto(null)
    ++revision;access('slipSent',snapshot(),()=>{})
+   ime.reset()
    overflowText=current=input.value=alias.value=year.value=''
    state.textContent='已投递';message();count()
   }

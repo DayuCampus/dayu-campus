@@ -63,14 +63,17 @@ export function letterFeed(archive,onUpdate,validate=()=>{}){
    if(changed||!left)onUpdate(data,changed)
   }
   ac.signal.addEventListener('abort',()=>clearTimeout(stop),{once:true})
+  // 中转缓存可能在几分钟内一直返回旧留言册。新开信箱按分钟读，手动刷新立即取新。
+  const revision=force?Date.now():Math.floor(Date.now()/60000)
+  const fetchList=url=>get(url+'?v='+revision,ac.signal)
   const supplement=archive.replace(/community\.json$/,'community-folded.json')
-  take(2,get(archive,ac.signal).then(readBoard))
-  take(3,get(archive.replace(/community\.json$/,'community-camera.json'),ac.signal).then(value=>{
+  take(2,fetchList(archive).then(readBoard))
+  take(3,fetchList(archive.replace(/community\.json$/,'community-camera.json')).then(value=>{
    const rows=readBoard(value)
    if(rows.some(r=>!r.shot))throw Error('随信机位缺失')
    return rows
   }))
-  take(1,get(supplement,ac.signal).then(value=>{
+  take(1,fetchList(supplement).then(value=>{
    const rows=readBoard(value)
    if(rows.some(r=>!r.folds))throw Error('缺少选段标记')
    return rows
