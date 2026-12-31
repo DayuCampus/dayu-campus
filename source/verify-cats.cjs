@@ -170,6 +170,17 @@ async function test({page,call,shot,wait,ready}){
  await page.waitForFunction(()=>window.catSound.ends>=3)
  await mute(false)
  console.log('PASS 两校区老吴三连实际音频、静音、离开、重遇')
+ await aim(0,0,0,-10,.52)
+ await aim(.26,-13.85,.32,-16.36,.32)
+ await listen(12)
+ const ends=await page.evaluate(()=>window.catSound.ends)
+ await page.keyboard.press('Shift+n')
+ await page.waitForFunction(n=>window.catSound.ends>n,ends)
+ const hidden=await state()
+ assert(!hidden.line&&!hidden.vis.some(([name])=>name==='猫'))
+ await page.keyboard.press('Shift+n')
+ await listen(15)
+ assert.equal((await state()).line,quarrel.line)
  for(const start of [-.24,0,.26,.32,.88])for(const dest of [-1.1,1.74]){
   await call('view',start,-13.85,0,-.4)
   const [stop,end]=await page.evaluate(dest=>{

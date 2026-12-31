@@ -225,7 +225,27 @@ for(let id of ['old','new']){
    for(let f=0;f<5;f++){
     const z=b.hall,middle=[midX,z,(a.y(f)+b.y(f))/2]
     if(Math.abs(a.y(f)-b.y(f)-(f?2*rise:0))>1e-6)bad('跨楼高差',f)
-    for(const v of [far+.06,near-.06])if(stepY(w,midX,v,middle[2])!==null)bad('越过桥栏',f,v)
+    for(const v of f?[far+.06,near-.06]:[near-.06])if(stepY(w,midX,v,middle[2])!==null)bad('越过桥栏',f,v)
+    if(!f){
+     const north=-22.1
+     for(const x of [midX-.46,midX,midX+.46]){
+      const hall=[x,z,homeY],yard=[x,north,floorY(w,x,north)]
+      for(const [from,to] of [[hall,yard],[yard,hall]]){
+       let h=from[2]
+       for(let i=1;i<=320;i++){
+        const v=mix(from[1],to[1],i/320),next=stepY(w,x,v,h,BODY)
+        if(next==null||Math.abs(next-h)>.175){bad('小天桥北口通道受阻',x,v,h,next);break}
+        h=next
+       }
+       if(Math.abs(h-to[2])>.001)bad('北口落脚高度',x,h,to[2])
+       if(x===midX){
+        const path=route3(w,from,to)
+        check(w,path,'小天桥首层北口至车棚')
+        if(path?.some(p=>Math.abs(p[0]-x)>.68))bad('小天桥北口绕行',path)
+       }
+      }
+     }
+    }
     const west=[left-.63,z,a.y(f)],east=[right+.63,z,b.y(f)]
     for(const [from,to] of [[west,east],[east,west]]){
      let h=from[2],count=0

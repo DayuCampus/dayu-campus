@@ -63,30 +63,36 @@ async function check(browser,mobile){
   }
   const draw=CanvasRenderingContext2D.prototype.fillText
   CanvasRenderingContext2D.prototype.fillText=function(s,...args){
-   if(this.canvas.width>=1200)window.paints.push(String(s))
+   if(this.canvas.width>=840)window.paints.push(String(s))
    return draw.call(this,s,...args)
   }
  })
  async function keep(button,kind,long=false){
   await p.evaluate(()=>{window.paints=[]})
-  const save=p.waitForEvent('download')
-  await button.click()
-  if(mobile)await require('../check-media.cjs')(p,false,p,long)
-  const d=await save
+  // 缺少预制相纸时，先等静态请求（最多 7 秒）和独立画布（最多 35 秒）。
+  const [d]=await Promise.all([
+   p.waitForEvent('download',{timeout:52000}),
+   (async()=>{
+    await button.click()
+    if(mobile)await require('../check-media.cjs')(p,false,p,long,47000)
+   })()
+  ])
   assert.match(d.suggestedFilename(),/\.png$/)
   const dest=path.join(out,'read-'+name+'-'+kind+'.png')
   await d.saveAs(dest)
   const data=fs.readFileSync(dest)
   assert.equal(data.toString('ascii',1,4),'PNG')
   const w=data.readUInt32BE(16),h=data.readUInt32BE(20)
-  assert(w>=(long?1300:1390))
+  assert(w>=(long?950:1390))
   const text=await p.evaluate(()=>window.paints.join(''))
   assert.ok(text.includes('dayucampus.github.io'))
   if(long){
-   assert(h>w*3.86&&h<w*4.35)
-   assert(w*h<=16777216)
-   assert.equal((text.match(/dayucampus\.github\.io/g)||[]).length,5)
-   for(let i=1;i<=5;i++)assert(text.includes(i+' / 5'))
+   const {title,paragraphs}=require('../community/special.json').chatgpt
+   assert(h>w*5&&h<15000&&w*h<=15_000_000)
+   assert.equal((text.match(/dayucampus\.github\.io/g)||[]).length,1)
+   assert(text.includes('你是谁？'+title+paragraphs.join('')))
+   assert(!text.includes('1 / 5')&&text.includes('《回家》老校区')&&text.includes('《回家》新校区'))
+   assert(d.suggestedFilename().includes('白底长图'))
   }
   console.log(name,kind,w,h,data.length)
   return text
@@ -106,23 +112,14 @@ async function check(browser,mobile){
     assert(text.includes(body))
    }else if(await reply.count()){
     count.long++
-    assert.equal(await reply.locator('.fileSave').count(),4)
-    assert.equal(await reply.locator('.savePublic').textContent(),'保存长图')
-    if(!mobile){
-     await keep(reply.locator('.savePublic'),'ai-long',true)
-     // 文件版采用跨域取回，核实下载的是真文件，防止安全策略只允许打开旧标尺。
-     for(const file of ['scale-a4.pdf','checklist.xlsx']){
-      const [dl]=await Promise.all([p.waitForEvent('download'),reply.locator('.fileSave[data-file="'+file+'"]').click()])
-      assert(fs.readFileSync(await dl.path()).equals(fs.readFileSync(path.join(docs,'field',file))))
-     }
-    }
    }else{
     if(!count.other)await keep(region.locator('.savePublic').first(),'random')
     count.other++
    }
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
   }
-  assert.deepEqual(count,{short:1,long:1,other:5})
+  assert.deepEqual(count,{short:2,long:0,other:5})
+  assert.equal(await region.locator('.chatLetter,.authorNote').count(),0)
  }
  const snap=async tag=>p.screenshot({path:path.join(out,'read-'+name+'-'+tag+'.jpg'),quality:90})
  try{
@@ -132,6 +129,19 @@ async function check(browser,mobile){
   }else{
    await p.goto(app+'?walk=1#old/post',{waitUntil:'domcontentloaded',timeout:60000})
    await $('#boxTap').click({timeout:60000})
+   await $('#deskLetters .authorNote').waitFor()
+   await $('#deskLetters .postscript').click()
+   const reply=$('#deskLetters .chatLetter')
+   await reply.waitFor()
+   assert.equal(await reply.locator('.fileSave').count(),4)
+   assert.equal(await reply.locator('.savePublic').textContent(),'保存长图')
+   assert(await reply.locator('.chatBrand img').evaluate(async img=>{await img.decode();return img.alt==='ChatGPT'&&img.naturalWidth===1994}))
+   await snap('white')
+   await keep(reply.locator('.savePublic'),'ai-long',true)
+   for(const file of ['scale-a4.pdf','checklist.xlsx']){
+    const [dl]=await Promise.all([p.waitForEvent('download'),reply.locator('.fileSave[data-file="'+file+'"]').click()])
+    assert(fs.readFileSync(await dl.path()).equals(fs.readFileSync(path.join(docs,'field',file))))
+   }
    await $('#allLetters').click()
    await $('#findLetter').fill('山风')
   }
@@ -179,7 +189,14 @@ async function check(browser,mobile){
    await $('#filter').fill('')
    await seven()
    for(const id of ['author','chatgpt']){
-    await p.goto(base+'join.html#letter-'+id)
+    if(id==='author'){
+     await p.goto(base+'join.html#letter-chatgpt')
+     await $('#boardLetters .authorNote').waitFor()
+     assert.equal(await $('#boardLetters .chatLetter').count(),0)
+    }else{
+     await $('#boardLetters .postscript').click()
+     await $('#boardLetters .chatLetter').waitFor()
+    }
     const text=await keep($('#boardLetters .savePublic'),id,id==='chatgpt')
     const last=require('../community/special.json')[id].paragraphs.at(-1)
     assert.ok(text.includes(last.trim().slice(-20)))

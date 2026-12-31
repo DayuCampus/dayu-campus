@@ -55,7 +55,7 @@ export function mountPocket(api){
   button('views',pi('view')+'视图')+'</div></div>'+cover+'</section>'
  const right='<section class="pkRight">'+chassis('right')+'<div class="pkInside"><div class="pkHead">'+
   button('back',pi('back'),'返回校园应用','id="pkBack" hidden')+
-  '<h2 id="pkTitle">校园应用</h2>'+button('shelf',pi('book')+'资料馆','打开资料馆','id="pkShelf"')+button('close',pi('close'),'收起手机  Esc','id="pkClose" autofocus')+'</div>'+
+  '<h2 id="pkTitle">校园应用</h2>'+button('showMotion','开启动画','系统正减少动态效果。单独开启校园手机与骑行动画，并重播展开过程','id="pkMotionOffer" hidden')+button('shelf',pi('book')+'资料馆','打开资料馆','id="pkShelf"')+button('close',pi('close'),'收起手机  Esc','id="pkClose" autofocus')+'</div>'+
   '<div id="pkApps" class="pkGrid">'+apps.map(([id,name,key])=>button(id,markArt(id)+'<span>'+name+'</span>',name+(key?'  '+key:''),aboutKey(id))).join('')+'</div>'+
   '<div id="pkViews" class="pkGrid" hidden>'+views.map(([id,icon,name])=>button(id,pi(icon)+'<span>'+name+'</span>',name,aboutKey(id))).join('')+'</div>'+
   '<div class="pkFoot">'+button('mode',pi('walk')+'<span></span>'+cap('V'))+'<i></i>'+button('perspective',pi('user')+'<span></span>'+cap('Y'))+'</div></div></section>'
@@ -65,7 +65,13 @@ export function mountPocket(api){
  const lift=scr.querySelector('.pkLift')
  const flip=(on)=>{by('pkPhone').setAttribute('aria-expanded',String(on))}
  const systemReduce=matchMedia('(prefers-reduced-motion: reduce)')
- const minimal=()=>systemReduce.matches||api.still()||!by('pocketMotion').checked
+ // 没有偏好时默认开启。沿用旧存档的 false 表示主动关闭，只有 auto 才跟随系统。
+ const motion=by('pocketMotion')
+ const minimal=()=>motion.value==='off'||(motion.value==='auto'&&(systemReduce.matches||api.still()))
+ function syncMotion(){
+  document.body.dataset.pkMotion=motion.value
+  by('pkMotionOffer').hidden=page!=='apps'||motion.value!=='auto'||!systemReduce.matches||api.still()
+ }
  const layoutForViewport=()=>{
   const tall=innerHeight>innerWidth*1.09
   const small=innerWidth<610&&innerHeight>=innerWidth*.9
@@ -79,7 +85,7 @@ export function mountPocket(api){
   update()
  }
  by('pocketScheme').addEventListener('change',e=>setLayout(e.target.value))
- by('pocketMotion').addEventListener('change',()=>{if(minimal())settle()})
+ motion.addEventListener('change',()=>{syncMotion();if(minimal())settle()})
  const replace=(node,s)=>{if(node&&node.textContent!==s)node.textContent=s}
  const shelf=campusShelf({scr,api})
  const inside=mountApps({scr,api,button,minimal,shelf,leave:()=>done(false)})
@@ -183,15 +189,20 @@ export function mountPocket(api){
  }
  function show(name,focus){
   page=name
+  syncMotion()
   by('pkApps').hidden=name!=='apps';by('pkViews').hidden=name!=='views'
   by('pkBack').hidden=name==='apps'
   replace(by('pkTitle'),name==='apps'?'校园应用':'视图与操作')
   if(focus)(name==='apps'?runButtons('views')[0]:by('pkBack')).focus({preventScroll:true})
  }
- // 用对话框管焦点与暂停，用 lift 的动画结束收尾，切屏和减少动态时直接到达终态。
- let fallback=0
- function done(resume=true){
+ let fallback=0,playback=0
+ function stopMotion(){
   clearTimeout(fallback)
+  cancelAnimationFrame(playback)
+  playback=0
+ }
+ function done(resume=true){
+  stopMotion()
   scr.removeAttribute('data-phase')
   if(!scr.open)return
   scr.close();inside.reset();flip(false)
@@ -202,15 +213,37 @@ export function mountPocket(api){
   refresh()
  }
  function settle(){
-  clearTimeout(fallback)
+  stopMotion()
   if(scr.dataset.phase==='out')done()
   else scr.removeAttribute('data-phase')
  }
  function play(which){
-  clearTimeout(fallback)
+  stopMotion()
   if(minimal()){if(which==='out')done();else settle();return}
   scr.dataset.phase=which
-  fallback=setTimeout(settle,which==='out'?430:690)
+  // 刚进校时，首帧上传模型可能耗掉整段动画。按实际绘制的帧推进同一组关键帧，
+  // 每帧最多前进 48 ms，让慢机器也能看到外屏、翻折和展开。收起仍可立即打断。
+  if(which==='in'&&scr.getAnimations){
+   const tracks=scr.getAnimations({subtree:true}).filter(a=>/^(pk|pc).*In$/.test(a.animationName))
+   const main=tracks.find(a=>a.effect?.target===lift)
+   if(main){
+    const end=main.effect.getComputedTiming().endTime
+    for(const a of tracks){a.pause();a.currentTime=0}
+    let prev=null,t=0
+    const advance=now=>{
+     if(!scr.open||scr.dataset.phase!=='in')return
+     if(prev!==null)t+=Math.max(0,Math.min(48,now-prev))
+     prev=now
+     if(t>=end||main.playState==='finished'||main.playState==='idle'){settle();return}
+     for(const a of tracks)if(a.playState!=='idle'&&a.playState!=='finished')a.currentTime=t
+     playback=requestAnimationFrame(advance)
+    }
+    playback=requestAnimationFrame(advance)
+    fallback=setTimeout(settle,4800)
+    return
+   }
+  }
+  fallback=setTimeout(settle,which==='out'?430:1000)
  }
  function open(){
   if(scr.open||!api.ready()||api.blocked())return
@@ -244,6 +277,13 @@ export function mountPocket(api){
  function act(id){
   if(id==='keys'){api.shortcuts();return}
   if(id==='phone'){open();return}
+  if(id==='showMotion'){
+   motion.value='on'
+   motion.dispatchEvent(new Event('change',{bubbles:true}))
+   by('pkClose').focus({preventScroll:true})
+   play('in')
+   return
+  }
   if(id==='close'){close();return}
   if(id==='back'){back();return}
   if(scr.dataset.phase==='out')return
@@ -253,7 +293,17 @@ export function mountPocket(api){
    if(!wasOpen)open()
    if(!scr.open)return
    if(wasOpen)settle()
-   inside.show(id==='across'?'path':id);return
+   inside.show(id==='across'?'path':id)
+   if(id==='campusBoard')api.welcomeMail?.(()=>{
+    if(!scr.open||scr.dataset.app!==id||scr.dataset.phase==='out')return
+    done(false)
+    api.mail('welcome')
+    by('postOffice').addEventListener('close',()=>{
+     if(!api.ready()||api.blocked())return
+     open();settle();inside.show('campusBoard')
+    },{once:true})
+   })
+   return
   }
   if(id==='old'||id==='new'){
    if(id!==api.site())inside.show('path')
@@ -306,7 +356,10 @@ export function mountPocket(api){
  window.addEventListener('keydown',keyboard,true)
  document.addEventListener('close',refresh,true)
  window.addEventListener('resize',()=>{layoutForViewport();inside.resize();refresh()})
- systemReduce.addEventListener?.('change',()=>{if(minimal()){settle();inside.reduce()}})
+ systemReduce.addEventListener?.('change',()=>{
+  syncMotion();inside.refreshSettings()
+  if(minimal()){settle();inside.reduce()}
+ })
  window.addEventListener('pagehide',()=>{if(scr.open)done(false)})
  const observer=new MutationObserver(refresh)
  observer.observe(by('time'),{attributes:true,attributeFilter:['data-live'],childList:true,subtree:true,characterData:true})
@@ -316,6 +369,7 @@ export function mountPocket(api){
  }
  observer.observe(document.body,{attributes:true,attributeFilter:['class']})
  layoutForViewport()
+ syncMotion()
  setLayout(api.review?'classic':by('pocketScheme').value)
  return {dismiss:()=>done(false),active:()=>scr.open,settings:()=>act('help'),refresh}
 }

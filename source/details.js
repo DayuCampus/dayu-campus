@@ -1,4 +1,4 @@
-import {W,at,box,cyl,beam,ell,item,loc,sign,face,block,shadow,wall} from './world.js'
+import {W,at,box,glassPanel,cyl,beam,ell,item,loc,sign,face,block,shadow,wall} from './world.js'
 import {PI,TAU} from './data.js'
 import {arch} from './architecture.js'
 const white='#f1f0e9',edge='#c1bdb6',mid='#847f77',iron='#576561'
@@ -70,7 +70,7 @@ export function guangRear(b){
   for(const k of [-1,1]){
    const hinge=s.x+k*1.678
    box(s.x+k*1.66,1.24,z-.514,.082,2.39,.077,iron)
-   box(hinge,1.25,z+.17,.071,2.19,1.27,'#97adae','glass')
+   glassPanel(hinge,1.2525,z+.17,1.28,2.165,{side:true})
    for(const v of [-.47,.81])box(hinge,1.25,z+v,.084,2.21,.063,iron)
    for(const v of [.17,1.11,2.335])box(hinge,v,z+.17,.091,.067,1.31,iron)
   }
@@ -184,9 +184,12 @@ export function yingDetail(b){
  for(let j of [-1,1])for(let k of [-1,1]){
    let u=x+j*2.149+k*.82
    box(u,1.52,z+.03,.098,2.819,.152,iron)
-   box(u,1.535,z-.422,.067,2.653,.898,iron)
-   box(u,1.54,z-.41,.089,2.458,.789,'#c8e0dd','glass')
-   box(u-.097*k,1.313,z-.706,.063,.626,.083,white,'metal')
+   // 敞开的玻璃门只有四周是实框，门把手固定在玻璃两侧。
+   glassPanel(u,b.y(0)+1.423,z-.425,.838,2.682,{side:true,frame:iron,rail:.061,depth:.067})
+   for(const side of [-1,1]){
+    cyl(u+side*.085,1.313,z-.706,.021,.626,'#d4d8d4','metal')
+    for(const v of [1.067,1.559])box(u+side*.043,v,z-.706,.087,.032,.032,'#bac2be','metal')
+   }
    block(u,z-.422,.113,.918,2.8)
  }
  box(x+4.469,2.038,z+.235,.872,2.185,.06,'#868a84','metal')

@@ -3,7 +3,7 @@ const site='https://dayucampus.github.io/dayu-campus/'
 const pages={atlas:'#atlas',role:'#role',guide:'#guide',rooms:'rooms.html',join:'join.html',version:'updates.html'}
 export function campusShelf({scr,api}){
  const hosted=window!==parent&&(document.querySelector('meta[name="dayu-host"]')?.content==='launcher'||document.documentElement.hasAttribute('data-light-campus'))
- let connected=false,last='',version=''
+ let connected=false,last='',version='',message=''
  const hand=()=>document.getElementById('pkPhone')
  function sync(){
   if(!hosted)return
@@ -23,7 +23,9 @@ export function campusShelf({scr,api}){
   connected=true
   const newer=e.data.newer===true
   version=typeof e.data.version==='string'&&/^v?[.0-9]{1,18}$/.test(e.data.version)?e.data.version:''
-  const hint=newer?'发现新版本':'资料馆'
+  const states=new Map([['pin','已保留所选版本'],['auto','联网自动更新'],['idle','新版已就绪，空闲时自动切换'],['loading','正在自动收取新版'],['retry','等待自动重试']])
+  message=states.get(e.data.update)||(newer?'新版状态见版本页，默认重开后启用':'版本、更新和下载')
+  const hint=newer?'资料馆 · '+message:'资料馆'
   for(const b of [scr.querySelector('#pkShelf'),hand()]){
    b.classList.toggle('pkNewer',newer)
    if(b.id==='pkShelf')b.setAttribute('aria-label',hint)
@@ -32,7 +34,7 @@ export function campusShelf({scr,api}){
   if(v)v.textContent=caption()
  })
  function caption(){
-  return connected?(hand().classList.contains('pkNewer')?'发现新版本，查看更新':version+'　版本、更新和下载'):'查看项目更新记录'
+  return connected?version+'　'+message:'查看项目更新记录'
  }
  function open(k){
   if(!Object.prototype.hasOwnProperty.call(pages,k))return

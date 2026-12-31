@@ -60,7 +60,16 @@ async function solo(p,mobile){
 }
 async function pair(a,b){
  // 以各自朝向镜头为起点。一端左转、另一端右转，等待联机插值结束后核对两台设备。
- const before=await sample(a,2)
+ const [before,guestBefore]=await Promise.all([sample(a,2),sample(b,2)])
+ await a.click('#mlNpc')
+ assert.equal(await a.getAttribute('#mlNpc','aria-pressed'),'true')
+ assert.equal(await b.getAttribute('#mlNpc','aria-pressed'),'false')
+ // 不沿用开关切换前读出的角色，两端下一帧都要重新看到两位同学。
+ for(const p of [a,b])await p.evaluate(()=>{window.tripodFrame=null})
+ sameCamera(before,await sample(a,2))
+ sameCamera(guestBefore,await sample(b,2))
+ console.log('隐藏 NPC 只影响本机，合影两端均保留玩家与同伴')
+ await a.click('#mlNpc')
  await a.keyboard.press('z');await b.click('#mlTurnRight')
  const ok=pair=>{
   const [one,two]=pair

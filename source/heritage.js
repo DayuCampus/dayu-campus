@@ -7,6 +7,7 @@ import {cooling} from './details.js'
 import {inscription} from './art/inscription.js'
 import {labScript} from './art/oldPlaques.js'
 import {landing} from './school.js'
+import {firstRise} from './decks.js'
 import {barrier} from './storey.js'
 const shade='#99998d',emboss='#a2a09c',edge='#696b69',full='#f3f2ed',deep='#5d605a',warm='#d9cbbd'
 function roundOpening(x,y,z,r){
@@ -140,6 +141,7 @@ export function labI(){
  // 外墙与门廊沿台基抬起。梯井由楼层的绝对标高生成，避免把台阶高度加两遍。
  at(0,0,0,()=>labExterior(b,s),labCourt.rise)
  for(let i=0;i<b.n;i++)landing(b,s,i)
+ labStore(b,s)
  const tread=(x,z,w,d,h)=>{
   box(x,h/2,z,w,h,d,'#c4c5bd','stone')
   stair(x,z,w,d,h,h)
@@ -150,6 +152,31 @@ export function labI(){
  pad(s.x,b.N-passage/2,s.w-.227,passage,walk,'#c6c4b9','paving')
  mark(s.x,b.N-passage/2,s.w-.227,passage,'#e6e1d7',2)
  for(let i=0;i<2;i++)tread(s.x,b.N-.18-i*.36,s.w-.227,.36,walk+(b.y(0)-walk)*(2-i)/3)
+}
+// 从花坛一侧看见的梯下杂物间。门、把手和小挂锁都是固定件。
+function labStore(b,s){
+ const {front:z,left:l,right:r}=s.store,y=b.y(0),h=firstRise(b,s,0)-.2
+ const plaster='#e6e6dc',base='#a3afa9',steel='#313839',trim='#575d5c'
+ const w=r-l,x=(l+r)/2,d=b.T-z,door=x-.23,dh=1.816,dw=.856
+ box(x,y+h/2,z+.082,w,h,.164,plaster,'cream')
+ box(x,y+.653,z+.074,w,1.306,.172,base)
+ box(l+.072,y+h/2,z+d/2,.144,h,d,plaster,'cream')
+ box(l+.065,y+.653,z+d/2,.155,1.306,d,base)
+ // 梯段的斜底沿着第一跑收口。
+ const t=b.T,end=b.B-.29
+ face([[l,y,t],[l,y,end],[l,y+h-.042,t]],base)
+ box(door,y+dh/2,z-.031,dw+.114,dh+.066,.084,steel,'metal')
+ box(door,y+dh/2,z-.081,dw,dh,.031,'#424a49','metal')
+ for(const a of [-1,1]){
+  box(door+a*(dw/2-.022),y+dh/2,z-.102,.044,dh,.025,trim,'metal')
+  box(door,y+dh/2+a*(dh/2-.04),z-.102,dw,.053,.024,trim,'metal')
+  cyl(door+dw/2,y+dh/2+a*.59,z-.12,.015,.144,trim,'metal',.015,8)
+ }
+ const latch=door-dw/2+.091
+ box(latch-.045,y+.882,z-.136,.244,.051,.036,'#939085','metal')
+ for(const a of [-1,1])box(latch+a*.021,y+.854,z-.172,.012,.061,.012,'#aaaa99','metal')
+ box(latch,y+.885,z-.172,.052,.012,.012,'#aaaa99','metal')
+ box(latch,y+.808,z-.171,.086,.069,.048,'#aa8752','metal')
 }
 function labExterior(b,s){
  const A=oldHalls.lab1w,B=oldHalls.lab1e,F=b.F,N=b.N,H=b.H,deck=i=>b.y(i)-labCourt.rise

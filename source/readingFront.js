@@ -1,6 +1,6 @@
 // 《云游余中》阅览室入口、校园主干道二。正门两侧是整面临街窗，首层没有教室外廊。
-// 窗间距按模型已有的梯间和门厅边线分配。玻璃朝街的一面反光，室内可看出去。
-import {box,face,at} from './world.js'
+// 窗间距按模型已有的梯间和门厅边线分配。临街玻璃与门扇都能双向看通。
+import {box,glassPanel,at} from './world.js'
 import {barrier} from './storey.js'
 const pale='#ebe9e2',base='#65696c',trim='#474e50'
 export function readingFront(b){
@@ -22,7 +22,7 @@ export function readingFront(b){
    const end=i===0||i===n
    box(l+w*i/n,(a+v)/2,z,end?.069:.016,top-sill,end?.137:.041,end?trim:'#b7c5c5','metal')
   }
-  face([[l,a,z],[r,a,z],[r,v,z],[l,v,z]],'#3f585e','veil')
+  glassPanel(u,(a+v)/2,z,w,v-a,{tint:'#96b9be'})
   // 窗上方的竹帘。西端靠阳台的一幅放下，门旁保留视线。
   box(u,v-.065,z-.072,w,.131,.083,'#b78d58','wood')
   if(blind){
@@ -36,7 +36,7 @@ export function readingFront(b){
  // 双扇门旁的窄固定玻璃与活动扇同高。
  for(const a of [-1,1])for(const s of [-1,1]){
   const u=x+a*2.149+s*1.044
-  box(u,y+1.413,z,.442,2.787,.037,'#a3b8bb','clearPane')
+  glassPanel(u,y+1.448,z,.442,2.716)
   box(u,y+.093,z,.453,.089,.118,trim,'metal')
   barrier(b,0,u,z,.46,.12)
  }

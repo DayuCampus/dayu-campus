@@ -152,7 +152,7 @@ function levelWalk(w,b,f,x,z,r){
 function onBridge(w,x,z,f,r){
  const {left,right,near,far}=eastBridge
  return w.data?.id==='old'&&f>=0&&f<w.buildings[3].n&&x>=left&&x<=right&&
-  (f?z>far+r+.055&&z<near-r-.103:z>far+r+.12&&z<near-r-.103)
+  (f?z>far+r+.055&&z<near-r-.103:z>=far&&z<near-r-.103&&w.walk(x,z,r))
 }
 function bridgeHeight(w,x,f){
  const {cuts:[a,b],rise}=eastBridge

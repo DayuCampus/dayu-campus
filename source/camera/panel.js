@@ -32,6 +32,7 @@ export const panel=`<section id="meetLens" aria-label="校园相机" hidden>
  </div>
  <div id="mlLabels">
   <select id="mlNames" aria-label="照片中的昵称"><option value="none">隐藏昵称</option><option value="all">全部昵称</option><option value="self">仅我的昵称</option><option value="others">仅同伴昵称</option></select>
+  <button id="mlNpc" type="button" aria-pressed="false" aria-keyshortcuts="Shift+N" title="隐藏所有 NPC，保留自己和联机同学"><span>隐藏 NPC</span></button>
   <button id="mlInvite" hidden>邀请同学</button><button id="mlBreak" hidden>离开合影</button>
   <span id="mlStatus" aria-live="off"></span>
  </div>

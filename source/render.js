@@ -431,6 +431,7 @@ function* layers(w,group) {
 const skyV='varying vec3 vSky;void main(){vSky=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.99999;}'
 export class Viewer{
  constructor(canvas){
+  this.hideNPCs=false
   this.reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches
   this.canvas=canvas;this.lite=innerWidth<800||navigator.hardwareConcurrency<6
   const renderer=this.r=new T.WebGLRenderer({canvas,alpha:false,antialias:true,powerPreference:'high-performance',stencil:false})
@@ -509,8 +510,8 @@ export class Viewer{
   this.historyWall=w.data.id==='old'?historyWall():null
   if(this.historyWall)this.model.add(this.historyWall)
   this.festival=null
-  this.meet=w.data.id==='new'?sportsMeet():null
-  if(this.meet)this.model.add(this.meet)
+  this.sportsDay=w.data.id==='new'?sportsMeet():null
+  if(this.sportsDay)this.model.add(this.sportsDay)
   this.zones=w.zones.map(o=>{let ob=new T.Box3(new V(-o.w/2,-o.h/2,-o.d/2),new V(o.w/2,o.h/2,o.d/2))
    let inv=new M().makeRotationY(o.a).setPosition(...o.p).invert();return {ob,inv,id:o.id}})
   this.sun.shadow.mapSize.setScalar(Math.min(this.r.capabilities.maxTextureSize,this.lite?2048:4096))
@@ -524,13 +525,15 @@ export class Viewer{
   }
  }
  celebrate(yes,title){
-  if(this.meet)this.meet.visible=!yes
+  // 校区决定校庆或成人礼。联机人物只管同游和合照，不能参与场景选择。
+  const modern=this.w.data.id==='new'
+  if(this.sportsDay)this.sportsDay.visible=!yes
   if(!this.festival&&yes){
-    this.festival=this.meet?ceremony(title):birthday()
+    this.festival=modern?ceremony(title):birthday()
     this.model.add(this.festival)
   }
   if(this.festival){
-    if(yes&&this.meet)this.festival.userData.retitle(title)
+    if(yes&&modern)this.festival.userData.retitle(title)
     this.festival.visible=!!yes
     if(this.w.celebration!==!!yes)this.w.nav=null
     this.w.celebration=!!yes
@@ -688,10 +691,13 @@ export class Viewer{
   this.context.boom?.(view)
   this.context.fortDoor?.(view)
   if(this.festival?.visible)this.festival.userData.tick?.(steady?0:t)
-  this.meet?.frame(this,view,t,steady)
-  this.friends?.frame(view,t,!view.printOnly&&!this.pass?.visible&&!this.inStory)
-  this.neighbors?.frame(view,t,!view.printOnly&&!this.pass?.visible&&!this.inStory,steady||this.stillFans)
-  this.cats?.frame(view,t,!this.inStory&&!this.pass?.visible,this.reducedMotion||this.stillFans)
+  this.roomActors?.frame(this,view,t,steady)
+  // 隐藏只影响本机的校园角色，自己和联机玩家仍由各自的取景设置控制。
+  const showNPCs=!this.hideNPCs&&!view.printOnly
+  const allow=showNPCs&&!this.pass?.visible&&!this.inStory
+  this.friends?.frame(view,t,allow,showNPCs)
+  this.neighbors?.frame(view,t,allow,steady||this.stillFans,showNPCs)
+  this.cats?.frame(view,t,allow,this.reducedMotion||this.stillFans)
   this.station?.frame(position,t,this.illumination,steady||this.reducedMotion)
   this.cardCases?.(position,this.illumination.day)
   this.paper?.frame(cam)

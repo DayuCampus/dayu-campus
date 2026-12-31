@@ -44,10 +44,11 @@ function mobile(scene,dir,version){
  // 先传签收桌和校牌所需的样式。地图、信箱、教学楼菜单跟校园一起抵达。
  const css=name=>fs.readFileSync(path.resolve(__dirname,'..',name+'.css'),'utf8')
  const critical=[css('style').split('\n').filter(x=>/^(:root|\*|html,body|body|canvas|\[hidden\]|svg|i|i svg|button[^{]*|h1,h2,h3,p|dialog[^{]*)\{/.test(x)).join('\n'),css('people/issue'),css('people/mail')].join('\n')
+ const compact=esbuild.transformSync(critical,{loader:'css',minify:true,charset:'utf8',legalComments:'none',target:['chrome90','safari14','firefox90']}).code.trim()
  const start=html.indexOf('<main id="scene"'),stop=html.indexOf('<noscript>',start)
  const style=html.match(/<style>(:root\{[\s\S]*?)<\/style>/)
  if(!style||start<1||stop<start)throw Error('检查直达页结构')
- html=(html.slice(0,start)+html.slice(stop)).replace(style[0],()=>'<style id="admitStyle">'+critical+'</style>')
+ html=(html.slice(0,start)+html.slice(stop)).replace(style[0],()=>'<style id="admitStyle">'+compact+'</style>')
  const groups=[pieces(studio,'studio','人物'),pieces(campus,'campus','校园')]
  const boot=esbuild.buildSync({absWorkingDir:__dirname,entryPoints:['mobile-loader.js'],bundle:true,minify:true,
   define:{__DAYU_PARTS__:JSON.stringify(groups)},charset:'utf8',write:false,format:'iife',target:['es2020'],legalComments:'none'}).outputFiles[0].text

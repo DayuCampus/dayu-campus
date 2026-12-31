@@ -11,6 +11,30 @@ async function visit(browser,phone){
  const name=phone?'touch':'mouse',errors=[]
  const ctx=await browser.newContext({offline:true,hasTouch:phone,isMobile:phone,viewport:phone?{width:390,height:844}:{width:1300,height:780}})
  await fixture(ctx,{classic:false})
+ // 正式签收、联机与拍照都装载后，检查真正提交给 Three 的可见场景。
+ await ctx.addInitScript(()=>{
+  const hook=window.__THREE_DEVTOOLS__=new EventTarget()
+  hook.addEventListener('observe',({detail:scene})=>{
+   if(!scene.isScene)return
+   const before=scene.onBeforeRender
+   scene.onBeforeRender=function(renderer,world,cam,...args){
+    if(cam.isPerspectiveCamera){
+     const names=[]
+     let campus=false
+     for(const root of this.children)if(root.visible)for(const g of root.children){
+      if(!/(百年校庆|田径运动会|高三成人礼)/.test(g.name))continue
+      campus=true
+      if(!g.visible)continue
+      let count=0
+      g.traverseVisible(o=>{if(o.isMesh)count++})
+      if(count)names.push(g.name)
+     }
+     if(campus)window.activityGroups=names
+    }
+    return before.call(this,renderer,world,cam,...args)
+   }
+  })
+ })
  const p=await ctx.newPage()
  await p.emulateMedia({reducedMotion:'no-preference'})
  p.setDefaultTimeout(22000)
@@ -71,6 +95,16 @@ async function visit(browser,phone){
   await tap('#clockClose')
   await wait('#pkTime')
   await save('walk')
+  const theme=async (pattern,photo)=>{
+   await launch('festival')
+   await closed()
+   await p.waitForFunction(regex=>Array.isArray(window.activityGroups)&&new RegExp(regex).test(window.activityGroups.join('|')),pattern)
+   const groups=await p.evaluate(()=>activityGroups)
+   assert.equal(groups.length,pattern==='^$'?0:1,groups.join('；'))
+   if(photo)await save(photo)
+  }
+  await theme('^百年校庆$','centenary')
+  await theme('^$')
   if(!phone){
    await $('#view').click({position:{x:462,y:455}})
    await wait('body.mouseLocked')
@@ -80,6 +114,32 @@ async function visit(browser,phone){
    await press('o')
    await wait('body.mouseLocked')
    await press('Escape')
+  }
+  // Windows 减少动画也应默认播放。检查触摸、键盘和骑行，随后再模拟用户主动关掉。
+  await p.emulateMedia({reducedMotion:'reduce'})
+  assert.equal(await $('#pocketMotion').inputValue(),'on')
+  // 先核对真实播放中的中间帧，再静止抽看机身边缘。
+  if(!phone){
+   await p.evaluate(()=>{
+    window.foldAngles=[]
+    document.getElementById('pkPhone').click()
+    const el=document.getElementById('pkScreen'),leaf=el.querySelector('.pkLeaf')
+    function observe(){
+     if(el.dataset.phase!=='in')return
+     foldAngles.push(new DOMMatrix(getComputedStyle(leaf).transform).m11)
+     requestAnimationFrame(observe)
+    }
+    requestAnimationFrame(observe)
+   })
+   await wait('#pkScreen[open]:not([data-phase])')
+   const values=await p.evaluate(()=>window.foldAngles)
+   assert(values.some(v=>v<-.95)&&values.some(v=>Math.abs(v)<.9)&&values.some(v=>v>.95),'折叠屏需经过合拢、半开和展开')
+   const overlaps=await $('#pkApps').evaluate(grid=>Array.from(grid.querySelectorAll('[data-key]')).filter(b=>{
+    const key=getComputedStyle(b,'::before'),text=b.querySelector('span').getBoundingClientRect()
+    return key.display!=='none'&&b.getBoundingClientRect().top+parseFloat(key.top)+parseFloat(key.height)+2>text.top
+   }).map(b=>b.textContent))
+   assert.deepEqual(overlaps,[],'键位提示不遮挡应用名')
+   await tap('#pkClose');await closed()
   }
   // 在同一次浏览器任务中检查开合的关键角度，不依赖机器能否在某一毫秒截图。
   const body=await p.evaluate(portrait=>{
@@ -132,6 +192,8 @@ async function visit(browser,phone){
   assert(!await $('#pkScreen[data-riding]').count())
   await tap('#pxFavorite');await tap('#pxStart');await tap('#pxSkip')
   await site('new','正大门')
+  await theme('高三成人礼$','ceremony')
+  await theme('田径运动会$')
   await tap('#pkDock [data-run=places]')
   await wait('#pkScreen:not([data-phase]) #pxFavorite')
   assert.equal(await favorite.locator('b').innerText(),'老校区')
@@ -140,7 +202,9 @@ async function visit(browser,phone){
   await save('return')
   await tap('#pxStart')
   await site('old','东大门')
-  console.log(name,'已从新校区回到东大门')
+  await theme('^百年校庆$')
+  await theme('^$')
+  console.log(name,'已从新校区回到东大门，校庆与成人礼可反复切换')
   await launch('friendsBtn')
   await wait('#club[open]');await tap('#clubClose')
   await launch('meet')
@@ -154,6 +218,17 @@ async function visit(browser,phone){
   await launch('shot');await wait('#meetLens')
   await tap('#mlExit')
   await $('#meetLens').waitFor({state:'hidden'})
+  await launch('campusBoard')
+  await wait('#postOffice[open] .authorNote')
+  assert.equal(await $('#deskLetters .pinnedLetter').count(),0)
+  assert.equal(await $('#deskLetters .specialBy b').textContent(),'王怀信')
+  await tap('#deskLetters .postscript')
+  await wait('#deskLetters .chatLetter')
+  await $('#deskLetters .chatBrand img').evaluate(img=>img.decode())
+  await tap('#closeDesk')
+  await wait('#pkScreen[open] [data-run=mail-write]')
+  await tap('#pkScreen .pxClose:visible')
+  await closed()
   for(const [type,node] of [['write','#letterWrite'],['cards','#letterCards'],['read','#letterShelf'],['random','#letterRead']]){
    await launch('campusBoard')
    await tap('#pkScreen [data-run=mail-'+type+']')
@@ -186,7 +261,7 @@ async function visit(browser,phone){
   assert.equal(await control('speedLook').inputValue(),'100')
   await control('speedLook').fill('130')
   assert.equal(await $('#speedLook').inputValue(),'130')
-  await control('pocketMotion').uncheck()
+  await control('pocketMotion').selectOption('off')
   await control('pocketScheme').selectOption('full')
   await tap('#pkScreen .pxClose:visible')
   await closed()
@@ -203,12 +278,40 @@ async function visit(browser,phone){
   await tap('#pkApps [data-run=help]')
   assert.equal(await control('speedLook').inputValue(),'130')
   await control('pocketScheme').selectOption('quick')
-  await control('pocketMotion').check()
+  await control('pocketMotion').selectOption('auto')
+  assert.equal((await pref()).pocketMotion,'auto')
   await back()
-  await p.emulateMedia({reducedMotion:'reduce'})
+  await p.reload({waitUntil:'domcontentloaded',timeout:75000})
+  await wait('body[data-pk-motion=auto] #pkPhone')
+  await tap('#pkPhone')
   await tap('#pkClose');await closed()
   await tap('#pkPhone')
   assert(!await $('#pkScreen[data-phase]').count())
+  // 开了系统减少动画时，用户仍可只给校园手机开动画，重开后保留。
+  await p.evaluate(()=>{
+   window.opening=[]
+   document.addEventListener('animationstart',e=>{
+    if(e.target.closest('#pkScreen')&&/In$/.test(e.animationName))opening.push(e.animationName)
+   },true)
+  })
+  if(phone){
+   await tap('#pkApps [data-run=help]')
+   await control('pocketMotion').selectOption('on')
+   await back()
+   await tap('#pkClose');await closed();await launch()
+  }else{
+   await wait('#pkMotionOffer')
+   await save('motion-offer')
+   await tap('#pkMotionOffer')
+   await wait('#pkScreen[open]:not([data-phase])')
+  }
+  await p.waitForFunction(m=>m?opening.includes('pkPhoneIn'):opening.includes('pkTakeIn')&&opening.includes('pkFoldIn'),phone)
+  assert.equal((await pref()).pocketMotion,true)
+  await tap('#pkClose');await closed()
+  await p.reload({waitUntil:'domcontentloaded',timeout:75000})
+  await wait('body[data-pk-motion=on] #pkPhone')
+  await launch()
+  assert(!await $('#pkMotionOffer').isVisible())
   await tap('.pkShort [data-run=across]');await tap('#pxStart')
   await site('new','正大门')
   assert.deepEqual(errors,[])

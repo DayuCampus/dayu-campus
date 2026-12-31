@@ -381,7 +381,10 @@ noscript{position:fixed;bottom:7vh;left:5%;width:90%;z-index:99;text-align:cente
  .walking #mini{top:calc(var(--top) + 76px);bottom:auto}
  .walking #stick{bottom:var(--bottom)}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(prefers-reduced-motion:reduce){
+ *{transition:none!important}
+ *:not(:where(body[data-pk-motion=on] :is(#pkScreen,.pxArrival) *)){animation:none!important}
+}
 
 #thumbnails .photoCredit{color:#64746c;text-decoration:none;cursor:default}
 

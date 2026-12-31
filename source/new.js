@@ -880,7 +880,8 @@ function flank(){
   let h=R(3,5)|0,H=h*3.3,d=R(10.5,15.3),w=R(16,23)
   at(x,z,.09,()=>{
    let base=choose(['#e0d6bf','#fbf2df','#d6b08c','#d2d2cc','#ddd4c0'])
-   box(0,H/2,0,w,H,d,base,'cream')
+   // 房屋中心在步行范围外，西角却可伸进校界。随墙体登记整栋碰撞。
+   wall(0,0,w,d,H,base,'cream')
    for(let j of [PI/2,-PI/2,0,PI])at(0,0,j,()=>{
     let front=j===0||j===PI?w:d,dep=front===w?d:w
     for(let i=0;i<h;i++)for(let k of [-1,0,1])box(front*.29*k,1.93+i*3.3,dep/2+.06,front*.175,1.72,.133,'#d5d6c9','glass')

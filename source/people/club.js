@@ -93,6 +93,7 @@ export function club({open,close,travel,person,viewHere,mark,notify}){
     await travel(q.place.site,()=>{
      let other=v.friends?.others.find(t=>t.q.id===q.id)
      if(!other){notify('这里找不到合适的站位');return}
+     if(v.hideNPCs)notify('已隐藏 NPC，点「显示 NPC」就能见到这位同学。')
      return other.cam
     })
    },safe(async()=>{

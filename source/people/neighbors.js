@@ -68,14 +68,14 @@ function neighbor(w,scene,{name,place:p,make,range,lines},light){
   const ahead=((v.x-p.x)*Math.sin(v.yaw)+(v.z-p.z)*Math.cos(v.yaw))/Math.max(.55,d)
   return smooth((tagRadius-d)/(tagRadius-range))*smooth((ahead-.15)/.72)
  }
- function frame(view,t,allow,still){
-  const d=distance(view)
+ function frame(view,t,allow,still,shown=true){
+  const d=shown?distance(view):Infinity
   const near=d<tagRadius&&reachable(w,p,view,d)
   now=t
   if(!near||!allow||d>range+1.38){since=-Infinity;speech.leave()}
   else if(d<=range)speech.enter()
   // 廊外只看得到角色，不触发楼上的名字和对白。
-  const below=p.balcony&&view.ground&&view.level<p.y&&Math.hypot(view.x-p.x,view.z-p.z)<34
+  const below=shown&&p.balcony&&view.ground&&view.level<p.y&&Math.hypot(view.x-p.x,view.z-p.z)<34
   if(d>28&&!below){if(person){person.root.visible=false;tag.sprite.visible=false}return false}
   if(!person){
    person=make()

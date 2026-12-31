@@ -92,7 +92,7 @@ export function mountApps({scr,api,button,minimal,leave,shelf}){
    item('time','sun','时间与天气','季节、晚霞和星空')+item('manual','book','操作指南','键位、共建和资料来源')+'</div>'
   left.querySelector('.pxOwner b').textContent=api.name()||'余中访客'
   right.innerHTML=heading('漫游设置')+
-   '<div class="pxScroll">'+select('pocketScheme','界面布局')+check('pocketMotion','手机与骑行动画')+
+   '<div class="pxScroll">'+select('pocketScheme','界面布局')+select('pocketMotion','手机与骑行动画')+
    select('motion','漫游方式')+select('inputScheme','操作方式')+
    select('turnStyle','鼠标视角')+slider('speedMove','移动速度')+slider('speedLook','转向灵敏度')+
    check('natureSound','环境音效')+
@@ -112,9 +112,12 @@ export function mountApps({scr,api,button,minimal,leave,shelf}){
    if(k==='speedMove')field.parentNode.hidden=api.still()
   }
   right.querySelector('[data-run=startMouse]').hidden=api.touch()
-  const choice=by('pocketScheme').value
-  right.querySelector('.pxHint').textContent=choice==='classic'?'收起手机后恢复原界面。按 O 仍可打开。':minimal()?'已减少动画，打开手机和切换校区可直接到达。':
-   choice==='full'?'收起手机后只保留手机入口和现场操作。':'地图和拍照可以在漫游画面直接打开。'
+  const choice=by('pocketScheme').value,motion=by('pocketMotion').value
+  const info=motion==='off'?'已关闭手机与骑行动画。':motion==='on'?'掏手机和骑行时播放动画，骑行可以跳过。':
+   minimal()?(api.still()?'跟随系统时，定点看景不播放动画。':'系统正减少动态效果。')+'选「开启动画」可单独开启。':''
+  right.querySelector('[data-link=pocketMotion] option[value=auto]').textContent='跟随系统'+(motion==='auto'?(minimal()?' · 关':' · 开'):'')
+  right.querySelector('.pxHint').textContent=info||(choice==='classic'?'收起手机后恢复原界面。按 O 仍可打开。':
+   choice==='full'?'收起手机后只保留手机入口和现场操作。':'地图和拍照可以在漫游画面直接打开。')
  }
  const change=e=>{
   const field=e.target
@@ -175,5 +178,5 @@ export function mountApps({scr,api,button,minimal,leave,shelf}){
   if(id==='skip'&&shown==='path'){route.finish();return true}
   return false
  }
- return {show,handle,back,reset,pause,resize,reduce:route.finish}
+ return {show,handle,back,reset,pause,resize,reduce:route.finish,refreshSettings:()=>{if(shown==='help')syncSettings()}}
 }

@@ -98,6 +98,7 @@ function test(id){
    traverse(approach,'荣兴路南端平交 '+dx,.03)
    assert(Math.abs(w.height(junctionX+dx,56)+3.6)<1e-6)
   }
+  assert(!w.walk(163.72,-138.13,GUARD),'荣兴路西侧民居的外角不可穿入')
   traverse([[0,avenueZ],[390,avenueZ]],'庾岭大道东段',.03)
   assert(w.nav.route([0,45],[roadX(-90),-90])?.length>1,'校门经东口可达荣兴路')
   for(const p of dormRoads.eastDorm)assert(Math.abs(yardLocal(...p)[0])<1e-6,'宿舍东路与活动场地双向车道共线')
@@ -423,8 +424,15 @@ function test(id){
      pass(x,stop,b.N-4,b.id+' return')
     }
    }
-   for(const d of [-1,0,1])traverse([[s.x+d,b.N-1],[s.x+d,b.T-.36]],b.id+' full opening',.249)
-   const under=b.T-.7
+   if(b.lab){
+    assert.equal(s.dir,1,'从花坛朝南看，首跑贴左墙')
+    for(const u of [s.x,s.x+.62,s.x+1.42]){
+     assert.equal(stepY(w,u,s.store.front+.24,b.y(0),.25),null,'锁门和实墙挡住杂物间')
+     assert.equal(w.walk(u,b.T-.36,.25),false,'地面导航不可横穿储物间')
+    }
+   }
+   const under=s.store?s.store.front-.55:b.T-.7
+   for(const d of [-1,0,1])traverse([[s.x+d,b.N-1],[s.x+d,s.store?under:b.T-.36]],b.id+' full opening',.249)
    traverse([[s.x-1.06,under],[s.x+1.06,under]],b.id+' under the landing')
    check(stepY(w,s.x+s.dir,b.T+.49,b.y(0),BODY)==null,b.id,'low stair soffit')
  }
@@ -544,6 +552,52 @@ function test(id){
  assert.equal(plaques.map(s=>s.t).join(''),'麗澤樓','丽泽楼正面三块繁体字牌')
  for(let i=1;i<3;i++)assert(Math.abs(plaques[i].p[0]-plaques[i-1].p[0]-3.3)<1e-5,'字牌中心距与圆窗一致')
  const yingBlock=w.buildings.find(b=>b.id==='ying')
+ {
+  // 从实际网格取样，门板背后的实心衬板也算遮挡。
+  const {p,i}=w.faces.clearPane
+  const panels=[]
+  for(let j=0;j<i.length;j+=3){
+   const tri=i.slice(j,j+3).map(n=>p.slice(3*n,3*n+3))
+   panels.push([0,1,2].map(k=>[Math.min(...tri.map(t=>t[k])),Math.max(...tri.map(t=>t[k]))]))
+  }
+  const solid=Object.entries(w.batches).filter(([key])=>key.startsWith('box:')&&key!=='box:clearPane').flatMap(([,items])=>items)
+  function transparent(x,y,z,name){
+   assert(panels.some(range=>[x,y,z].every((v,k)=>v>=range[k][0]-.001&&v<=range[k][1]+.001)),name+'缺少真玻璃')
+   assert(!solid.some(([[a,b,c],[d,h,t],,r])=>{
+    if(Math.abs(y-b)>=h/2||Math.abs(x-a)+Math.abs(z-c)>d+t+.3)return false
+    const u=x-a,v=z-c
+    return Math.abs(u*Math.cos(r)-v*Math.sin(r))<d/2+.022&&Math.abs(u*Math.sin(r)+v*Math.cos(r))<t/2+.022
+   }),name+'被实体板遮住')
+  }
+  const {x,F,stairs,n}=yingBlock
+  const s=stairs[1].x
+  for(let f=1;f<n;f++){
+   transparent(s,yingBlock.y(f)+.68,F+1.12,'萤竹楼'+(f+1)+'层小平台')
+   assert.equal(stepY(w,s,F+1.12,yingBlock.y(f),BODY),null,'透明护栏仍要阻挡')
+  }
+  for(const j of [-1,1])for(const k of [-1,1]){
+   const u=x+j*2.149
+   transparent(u+k*.82,1.71,F-.42,'阅览室敞开的玻璃门')
+   transparent(u+k*1.044,1.71,F,'阅览室门旁固定玻璃')
+   transparent(u+k*.54,yingBlock.y(0)+2.97,F,'阅览室门楣玻璃')
+  }
+ }
+ {
+  const title='@ying-阅览桌',proto=w.repeats[title],boxes=[]
+  for(const key in w.batches)if(key.startsWith('box:')){
+   for(const item of w.batches[key])if(item[5]===title)boxes.push(item)
+  }
+  assert.equal(proto.copies.length,6)
+  assert(boxes.length>300,'实际书本和隔板均参与检查')
+  const [west,east]=yingBlock.stairs
+  for(const {p} of proto.copies)for(const [[x],[width]] of boxes){
+   const center=x-proto.o[0]+p[0]
+   assert(center-width/2>west.r+.12&&center+width/2<east.l-.12,'书桌、书架及书本不得进入梯间墙体')
+  }
+  const stacks=w.decks.find(q=>q.b===yingBlock).levels[0].obs.filter(o=>o.d===5.18/2)
+  assert.equal(stacks.length,6)
+  assert(stacks.every(o=>o.x+o.w<east.l-.12&&o.x-o.w>west.r+.12),'书架碰撞不穿墙')
+ }
  {
   const {terrace:t}=yingBlock,x=(t.left+t.right)/2
   for(let f=t.first;f<=t.last;f++){

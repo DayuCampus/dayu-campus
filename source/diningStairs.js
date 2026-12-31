@@ -1,4 +1,4 @@
-import {W,at,box,cyl,beam,block,sign} from './world.js'
+import {W,at,box,glassPanel,cyl,beam,block,sign} from './world.js'
 import {barrier} from './storey.js'
 import {foodBay as a} from './diningPlan.js'
 import {warehouse} from './warehouse.js'
@@ -55,15 +55,17 @@ function storeDoor(b,f){
  }
  if(f===1){
   const x=(doorL+doorR)/2
-  box(x,y+2.762,back,doorR-doorL,.343,.143,rail,'metal')
-  box(x,y+2.757,back+.078,2.364,.238,.022,'#bfd9dc','clearPane')
+  glassPanel(x,y+2.77,back,2.39,.3)
+  box(x,y+2.908,back,doorR-doorL,.06,.143,rail,'metal')
   box(x,y+(h+2.922)/2,back,doorR-doorL,h-2.922,.166,cream,'cream')
   box(x,y+2.619,back,doorR-doorL,.066,.222,rail,'metal')
   for(let side of [-1,1]){
    const u=x+side*1.199
    box(u,y+1.47,back,.093,2.931,.254,rail,'metal')
-   box(u,y+1.291,back-.699,.086,2.567,1.149,'#527876','metal')
-   box(u-side*.051,y+1.784,back-.699,.02,1.04,.822,'#839a95','glass')
+   box(u,y+.636,back-.699,.086,1.257,1.149,'#527876','metal')
+   box(u,y+2.44,back-.699,.086,.27,1.149,'#527876','metal')
+   for(const s of [-1,1])box(u,y+1.784,back-.699+s*.493,.086,1.04,.163,'#527876','metal')
+   glassPanel(u,y+1.784,back-.699,.822,1.04,{side:true})
    box(u-side*.092,y+.954,back-1.157,.107,.211,.043,rim,'metal')
    barrier(b,f,u,back-.627,.178,1.438)
   }

@@ -82,6 +82,7 @@ export function lens(app,actors,room){
   const fixed=!!s.fixed,guest=!!s.guest
   $('Peer').hidden=fixed||s.mode!=='peer'
   $('Mode').hidden=fixed||!s.trip
+  $('Npc').hidden=!!s.printOnly
   $('Names').hidden=s.printOnly||!s.trip&&!room.active()
   $('Invite').hidden=guest||!room.active()||!s.trip
   $('Tripod').hidden=guest||!s.trip
@@ -287,6 +288,7 @@ export function lens(app,actors,room){
  $('Exit').onclick=end
  $('Mode').onchange=e=>{s.mode=e.target.value;reset();info()}
  $('Peer').onchange=e=>{s.peer=Number(e.target.value);sync();info()}
+ $('Npc').onclick=app.toggleNPCs
  $('Names').onchange=e=>{s.names=e.target.value;sync()}
  $('Timer').onchange=()=>{s.count=0;$('Count').hidden=true}
  $('Reset').onclick=reset
@@ -398,6 +400,8 @@ export function lens(app,actors,room){
    else if(s.count){s.count=0;$('Count').hidden=true}
    else if(s.motion)s.film.stop()
    else end()
+  }else if(!e.repeat&&e.shiftKey&&e.code==='KeyN'&&!s.printOnly&&!e.target.matches?.('input,textarea,select')&&!e.target.isContentEditable){
+   e.preventDefault();app.toggleNPCs()
   }else if(!e.repeat&&e.code==='KeyP'){e.preventDefault();$('Snap').click()}
   else if(s.fixed&&s.trip&&!e.target.matches?.('input,textarea,select')&&['KeyZ','KeyX','KeyY'].includes(e.code)){
    e.preventDefault()

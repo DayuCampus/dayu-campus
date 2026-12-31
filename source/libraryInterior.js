@@ -1,4 +1,4 @@
-import {W,box,at,sign,cyl} from './world.js'
+import {W,box,glassPanel,at,sign,cyl} from './world.js'
 import {barrier} from './storey.js'
 import {roomFront,officeDoor} from './libraryPlan.js'
 import {PI} from './data.js'
@@ -130,7 +130,7 @@ function door(w,y,H,staff,num,f){
 }
 function staffFront(y,H,span){
  box(0,y+(H+2.514)/2,0,6,H-2.514,.2,plaster,'cream')
- box(0,y+1.792,0,2*span,1.445,.054,'#afc0bf','glass')
+ glassPanel(0,y+1.792,0,2*span,1.445)
  for(const k of [-1,0,1])box(k*span,y+1.792,0,.065,1.445,.145,trim)
  box(0,y+1.07,0,2*span,.072,.263,ivory)
  for(const k of [-1,1]){

@@ -13,8 +13,24 @@ run(async({page,call,shot})=>{
     if(Math.hypot(x-foot.x,z-foot.z)>.005)throw Error('受阻 '+[x,z]+' 实到 '+[foot.x,foot.z])
    }
   }
+  // 梯间留墙厚后，六组桌架不再以房间中轴为中心。根据实际桌、架两侧测净距，再走桌边。
+  const obs=w.decks.find(d=>d.b===b).levels[0].obs
+  const shelves=obs.filter(o=>Math.abs(o.d-2.59)<.001).sort((a,b)=>a.x-b.x)
+  const desks=obs.filter(o=>Math.abs(o.d-1.299)<.001&&o.z>rooms[0].cz).sort((a,b)=>a.x-b.x)
+  if(desks.length!==6||shelves.length!==6)throw Error('检查六跨阅览桌架')
+  const runs=desks.map((d,i)=>{
+   const post=obs.find(o=>Math.abs(o.x-rooms[i].l)<.01&&o.z<d.z&&o.d>.5)
+   if(i&&!post)throw Error('找不到窗边立柱 '+i)
+   const l=i?Math.max(post.x+post.w,shelves[i-1].x+shelves[i-1].w):b.stairs[0].r+.12
+   const r=shelves[i].x-shelves[i].w
+   if(d.x-d.w-l<.65||r-d.x-d.w<.58)throw Error('桌边净宽不足 '+i)
+   return [(l+d.x-d.w)/2,(r+d.x+d.w)/2]
+  })
   for(const j of [-1,1]){
-   const pts=rooms.flatMap(r=>[[r.x-3.47,r.cz+j*3.86],[r.x+3.44,r.cz+j*3.86],[r.x+3.44,r.cz+j*2.99],[r.x+r.w-3.47,r.cz+j*2.99],[r.x+r.w-3.47,r.cz+j*3.86]]).slice(0,-3)
+   const pts=runs.flatMap(([left,right],i)=>{
+    const z=rooms[i].cz+j*3.86,end=rooms[i].cz+j*2.99
+    return [[left,z],[right,z],...(i<5?[[right,end],[runs[i+1][0],end]]:[])]
+   })
    for(const path of [pts,pts.slice().reverse()]){
     walk(path)
     const p=route3(w,[...path[0],b.y(0)],[...path.at(-1),b.y(0)])
@@ -31,10 +47,12 @@ run(async({page,call,shot})=>{
     if(j*(foot.z-limit)>=-.19||Math.abs(foot.z-limit)>.82)throw Error('外墙未挡住人物或内侧仍有旧隔墙 '+[r.index,j,z,foot.z,limit])
     moveBy(0,-step*j)
     if(j*(foot.z-r.cz)<3.45)throw Error('穿椅背')
-    art.view(r.x+3.44,r.cz,0)
+    const i=rooms.indexOf(r),right=runs[i][1]
+    for(const x of runs[i])walk([[x,r.cz-3.86],[x,r.cz+3.86],[x,r.cz-3.86]])
+    art.view(right,r.cz,0)
     const s=art.session()
     s.moveBy(3,0)
-    if(s.foot.x>r.x+3.75)throw Error('穿书架')
+    if(s.foot.x>shelves[i].x-shelves[i].w-.17)throw Error('穿书架')
    }
   }
   // 两道门内外均可达，狭长窗墙、固定玻璃和门芯墙不能被穿过。

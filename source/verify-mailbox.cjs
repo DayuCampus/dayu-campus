@@ -25,7 +25,8 @@ async function run(browser,mobile){
   p.setDefaultTimeout(29000);p.on('pageerror',check)
   let mode='test'
   await p.route('**/*',async route=>{
-   const r=route.request(),url=r.url()
+   const r=route.request(),raw=r.url()
+   const url=raw.replace(/(\/community(?:-camera|-folded)?\.json)\?v=\d+$/,'$1')
    if(!url.startsWith('https:')||r.isNavigationRequest())return route.continue()
    if(r.method()==='GET'&&r.resourceType()==='font'&&url===origin+'fonts/dayu-fang-2d55eb51.woff2')return route.continue()
    if(url===origin+'community-camera.json'&&r.method()==='GET')return mode==='offline'?route.abort():route.fulfill({json:{schema:'dayu.board.1',entries:[]},headers:{'Access-Control-Allow-Origin':'*'}})

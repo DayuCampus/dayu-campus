@@ -32,7 +32,7 @@
 - **时间和按键**　点右上角的时间，或按 **T**，可以看日出日落、调时刻，点「跟随设备时间」回到现在。**Shift + T** 循环切换时段。电脑下沿会随走路、飞行、鸟瞰变换提示，点这行或按 **?** 看全部按键。
 - **相机和信箱**　从「相机」拍摄，在「图库」翻看本机照片和录像。「校友信箱」里可以看信、随机抽信、写信或便签、翻明信片。
 - **资料馆**　从手机桌面打开楼距图、影像对照、角色卡、资料来源、标房间、共建留言和版本信息。使用带页签的主页时，切回「漫游」可以接着逛。
-- **按习惯操作**　「设置」里可以选「手机和常用功能」「只留手机」「原界面」，也能关掉手机与骑行动画。原界面从「操作」改回。移动、跳跃、附近互动、楼层切换和导览控制仍在现场。
+- **按习惯操作**　「设置」里可以选「手机和常用功能」「只留手机」「原界面」。手机与骑行动画默认开启，电脑展开阔折叠屏，竖屏手机从画面下方掏出。想减少动画时，在「设置 → 手机与骑行动画」里选「跟随系统」或「关闭动画」。原界面从「操作」改回。移动、跳跃、附近互动、楼层切换和导览控制仍在现场。
 
 <details>
 <summary>看图了解手机怎么翻开、怎样骑到另一座校园</summary>
@@ -60,7 +60,11 @@
 
 想拍自己，点「固定」，再用方向键或左下摇杆走进画面。停下后保持朝向。点「左转」「右转」各转 15°，点「面向镜头」看相机，对应 **Z**、**X**、**Y**。联机时谁都可以架相机。点「邀请同学」，勾选想一起拍的人。同意后大家从同一机位取景，各自走位、按快门、决定是否显示昵称，各自保存。
 
-照片和录像先存进当前浏览器的网页图库。手机上点开一张，点「保存」，长按大图，或通过系统分享存入相册。点「下载文件」后，在浏览器下载记录或手机的文件管理里找。「多选」可打包下载。换设备、换浏览器或清除网站数据前，记得另存。信和便签也能存成纪念图，公开来信可以边读边存。投稿或给信附图时，只能选漫游拍摄的照片。信箱只接收镜头位置和光线参数，人物、黑板笔迹和本机原片不会一起发出。
+照片和录像先存进当前浏览器的网页图库。手机上点开一张，点「保存」，长按大图，或通过系统分享存入相册。点「下载原件」后，在浏览器下载记录或手机的文件管理里找。「多选」可打包下载。换设备、换浏览器或清除网站数据前，记得另存。
+
+在 QQ 等聊天窗口里存不下来时，可以下载小图 JPG、轻点大图全屏截图，或在支持的设备上点「复制图片」。想把原图带到手机浏览器，可选「换浏览器取图」→「原图」→「复制照片码」→「打开取图页」，再从右上角菜单用系统浏览器打开，在[取图页](https://dayucampus.github.io/dayu-campus/save/)粘贴。如果剪贴板截断了照片码，改选「轻巧版」。照片码里有完整图片，取图时别复制网址，也别把照片码发给别人。网站只在本机还原图片。
+
+信和便签也能存成纪念图，公开来信可以边读边存。投稿或给信附图时，只能选漫游拍摄的照片。信箱只接收镜头位置和光线参数，人物、黑板笔迹和本机原片不会一起发出。
 
 在[校友信箱](https://dayucampus.github.io/dayu-campus/join.html#board)可以点相纸看大图。保存时照片会和文字一起排好。长信优先贴在末栏空白处，放不下就接在纸边。点「看随信风景」或扫成图下方的二维码，可以回到拍摄地点。
 
@@ -90,15 +94,15 @@
 
 [老校区东门](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/post) · [老校区南门](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/post/south) · [新校区正门](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#new/post)
 
-[王怀信《给读者的一封信》](https://dayucampus.github.io/dayu-campus/join.html#letter-author) · [ChatGPT《那道只用加三的算术题》](https://dayucampus.github.io/dayu-campus/join.html#letter-chatgpt)
+第一次打开校园手机或校门口的信箱，先读[王怀信《给读者的一封信》](https://dayucampus.github.io/dayu-campus/join.html#letter-author)。点信末「你好人类，点我看看呗」，可以读 ChatGPT 的《那道只用加三的算术题》，把阅读时的整封白底附信存成一张长图。以后在「全部来信」第一行仍能找到作者信。
 
-随机抽读时，每七篇有五篇来自校友、两篇由 ChatGPT 写作。第一次抽满七篇会遇到一封长信和一张小笺。ChatGPT 的五页信可以一次存成一张长图。等候页的文字、明信片和提示分开轮换，翻到的那张小笺也能从画笺书架找回来。
+两封特别来信都不参加随机抽读。从「全部来信」每抽七篇，会读到五篇校友文字和两张 ChatGPT 小笺。选定分类只抽该类。信箱会在本机记住抽过的编号，和等候页尽量错开刚读过的文字。等候页的文字、明信片和提示分开轮换，翻到的那张小笺也能从画笺书架找回来。
 
 **带着《回家》去采影**　[老校区纪念册 · 132 点](https://dayucampus.github.io/dayu-campus/field/home-old.pdf) · [新校区纪念册 · 124 点](https://dayucampus.github.io/dayu-campus/field/home-new.pdf) · [手机查点](https://dayucampus.github.io/dayu-campus/field/) · [单独打印 A4 实物标尺](https://dayucampus.github.io/dayu-campus/field/scale-a4.pdf) · [下载 Excel 登记表](https://dayucampus.github.io/dayu-campus/field/checklist.xlsx)
 
 出发前先按地图选一条路，把标尺按实际大小单面打印。两册可以分开装订。现场按点号拍摄，回到登记表记进度。旧版[正北标尺](https://dayucampus.github.io/dayu-campus/print/north-a4.pdf)仍可取用。
 
-走近墨绿色信箱按 **E** 或点信箱，随时也可以点「校友寄语」。三个信箱共用一本留言册，可从信和便签中随机抽读，或在全部来信中查找。点「便签」，选一种颜色，最多写 6 行，每行 12 格。写满可以直接转到答题卡。捏住便签纸角慢慢揭起，完全揭开才投递，松手过早会贴回去。不到 70 字的答题卡来信可能排成便签，没指定颜色就用浅黄。
+走近墨绿色信箱按 **E** 或点信箱，随时也可以点「校友寄语」。三个信箱共用一本留言册，可从信和便签中随机抽读，或在全部来信中查找。点「便签」，选一种颜色，最多写 6 行，每行 12 格。写满可以直接转到答题卡。点「投递」会自动把便签撕下。也可捏住右下角向上揭，松手过早会贴回去。拼音选字时，等文字上屏才计入格数。不到 70 字的答题卡来信可能排成便签，没指定颜色就用浅黄。保存答题卡时，只有一栏就截到末行，两栏或三栏则保留相应的整栏。随信照片会跟着文字一起保存，贴在便签下方或答题卡的留白处。
 
 写寄语时可切换「整卷」和「跟写」。题目和正文用仿宋排进方格。题目自动居中，回车另起一段空两格，退格能逐格收回，Shift + 回车顶格换行。可以写一封约 800 字的信，也欢迎短笺。正文第 1001 字起用淡红色，仍可投递。全卷 1125 格，题目、缩进和换行也占位置，写满后仍能改字、删字。填写题目或正文后开始 50 分钟倒计时。剩 15 分钟时提示 5 秒，时间到了也能继续写。
 
@@ -127,6 +131,8 @@
 解压完整离线版，打开「从这里开始.html」即可断网浏览。模型包内有两份独立场景和导入预览。短片可以单独下载 [720p](https://github.com/DayuCampus/dayu-campus/releases/latest/download/dayu-mobile.mp4) 或 [1080p](https://github.com/DayuCampus/dayu-campus/releases/latest/download/dayu-walk.mp4)。
 
 在主页点「手机 → 资料馆 → 版本与下载」，或在原界面点右上角的版本号，可以保存单文件自动更新版。浏览器首次打开时可离线使用内置的漫游、楼距图和角色卡。联网后默认自动下载、核验和启用新版。已经进校时，会等你结束当前操作，在原处接着逛。手动回退的版本会一直保留，直至选择「恢复自动更新」。影像对照首次查看需要联网，标注页另开。
+
+已经保存单文件自动更新版的校友，可联网打开原文件，等新版收好后，用同一浏览器重新打开同一份文件。早期版本可能要到这一步才启用更新。部分旧版在「附近优先」或省流量时只提示新版，可在版本页点一次「检查更新」。浏览器要允许写入本机数据。单独保存的场景页和解压后的静态快照没有更新程序，可改用网页版或自动更新版。
 
 主页与独立漫游在同一浏览器的同一网站下共用校牌。从网页切换到下载的文件时，浏览器可能使用另一份本机存档。校牌照片、导入角色和个人标注不会随校园更新上传到仓库。
 
@@ -220,6 +226,8 @@
 
 可以自己选发型、眼镜和校服（老款藏青领、中间款藏青袖、最新款薄荷青），选好站位、平时的动作和遇见同学时的反应，再写一两句想说的话。也能先请 AI 按提示词访谈，再将结果粘贴到角色卡中，核对后生成文件。
 
+想拍一张空教室，可以点右下角「隐藏 NPC」，或按 **Shift + N**。手机上在跳跃键上方，相机里在左上角。猫、校园角色和自己导入的同学会连同名字、对白一起隐去，自己和联机同学照常显示。点「显示 NPC」就能恢复。切换校区保留选择，重新打开默认显示。
+
 漫游中点「同学录」或按 N，选择「导入角色包」，读入角色 JSON 或 ZIP。点「去找」，面对面时点「再聊一句」或按 E、K。也可以直接把自己的捏脸形象放在当前房间或最近地标。同学录只显示自己添加的角色。导入只影响本机，不会改动别人的校园。含照片的角色包请私下传递，使用或公开他人的个人资料前请先获得本人同意。
 
 ## 编号依据
@@ -276,9 +284,15 @@
 | --- | --- |
 | 道路、楼层、房间、校门 | 将模型、可走高度、障碍、导览和传送点一起校准。保留房号、视点 ID 和旧网址。核对[分层图](source/rooms/catalog.js)与现场的方向。改动会影响取景时重绘对应视点，查看竖屏。构建会从两校场景自动更新[纸条纪念图底图](source/meet/print-map.cjs)，有变化就带上 `source/meet/floors.json`。 |
 | 黑板、石板、预置板书 | 对照 [interior.js](source/interior.js)、[brushDesk.js](source/brushDesk.js) 与 [pen/store.js](source/pen/store.js) 的板面编号。改位置或朝向时沿用原编号，新增编号同步更新校验、导入和[同游消息](source/meet/wire.js)。4.2.0 新校区每层三间教室，每间各有 `left`、`right` 两面黑板。旧版各层尾号 04 至 06 的房间已退出场景，保留这些键的读写和备份能力，不要把旧笔迹分配给其他房间。原板书初次显示，擦过的内容重开后保持擦除。个人存档和房间共写分开，退出时由本人决定保留或合并，水迹按时间淡出。 |
-| 萤竹楼阅览室、图书馆小亭 | [阅览室临街立面](source/readingFront.js)只在老校区一楼。两端楼梯、卫生间外侧仍开放，靠阅览室的木纹铁门常锁。两侧进出都走中间玻璃门。改墙、玻璃和门须同步改 [行走路线](source/rooms/doors.js)、高度、碰撞和[视点](source/viewpoints.js)。[图书馆庭院](source/oldGarden.js)的石桌只在西侧樟树下，小亭前是通道。 |
+| 萤竹楼阅览室、图书馆小亭 | [阅览室临街立面](source/readingFront.js)只在老校区一楼。两端楼梯、卫生间外侧仍开放，靠阅览室的木纹铁门常锁。两侧进出都走中间玻璃门。移动书架时检查六组家具、书和碰撞边界，尤其从东梯回看隔墙。改墙、玻璃和门须同步改 [行走路线](source/rooms/doors.js)、高度、碰撞和[视点](source/viewpoints.js)。[图书馆庭院](source/oldGarden.js)的石桌只在西侧樟树下，小亭前是通道。 |
+| 萤竹楼东侧小天桥 | [模型](source/school.js)与[楼层碰撞](source/storey.js)共用 [eastBridge](source/dimensions.js)。一楼北口直通自行车棚，南侧是外墙。二至五层两侧有护栏，六层没有连桥。检查一楼与室外的高差、双向行走和寻路，并复查各楼层东西向过桥。 |
+| 能看穿的门窗 | [glassPanel](source/world.js) 用一片双面玻璃，深色边框只占四边。敞开的玻璃门还要保留把手和碰撞。萤竹楼二至六楼东梯小平台、阅览室入口及临街窗均可看穿。检查近处和背面，避免门后保留整块实心衬板。没有内景的外墙和遮挡视线的窗另作处理。检查网页的 [clearPane](source/materials.js) 和 [GLB 导出](source/glb.js)。 |
+| 第一实验楼 | 楼梯上下行、转台、梯下通道和杂物间使用 [decks.js](source/decks.js) 的同一组位置。北面花坛往里看，左侧是杂物间及锁住的小铁门，右侧能通行。同步检查 [墙和碰撞](source/school.js)、[外观](source/heritage.js)，运行 `npm run test:lab` 和 `node verify-garden.cjs`。 |
+| 校庆、成人礼和同游 | [渲染器](source/render.js)用校区编号选择布置。运动会场景 `sportsDay` 与联机角色 `roomActors` 分开维护。用 `npm run test:pocket` 从正常校牌进校检查手机和 C 键，老校区看东大门、展板、贺幅与旗台，新校区看成人礼，关闭后应复原。只看夜间灯光无法确认布置。 |
 | 教室亮灯、人物和道具 | [灯光](source/light.js)与[室内范围](source/bounce.js)要覆盖两校所有教学区和特殊层高。移动的人物按自身位置采光，复用 [渲染器](source/render.js) 的灯光信息。新增独立人物检查 `field.actor`，避免遗漏人物、书本和风扇，也别把窗外一同提亮。 |
 | 丽泽楼外廊、穿堂和双梯 | [school.js](source/school.js) 的横梁和 [lizePorch.js](source/lizePorch.js) 的廊柱共用 [decks.js](source/decks.js) 的教室轴线。一到四楼每侧两根梁下柱、一根开间交界柱，五楼沿用退台拱廊。调整开间时同步校对柱脚碰撞、壁灯、中央办公室和二楼梯口。用 `node verify-levels.cjs all` 核对实体柱和东西通行，再从楼下仰看、四楼朝两端看。 |
+| 隐藏 NPC | [漫游](source/app.js)和[相机](source/meet/lens.js)共用 `Viewer.hideNPCs`，默认关闭隐藏，切校区不重置。不写入校牌、浏览器偏好或联机协议。新角色接入[渲染器](source/render.js)时同步检查模型、影子、随身物、字幕、声音、互动和特写让位。保持 `roomActors`、玩家和独立剧情的角色各自控制。公开风景不带本机同学。 |
+| 新校区生活区及校外道路 | [道路坐标](source/fitnessPlan.js)、[生活区](source/newPlan.js)、[地形和步行边界](source/world.js)与[实体](source/new.js)要一起核对。房屋中心在步行范围外，墙角也可能伸进来。用 `wall` 显式登记碰撞，运行 `npm test` 检查荣兴路、庾岭大道、台阶和宿舍通行。 |
 | 捏脸、校服、角色动作 | [profile.js](source/people/profile.js) 的 `lookKeys` 顺序和各选项下标同时用于旧校牌、角色包和联机。保留原值，扩展时给旧记录默认值，改传输格式要校验新旧消息。访客和持牌同学都用 [issue.js](source/people/issue.js) 的同一套捏脸界面。检查加入前、加入后、取消、恢复、另一端看到的样子。临时装扮不改校牌，不传证件照。 |
 | 联机、纸条、合影 | [同游面板](source/meet/desk.js) 连接链接邀请、面对面配对和局域网。保留免注册直入。两端分别试接收、拒绝和断开。验证同一机位能各自走动、按快门和选昵称。传纸条只在房间内流转，投稿只送选中的一张文字和纸色。改入口同步[图文教程](docs/together/index.html)及离线版。 |
 | 自动换版 | 在 [启动页](source/release/launcher.js) 先核验签名和文件散列。只有当前场景通过专用消息通道返回可接续状态才自动重开，写信、联机、相机、校牌编辑等交互期间继续使用原场景。新增交互时同步维护 [app.js](source/app.js) 的 `handoff` 和 [换版测试](source/release/test.cjs)。坐标和时间只在本机交接，保持显式回退有效。 |
@@ -286,14 +300,14 @@
 | 鸟瞰首帧与等待提示 | [optics.js](source/camera/optics.js) 在 three r180 中复用屏幕色域的程序，使用 RGBA8 存 sRGB 颜色，取样后转线性光。升级渲染库时在冷启动后运行 `npm run test:aerial`，防止重新编译整套材质或重复校色。快门等首帧，退出不等待。提示在界面层，不能拍进相纸和录像。校区切换沿用等候画笺。 |
 | 相机、天气、景深、照片导出 | [同游镜头](source/meet/lens.js)和[相机](source/camera/)共用取景。关闭、取消邀请和切校后都要还原原有时间和环境。保留网页图库 `dayu.photographs`。公开风景按 [c1 参数](source/camera/negative.cjs)重新取景，旧参数含义不能变。照片、视频、信、便签和纸条导出共用[相纸页脚](source/camera/print.js)。用 `node people/check.cjs` 单独试举着校牌拍照。保留一键存图，校牌合影没有投稿参数。检查相框内画幅、校徽、校名、网址及导出尺寸。 |
 | 固定合影与时钟 | [固定镜头](source/meet/lens.js)只记机位。[同游角色](source/meet/portraits.js)按各自朝向渲染，手持正面预览才临时面向镜头。共用[天色预览](source/vista.js)时，校园时钟与相机仍须分开保存。电脑底沿按键随模式变化，用 [手机实测](source/pocket/test.cjs) 检查窄窗和触屏。 |
-| 手机上保存作品 | 图片和短片走 [save-media.js](source/save-media.js)。保留长按原图、系统分享和原文件。压缩包、JSON 及电脑下载继续走文件。网页图库独立于系统相册，禁止把「发出下载请求」写成「已存入相册」。标准版由 [launcher.js](source/release/launcher.js) 校验活动场景并显示保存窗，不放宽沙盒权限。改动后重新生成共建、画笺、房间图、两种漫游及离线包。 |
+| 手机上保存作品 | 图片和短片走 [save-media.js](source/save-media.js)。保留可长按的普通图片节点、全屏、系统分享和带 download 的原件链接。图片另有 JPG、复制与[本机取图](source/photo-transfer/)。取图页随发行生成，照片只用剪贴板传递，禁止把图片放进网址、上传或缓存。压缩包、JSON 及电脑下载继续走文件。网页图库独立于系统相册，禁止把「发出下载请求」写成「已存入相册」。标准版由 [launcher.js](source/release/launcher.js) 校验活动场景并显示保存窗，不放宽沙盒权限。无 `dayu-media=2` 的旧启动页由场景自己显示新版保存窗口。预览时不可自动换版。改动后重新生成共建、画笺、房间图、两种漫游及离线包。 |
 | 公开署名 | [surname.cjs](source/community/surname.cjs) 判断哪些署名默认收起，[byline.js](source/community/byline.js) 供目录、单封来信和共建页使用。灰框可逆，完整署名仍在公开数据里。与正文选段、投稿审核分别处理。不能用灰框公开隐私。存图跟随读者当前展开状态，目录里点灰框不应打开整封信。 |
-| 信箱、便签、附图 | [版面](source/community/leaflet.js)和[收件格式](source/community/mail.cjs)要兼容旧稿。便签 12 格 × 6 行，换行也占行。答题卡不足 70 字且排得下可转便签，没选颜色用浅黄。纯风景只收合法参数，附文走审核。纪念图中自选的本机图片不随信投递。附相机照片的信只印一套落款。公开信的取景二维码只用已校验的 `c1` 参数，本机稿件的二维码只到校园首页。同步检查[收件端](source/community/server/README.md)与旧客户端，测试只用模拟来信。 |
+| 信箱、便签、附图 | [版面](source/community/leaflet.js)和[收件格式](source/community/mail.cjs)要兼容旧稿。便签 12 格 × 6 行，换行也占行。答题卡、便签和传纸条共用[输入法处理](source/community/ime.js)，拼音候选不触发截断、计数或投递。点投递和手撕共用一次投递流程。阅读与导出用 [answerLayout](source/community/grid.cjs) 计算行数，单栏到末行，二栏和三栏保留整栏。答题卡不足 70 字且排得下可转便签，没选颜色用浅黄。纯风景只收合法参数，附文走审核。纪念图中自选的本机图片不随信投递。附相机照片的信只印一套落款。公开信的取景二维码只用已校验的 `c1` 参数，本机稿件的二维码只到校园首页。同步检查[收件端](source/community/server/README.md)与旧客户端，测试只用模拟来信。 |
 | 随信相纸 | [公开相纸](source/community/picture.js)和[导出](source/community/keepsake.js)共用末栏留白规则。三个静态清单和在线来信按收录日期合排，同日有照片的先展示。保留 [机位清单](docs/community-camera.json)与冲印页的精确访问路径。只用通过校验的机位重绘，不能取代成本机照片。请读[冲印流程](PUBLISH.md#mail-photo)并运行 <code>node community/test-pictures.cjs</code>。 |
 | 抽读、长信与采影附件 | 首次信箱显示作者信，附信只从信末一行打开，旧附信网址先到作者信。两封都不进[抽信](source/community/draw.cjs)。白底长图与阅读页共用 [ChatGPT 字标](source/people/chatgpt.svg)。综合抽取每七篇五人两笺。抽信、共建簿与[等候轮换](source/people/turn.cjs)只共享本机编号及进度 `dayu.letter.rotation.v1`，不可存正文或姓名。无 `dayu-draw` 的旧沙盒和只读环境保留当前会话去重。标识只给随项目发布的原创，按署名无法识别来源。[随信附件](source/community/special.js)指向 [field/](docs/field/)，更新纪念册时同步核对封面、点号、标尺、表格和手机查点。网页按需载入 [画笺缩略图](docs/mobile/album/)，单文件只带精选图。换图后先运行 `node release/previews.cjs --cards`，再构建、签发，检查在线轮换及离线回退。信箱、共建页都要试长图和下载。 |
 | 审核来信 | 仅在维护者要求审稿时查收。主站与旧议题可用 `inbox` 列回执，Formspree 需[另查转寄](PUBLISH.md#forwarded-review)。按渠道核对，已撤回和重复件不收录。测试用模拟数据，不将邮箱转寄、私钥、原稿或收件目录放进仓库。 |
 | 校友回忆、等候小笺、画笺 | 保留 [memoir.json](source/community/memoir.json) 的条目编号、原意与出处。记录可公开的摘录，私人原稿和原照留在仓库外。校友文字和 ChatGPT 原创分开署名。[等候选集](source/people/keepsakes.cjs)按每 2 至 3 则真人内容配 1 则 AI 小笺。[篇章](source/community/chapters.cjs)按稳定编号分组，每条原文归到一章。[小笺](source/people/ai-notes.json)与[等候组](source/people/leaf-ids.cjs)都只在末尾追加，每组按次序使用两张小笺，其余仅参与信箱抽取。保留旧编号、顺序及本机进度 `dayu-reading-v1`。轮换队列只存序号，键为 `dayu-rotation-v2`。签收页与沙盒漫游共用进度，慢读不消耗轮次。网页版按需加载插画，单文件保留内嵌选图。不能把校友的话改写成 AI 短笺或反过来署名。同步检查漫游等待页、信箱和[画笺](source/postcards/README.md)。画作标明取景依据，不用插画替代实景证据。 |
-| 校园手机、布局、跨校骑行 | [手机](source/pocket/phone.js)与[应用](source/pocket/apps.js)复用 [app.js](source/app.js) 的动作、地点、校牌和信箱。改原按钮或对话框时同步检查手机、热键与原界面。联机人数来自 `friendsBtn` 的 `data-count`。在设置里取消修改人物应回到手机设置。布局仍存 `dayu.control.v1`，无 `pocket` 为默认快捷布局，`full` 只留手机，`classic` 保留原界面。仅关闭动画时写 `pocketMotion:false`。同时维护 [controls.js](source/controls.js) 和 [启动页](source/release/launcher.js) 的设置过滤。不要改写旧校牌、落脚点、板书、图库或草稿。 |
+| 校园手机、布局、跨校骑行 | [手机](source/pocket/phone.js)与[应用](source/pocket/apps.js)复用 [app.js](source/app.js) 的动作、地点、校牌和信箱。改原按钮或对话框时同步检查手机、热键与原界面。联机人数来自 `friendsBtn` 的 `data-count`。在设置里取消修改人物应回到手机设置。布局仍存 `dayu.control.v1`，无 `pocket` 为默认快捷布局，`full` 只留手机，`classic` 保留原界面。`pocketMotion` 未设置或为 `true` 时默认播放，`false` 保留旧版主动关闭的选择，`auto` 才跟随系统和定点模式。用系统减少动画的设备同时检查默认展开、骑行、切到跟随系统、一键开启及回访。同时维护 [controls.js](source/controls.js) 和 [启动页](source/release/launcher.js) 的设置过滤。不要改写旧校牌、落脚点、板书、图库或草稿。 |
 | 手机外壳、桌面与动画 | [金属边框](source/pocket/case.js)与[外壳样式](source/pocket/case.css)共享 `--depth` 和圆角半径。竖屏用整机，电脑左右各半，围绕同一根轴翻折。动画结束后隐藏侧面，保留静态底沿。改动画时一起看侧键、半展开上沿、减少动态效果和横竖屏切换。[应用图标](source/pocket/icons.js)使用局部 SVG 编号。天气图形随 [校园时钟](source/campusClock.js) 的 `data-glyph` 更新，无需再起计时器。 |
 | 手机资料馆、地图与壁纸 | 新漫游向启动页发送 `dy:pocket` 后才收起页签。宿主回送 `dy:books`，仅允许当前漫游用 `dy:book` 打开已有页签和版本窗口。旧宿主与独立页保留网站链接。地图使用校内现有定位，跨校按[方向分别画线](source/pocket/ride.js)，去新校区 22 分钟、回老校区 24 分钟，均沿用参考图作漫游示意。到达复用老校区 `east` 与新校区 `main`，取消时保留原位置。更换画笺 O01 或 N124 后运行 `node pocket/wallpaper.cjs` 并提交 `source/pocket/` 中对应的 WebP。[统一样式](source/pocket/styles.cjs) 同时供 `dev.cjs` 和 `build.cjs` 使用。壁纸和应用样式随场景分段加载，不能放进轻量签收页的首屏。 |
 | 按钮、下拉框、弹窗、键鼠 | 原生选项和选中项都要有文字、前景色和底色。通用样式见 [choices.css](source/art/choices.css)。检查浅色、深色、系统高对比度和 320 像素窄屏。新弹窗加入[文字检查](source/verify-labels.cjs)，手动看一下选中字形。退出面板后验证鼠标跟随、焦点和触屏控制。 |
@@ -472,19 +486,20 @@ node verify-views.cjs
 | 开盖与投纸团、独立班级桶 | `npm run test:paper` → `npm run preview:bin` | 桶盖与桶沿碰撞、手边轨迹、五投计分、手机瞄准与独立红桶模型预览 |
 | 老校区点球、第一实验楼 | `npm run test:football` → `npm run test:lab` | 球门碰撞、蓄力与仰角、短轨迹、复位、手机触控、梯下双向步行与楼层切换 |
 | 场景、道路、地图、楼层 | `npm run build` → `npm test` → `npm run test:ui` | 穿门、上下楼、房号直达、地图定位、横竖屏切换 |
+| NPC 显隐 | `npm run build` → `npm run test:npcs` → `npm run test:cats` → `node verify-club.cjs` | 电脑与触屏初始显示，漫游、相机和跨校区状态一致，关闭后不留影子、字幕与猫叫，重开照常显示 |
 | 专项互动 | `npm run build` 后按需运行 `npm run test:neighbors`、`npm run test:dining`、`npm run test:wall`、`npm run test:washroom` 或 `npm run test:fireworks` | 正常进入、限制条件、退出和再次进入 |
 | 回到上次位置 | `npm run build` → `npm run release:stage` → `npm run test:return` | 从首页回到教室和楼梯，核对触屏、切换轻量版、门牌直达、校牌变化与位置失效 |
 | 签收、存档和人物 | `npm run build` → `npm run roles` → `npm run test:admission` → `npm run test:profile` → `npm run test:players` | 新用户、已有校牌、修改信息、照片留在本机 |
 | 房间图、楼距图 | `npm run rooms` → `npm run test:rooms` 或 `npm run atlas` → `npm run test:atlas` | 房号方向、跨页定位、导入和导出 |
 | 影像册与影片 | `npm run thumbs` → `npm run build` → `npm run guide` → `npm run test:guide`。改分镜另跑 `node film.cjs check` | 看取景和字幕，合成方法见[短片说明](PUBLISH.md#合影和漫游短片) |
-| 漫游信箱与共建页 | `npm run build` → `npm run community` → `npm run test:mailbox` → `npm run test:community` | 三个入口共用留言册。检查整卷、跟写、满格、草稿恢复、剩余 15 分钟提示和计时结束。测试走模拟收件，勿向真实信箱发样例。 |
+| 漫游信箱与共建页 | `npm run build` → `npm run community` → `npm run test:mailbox` → `npm run test:community` → `npm run test:rotation` → `node camera/test-public.cjs` | 三个入口共用留言册。检查整卷、跟写、满格、草稿恢复、剩余 15 分钟提示和计时结束。测试走模拟收件，勿向真实信箱发样例。 |
 | 审稿渠道 | `npm run test:inbox` | 模拟主站、旧议题、邮箱密封件的缺失、跨渠道重复与撤回，从来稿中分离控制信息。不需要真实凭据。 |
-| 校园手机、资料馆、跨校骑行 | `npm run build` → `npm run roles` → `npm run test:pocket` → `node release/test.cjs` → `node verify-controls.cjs real` | 试键鼠与触屏、机身侧面和半开边界、两程校门、取消与跳过、四种信箱入口、切换布局后刷新、资料页返回、离线提示。旧入口测试用虚构校牌和原界面，检查新默认布局时给 `people/fixture.cjs` 传 `{classic:false}`。在独立预览目录验证移动端时可把 `DAYU_TEST_DOCS` 设为含 `index.html`、`play.html` 的绝对路径，依次运行 `node release/online-test.cjs`、`node release/mobile-test.cjs`、`node release/switch-test.cjs`、`node release/near-test.cjs`、`node verify-return.cjs`。 |
-| 室内灯光、阅览室、小亭 | `npm run test:roomlight` → `node verify-aisles.cjs` → `node volume.cjs` → `node verify-garden.cjs` → `node verify-levels.cjs all` | 两校昼夜、人物跨门、阅览室的门和路线、小亭前通行、樟树下的桌凳。改了外观还要生成对应视点图。 |
+| 校园手机、资料馆、跨校骑行 | `npm run build` → `npm run roles` → `npm run test:pocket` → `node release/test.cjs` → `node verify-controls.cjs real` | 试键鼠与触屏、系统减弱动态效果下的默认动画和手选开关、机身侧面和半开边界、两程校门、取消与跳过、四种信箱入口、切换布局后刷新、资料页返回、离线提示。旧入口测试用虚构校牌和原界面，检查新默认布局时给 `people/fixture.cjs` 传 `{classic:false}`。在独立预览目录验证移动端时可把 `DAYU_TEST_DOCS` 设为含 `index.html`、`play.html` 的绝对路径，依次运行 `node release/online-test.cjs`、`node release/mobile-test.cjs`、`node release/switch-test.cjs`、`node release/near-test.cjs`、`node verify-return.cjs`。 |
+| 室内灯光、阅览室、小亭 | `npm run test:roomlight` → `node verify-aisles.cjs` → `node volume.cjs` → `node verify-garden.cjs` → `node verify-levels.cjs all` | 两校昼夜、人物跨门、阅览室的门和路线、萤竹楼各层小平台玻璃与天桥北口、小亭前通行、樟树下的桌凳。改了外观还要生成对应视点图。 |
 | 选项与按钮文字 | `npm run build:all` → `npm run postcards -- --web --no-print` → `npm run test:labels` | 覆盖漫游、校牌、相机、房间图、校友共建和影像页。新增剧情选项要进入对应分支，看字是否被裁掉、遮住。 |
 | 访客捏脸、同游与固定合影 | `npm run build` → `npm run test:meet` | 用两端的测试角色验证外形同步、邀请和各自存图。默认用本机配对，`test:meet-online` 才测试公网邀请。改同网程序时按[联机说明](PUBLISH.md#一起逛校园与书写)另测局域网。 |
 | 共写与传纸条 | `npm run build` → `node meet/print-map.cjs --check` → `npm run test:writing` → `npm run test:chalk` → `npm run test:pass` | 本机字迹跨刷新保留，房间退出、冲突与合并分开试。纪念图检查两校位置与相框。 |
-| 手机保存 | `npm run test:save` → `node meet/web.cjs` → `node meet/web.cjs --lite` | 有 Playwright WebKit 时再跑 `npm run test:save -- --webkit`。横竖屏互转后检查按钮位置、取消分享、直接下载和文件内容。真机确认长按菜单和系统相册。 |
+| 手机保存 | `npm run test:save` → `npm run test:transfer` → `node meet/web.cjs` → `node meet/web.cjs --lite` | 有 Playwright WebKit 时再跑 `npm run test:save -- --webkit`。取图跨浏览器可运行 `node photo-transfer/test.cjs webkit`，也可换为 firefox 或 msedge。横竖屏互转后检查按钮位置、取消分享、直接下载和文件内容。真机确认长按菜单和系统相册。 |
 | 拍照、录像与投稿 | `npm run build` → `npm run community` → `npm run test:aerial` → `npm run test:camera` → `npm run test:slips` → `npm run test:moderation` | 试专业和简单模式、录制、图库批量下载、天气恢复、来信存图和纯风景回看。只用测试数据。 |
 | 回忆与加载插画 | `npm run build` → `npm run community` → `npm run postcards` → `npm run test:keepsakes` → `npm run test:postcards` → `npm run test:community` | 先用当前版本的网页入口测试，若变更签收入口，维护者生成新版后再测一次。核对原文、署名、旧链接、换行和黑白打印。修改资源模型时先按[素材说明](source/resources/README.md)更新模型。 |
 | 主线同步和共创入口 | `node test-mainline.cjs` → `node test-cooperate.cjs` | 用临时仓库演练多人和多设备，核对终端开工提示指向最新主线的本节。网页切换任务后须能回到原分支。 |
@@ -817,7 +832,7 @@ git diff --stat c3036ac f8ed15d
 5. 新站确认可用后才启用旧网址跳转。旧地址仅指向已核实的项目站点，逐页保留路径、查询参数与锚点。验证老二维码、书签、缓存入口、已分享的房间号和影片视点。保留旧站所需的非网页资源和第三方授权。校牌和照片按浏览器来源隔离，换域名后可能需要重新签收，不把资料放在网址里传递。
 6. 在原地址与新地址对照同一份协作协议。组织主页、兼容站和项目仓库有各自用途，所有源码 PR 都回到编号 `1513808898` 的 `main`。迁移未完成时记录实际停点，避免重复转移或向错误的仓库授权。
 
-页面兼容由[旧站生成工具](source/release/legacy.cjs)处理。参见[迁移与旧网址维护步骤](PUBLISH.md#迁移组织和保留旧网址)。本地验证命令为 `node source/release/test-legacy.cjs`。安装依赖后即可运行，无需上传文件或提供发布密钥。
+页面兼容由[旧站生成工具](source/release/legacy.cjs)处理。新增网页时，明确它有无旧址，并同步补充[兼容测试](source/release/test-legacy.cjs)。`save/index.html`、`print/scenery.html` 和按机位生成的随信相纸仅在主站提供。旧站保留原有三份公开信箱清单。参见[迁移与旧网址维护步骤](PUBLISH.md#迁移组织和保留旧网址)。本地验证命令为 `node source/release/test-legacy.cjs`。安装依赖后即可运行，无需上传文件或提供发布密钥。
 
 参阅 GitHub 的[仓库转移规则](https://docs.github.com/en/repositories/creating-and-managing-repositories/transferring-a-repository)、[组织仓库角色](https://docs.github.com/en/organizations/managing-user-access-to-your-organizations-repositories/managing-repository-roles/repository-roles-for-an-organization)和[用户站与项目站](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)。
 
