@@ -1,7 +1,7 @@
 const esbuild=require('esbuild'),fs=require('node:fs')
 const src=`import {campuses,len,ground,pingSite} from './data.js'
 import {lanes} from './newPlan.js'
-import {courtRoad,academyRoad} from './academyRoad.js'
+import {courtRoad,academyRoad,roadSection} from './academyRoad.js'
 import {use} from './world.js'
 import {Navigator,guidePath,BODY} from './nav.js'
 import {route3} from './storey.js'
@@ -70,12 +70,21 @@ for(let id of ['old','new']){
   check(apron&&Math.abs(apron.x[1]+apron.d/2+170.55)<1e-6&&w.solid(-223,-169.36)&&w.walk(-223,-166.1),'球场南沿齐平')
   for(const z of [-212.5,-182.5])check(w.solid(-222.92,z)&&w.walk(-222.92,z+2)&&w.walk(-222.92,z-2),'网球网',z)
   const level=(x,z)=>ground(x,z,id)
-  for(const [x,z] of [[-187,-207],[91,-189],[-117,-320],[-14,-303],[-115,-532],[30,-290],[-53,-269],[-29,-269],[-22,-262.22],[-16,-259.22],[42,-220]]){
+  for(const [x,z] of [[-187,-207],[91,-189],[-117,-320],[-14,-303],[-115,-532],[30,-290],[-66,-282],[-29,-280],[-17,-279],[16,-258],[42,-220]]){
    check(level(x,z)===0,'山脚外场地应与篮球场同高',x,z)
   }
-  for(const x of [-76,-53,-30]){
+  // 原先的平地现在位于两条道路之间，全段应有坡度。
+  for(const x of [-66,-29,-22,-16])check(level(x,-266)>level(x,-270)&&level(x,-270)>0&&level(x,-276)===0,'北侧外坡未接到路边',x)
+  check(level(-53,-269)>0&&level(-53,-276)<level(-53,-269),"北梯折返处填土收坡")
+  for(const x of [-76,-65,-53,-36,-30]){
    check(level(x,-245)>7,'书院北墙下方缺土',x)
-   for(let d=245;d<265;d++)check(level(x,-d)+.02>=level(x,-d-1),'书院北坡反坡',x,d)
+   for(let d=245;d<(x===-53?262:265);d++){
+    // 南北采样线斜穿弯道时沿路有纵坡，路内单独核对路面标高。
+    const a=roadSection(x,-d,1),b=roadSection(x,-d-1,1)
+    if(a.distance<=3.6&&b.distance<=3.6){
+     check(Math.abs(level(x,-d)-a.h)<.025&&Math.abs(level(x,-d-1)-b.h)<.025,'书院弯道路面',x,d)
+    }else check(level(x,-d)+.02>=level(x,-d-1),'书院北坡反坡',x,d)
+   }
   }
   for(const d of [165,190,215]){
    for(let x=-126;x<-78;x++)check(level(x,-d)<=level(x+1,-d)+.01,'环路西侧凹陷',x,d)

@@ -1,5 +1,7 @@
+import {wallFoot} from './academyRoad.js'
+import {clearStairs} from './newPlan.js'
 import {W,random as R,choose,loc,pos,at,mark,polyMark,lineMark,block,curb,item,box,ell,cyl,beam,face,sign,seg,strip,arc,rounded,pad,shadow,wall,zone} from './world.js'
-import {TAU,PI,D,oldCourt,fieldBank,terraceBanks,terraceKnots,ground,clamp,mix,rng,smooth,inside} from './data.js'
+import {TAU,PI,D,oldCourt,fieldBank,westRim,terraceBanks,terraceKnots,campusLevel,ground,clamp,mix,rng,smooth,inside} from './data.js'
 const shades=['#709641','#48723a','#769c4b','#648839','#47733e','#658e4d','#91a845','#568347']
 const bright=['#92b758','#7aa443','#628937','#61954c','#6f9d4a','#809947','#96b353','#74a545']
 const bark=['#7b6448','#604f3b','#84705c','#80654a','#594531']
@@ -17,15 +19,57 @@ export function groundBase(c){
   let zs=[-675,-340,-302,-294,-287,-280,-269,-258,-246,-235,-224,-213,-202,-191,-180,-169,-158,-147,-134,-124,-96,-40,-17,0,2.4,3.8,5,6.5,8,10,11.8,13,16,19,22,25,28,30,34,42,51,72,112]
   xs=[...new Set(xs.concat(terraceBanks,yardBanks))].sort((a,b)=>a-b)
   zs=[...new Set(zs.concat(terraceKnots,yardKnots))].sort((a,b)=>a-b)
-  // 只加密操场周边，避免稀疏地形穿过两端弯道。
+  // 环山路两侧和折返梯每半米取样，保留陡坡折线和平台边缘。
+  const stairX=[...new Set(xs.concat(Array.from({length:257},(_,i)=>-110+i*.5)))].sort((a,b)=>a-b)
+  zs=[...new Set(zs.concat(Array.from({length:181},(_,i)=>-286+i*.5)))].sort((a,b)=>a-b)
+  // 加密操场周边，避免稀疏地形穿过两端弯道。
   const fieldX=[...new Set(xs.concat([fieldBank.toe,fieldBank.toe+fieldBank.run],Array.from({length:65},(_,i)=>-268+2*i)))].sort((a,b)=>a-b)
   zs=[...new Set(zs.concat(Array.from({length:101},(_,i)=>-162+2*i)))].sort((a,b)=>a-b)
   for(let j=1;j<zs.length;j++){
-   const columns=zs[j]>=-162&&zs[j]<=38?fieldX:xs
+   const columns=zs[j]>=-286&&zs[j]<=-196?stairX:zs[j]>=-162&&zs[j]<=38?fieldX:xs
    for(let i=1;i<columns.length;i++){
     const l=columns[i-1],r=columns[i]
     const cell=[[l,zs[j-1]],[l,zs[j]],[r,zs[j]],[r,zs[j-1]]]
-    for(const poly of splitRoadBanks(cell))face(poly.map(([x,z])=>[x,ground(x,z,c.id)-.049,z]),'#94b867','grass')
+    const stairs=l<20&&r> -62&&zs[j-1]< -242&&zs[j]> -286
+    for(const poly of stairs?clearStairs(cell):splitRoadBanks(cell)){
+     // 墙脚和墙顶共用平面坐标，分两侧取高，避免草地斜穿砖墙。
+     const x=(l+r)/2,d=-(zs[j-1]+zs[j])/2
+     const tone=['#bcbab1','#bdbbb2','#bab9af'][Math.abs(Math.floor(d/5)*7+Math.floor(x/4)*5)%3]
+     // 在阶席上段按坡顶线切分网格，避免按格心换材质形成锯齿。
+     if(d>195.5&&d<203&&l>=-83&&r<=-76.5){
+      const bank=[],lawn=[]
+      let a=poly.at(-1),u=a[0]-westRim(-a[1])
+      for(const b of poly){
+       const v=b[0]-westRim(-b[1])
+       if(u*v<0){
+        const cut=a.map((n,k)=>mix(n,b[k],u/(u-v)))
+        bank.push(cut);lawn.push(cut)
+       }
+       if(v<=0)bank.push(b)
+       if(v>=0)lawn.push(b)
+       a=b;u=v
+      }
+      for(const part of [bank,lawn])if(part.length>=3){
+       face(part.map(([u,z])=>[u,ground(u,z,c.id)-.049,z]),part===bank?tone:'#94b867',part===bank?'stone':'grass')
+      }
+      continue
+     }
+     const concrete=d>=149&&d<245&&x<westRim(d)&&Math.hypot(x+69,Math.max(d-225,0))<24.8
+     const points=poly.map(([u,z])=>{
+      let h=stairs?campusLevel(u,z):ground(u,z,c.id)
+      if(d>245&&z===-245)h=wallFoot(u,245,h)
+      return [u,h-.049,z]
+     })
+     // 西北角沿砖墙端面切平，封住护坡从墙脚到弯道路缘的侧面。
+     if(concrete&&zs[j-1]===-245){
+      const side=[l,r].map(u=>{
+       const h=ground(u,-245,c.id)
+       return [[u,h-.049,-245],[u,wallFoot(u,245,h)-.049,-245]]
+      })
+      face([...side[0],...side[1].reverse()],tone,'stone')
+     }
+     face(points,concrete?tone:'#94b867',concrete?'stone':'grass')
+    }
    }
   }
   box(0,-9.45,0,1800,1.15,1800,'#819f55','grass')

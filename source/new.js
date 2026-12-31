@@ -1,10 +1,11 @@
 import {courts,dormRoads,lanes,dormRows,academyStairs} from './newPlan.js'
 import {noticeCourt,readingPorches} from './campusDetails.js'
-import {courtRoad,academyRoad,roadSection} from './academyRoad.js'
+import {courtRoad,academyRoad,gardenRim,wallFoot} from './academyRoad.js'
 import {W,random as R,choose,loc,pos,at,mark,polyMark,lineMark,block,curb,item,box,ell,cyl,beam,face,sign,seg,strip,arc,rounded,pad,shadow,wall,zone,floorplan,stair,dial} from './world.js'
 import {TAU,PI,D,clamp,mix,rng,inside,ground,pingHeight,fieldBank} from './data.js'
+import {roseWalk} from './roseWalk.js'
 import {academyFlowers} from './flowerBeds.js'
-import {orangeSpot,courtFront} from './dimensions.js'
+import {academyFloor,teachingRise,plazaPaving,orangeSpot,courtFront} from './dimensions.js'
 import {gateCats} from './people/catPaths.js'
 import {gate,flagIsland} from './newGate.js'
 import {inscription as script} from './art/inscription.js'
@@ -17,8 +18,8 @@ import {classroom,utilWing,steps,balustrade,glass,windowRow,paneDoor,pitched,arc
 import {inscription,busStop} from './arrival.js'
 import {stadium,basketball,tennis,pingYard,ballFence} from './sports.js'
 import {fitness} from './fitness.js'
-import {avenueEdge,junctionX,stairShift,yardLevel,rongxing,roadX,roadAxes,yardRoads} from './fitnessPlan.js'
-const brick='#b4614c',brickDeep='#9e4636',pearl='#f7f4ec',gray='#c2c4c0',pave='#ebe6d8',slate='#525c67'
+import {crossWidth,avenueEdge,junctionX,stairShift,yardLevel,rongxing,roadX,roadAxes,yardRoads} from './fitnessPlan.js'
+const brick='#b4614c',brickDeep='#9e4636',pearl='#f7f4ec',gray='#c2c4c0',pave=plazaPaving,slate='#525c67'
 const gh=(x,z)=>ground(x,z,'new')
 function pillar(x,z,w,d,h,b=0){
  box(x,b+h/2,z,w,h,d,pearl,'cream')
@@ -41,7 +42,7 @@ function junction(path,a,b){
  return roadEdges.some(e=>{
   if(path===e.path)return false
   const u=x-e.x,v=z-e.z,t=clamp((u*e.dx+v*e.dz)*e.inv,0,1)
-  return (u-t*e.dx)**2+(v-t*e.dz)**2<13
+  return (u-t*e.dx)**2+(v-t*e.dz)**2<(e.path===lanes[2]?(crossWidth/2+.55)**2:13)
  })
 }
 function hillsideRoad(pts,width=7,tone='#787f7a',mat='asphalt') {
@@ -127,12 +128,12 @@ function swimmingHall(){
   sign('游泳馆',15.8,3.76,15.86,4.2,.84,'#335978')
  })
 }
-function marbleYards(){
+function pavedYards(){
  for(const [center,...rim] of courts){
   for(let i=1;i<rim.length;i++){
    const tri=[center,rim[i-1],rim[i]]
-   face(tri.map(([x,z])=>[x,.035,z]),'#fffefa','marbleTile')
-   polyMark(tri,'#fffefa',1)
+   face(tri.map(([x,z])=>[x,.035,z]),pave,'paving')
+   polyMark(tri,pave,1)
   }
  }
 }
@@ -162,7 +163,7 @@ function dormConnection(){
  })
 }
 function backCampus(){
- marbleYards()
+ pavedYards()
  dormConnection()
  W.part='生活区道路与绿化'
  // 按卫星图的屋面轮廓，由南向北先加长再向西退收。保留两侧山路和横路落脚面。
@@ -206,17 +207,9 @@ function backCampus(){
   })
  },yardLevel)
  for(let i=0;i<2;i++)rowTrees([[-167+i*22,-385-i*42],[-184+i*10,-493-i*13]],13,9,'regular',yardLevel)
- for(let i=0;i<95;i++){
-   let x=R(-164,17),z=R(-256,-142),h=gh(x,z)
-   if(Math.abs(x+53)<32.48||(x<-132&&z>-230)||roadSection(x,z,0).distance<6||roadSection(x,z,1).distance<6||x>15)continue
-   if(x<-137&&z<-237){x=-159+(x+150)*.4;z=-254}
-   // 东坡低处的树留在坡边。
-   if(x>-22&&z>-241&&z<-221){
-    z=x<0||z>-231?-218:-244
-    h=gh(x,z)
-   }
-   smallTree(x,z,R(5,10),h-.22)
- }
+ // 移除圈注的山坡和泳馆旁 34 株树，保持其余场景的随机序列。
+ for(let i=0;i<95*2+34*12;i++)R()
+ roseWalk()
 }
 function edges(){
  W.part='校前广场与停车区'
@@ -272,7 +265,7 @@ export function newSite(){
  quadrangle();W.part='正大门';gate();letterboxes('new');W.part='场地'
  stadium(-191.2,-62,0,true)
  W.part='校内道路'
- for(const path of lanes)hillsideRoad(path,5.6)
+ for(const path of lanes)hillsideRoad(path,path===lanes[2]?crossWidth:5.6)
  pingYard()
  W.part='篮球场'
  // 网球场北端内收，南端与篮球场共用面层边线和围网。
@@ -336,12 +329,29 @@ function chineseRoof(w,d,y,h,lift=1.74){
  box(0,y+h+.146,0,w-dep*1.13,.42,.47,'#40484c')
  for(let i of [-1,1])cyl(i*(wd-dep*.61),y+h+.51,0,.24,.66,'#3c4043','flat',.071,8)
 }
+// 北侧黄泥砖挡墙。整砖 80 × 40 厘米，错缝铺砌，两端收半砖。
+function northWall(){
+ W.part='道源书院 · 黄泥砖挡墙'
+ const top=academyFloor-.05,colors=['#d4a154','#dfb367','#d4a65d','#c99750','#dbac5e'],rand=rng(984)
+ box(-53,top-4.5,-245.055,47,9,.11,'#977446','flat')
+ for(let row=0;row<22;row++){
+  const y=top-.2-row*.412
+  for(let left=-76.5-(row%2)*.406;left< -29.5;left+=.812){
+   const a=Math.max(-76.5,left),b=Math.min(-29.5,left+.8)
+   if(b-a<.025||y+.21<wallFoot((a+b)/2,245,top)-.85)continue
+   box((a+b)/2,y,-245.085,b-a,.4,.14,colors[Math.floor(rand()*colors.length)],'flat')
+  }
+ }
+ block(-53,-245.065,47,.18,top,0)
+ mark(-53,-245.065,47,.18,'#c99750',4)
+}
 function academy(){
+ northWall()
  W.part='道源书院'
- const B=9.62
+ const B=academyFloor
  at(-53,-224,0,()=>{
-  zone('academy',0,0,44,38,12.88)
-  box(0,7.91,0,47,3.39,42,'#c8c4b0','stone')
+  at(0,0,0,()=>zone('academy',0,0,44,38,12.88),B)
+  box(0,B-3.015,0,47,6,42,'#c8c4b0','stone')
   block(-23.2,0,.46,42,1);block(0,-20.87,47,.4,1)
   for(let i of [-1,1])block(15*i,20.81,16,.52,1)
   stair(0,0,47,42,B,B)
@@ -474,7 +484,7 @@ function academy(){
    })
    sign('道源书院',0,4.37,15.446,3.65,.84,'#e7c884','#462e28')
    // 东园外缘按东侧航拍拟合。弧段由同一条折线生成挡土墙、护栏和地图。
-   const rim=[[23.5,-21],[26,-17],[28,-12],[31,-7],[32.5,-1],[33,5],[32.5,10],[31,14],[28,18],[23.5,21]]
+   const rim=gardenRim
    polyMark([[21,-20],...rim,[21,21]],'#a2b772',3)
    lineMark(rim,1.6,'#706e68',3)
    for(let i=1;i<rim.length;i++){
@@ -536,17 +546,17 @@ function academy(){
  terrace()
  academySteps()
 }
-function marbleCourts(){
+function pavedCourts(){
  // 保留两侧机动车道，从路边铺至对侧，花圃靠原有树池布置。
  for(const [left,right,z,d] of [[-134,-46.6,-53,32],[-132.3,-46.6,-97.5,25],[46.6,133.4,-53,32],[44,133.4,-97.5,25],[38.6,132.6,-196,29.8]]){
   const x=(left+right)/2,w=right-left
-  pad(x,z,w,d,.064,'#fffefa','marbleTile')
-  mark(x,z,w,d,'#f6f3ea',1.5)
+  pad(x,z,w,d,.064,pave,'paving')
+  mark(x,z,w,d,pave,1.5)
  }
 }
 function quadrangle(){
  pad(4,-62,286,144,.032,'#b7c38c','grass',6)
- marbleCourts()
+ pavedCourts()
  pad(0,-66,115,132,.054,pave,'paving',4)
  mark(0,-63,110,127,'#f4ebdb',1,2)
  for(let i of [-1,1]){
@@ -593,7 +603,7 @@ function quadrangle(){
 }
 function academic(x,z,w,d,n,id,name,opt={}){
  at(x,z,0,()=>{
-  const H=4.02,h=n*H,e=opt.office,room=opt.room,front=opt.front
+  const H=teachingRise,h=n*H,e=opt.office,room=opt.room,front=opt.front
   let col=front?'#ad5542':brick
   let span=room?15:0,wallDepth=room?d-2.49:d
   W.part=e?'办公楼':name+(['westclass','eclass','emei'].includes(id)?(z===-78||z===-174?' · 南楼':' · 北楼'):'')

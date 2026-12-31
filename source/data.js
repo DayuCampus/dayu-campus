@@ -1,5 +1,5 @@
-import {roadSection} from './academyRoad.js'
-import {schoolAxis,courtFront,labCourt} from './dimensions.js'
+import {roadSection,academyBank,westFoot,wallFoot} from './academyRoad.js'
+import {hillScale,schoolAxis,courtFront,labCourt} from './dimensions.js'
 export const PI=Math.PI, TAU=2*PI, D=PI/180, clamp=(a,x,y)=>Math.max(x,Math.min(y,a)), mix=(a,b,t)=>a+(b-a)*t, smooth=t=>(t=clamp(t,0,1),t*t*(3-2*t))
 // 东大门局部坐标。青瓦纪念墙、碰撞和校庆树灯共用一个位置。
 export const eastTablet={x:26.377,z:1.972,width:22.71}
@@ -92,9 +92,9 @@ export function courtHeight(x,z){
  return -drop*depth
 }
 // 局部地形断面与台阶共用折点，走过两处平台时不越过中间斜墙。
-const ridge=[[149,0],[153,.324],[158,1.087],[174,3.743],[177,3.743],[192,6.942],[195.5,6.942],[203,9.571],[211,9.571]]
-export const terraceKnots=[-249,-247,-245,...ridge.map(p=>-p[0]).reverse()].concat(Array.from({length:76},(_,i)=>-134-i*2))
-export const terraceBanks=[-86,-81,-77,-70,-53,-38,-37,-36,-29,-25,-20].concat(Array.from({length:76},(_,i)=>-144+i*2))
+const ridge=[[149,0],[153,.324],[158,1.087],[174,3.743],[177,3.743],[192,6.942],[195.5,6.942],[203,9.571],[211,9.571]].map(([d,h])=>[d,h*hillScale])
+export const terraceKnots=[-256.6,-249.4,-249,-247,-245,...ridge.map(p=>-p[0]).reverse()].concat(Array.from({length:76},(_,i)=>-134-i*2))
+export const terraceBanks=[-29.5,westFoot,-128.4,-100.6,-93.4,-76.5,-86,-81,-77,-70,-53,-38,-37,-36,-29,-25,-20].concat(Array.from({length:76},(_,i)=>-144+i*2))
 import {stairCut} from './newPlan.js'
 import {yardHeight,roadCut} from './fitnessPlan.js'
 // 跑道外沿、旗台和西看台共用低坪。东侧坡道和草坡共用同一断面。
@@ -115,7 +115,8 @@ export function ground(x,z,which) {
  const base=stairCut(x,z,campusLevel(x,z))
  return base-roadCut(x,z,base)
 }
-function campusLevel(x,z){
+export const westRim=d=>mix(-83,-76.5,smooth((d-195.5)/7.5))
+export function campusLevel(x,z){
  const edge=smooth((-x-137.7)/13), center=1-smooth((Math.abs(x)-16)/14)
  const top=mix(2.4+10.6*center,34,edge),bottom=mix(10+20*center,51,edge)
  const entry=-3.6*clamp((z-top)/(bottom-top),0,1)
@@ -125,37 +126,36 @@ function campusLevel(x,z){
   const bank=clamp((x-147)/6,0,1)*clamp((202-x)/20,0,1)*clamp((d-17)/23,0,1)*clamp((147-d)/23,0,1)
   return entry-2.114*bank
  }
- if(x<=-111||x>=8||d<=132||d>=265)return entry+yardHeight(x,d,0)
+ if(x<=westFoot||x>=40||d<=132||d>=278.4||(x>=8&&d<=203))return entry+yardHeight(x,d,0)
  // 书院是独立山包。中轴按台阶断面升到院基，北侧在食堂横路前收坡。
  let j=1
  while(j+1<ridge.length&&ridge[j][0]<d)j++
  const [a,u]=ridge[j-1],[b,v]=ridge[j]
  const crest=mix(u,v,clamp((d-a)/(b-a),0,1))
+ // 西面以院墙、环山路两缘、球场路内缘为控制线，整段线性放坡。
+ // 正面阶席西端接上平台，再沿最后一段台阶退至院墙。
+ const rim=westRim(d)
+ if(x<=rim&&d<=225){
+  const h=roadSection(-97,z,1).h
+  if(x<=-97)return h*clamp((x-westFoot)/(-100.6-westFoot),0,1)
+  return mix(h,crest,clamp((x+93.4)/(rim+93.4),0,1))
+ }
+ // 北、东坡沿环山路展开，南侧接入 C。
+ const weight=smooth((d-203)/10.75)
+ const bank=weight>0?academyBank(x,d,crest):0
+ if(weight===1)return d>245?wallFoot(x,d,bank):bank
  const road=roadSection(x,z,1)
- const east=smooth((8-x)/32)
- const toe=265-6.5*smooth((x+32)/16)
- const core=crest*east*smooth((x+96)/13)*smooth((toe-d)/20)
- // 路肩以内接山顶，外侧直接落至平地，避免沿路挖出一道沟。
- const westBank=smooth((x+111)/9)
- // 两条蓝线短接路在环路外缘开始降坡。保持环路净宽内的高度。
- const apron=smooth((x+64)/6)*smooth((-36-x)/6)
- const northBank=mix(smooth((toe-d)/7),clamp((265-d)/7,0,1),apron)
- const eastBank=smooth((8-x)/13)
- const shoulder=road.h*westBank*northBank*eastBank
- // 北墙和环路间只有几米，山体在院基下收紧，不能让墙脚悬空。
- const foundation=Math.hypot(Math.max(0,Math.abs(x+53)-23.5),Math.max(0,d-245))
- const support=smooth((d-224)/16)*(1-smooth(foundation/5))
- const join=smooth((road.distance-5)/mix(8+4*smooth((d-234)/10),1.4,support))*(1-.25*support*smooth((d-239)/6))
+ // C 正面沿用原平台、阶席和最后一段上山路的断面。
+ const core=crest*smooth((8-x)/32)*smooth((x+96)/13)
+ const shoulder=road.h*smooth((8-x)/13)
+ const join=smooth((road.distance-5)/8)
  const landing=1-smooth((x+60)/10)*(1-smooth((x+36)/2))*(1-smooth((d-205)/10))
  // 阶席下方保持与中梯同坡，东端在环路南缘前接平。
  const seats=smooth(x+38)*(1-smooth((x+23)/4))*smooth((d-171)/5)*(1-smooth((d-190)/1.8))
  const seatHeight=mix(ridge[4][1],ridge[5][1],clamp((d-177)/13,0,1))
  const hill=mix(mix(core,shoulder,(1-join)*landing),seatHeight,seats)
- // 东北弯外侧按弧形路肩向下收坡，避免在草地上再次隆起。
- const bend=Math.hypot(Math.max(0,x+38),Math.max(0,d-225))-28
- if(bend<=5)return hill
- const outside=shoulder*(1-smooth((bend-5)/19))
- return mix(hill,outside,smooth((x+38)/12)*smooth((d-225)/12))
+ return mix(hill,bank,weight)
+
 }
 function place(id,name,x,z,h,vx,vz,tx,tz,pitch,desc,rank=3) {
  return {id,name,x,z,h,vx,vz,tx,tz,pitch:pitch*D,desc,rank}

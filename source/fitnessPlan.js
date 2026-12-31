@@ -11,9 +11,10 @@ const {u0,u1,u2,u3,v0,v1,v2,v3,depth}=lot
 export const yardCorners=[[-59,-14],[0,-14],[0,48],[-59,48]]
 export const activityPad=yardCorners.map(([u,v])=>yardXY(u?u+4:-5,v<0?v+4:v-4))
 export const [yardTurn,north,east,south]=yardCorners.map(p=>yardXY(...p))
+export const crossZ=-142,crossWidth=9
 export const yardRoads={
  west:[[-17,-279],yardTurn,north],
- teaching:[[36,-134],south],
+ teaching:[[36,crossZ],south],
  east:[east,[112,-245],[119,-241],[126.95,-232],[132.35,-222],[135,-212]],
  perimeter:[yardTurn,south,east]
 }

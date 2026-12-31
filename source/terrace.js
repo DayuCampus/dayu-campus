@@ -1,5 +1,5 @@
 import {W,at,box,ell,beam,face,block,mark,pad,seg,stair,lineMark} from './world.js'
-import {ground,rng} from './data.js'
+import {ground,rng,campusLevel} from './data.js'
 import {steps} from './architecture.js'
 import {tree,lamp} from './landscape.js'
 
@@ -11,7 +11,7 @@ export function terrace(){
   W.part='道源书院 · 台地'
   function flight(x,start,end,width,count,color){
    const low=g(start)+.071,high=g(end)+.071
-   steps(x,-(start+end)/2,width,end-start,high-low,count,low,color)
+   steps(x,-(start+end)/2,width,end-start,high-low,Math.max(count,Math.ceil((high-low)/.17)),low,color)
    for(const side of [-1,1]){
     const u=x+width*.5*side
     beam([u,low+.054,-start],[u,high+.054,-end],.117,edge,'stone',6)
@@ -41,13 +41,13 @@ export function terrace(){
    tree(22.3*i,-158,5.28,'regular',g(158)-.025)
    // 两侧宽阶席，深色嵌条间隔错开，东端不跨入环山路。
    const width=14,x=23*i
-   const run=i===1?13:15
-   steps(x,-177-run/2,width,run,g(192)-g(177),23,g(177)+.071,'#d6d0c4')
+   const run=i===1?13:15,count=Math.ceil((g(192)-g(177))/.17)
+   steps(x,-177-run/2,width,run,g(192)-g(177),count,g(177)+.071,'#d6d0c4')
    beam([30*i,g(177)+.12,-177],[30*i,g(192)+.12,-177-run],.18,'#93674c','block',6)
-   for(let k=2;k<23;k+=4){
-    const t=(k+1)/23
+   for(let k=2;k<count;k+=4){
+    const t=(k+1)/count
     for(let u of [-4.4,0,4.4]){
-     box(x+u+i*(k%8===2?.48:-.48),g(177+15*t)+.085,-177-run*(k+.53)/23,3.06,.042,.21,'#84766d','stone')
+     box(x+u+i*(k%8===2?.48:-.48),g(177+15*t)+.085,-177-run*(k+.53)/count,3.06,.042,.21,'#84766d','stone')
     }
    }
    for(let d of [159,165.2,171.8,193.51,197.6,201.3]){
@@ -61,7 +61,7 @@ export function terrace(){
    }
    for(let n=0;n<9;n++){
     const x=(11.9+n*1.195)*i
-    ell(x,9.84,-202.434+rand()*.29,.82,.522,.82,n%2?'#5f792e':'#77933b','hedge','bush')
+    ell(x,g(203)+.269,-202.434+rand()*.29,.82,.522,.82,n%2?'#5f792e':'#77933b','hedge','bush')
    }
    lamp(22.96*i,-151.674,6.2,2,g(151.674))
   }
@@ -71,14 +71,19 @@ export function terrace(){
 
 
 import {academyStairs,stairHalf as half} from './newPlan.js'
-import {roadAxes} from './fitnessPlan.js'
 export function academySteps(){
  const stone='#d9d2bf',brick='#996855',cap='#f0e9d9',metal='#53483f'
  function rail(a,b,low,high=low){
   seg(a,b,l=>{
    // 侧墙下埋到草坡，石压顶与扶手沿踏步坡度连续上升。
    const p=-l/2,q=l/2
-   face([[p,low-6,0],[q,high-6,0],[q,high+.23,0],[p,low+.23,0]],brick,'block')
+   // 坡面高过踏步时，挡墙沿栏外的实际地面封边。
+   const count=Math.ceil(l/.35)
+   const rim=t=>[p+l*t,Math.max(low+(high-low)*t+.23,campusLevel(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t)),0]
+   for(let i=0;i<count;i++){
+    const u=rim(i/count),v=rim((i+1)/count)
+    face([[u[0],low-6,0],[v[0],low-6,0],v,u],brick,'block')
+   }
    for(const [h,r,c] of [[.24,.105,cap],[.57,.024,metal],[1.01,.047,metal]]){
     beam([p,low+h,0],[q,high+h,0],r,c,'metal',8)
    }
@@ -89,7 +94,6 @@ export function academySteps(){
  }
  for(const {name,path,runs,apron=0} of academyStairs){
   W.part='道源书院 · '+name
-  const axes=roadAxes(path)
   for(const r of runs.slice(1))stair(r.x,r.z,3,3,r.top,r.top)
   lineMark(path,half*2,'#ddd1bd',3)
   for(const [i,r] of runs.entries()){
@@ -98,25 +102,21 @@ export function academySteps(){
    // 局部 +Z 指向下坡，踏步与碰撞使用同一段净长度。
    at(...point((start+end)/2),angle,()=>{
     steps(0,0,half*2-.08,end-start,top-base,Math.ceil((top-base)/.16),base,stone)
-    box(0,base-3,0,half*2-.08,6,end-start,brick,'block')
    })
    for(const sign of [-1,1])rail(point(start,sign*half),point(end,sign*half),top,base)
    // 两段扶手在角平分线上相接，平台中间不设横栏。
    for(const upper of [true,false]){
     const j=i+(upper?0:1),turn=j>0&&j<path.length-1
-    const a=upper?start:end,b=turn?(upper?0:length):(upper?3.55:length-2.7)
+    const a=upper?start:end,b=turn?(upper?0:length):(upper?r.entry:r.exit)
     const h=upper?top:base
-    const edge=s=>turn?path[j].map((v,k)=>v+s*half*axes[j][k]):point(b,s*half)
+    const edge=upper?r.upper:r.lower
     const xyz=([x,z])=>[x,h,z]
     face([point(a,-half),point(a,half),edge(1),edge(-1)].map(xyz),stone,'stone')
-    if(!turn&&!upper&&apron){
-     const lip=b+apron
-     face([point(b,-half),point(b,half),point(lip,half),point(lip,-half)].map(xyz),stone,'stone')
-    }
-    // 下端铺石搭到路边，碰撞止于路肩，主路保持原有标高。
-    const stop=!turn&&!upper?length-4.15:b
-    at(...point((a+stop)/2),angle,()=>stair(0,0,half*2,Math.abs(a-stop)+.01,h,h))
-    for(const s of [-1,1])rail(point(a,s*half),edge(s),h,h)
+
+    // 铺石接到步道，栏杆止于步道内缘。
+    at(...point((a+b)/2),angle,()=>stair(0,0,half*2,Math.abs(a-b)+.01,h,h))
+    const railEnd=!turn&&!upper?end+(apron?.1:0):b
+    for(const s of [-1,1])rail(point(a,s*half),turn?edge(s):point(railEnd,s*half),h,h)
    }
   }
  }

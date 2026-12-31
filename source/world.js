@@ -1,3 +1,4 @@
+import {walkOutline,walkRise} from './academyRoad.js'
 import {roadX} from './fitnessPlan.js'
 import {wrongSide} from './washroomPlan.js'
 import {ceremonyBlocked} from './ceremonyPlan.js'
@@ -220,6 +221,7 @@ class World {
  }
  height(x,z) {
   let h=ground(x,z,this.data.id)
+  if(this.data.id==='new'&&x>=-129&&x<=38&&z<=-146&&z>=-279&&inside(walkOutline,x,z))h=Math.max(h,walkRise)
   if(this.data.id==='new'&&x< -229&&z< -107&&z> -152)h=pingHeight(x,z,h)
   for(let s of this.steps){
    let dx=x-s.p[0],dz=z-s.p[1],u=dx*s.c-dz*s.s,v=dx*s.s+dz*s.c

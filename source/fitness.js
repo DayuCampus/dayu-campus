@@ -1,3 +1,4 @@
+import {plazaPaving} from './dimensions.js'
 import {W,at,block,box,cyl,beam,ell,face,lineMark,loc,mark,pad,polyMark,sign} from './world.js'
 import {PI,rng} from './data.js'
 import {car,street} from './landscape.js'
@@ -122,8 +123,8 @@ function upperRoad(){
 export function fitness(drawRoad){
  W.part='生活区东侧场地'
  const pts=activityPad
- face(pts.map(([x,z])=>[x,.035,z]),'#fffefa','marbleTile')
- polyMark(pts,'#fffefa',1)
+ face(pts.map(([x,z])=>[x,.035,z]),plazaPaving,'paving')
+ polyMark(pts,plazaPaving,1)
  for(const path of Object.values(yardRoads))drawRoad(path,5.6)
  const {x,z,a}=yardFrame,random=W.rand
  W.rand=rng(8402)

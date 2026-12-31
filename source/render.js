@@ -82,7 +82,7 @@ function fortDoors(gate,group,material,geometry){
  }
 }
 function geom(tag) {
- if(['glossLeaf','camellia','magnolia','osmanthus'].includes(tag))return petals(tag)
+ if(['glossLeaf','roseLeaves','gardenRose','camellia','magnolia','osmanthus'].includes(tag))return petals(tag)
  let b
  if(tag==='box')b=new T.BoxGeometry()
  if(tag==='softDesk'){

@@ -1,4 +1,6 @@
-import {yardXY,dormStart,yardCorners,yardTurn} from './fitnessPlan.js'
+import {academyBank,walkRise,walkWidth} from './academyRoad.js'
+import {hillScale,academyFloor} from './dimensions.js'
+import {crossZ,roadAxes,yardXY,dormStart,yardCorners,yardTurn} from './fitnessPlan.js'
 
 // 按鸟瞰图两条直线定宿舍区边界，横路端点由交点计算。
 export const westEnd=yardXY(-102,-43),westBend=yardXY(-102,-230),westTip=[-175,-530]
@@ -25,10 +27,10 @@ export const courts=[
 export const lanes=[
  // 校门内侧横路、教学区两翼、办公楼前后
  [[-137,-6],[-96,-6],[-44,-7],[0,-8],[44,-8],[136,-6]],
- [[-137,-6],[-136,-48.5],[-134,-92],[-132,-132]],
- [[-132,-132],[-44,-134],[36,-134],[46,-132],[136,-132]],
- [[-44,-134],[-44,-80],[-44,-7]], [[-44,-80],[0,-78],[44,-80]],
- [[46,-132],[44,-92],[44,-55],[44,-8]],
+ [[-137,-6],[-136,-48.5],[-134,-92],[-132,crossZ]],
+ [[-132,crossZ],[136,crossZ]],
+ [[-44,crossZ],[-44,-80],[-44,-7]], [[-44,-80],[0,-78],[44,-80]],
+ [[46,crossZ],[44,-92],[44,-55],[44,-8]],
  [[136,-6],[136,-55],[136,-92],[136,-132],[135,-195],[135,-212]],
  // 球场南沿止于看台北端，泳馆前与食堂西侧在书院外弯汇合
  [[-241.44,-137.28],[-239.9,-141.5],[-238,-145.6],[-235.6,-149.5],[-232.7,-153],[-229.2,-156.1],[-225.2,-158.6],[-220.8,-160.5],[-216.2,-161.6],[-211.2,-162],[-182.2,-162],[-163,-160],[-132,-157],[-132,-151]],
@@ -54,26 +56,73 @@ export const dormRows=[
 // 由环路走向山脚。折点为平台中心，首尾分别接两条道路。
 export const stairHalf=1.5
 export const academyStairs=[
- {name:'北梯',path:[[-46,-253],[-46,-266],[-57,-268],[-53,-282]],levels:[4.71,2.98,1.55,.11]},
- {name:'东北梯',apron:3.2,path:[[-17,-244],[-9,-254],[3,-248],[16,-258]],levels:[5.81,4.44,2.22,.11]}
+ {name:'北梯',path:[[-46,-253],[-46,-266],[-57,-268],[-53,-282]]},
+ {name:'东北梯',apron:3.05,path:[[-17,-244],[-9,-254],[3,-248],[16,-258]]}
 ]
 for(const plan of academyStairs){
+ const axes=roadAxes(plan.path)
+ plan.levels=plan.path.map(([x,z],i)=>i===3?.11+walkRise:academyBank(x,-z,academyFloor-.049)+[plan.apron?.01:.07,.16,.18][i])
  plan.runs=plan.path.slice(1).map(([u,v],i)=>{
   const [x,z]=plan.path[i],length=Math.hypot(u-x,v-z),dx=(u-x)/length,dz=(v-z)/length
-  const start=i?2.25:5.25,end=length-(i===2?5.5:2.25)
+  // 末级随步道内缘退让，保留原路面上的接入点。
+  const setback=i===2?walkWidth-2+(plan.apron?0:.4):0
+  const start=i?2.25:4.35,end=length-(i===2?(plan.apron?2.9:6.15):2.25)-setback
   const point=(s,t=0)=>[x+s*dx-t*dz,z+s*dz+t*dx]
-  return {x,z,dx,dz,length,start,end,point,top:plan.levels[i],base:plan.levels[i+1]}
+  // 梯段、转角平台及路口共用栏杆的角平分线，不在栏外塑坡。
+  const edge=(j,side)=>plan.path[j].map((v,k)=>v+side*stairHalf*axes[j][k])
+  const entry=3.55,exit=length-4.7+(plan.apron||0)-setback
+  const upper=side=>i?edge(i,side):point(entry,side*stairHalf)
+  const lower=side=>i===2?point(exit,side*stairHalf):edge(i+1,side)
+  const outline=[upper(-1),lower(-1),lower(1),upper(1)]
+  const cuts=outline.map(([a,b],j)=>{
+   const [c,d]=outline[(j+1)%4]
+   return (X,Z)=>(c-a)*(Z-b)-(d-b)*(X-a)
+  })
+  return {x,z,dx,dz,length,start,end,point,cuts,entry,exit,upper,lower,top:plan.levels[i],base:plan.levels[i+1]}
  })
 }
-// 踏步下方局部削坡，保留环路标高。
+const flights=academyStairs.flatMap(p=>p.runs)
 export function stairCut(x,z,h){
- if(x< -61||x>8||z> -245||z< -267||h<=0)return h
- for(const {runs} of academyStairs)for(const r of runs){
-  const u=x-r.x,v=z-r.z,s=u*r.dx+v*r.dz,t=Math.abs(v*r.dx-u*r.dz)
-  if(t>3||s<(r===runs[0]?4.8:-2)||s>r.length+2)continue
+ if(x< -61||x>19||z> -243||z< -285)return h
+ for(const r of flights){
+  if(!r.cuts.every(f=>f(x,z)>=-1e-8))continue
+  const s=(x-r.x)*r.dx+(z-r.z)*r.dz
   const k=Math.max(0,Math.min(1,(s-r.start)/(r.end-r.start)))
-  const target=r.top+(r.base-r.top)*k-.09
-  h-=Math.max(0,h-target)*Math.min(1,3-t)
+  return Math.min(h,r.top+(r.base-r.top)*k-.09)
  }
  return h
+}
+
+// 从草地网格扣除栏内的四边形。保留的每块仍是凸多边形。
+export function clearStairs(cell){
+ let pieces=[cell]
+ for(const {cuts} of flights){
+  if(cuts.some(f=>cell.every(p=>f(...p)<=0)))continue
+  const next=[]
+  for(let poly of pieces)for(const f of cuts){
+   if(poly.length<3)break
+   const keep=[],rest=[]
+   let a=poly.at(-1),da=f(...a)
+   for(const b of poly){
+    const db=f(...b)
+    if(da*db<0){
+     const t=da/(da-db),p=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]
+     keep.push(p);rest.push(p)
+    }
+    if(db>=0)keep.push(b)
+    if(db<=0)rest.push(b)
+    a=b;da=db
+   }
+   if(rest.length>=3)next.push(rest)
+   poly=keep
+  }
+  pieces=next
+ }
+ return pieces
+}
+
+// 旧版山坡存档只有绝对高度。仅匹配原断面的步行点，仍由 stepY 检查落脚。
+export function savedHillLevel(x,z,level,current){
+ if(x< -111||x>16||z< -282||z> -132||level<=0||Math.abs(current-level)<=.32)return level
+ return Math.abs(current-level*hillScale)<.18?current:level
 }
