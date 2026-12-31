@@ -1,21 +1,27 @@
-import {yardXY,roadX} from './fitnessPlan.js'
+import {yardXY,dormStart,yardCorners,yardTurn} from './fitnessPlan.js'
 
 // 按鸟瞰图两条直线定宿舍区边界，横路端点由交点计算。
-export const westEnd=yardXY(-102,-43),westTip=yardXY(-80,-337)
-const eastEnd=yardXY(0,-60),eastTip=yardXY(26,-290)
+export const westEnd=yardXY(-102,-43),westBend=yardXY(-102,-230),westTip=[-175,-530]
+const eastEnd=yardXY(...yardCorners[2]),eastTip=yardXY(0,dormStart)
 function intersection([x,z],[a,b],level){
  return [x+(a-x)*(level-z)/(b-z),level]
 }
-const west=z=>intersection(westEnd,westTip,z),east=z=>intersection(eastEnd,eastTip,z)
+const west=z=>z<westBend[1]?intersection(westBend,westTip,z):intersection(westEnd,westBend,z),east=z=>intersection(eastEnd,eastTip,z)
 export const foodTurn=west(-322)
 export const dormRoads={
- westDorm:[westTip,westEnd,[-38,-280],[-17,-279]],
- eastDorm:[eastTip,eastEnd],
- stairLink:[east(-410),[roadX(-410)-26,-410]]
+ westDorm:[westTip,westBend,westEnd,[-38,-280],[-17,-279]],
+ eastDorm:[eastTip,eastEnd]
 }
 // 蓝线总平面图。芷宾楼中心 (835,991) 对应 (0,-118)，图上楼栋长轴向右上。
 // 按约 2.32 像素/米配准，交点落在实际柱廊净空和坡顶。每条支路只画一次。
 // 书院双弯道和生活区东侧的路复用各自带标高的断面。
+const northRoad=[westTip,[-148,-532],[-131,-553],eastTip]
+// 每片大理石铺地首点为三角扇中心，其余点沿围合道路排列。
+export const courts=[
+ [[-65,-408],...northRoad,yardXY(...yardCorners[1]),yardTurn,[-17,-279],westEnd,westBend,westTip],
+ [[-116,-309],[-169,-315],[-157,-324],[-119,-348],west(-363),foodTurn,[-66,-303],[-72,-282],[-82,-282],[-105,-276],[-126,-256],[-133,-254],[-145,-264],[-160,-297],[-169,-315]],
+ [foodTurn,westEnd,[-72,-282],[-66,-303]]
+]
 export const lanes=[
  // 校门内侧横路、教学区两翼、办公楼前后
  [[-137,-6],[-96,-6],[-44,-7],[0,-8],[44,-8],[136,-6]],
@@ -31,18 +37,18 @@ export const lanes=[
  [[-169,-315],[-157,-324],[-119,-348],west(-363),foodTurn,[-66,-303],[-72,-282]],
 
  // 宿舍区两侧直路，保留楼间横路和山脚连接
- ...Object.values(dormRoads),
- [west(-530),[-130,-532],[-116,-549],eastTip],
- [west(-503),[-96,-500]],
- [west(-482),[-108,-477],[-29,-478],east(-480)],
+ dormRoads.westDorm,
+ northRoad,
+ [west(-503),[-119,-499]],
+ [west(-482),[-108,-477],east(-480)],
  [west(-443),east(-445)],
- [west(-405),[-53,-405],[-12,-407],east(-405)],
+ [west(-405),[-53,-405],east(-405)],
  [west(-363),[-28,-363],east(-366)]
 ]
 // 由南向北。倒数第二排在西侧另有一栋短楼，与东段错开。
 export const dormRows=[
- [-8,-303,48],[-19,-342,84],[-34,-383,96],[-54,-422,96],
- [-64,-463,84],[-67,-501,52],[-117,-515,48],[-89,-536,48]
+ [-8,-303,48],[-19,-342,84],[-44,-383,96],[-67,-422,96],
+ [-85,-463,84],[-90,-501,52],[-136,-518,48],[-110,-536,48]
 ]
 
 // 由环路走向山脚。折点为平台中心，首尾分别接两条道路。

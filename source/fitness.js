@@ -1,7 +1,7 @@
 import {W,at,block,box,cyl,beam,ell,face,lineMark,loc,mark,pad,polyMark,sign} from './world.js'
 import {PI,rng} from './data.js'
 import {car,street} from './landscape.js'
-import {activityPad,yardCorners,yardFrame,yardLevel,yardRoads,lot} from './fitnessPlan.js'
+import {dormStart,activityPad,yardCorners,yardFrame,yardLevel,yardRoads,lot} from './fitnessPlan.js'
 
 const white='#f9f6e9',yellow='#f6cc59',tar='#697074',silver='#d7e2e7',steel='stainless'
 const {u0,u1,u2,u3,v0,v1,v2,v3,depth}=lot,mid=(u1+u2)/2
@@ -90,10 +90,10 @@ function lowerParking(){
 function upperRoad(){
  const y=.09
  W.part='生活区上层车道'
- const first=v0-4,last=yardCorners[2][1]
+ const first=dormStart,last=yardCorners[2][1]
  street([[0,first],[0,last]],8,y)
  for(const v of [first,last])cyl(0,y-.084,v,4,.16,'#797c7a','asphalt',4,24)
- for(const [u,a,b] of [[3.72,v0,v3],[-3.72,first,-17],[-3.72,-11,46.7]]){
+ for(const [u,a,b] of [[3.72,first,-133],[3.72,-105,v3],[-3.72,first,-17],[-3.72,-11,46.7]]){
   box(u,y+.011,(a+b)/2,.115,.008,b-a,white,'line')
  }
  for(let v=first+2;v<=last-4;v+=4.4){
@@ -122,8 +122,8 @@ function upperRoad(){
 export function fitness(drawRoad){
  W.part='生活区东侧场地'
  const pts=activityPad
- face(pts.map(([x,z])=>[x,.035,z]),'#398fc5','stone')
- polyMark(pts,'#398fc5',1)
+ face(pts.map(([x,z])=>[x,.035,z]),'#fffefa','marbleTile')
+ polyMark(pts,'#fffefa',1)
  for(const path of Object.values(yardRoads))drawRoad(path,5.6)
  const {x,z,a}=yardFrame,random=W.rand
  W.rand=rng(8402)

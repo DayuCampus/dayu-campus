@@ -1,4 +1,4 @@
-import {lanes,dormRows,academyStairs} from './newPlan.js'
+import {courts,dormRoads,lanes,dormRows,academyStairs} from './newPlan.js'
 import {noticeCourt,readingPorches} from './campusDetails.js'
 import {courtRoad,academyRoad,roadSection} from './academyRoad.js'
 import {W,random as R,choose,loc,pos,at,mark,polyMark,lineMark,block,curb,item,box,ell,cyl,beam,face,sign,seg,strip,arc,rounded,pad,shadow,wall,zone,floorplan,stair,dial} from './world.js'
@@ -17,7 +17,7 @@ import {classroom,utilWing,steps,balustrade,glass,windowRow,paneDoor,pitched,arc
 import {inscription,busStop} from './arrival.js'
 import {stadium,basketball,tennis,pingYard,ballFence} from './sports.js'
 import {fitness} from './fitness.js'
-import {yardLevel,rongxing,roadX,roadAxes,yardRoads} from './fitnessPlan.js'
+import {stairShift,yardLevel,rongxing,roadX,roadAxes,yardRoads} from './fitnessPlan.js'
 const brick='#b4614c',brickDeep='#9e4636',pearl='#f7f4ec',gray='#c2c4c0',pave='#ebe6d8',slate='#525c67'
 const gh=(x,z)=>ground(x,z,'new')
 function pillar(x,z,w,d,h,b=0){
@@ -30,7 +30,7 @@ function pillar(x,z,w,d,h,b=0){
 const westExit=[[-137,-6],[-138,30],[-136,53],[-135,59]]
 // 路口留净空，路缘石不能拦腰穿过另一条路。
 const academyLines=new Map([courtRoad,academyRoad].map(path=>[path,path.map(p=>[p.x,p.z])]))
-const roadEdges=[...lanes,...academyStairs.map(s=>s.path),...Object.values(yardRoads),westExit,...academyLines.values()].flatMap(path=>
+const roadEdges=[...lanes,dormRoads.eastDorm,...academyStairs.map(s=>s.path),...Object.values(yardRoads),westExit,...academyLines.values()].flatMap(path=>
  path.slice(1).map(([u,v],i)=>{
   const [x,z]=path[i],dx=u-x,dz=v-z
   return {path,x,z,dx,dz,inv:1/(dx*dx+dz*dz)}
@@ -120,15 +120,25 @@ function swimmingHall(){
   sign('游泳馆',15.8,3.76,15.86,4.2,.84,'#335978')
  })
 }
+function marbleYards(){
+ for(const [center,...rim] of courts){
+  for(let i=1;i<rim.length;i++){
+   const tri=[center,rim[i-1],rim[i]]
+   face(tri.map(([x,z])=>[x,.035,z]),'#fffefa','marbleTile')
+   polyMark(tri,'#fffefa',1)
+  }
+ }
+}
 function dormConnection(){
- // 宿舍东侧校道转弯以北接垂直于荣兴路的水泥梯。两端落脚面分别对齐横路和车道。
+ // 宿舍东侧双向车道接垂直于荣兴路的水泥梯。两端落脚面分别对齐横路和车道。
  const z=-410,slope=(roadX(z+1)-roadX(z-1))/2,a=Math.atan(slope)
  const run=12*Math.cos(a),n=30,t=run/n,w=26
- const x=roadX(z)-18,top=.243
+ const x=roadX(z)-18-stairShift,top=.243
  at(x,z,a,()=>{
   W.part='东北宿舍至荣兴路水泥台阶'
-  pad(-run/2-2.5,0,5,w,top-.01,'#bcbcb5','stone')
-  mark(-1.5,0,run+7,w,'#c5c4bb',3)
+  pad(-run/2-2,0,4,w,top-.01,'#bcbcb5','stone')
+  const apron=(stairShift+2)*Math.cos(a)
+  mark((apron-4)/2,0,run+apron+4,w,'#c5c4bb',3)
   stair(0,0,run,w,-5,0,true)
   for(let i=0;i<n;i++){
    const u=-run/2+(i+.5)*t,y=top-5*i/n
@@ -141,10 +151,11 @@ function dormConnection(){
    beam([-run/2,top+1,v],[run/2,top-4,v],.045,'#788184','metal',8)
    block(0,v,run,.09,6.5,-5)
   }
-  pad(run/2+1,0,2,w,top-5,'#bcbcb5','stone')
+  pad((run+apron)/2,0,apron,w,top-5,'#bcbcb5','stone')
  })
 }
 function backCampus(){
+ marbleYards()
  dormConnection()
  W.part='生活区道路与绿化'
  // 按卫星图的屋面轮廓，由南向北先加长再向西退收。保留两侧山路和横路落脚面。
@@ -187,7 +198,7 @@ function backCampus(){
    sign('食　堂',0,4.231,20.457,5.257,1.043,gold)
   })
  },yardLevel)
- for(let i=0;i<2;i++)rowTrees([[-167+i*30,-385-i*42],[-180+i*23,-493-i*18]],13,9,'regular',yardLevel)
+ for(let i=0;i<2;i++)rowTrees([[-167+i*22,-385-i*42],[-184+i*10,-493-i*13]],13,9,'regular',yardLevel)
  for(let i=0;i<95;i++){
    let x=R(-164,17),z=R(-256,-142),h=gh(x,z)
    if(Math.abs(x+53)<32.48||(x<-132&&z>-230)||roadSection(x,z,0).distance<6||roadSection(x,z,1).distance<6||x>15)continue
@@ -840,7 +851,7 @@ function flank(){
   let l=Math.hypot(a[0]-b[0],a[1]-b[1])
   for(let i=0;i<l;i+=co){
    let x=mix(a[0],b[0],i/l)+dx,z=mix(a[1],b[1],i/l)
-   if(Math.abs(z+410)<18&&Math.abs(x-roadX(z)+18)<11)continue
+   if(z>-450&&z< -378&&x<roadX(z))continue
    if(x>117&&x<144&&z<-211&&z>-254)continue
    smallTree(x,z,R(5,8.25),gh(x,z)-.06)
   }
@@ -875,7 +886,7 @@ function flank(){
   if(x<153&&Math.abs(z-eastStepZ)<1.85)z=eastStepZ+(z<eastStepZ?-2.37:2.37)
   if(x<153||x>159)smallTree(x,z,R(4.7,10),gh(x,z))
  }
- for(let x=58;x<119;x+=7.46){
+ for(let x=73;x<119;x+=7.46){
   let z=R(-237,-232)
   smallTree(x,z,R(5,7.68),gh(x,z))
  }

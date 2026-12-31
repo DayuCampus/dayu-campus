@@ -40,13 +40,20 @@ export function roadX(z){
  const [x,a]=rongxing[i-1],[y,b]=rongxing[i]
  return x+(y-x)*(z-a)/(b-a)
 }
-export const roadCut=(x,z)=>5*Math.max(0,Math.min(1,(24-Math.abs(x-roadX(z)))/12))
+// 仅将荣兴路西侧边坡向宿舍退让，空出的低平台接水泥梯。
+export const stairShift=24
+const bankShift=z=>stairShift*Math.max(0,Math.min(1,(z+450)/12,(-378-z)/12))
+export function roadCut(x,z){
+ const d=x-roadX(z)
+ return 5*Math.max(0,Math.min(1,(24-d)/12,(24+d+bankShift(z))/12))
+}
+export const dormStart=-303
 export function splitRoadBanks(poly){
  let parts=parkingClip(poly)
  for(const offset of [-24,-12,12,24]){
   const next=[]
   for(const p of parts){
-   const dist=([x,z])=>x-roadX(z)-offset
+   const dist=([x,z])=>x-roadX(z)-offset+(offset<0?bankShift(z):0)
    if(p.every(q=>dist(q)>=0)||p.every(q=>dist(q)<=0)){next.push(p);continue}
    let a=p.at(-1),u=dist(a)
    const left=[],right=[]
@@ -91,7 +98,7 @@ function parkingClip(poly){
 // 宿舍、健身操场和教学区同高，仅护栏外的停车场下沉。
 // 浏览器和独立模型在相同的坡折处细分网格。
 export const yardBanks=[10,20,38,46,48.5,50.8,78,94,98,99,104,109,112,115,117,119,121,123,124.7,126,128,130,132,134,136,138,140,144]
-export const yardKnots=[...rongxing.map(p=>p[1]),-369,-366,-363,-300,-286,-271,-261,-257,-253,-250,-247,-245,-243,-241,-239,-238,-236,-234,-232,-230,-228,-226.2,-224,-222,-220,-216,-212,-209,-195,-161,-156,-147]
+export const yardKnots=[...rongxing.map(p=>p[1]),-450,-438,-390,-378,-369,-366,-363,-300,-286,-271,-261,-257,-253,-250,-247,-245,-243,-241,-239,-238,-236,-234,-232,-230,-228,-226.2,-224,-222,-220,-216,-212,-209,-195,-161,-156,-147]
 export function yardHeight(x,d,base){
  if(x>=lo[0]&&x<=hi[0]&&-d>=lo[1]&&-d<=hi[1]){
   const [u,v]=yardLocal(x,-d)
