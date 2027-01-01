@@ -98,7 +98,7 @@ function makeFiles({config,mode,out,source=publicRoot,sha}){
   ensure((rel.startsWith('..'+path.sep)||path.isAbsolute(rel))&&!fs.existsSync(dest),'在主仓库外指定一个尚不存在的目录')
   const stamp=checkSource(source,config,mode)
   // 迁移后新增的独立入口只在主站提供。相纸和取图页使用主站绝对地址，旧站不另存。
-  const currentOnly=new Set(['updates.html','contributors.html','contributions.json','save/index.html','print/scenery.html'])
+  const currentOnly=new Set(['sitemap.xml','updates.html','contributors.html','contributions.json','save/index.html','print/scenery.html'])
   const tracked=git('ls-tree','-r','--name-only','-z',sha,'docs/').split('\0').filter(Boolean)
     .map(f=>f.slice(5)).filter(name=>!currentOnly.has(name)&&
       !/^(?:resources|postcards|together|field)\//.test(name)&&
