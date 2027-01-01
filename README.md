@@ -53,7 +53,7 @@
 
 - [看图学联机，打印一页说明](https://dayucampus.github.io/dayu-campus/together/)　·　[下载 Windows x64 局域网包](https://github.com/DayuCampus/dayu-campus/releases/latest/download/dayu-lan-windows.zip)
 - 网络不稳时，提前把局域网包解压到一台电脑。连同一 Wi-Fi，双击 `DayuLAN.exe`，点「打开房间」，同学用手机扫码。电脑和手机之间走明文连接，只在可信的网络上使用。
-- 快捷邀请每 15 分钟换一次，移出同学后也会换。房里的人可以接着逛。联机同学请一起更新到 4.2.6，再发邀请。这样不论谁坐下，大家看到的座位和朝向都能对上。
+- 快捷邀请每 15 分钟换一次，移出同学后也会换。房里的人可以接着逛。联机同学请一起更新到 4.2.7，再发邀请。这样不论谁坐下，大家看到的座位和朝向都能对上。
 - 没有电脑时，双方先打开校园。房主在同一网络下发 A 卡，同学回 B 卡。各自在家时也可用跨网卡。快捷链接需要公共信令和地址发现服务，跨网卡只用后者，受限网络可能连不上。邀请只发给信任的人。
 - 同学能看到昵称、造型、游戏里的位置动作与房间板书。班级、证件照、相册和本机原有笔迹不会自动发送。请把邀请私发给信任的同学。房主离开时，全房同游结束。
 
@@ -69,9 +69,11 @@
 
 三种相机都能点「固定」。用 WASD、方向键或摇杆走进画面。左下角黑色圆图中心是相机，扇形是取景范围，箭头标出你的位置和朝向。停下后保持朝向。点「左转」「右转」各转 15°，点「面向镜头」看相机，对应 **Z**、**X**、**Y**。联机时谁都可以架相机。点「邀请同学」，勾选想一起拍的人。同意后大家从同一机位取景，各自走位、按快门、决定是否显示昵称，各自保存。
 
-照片和录像先存进当前浏览器的网页图库。手机上点开一张，点「保存」，长按大图，或通过系统分享存入相册。点「下载原件」后，在浏览器下载记录或手机的文件管理里找。「多选」可打包下载。换设备、换浏览器或清除网站数据前，记得另存。
+照片和录像先存进当前浏览器的网页图库。拍完长按取景器左下角的小图，或在图库长按一张照片，松手就能取原图。点开后也能长按，或点「保存」。有「存到文件」时可以自己选文件夹，写完后会读回核对。也可以用系统分享，或在文件管理的下载目录里找原件。「多选」可打包下载。换设备或清除网站数据前，记得另存。
 
-在 QQ 等聊天窗口里存不下来时，可以下载小图 JPG、轻点大图全屏截图，或在支持的设备上点「复制图片」。想把原图带到手机浏览器，可选「换浏览器取图」→「原图」→「复制照片码」→「打开取图页」，再从右上角菜单用系统浏览器打开，在[取图页](https://dayucampus.github.io/dayu-campus/save/)粘贴。如果剪贴板截断了照片码，改选「轻巧版」。照片码里有完整图片，取图时别复制网址，也别把照片码发给别人。网站只在本机还原图片。
+QQ 里下载没反应时，点「复制下载链接」。等提示已复制，保留原窗口，去手机自带浏览器的地址栏粘贴并打开。两个窗口会联网直连，收到原图的页面会请求下载，也可长按保存。链接只能取一次，3 分钟有效，请别转发。
+
+如果聊天窗口退到后台就暂停，或设备不支持直连，选「改用照片码」或「换浏览器取图」。点「复制照片码」和「打开取图页」，用右上角菜单在系统浏览器打开[本机取图](https://dayucampus.github.io/dayu-campus/save/)并粘贴。原图码太长时，可改选「轻巧版」或更小的「短码」。照片码里有完整图片，别转发，取图时别复制网址。这条路不需要两个窗口同时在线。也可点「截屏留图」，等提示消失再用手机截屏。
 
 信和便签也能存成纪念图，公开来信可以边读边存。投稿或给信附图时，只能选漫游拍摄的照片。信箱只接收镜头位置和光线参数，人物、黑板笔迹和本机原片不会一起发出。
 
@@ -316,7 +318,7 @@
 | 鸟瞰首帧与等待提示 | [optics.js](source/camera/optics.js) 在 three r180 中复用屏幕色域的程序，使用 RGBA8 存 sRGB 颜色，取样后转线性光。升级渲染库时在冷启动后运行 `npm run test:aerial`，防止重新编译整套材质或重复校色。快门等首帧，退出不等待。提示在界面层，不能拍进相纸和录像。校区切换沿用等候画笺。 |
 | 相机、天气、景深、照片导出 | [同游镜头](source/meet/lens.js)和[相机](source/camera/)共用取景。关闭、取消邀请和切校后都要还原原有时间和环境。保留网页图库 `dayu.photographs`。公开风景按 [c1 参数](source/camera/negative.cjs)重新取景，旧参数含义不能变。照片、视频、信、便签和纸条导出共用[相纸页脚](source/camera/print.js)。用 `node people/check.cjs` 单独试举着校牌拍照。保留一键存图，校牌合影没有投稿参数。检查相框内画幅、校徽、校名、网址及导出尺寸。 |
 | 固定合影与时钟 | [固定镜头](source/meet/lens.js)只记机位。[同游角色](source/meet/portraits.js)按各自朝向渲染，手持正面预览才临时面向镜头。共用[天色预览](source/vista.js)时，校园时钟与相机仍须分开保存。电脑底沿按键随模式变化，用 [手机实测](source/pocket/test.cjs) 检查窄窗和触屏。 |
-| 手机上保存作品 | [录像](source/camera/media.js)停止后，编码器若还没接手，保留最后一帧，按停止时刻计时。超时恢复快门，不存空文件。图片和短片走 [save-media.js](source/save-media.js)。保留可长按的普通图片节点、全屏、系统分享和带 download 的原件链接。图片另有 JPG、复制与[本机取图](source/photo-transfer/)。取图页随发行生成，照片只用剪贴板传递，禁止把图片放进网址、上传或缓存。压缩包、JSON 及电脑下载继续走文件。网页图库独立于系统相册，禁止把「发出下载请求」写成「已存入相册」。标准版由 [launcher.js](source/release/launcher.js) 校验活动场景并显示保存窗，不放宽沙盒权限。无 `dayu-media=2` 的旧启动页由场景自己显示新版保存窗口。预览时不可自动换版。改动后重新生成共建、画笺、房间图、两种漫游及离线包。 |
+| 手机上保存作品 | [录像](source/camera/media.js)停止后，编码器若还没接手，保留最后一帧，按停止时刻计时。超时恢复快门，不存空文件。图片和短片走 [save-media.js](source/save-media.js)。保留可长按的普通图片节点、全屏、系统分享和带 download 的原件链接。图片另有 JPG、复制与[本机取图](source/photo-transfer/)。[长按](source/camera/hold.js)只借缩略图定位原件，保留滚动、缩放和多选。系统另存须写完并读回一致才确认。照片码取图页禁止联网。单独的[临时链接页](source/photo-transfer/get.js)只在打开有效链接时使用 PeerJS 信令，照片以加密数据通过 WebRTC 直传。只接受一次，3 分钟过期。禁止在网址、信令、日志和缓存写入照片，也不上传原件。压缩包、JSON 及电脑下载继续走文件。网页图库独立于系统相册，禁止把「发出下载请求」写成「已存入相册」。两种入口均由 [launcher.js](source/release/launcher.js) 校验活动场景并显示保存窗，不放宽沙盒权限。不支持 `dayu-media=3` 的旧启动页由场景自己显示新版保存窗口。默认自动更新，取图时等待，关闭后空闲自动接续。改动后重新生成共建、画笺、房间图、两种漫游及离线包。 |
 | 公开署名 | [surname.cjs](source/community/surname.cjs) 判断哪些署名默认收起，[byline.js](source/community/byline.js) 供目录、单封来信和共建页使用。灰框可逆，完整署名仍在公开数据里。与正文选段、投稿审核分别处理。不能用灰框公开隐私。存图跟随读者当前展开状态，目录里点灰框不应打开整封信。 |
 | 信箱、便签、附图 | [版面](source/community/leaflet.js)和[收件格式](source/community/mail.cjs)要兼容旧稿。便签 12 格 × 6 行，换行也占行。答题卡、便签和传纸条共用[输入法处理](source/community/ime.js)，拼音候选不触发截断、计数或投递。点投递和手撕共用一次投递流程。阅读与导出用 [answerLayout](source/community/grid.cjs) 计算行数，单栏到末行，二栏和三栏保留整栏。答题卡不足 70 字且排得下可转便签，没选颜色用浅黄。纯风景只收合法参数，附文走审核。纪念图中自选的本机图片不随信投递。附相机照片的信只印一套落款。公开信的取景二维码只用已校验的 `c1` 参数，本机稿件的二维码只到校园首页。同步检查[收件端](source/community/server/README.md)与旧客户端，测试只用模拟来信。 |
 | 随信相纸 | [公开相纸](source/community/picture.js)和[导出](source/community/keepsake.js)共用末栏留白规则。三个静态清单和在线来信按收录日期合排，同日有照片的先展示。保留 [机位清单](docs/community-camera.json)与冲印页的精确访问路径。只用通过校验的机位重绘，不能取代成本机照片。请读[冲印流程](PUBLISH.md#mail-photo)并运行 <code>node community/test-pictures.cjs</code>。 |
@@ -542,7 +544,7 @@ node verify-views.cjs
 | 选项与按钮文字 | `npm run build:all` → `npm run postcards -- --web --no-print` → `npm run test:labels` | 覆盖漫游、校牌、相机、房间图、校友共建和影像页。新增剧情选项要进入对应分支，看字是否被裁掉、遮住。 |
 | 访客捏脸、同游与固定合影 | `npm run build` → `npm run test:meet` → `node meet/test-seats.cjs` | 用两端的测试角色验证外形同步、邀请和各自存图。默认用本机配对，`test:meet-online` 才测试公网邀请。改同网程序时按[联机说明](PUBLISH.md#一起逛校园与书写)另测局域网。 |
 | 共写与传纸条 | `npm run build` → `node meet/print-map.cjs --check` → `npm run test:writing` → `npm run test:chalk` → `npm run test:pass` | 本机字迹跨刷新保留，房间退出、冲突与合并分开试。纪念图检查两校位置与相框。 |
-| 手机保存 | `npm run test:save` → `npm run test:transfer` → `node meet/web.cjs` → `node meet/web.cjs --lite` | 有 Playwright WebKit 时再跑 `npm run test:save -- --webkit`。取图跨浏览器可运行 `node photo-transfer/test.cjs webkit`，也可换为 firefox 或 msedge。横竖屏互转后检查按钮位置、取消分享、直接下载和文件内容。真机确认长按菜单和系统相册。 |
+| 手机保存 | `npm run test:save` → `npm run test:transfer` → `npm run test:photo-link` → `npm run build` → `npm run test:phone-save` → `node meet/web.cjs` → `node meet/web.cjs --lite` | 有 Playwright WebKit 时再跑 `npm run test:save -- --webkit`。取图跨浏览器可运行 `node photo-transfer/test.cjs webkit`，也可换为 firefox 或 msedge。链接测试在两份独立浏览器中本机转发信令，验证自动下载与一次性失效。拍照测试默认生成临时站点，也可用 `DAYU_TEST_DOCS` 指定发行预演目录。横竖屏互转后检查按钮位置、取消分享、直接下载和文件内容。真机确认长按菜单和系统相册。 |
 | 拍照、录像与投稿 | `npm run build` → `npm run community` → `npm run test:aerial` → `npm run test:camera` → `node camera/test-handheld.cjs` → `npm run test:slips` → `npm run test:moderation` | 试专业和简单模式、录制、[首帧延迟和缺失](source/camera/test-slow.cjs)、图库批量下载、天气恢复、来信存图和纯风景回看。只用测试数据。 |
 | 回忆与加载插画 | `npm run build` → `npm run community` → `npm run postcards` → `npm run test:keepsakes` → `npm run test:postcards` → `npm run test:community` | 先用当前版本的网页入口测试，若变更签收入口，维护者生成新版后再测一次。核对原文、署名、旧链接、换行和黑白打印。修改资源模型时先按[素材说明](source/resources/README.md)更新模型。 |
 | 主线同步和共创入口 | `node test-mainline.cjs` → `node test-cooperate.cjs` | 用临时仓库演练多人和多设备，核对终端开工提示指向最新主线的本节。网页切换任务后须能回到原分支。 |

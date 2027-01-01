@@ -3,6 +3,7 @@
 docs/*.html -text -diff
 docs/print/scenery.html -text -diff
 docs/save/index.html -text -diff
+docs/save/get/index.html -text -diff
 docs/channel.json -text
 *.png binary
 *.jpg binary

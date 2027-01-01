@@ -32,6 +32,8 @@ async function run(){
   const p=await make(true),r=await make(false)
   await p.addScriptTag({content:source})
   await p.evaluate(async()=>{
+   Object.defineProperty(window,'showSaveFilePicker',{value:undefined})
+   Object.defineProperty(window,'RTCPeerConnection',{value:undefined})
    Object.defineProperties(navigator,{
     canShare:{value:undefined},share:{value:undefined},
     clipboard:{value:{writeText:async value=>{if(window.deny)throw Error();window.code=value}}}
@@ -61,6 +63,15 @@ async function run(){
   await $('#saveFile').tap()
   assert.match(await $('#saveState').textContent(),/已请求下载.*换浏览器/)
   await p.screenshot({path:path.join(out,'photo-qq-'+engine+'.png')})
+  await p.evaluate(()=>{document.documentElement.requestFullscreen=()=>Promise.reject(Error('浏览器不准全屏'))})
+  await $('#saveScreen').tap()
+  await p.locator('#photoCapture img').waitFor()
+  await p.locator('#photoCapture div').waitFor({state:'detached'})
+  const capture=await p.locator('#photoCapture img').boundingBox()
+  assert(capture.width<=385&&capture.height<=785&&capture.height>670)
+  await p.locator('#photoCapture img').tap()
+  assert.equal(await p.locator('#photoCapture').count(),0)
+  assert(await $('#saveClose').isVisible())
   const fullBytes=await p.evaluate(()=>original.size)
   const compressed=await $('#saveJpg').getAttribute('href')
   assert(compressed.startsWith('data:image/jpeg;base64,'))
@@ -83,6 +94,17 @@ async function run(){
   assert.equal(await r.locator('#pic').getAttribute('src')===compressed,true)
   await r.screenshot({path:path.join(out,'photo-restored-'+engine+'.png')})
   await r.tap('#again')
+  await $('#saveTiny').tap()
+  await $('#saveCode').tap()
+  const tiny=await p.evaluate(()=>window.code)
+  assert(tiny.startsWith('DAYUIMG1|')&&tiny.length<60000)
+  await paste(tiny)
+  await r.locator('#ready').waitFor()
+  assert.equal(await r.locator('#pic').evaluate(img=>img.naturalWidth>0&&img.naturalWidth<=1024),true)
+  await r.tap('#capture')
+  await r.locator('#photoCapture img').tap()
+  assert(await r.locator('#again').isVisible())
+  await r.tap('#again')
   await $('#saveFull').tap()
   await $('#saveCode').tap()
   const exact=await p.evaluate(()=>window.code)
@@ -102,7 +124,7 @@ async function run(){
   await p.locator('#dayuSave').waitFor({state:'detached'})
   assert.deepEqual(requests,[origin,url])
   assert.deepEqual(errors,[])
-  console.log('PASS',engine,'QQ UA · 原图',fullBytes,'字节，轻巧码',packet.length,'字符，跨会话还原两种图片、截断拒绝、无剪贴板权限时可手动复制、未向外发出请求')
+  console.log('PASS',engine,'QQ UA · 原图',fullBytes,'字节，轻巧码',packet.length,'字符，短码',tiny.length,'字符，跨会话还原三种图片、全屏被拒、截断拒绝、无剪贴板权限时可手动复制、未向外发出请求')
  }finally{await b.close()}
 }
 run().catch(e=>{console.error(e);process.exitCode=1})

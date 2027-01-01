@@ -59,7 +59,7 @@ function attributes(r){
  try{controls=JSON.parse(localStorage.getItem(controlsKey))}catch{}
  const q=new URLSearchParams(location.search)
  const visit=q.get('walk')==='1'?'walk':q.get('still')==='1'||location.hash==='#still'?'still':''
- return '<meta name="dayu-host" content="launcher"><meta name="dayu-origin" content="'+location.origin+'"><meta name="dayu-media" content="2"><meta name="dayu-draw" content="1"><meta name="dayu-can-revise" content="1"><meta name="dayu-letter" content="'+(q.get('mail')==='1'?'1':'0')+'"><meta name="dayu-visit" content="'+visit+'"><meta name="campus-route" content="'+routeOf(r)+'"><meta name="dayu-controls" content="'+encodeURIComponent(JSON.stringify(dataOf(controls)))+'">'
+ return '<meta name="dayu-host" content="launcher"><meta name="dayu-origin" content="'+location.origin+'"><meta name="dayu-media" content="3"><meta name="dayu-draw" content="1"><meta name="dayu-can-revise" content="1"><meta name="dayu-letter" content="'+(q.get('mail')==='1'?'1':'0')+'"><meta name="dayu-visit" content="'+visit+'"><meta name="campus-route" content="'+routeOf(r)+'"><meta name="dayu-controls" content="'+encodeURIComponent(JSON.stringify(dataOf(controls)))+'">'
 }
 // 保持漫游页的视角。外部出处由新窗口打开，不会在校牌所在的框内导航。
 function links(){
@@ -153,6 +153,10 @@ function receive(e){
  const k=Object.keys(frames).find(k=>frames[k]?.contentWindow===e.source)
  if(!k)return
  if(k==='scene'&&(e.origin==='null'||gate?.frame===frames.scene&&e.origin===location.origin)){
+  if(view===k&&e.data?.type==='dy:save-media'){
+   receiveMedia(e,frames.scene)
+   return
+  }
   if(e.data?.type==='dy:joined'){
    if(/^#(?:new|old)\/meet\/[a-f0-9]{48}$/.test(location.hash)){
     const url=new URL(location.href);url.hash=url.hash.split('/')[0]
@@ -191,9 +195,7 @@ function receive(e){
  }
  if(e.origin!=='null')return
  const data=e.data
- if(k==='scene'&&view===k&&data?.type==='dy:save-media'){
-  receiveMedia(e,frames.scene)
- }else if(k==='scene'&&data?.type==='dy:entered'){
+ if(k==='scene'&&data?.type==='dy:entered'){
   downloads?.enter()
  }else if(k==='scene'&&data?.type==='dy:want-gallery'&&pkg.baked===pkg.current&&!pkg.baked.near){
   sendGallery(data.group==='bulletin')

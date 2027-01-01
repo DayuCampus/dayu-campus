@@ -216,6 +216,19 @@ async function main(){
   assert(await a('#clockPanel').isVisible())
   assert.match(await m.innerText('#release'),/3\.0\.5/)
   await a('#clockClose').tap()
+  // 若取图途中自动换掉场景，接收窗口可能拿不到照片。关闭保存窗口后应自行完成更新。
+  await a('body').evaluate(()=>{
+   const {port1,port2}=new MessageChannel()
+   port1.onmessage=({data})=>{
+    if(data==='ready')document.createElement('canvas').toBlob(blob=>port1.postMessage({blob,name:'校园留影.png'}))
+    else port1.close()
+   }
+   parent.postMessage({type:'dy:save-media'},'*',[port2])
+  })
+  await m.locator('#dayuSave img[src]').waitFor()
+  await m.waitForTimeout(5400)
+  assert.match(await m.innerText('#release'),/3\.0\.5/)
+  await m.locator('#dayuSave #saveClose').tap()
   await until(m,'#log','已自动更新至 v3.0.6')
   await a('meta[name=dayu-handoff]').waitFor({state:'attached'})
   assert.equal(await a('meta[name=update-demo]').getAttribute('content'),'6')
@@ -233,7 +246,7 @@ async function main(){
   for(const k of ['x','z','yaw','pitch'])assert(Math.abs(resumed[k]-before[k])<.01,k)
   assert(!m.url().includes('小林试用'))
   assert.deepEqual(err,[])
-  console.log('OK delayed upgrade on mobile, no interruption, restored pose and time without signing in again')
+  console.log('OK delayed upgrade on mobile, no interruption during photo save, restored pose and time without signing in again')
   await mobile.close()
   const desk=await b.newContext({offline:true,viewport:{width:1330,height:812}})
   await require('../people/fixture.cjs')(desk)

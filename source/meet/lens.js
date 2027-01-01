@@ -1,6 +1,8 @@
 import {postPhoto} from '../community/deliver.js'
 import {panel} from '../camera/panel.js'
 import {album} from '../camera/album.js'
+import {holdPhoto} from '../camera/hold.js'
+import {handheld} from '../save-media.js'
 import {guideDial,sampleShutter} from '../camera/finder.js'
 import {glass} from '../camera/optics.js'
 import {film,listPhotos,takeFiles,video} from '../camera/media.js'
@@ -344,9 +346,15 @@ export function lens(app,actors,room){
   v.yaw=Math.atan2(dx,dz);v.pitch=angle(Math.atan2(p.y+1.03-v.y,Math.hypot(dx,dz)))
   s.tripod={...v};reset();drawer()
  }
- $('Download').onclick=()=>{
+ function saveLatest(){
   if(latest)takeFiles([latest],inform).catch(e=>inform(e.message))
  }
+ $('Download').onclick=saveLatest
+ if(handheld())holdPhoto($('Shelf'),()=>{
+  const item=latest
+  if(!s||s.motion||!item||video(item))return
+  return ()=>{if(s&&!s.motion&&item===latest&&!gallery.visible)saveLatest()}
+ })
  $('Shelf').onclick=()=>{
   if(s.motion)return
   relax();s.count=0;$('Count').hidden=true;$('Saved').hidden=true

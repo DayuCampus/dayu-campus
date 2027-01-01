@@ -1,4 +1,5 @@
-import {handheld} from '../save-media.js'
+import {handheld,inAppBrowser} from '../save-media.js'
+import {holdPhoto} from './hold.js'
 import {types,decode} from './negative.cjs'
 import {dateText,video,takeFiles,listPhotos,fileOf,dropFiles} from './media.js'
 
@@ -60,6 +61,18 @@ export function album(){
    tile.setAttribute('aria-pressed',String(picks.has(tile.dataset.id)))
   }
  }
+ // 多选、附图和删除确认时保留原手势，避免在操作中途弹出另一个窗口。
+ function saveOnHold(p){
+  if(!p||video(p)||many||locked||options?.pick||!$('Check').hidden)return
+  return ()=>{
+   if(!box.open||!items.includes(p)||many||locked||options.pick||!$('Check').hidden)return
+   action(()=>save([p]))
+  }
+ }
+ if(handheld())holdPhoto($('List'),target=>{
+  const id=target.closest('button')?.dataset.id
+  return saveOnHold(items.find(p=>p.id===id))
+ })
  function cards(){
   release()
   focus=null
@@ -109,7 +122,10 @@ export function album(){
    if(id!==ticket)return
    const media=document.createElement(video(p)?'video':'img')
    if(video(p)){media.controls=true;media.playsInline=true}
-   else media.alt=title(p)
+   else{
+    media.alt=title(p)
+    if(!options.pick&&handheld())holdPhoto(media,()=>focus===p&&saveOnHold(p),!inAppBrowser())
+   }
    const complete=()=>{if(id===ticket)$('Media').removeAttribute('aria-busy')}
    media.onload=media.onloadedmetadata=complete
    media.onerror=()=>{if(id===ticket){complete();info('预览没有打开，可以保存原件后查看。')}}
@@ -153,13 +169,14 @@ export function album(){
   const result=await options.post(p.code)
   sent.add(p.id);tools();info(result)
  })
+ async function save(list){
+  info('正在取出原件…')
+  const preview=await takeFiles(list,info)
+  info(preview?(list[0].temporary?'这份原件只临时保留，关闭网页前请先另存。':'原件仍在网页图库。'):list.length>1?'已打包为 ZIP，请在浏览器下载记录中查看，解压后再存入相册。':'已请求下载，请查看浏览器下载记录。')
+ }
  $('Take').onclick=()=>{
   if(options.pick){choose(options.pick);return}
-  action(async()=>{
-   info('正在取出原件…')
-   const list=batch(),preview=await takeFiles(list,info)
-   info(preview?(list[0].temporary?'这份原件只临时保留，关闭网页前请先另存。':'原件仍在网页图库。'):list.length>1?'已打包为 ZIP，请在浏览器下载记录中查看，解压后再存入相册。':'已请求下载，请查看浏览器下载记录。')
-  })
+  action(()=>save(batch()))
  }
  $('Delete').onclick=()=>{
   if(locked)return
@@ -187,7 +204,7 @@ export function album(){
  return previous={open(opts={}){
   if(box.open)return
   options=opts;tab=opts.pick?'picture':'all';picks=new Set();many=false
-  $('About').textContent=opts.pick?'选一张漫游照片附上。只寄出机位、光线和相机参数。':handheld()?'作品保存在当前浏览器。点开一张，点“保存”后长按图片或下载文件。多张一起下载会打包成 ZIP。':'原件只保存在这个浏览器。多选后可下载 ZIP。'
+  $('About').textContent=opts.pick?'选一张漫游照片附上。只寄出机位、光线和相机参数。':handheld()?'长按小图或大图保存照片，也能点开选「保存」。原片留在当前浏览器。多选会打包成 ZIP。':'原件只保存在这个浏览器。多选后可下载 ZIP。'
   $('Detail').hidden=$('Check').hidden=$('Buttons').hidden=true
   box.setAttribute('aria-busy','true')
   $('List').hidden=$('Bar').hidden=true

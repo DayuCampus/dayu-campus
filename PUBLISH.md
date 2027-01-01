@@ -144,7 +144,9 @@ node community/test.cjs --owner
 
 ### 相机与投递检查
 
-重建两种入口后，用 `npm run test:return` 验证回访和门牌直达。用 `npm run test:aerial` 首次从鸟瞰进入取景器，记录首帧时间和 GPU 新增程序，验证快门、图片、即时退出和再进。再用 `npm run test:save` 检查手机预览、保存与取消。`npm run release:stage` 同时生成 `docs/save/index.html`，也可单独运行 `node photo-transfer/build.cjs`。运行 `npm run test:transfer` 核对跨浏览器原图、轻巧版、复制失败和截断提示。取图页禁用对外请求，静态发布后用无个人内容的测试照片验证 `/dayu-campus/save/` 可访问。浏览器模拟通过后仍需用真机核实系统菜单。
+重建两种入口后，用 `npm run test:return` 验证回访和门牌直达。用 `npm run test:aerial` 首次从鸟瞰进入取景器，记录首帧时间和 GPU 新增程序，验证快门、图片、即时退出和再进。再用 `npm run test:save` 检查保存、取消、读回和失败提示。用 `npm run test:phone-save` 在标准版和轻量版拍照，模拟容器拦下下载。要核对已生成的站点时将 `DAYU_TEST_DOCS` 设为该目录的绝对路径。运行 `npm run test:release`，确认收到新版自动下载，保存窗口打开时不打断，关闭并空闲后无需点击即可完成换版。
+
+`npm run release:stage` 同时生成 `docs/save/index.html` 和 `docs/save/get/index.html`，也可单独运行 `node photo-transfer/build.cjs`。两页随同一版发布。照片码页禁用对外请求，用 `npm run test:transfer` 核对原图、轻巧版、短码、复制失败和截断。临时下载链接页只允许 PeerJS 信令，密钥和照片不发给信令服务。用 `npm run test:photo-link` 在本机转发信令，核对两个独立窗口间的原图、自动请求下载、重复打开、超时和退回照片码。正式站用无个人信息的样张检查两个地址，确认刷新、关闭和转到后台时有清楚的下一步。用真机核实长按菜单、系统分享和相册。
 
 用 `npm run test:labels` 检查页面文字与系统高对比度下的选中项，`npm run test:camera` 验证照片、录像、专业模式、跨页存取、附图和公开来信。用 `npm run test:meet` 核对邀请进校、改形象和受邀合影。用 `node camera/test-attachments.cjs --owner` 核对本机模拟投递的密封内容。测试不能向真实信箱发信。
 

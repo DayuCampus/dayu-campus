@@ -91,7 +91,8 @@ async function run(){
   }
   const stamp=guest.p.waitForEvent('download',{timeout:25000})
   await right.locator('#pnSave').tap()
-  await require('../check-media.cjs')(guest.p,false,lite?right:guest.p)
+  const oldLite=lite&&!await guest.p.locator('#frame-scene[data-dayu-media="3"]').count()
+  await require('../check-media.cjs')(guest.p,false,oldLite?right:guest.p)
   const card=await stamp
   assert.match(card.suggestedFilename(),/纪念版/)
   const png=fs.readFileSync(await card.path())

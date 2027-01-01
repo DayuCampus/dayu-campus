@@ -55,7 +55,7 @@ export const panel=`<section id="meetLens" aria-label="校园相机" hidden>
    <select id="mlTimer" aria-label="倒计时"><option value="0">即拍</option><option value="3">3 秒</option><option value="5">5 秒</option><option value="10">10 秒</option></select>
   </div>
   <nav id="mlTools" aria-label="拍摄">
-   <button id="mlShelf" title="只保存在这台设备"><i>${icons.album}</i><span>图库</span></button>
+   <button id="mlShelf" title="${handheld()?'轻点打开图库，长按保存最近一张照片':'只保存在这台设备'}"><i>${icons.album}</i><span>图库</span></button>
    <button id="mlTripod" aria-pressed="false">${icons.tripod}<span>固定</span></button>
    <button id="mlSnap" aria-label="拍照" title="按 P 拍照"><i></i></button>
    <button id="mlMovie" aria-pressed="false"><i></i><span>录像</span></button>
