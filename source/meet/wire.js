@@ -19,7 +19,9 @@ export function pack(name,look,foot,site,eye,air){
  const q=appearance(look||{}),style=lookKeys.map(k=>q[k])
  let pose=null
  if(foot){
-  const {x,z,seat,yaw,pitch,jump}=foot
+  const {seat,yaw,pitch,jump}=foot
+  // foot 保留起身时的落脚点。同学和合影需要的是当前座位的中心。
+  const {x,z}=seat||foot
   const base=seat?seat.floor:air?foot.y-eye:foot.level+(jump?.height||0)-(jump?.bend||0)-(foot.crouch||0)
   const mode=seat?(seat.bench?2:1):air?3:jump?.flying?4:0
   const h=seat?seat.y-seat.floor:eye

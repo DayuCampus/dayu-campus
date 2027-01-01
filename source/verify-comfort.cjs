@@ -144,7 +144,7 @@ run(async({page,call,wait})=>{
  await key('Escape')
  await wait(320)
  await viewMode('classic')
- assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('dayu.control.v1')).viewMode),'classic')
+ assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('dayu.preview.classic.control.v1')).viewMode),'classic')
  await page.evaluate(()=>{const slider=document.querySelector('#speedMove');slider.value='1.8';slider.dispatchEvent(new Event('input'))})
  await viewMode('still');await page.reload()
  await page.waitForSelector('#loading[hidden]',{state:'attached',timeout:55000})

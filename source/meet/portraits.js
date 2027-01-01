@@ -2,6 +2,7 @@ import * as T from 'three'
 import {figure} from '../people/figure.js'
 import {unpack} from './wire.js'
 import {simpleShadow} from '../people/peers.js'
+const sitting=p=>p.mode===1||p.mode===2
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
 const delta=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a))
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n))
@@ -38,7 +39,9 @@ function clearPerson(item){
 function groupAngle(origin,group,center,floor,world){
  if(group.length===1)return origin
  let best=-Infinity,result=origin
- for(let i=-12;i<12;i++){
+ // 坐着的同学不能跟着机位转身，自动构图留在所选的正面或背面。
+ const fixed=sitting(group[0])
+ for(let i=fixed?-5:-12;i<=(fixed?5:11);i++){
   const angle=origin+i*Math.PI/12,sn=Math.sin(angle),cs=Math.cos(angle)
   const across=group.map(p=>(p.x-center.x)*cs-(p.z-center.z)*sn).sort((a,b)=>a-b)
   let gap=2,total=0,clear=0
@@ -78,9 +81,11 @@ export function portraits(dirty,local){
    }
    const last=item.to
    changed=true
-   const same=last&&next.site&&last.site===next.site&&distance(next,last)<3.2&&Math.abs(next.y-last.y)<1.48
+   const changeSeat=last&&(sitting(last)||sitting(next))&&
+    (last.mode!==next.mode||last.x!==next.x||last.z!==next.z||last.dir!==next.dir)
+   const same=last&&!changeSeat&&next.site&&last.site===next.site&&distance(next,last)<3.2&&Math.abs(next.y-last.y)<1.48
    const speed=same?distance(next,last)/Math.max(.075,(now-item.time)/1000):0
-   if(!same)item.cur={...next}
+   if(!same){item.cur={...next};item.weight=0}
    Object.assign(item,{to:next,state,time:now,speed})
    if(!next.site)clearPerson(item)
   }
@@ -101,7 +106,8 @@ export function portraits(dirty,local){
   for(const [i,{to:p}] of cache)if(i!==own&&p.site===site&&distance(self,p)<6&&Math.abs(p.y-self.y)<1.9)group.push(p)
   const center={x:0,z:0}
   for(const p of group){center.x+=p.x/group.length;center.z+=p.z/group.length}
-  const base=(self.mode===1||self.mode===2?self.dir:self.yaw)+(photo.mode==='behind'?0:Math.PI)
+  const facing=sitting(self)?self.dir:self.yaw+Math.PI
+  const base=facing+(photo.mode==='behind'?Math.PI:0)
   if(photo.start==null||photo.size!==group.length){
    photo.start=groupAngle(base,group,center,self.y,viewer.w)
    photo.size=group.length
@@ -112,11 +118,13 @@ export function portraits(dirty,local){
   const fov=52,ratio=photo.aspect||innerWidth/innerHeight
   const span=Math.max(1.54,bound*.97/ratio)
   const target=clamp((span/Math.tan(Math.PI*fov/360)+bound*.68)*photo.zoom,1.5,17)
-  const y=self.y+(self.mode===1||self.mode===2?.81:1.04)
+  const y=self.y+(self.mode===1?.81:1.04)
   const height=clamp(target*.116,.28,.8)+photo.elevation
   let d=target
   for(let r=.35;r<target;r+=.19){
-   if(viewer.w.solid(center.x+r*sn,center.z+r*cs,.12,y+height*r/target-.12)){
+   // 长椅碰撞盒高一米。起点在椅面上方，沿靠背上沿检查，避开椅子后面的墙和树。
+   const rayY=y+height*r/target-.12
+   if(viewer.w.solid(center.x+r*sn,center.z+r*cs,.12,self.mode===2?Math.max(self.y+1.03,rayY):rayY)){
     d=Math.max(.4,r-.18);break
    }
   }
@@ -146,7 +154,7 @@ export function portraits(dirty,local){
    const dist=Math.hypot(p.x-pos.x,p.z-pos.z,p.y+p.h-pos.y)
    const visible=id!==v.hidePeer&&dist>.53&&dist<80&&(!self||v.meetShot||v.follow?.show)
    const model=visible&&(!self||v.meetShot)
-   const seated=p.mode===1||p.mode===2
+   const seated=sitting(p)
    if(model&&!item.figure){
     item.figure=figure(p.look,true)
     item.figure.root.name='同游角色'
@@ -157,27 +165,27 @@ export function portraits(dirty,local){
    if(model){
     const {root,sit,locomotion,head}=item.figure
     const floor=p.mode===0?viewer.shoeFloor(p.x,p.z,p.y):p.y
-    root.position.set(p.x,floor,p.z)
-    viewer.context.field.actor(root)
-    // 只有手持的正面合影预览代为转身。固定相机时按每个角色实际的方向绘制。
-    const front=v.faceLens&&p.mode===0&&distance(p,photo.me())<6
-    root.rotation.y=front?v.yaw:(seated?p.dir:p.yaw)+Math.PI
     if(p.mode<3){
      item.shadow.position.set(p.x,floor+.018,p.z)
      item.shadow.visible=true
     }
     if(seated){
-     root.translateZ(p.mode===2?.082:.063);sit(p.mode===2,true)
-     head.rotation.set(-p.pitch*.55,clamp(delta(p.dir,p.yaw),-.8,.8),0)
+     sit(p.x,floor,p.z,p.dir,p.mode===2,true)
+     // 相机沿 -Z 看，转头只取视线相对于座位正前方的角度。
+     head.rotation.set(-p.pitch*.55,clamp(delta(p.dir+Math.PI,p.yaw),-.8,.8),0)
     }else{
-     const speed=!front&&now-item.time<200?item.speed:0
-     if(front)item.weight=0
+     // 只有手持正面合影时，站着的同学才转身面对镜头。
+     const front=v.faceLens&&p.mode===0&&distance(p,photo.me())<6
+     root.position.set(p.x,floor,p.z)
+     root.rotation.y=front?v.yaw:p.yaw+Math.PI
+     const speed=now-item.time<200?item.speed:0
      item.weight+=(clamp(speed/1.2,0,1)-item.weight)*a
      item.phase=(item.phase+dt*clamp(speed*3.66,0,14))%(Math.PI*2)
      locomotion(t,{phase:item.phase,weight:item.weight,run:clamp((speed-2.2)/2,0,1),turn:0,
       lean:0,flight:p.mode===4?.5:0,landing:0,bend:0,quiet:steady||viewer.reducedMotion})
      head.rotation.x-=front?Math.min(.15,-v.pitch*.9):p.pitch*.52
     }
+    viewer.context.field.actor(root)
    }
    const names=photo?.names||show
    const named=visible&&dist<32&&(names==='all'||names===(self?'self':'others'))

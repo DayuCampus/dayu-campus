@@ -3,7 +3,7 @@ import {steps} from './architecture.js'
 import {pingPong} from './tableTennis.js'
 import {W,random as R,choose,loc,pos,at,mark,polyMark,lineMark,block,stair,item,box,ell,cyl,beam,face,sign,seg,strip,arc,rounded,pad,shadow,zone} from './world.js'
 import {rostrum} from './arrival.js'
-import {PI,TAU,rng,D,fieldBank,pingSite,oldCourt,courtEast,sportsFlag,trackSite,oldGoal} from './data.js'
+import {PI,TAU,rng,D,fieldBank,pingSite,oldCourt,courtEast,sportsFlag,trackSite,oldGoal,newTrack,newGoal} from './data.js'
 import {lamp,smallTree,flag,bench,hedge} from './landscape.js'
 const white='#fff6e1'
 function courtLine(points,w=.093,y=.138,c=white){
@@ -154,20 +154,19 @@ export function basketball(x,z,ang=0,modern=false){
   })
  })
 }
-function goals(w,d){
- const gw=w>50?7.32:5.4,h=w>50?2.44:2.03
+function goals(){
+ const {z,half,post,brace,bar}=newGoal,gw=2*half,h=bar-.15
  for(let i=0;i<2;i++)at(0,0,i*PI,()=>{
-  let z=d/2
   for(let a of [-1,1]){
-   box(a*gw/2,h/2+.15,z,.135,h,.135,white)
-   beam([a*gw/2,h+.15,z],[a*gw/2,.15,z+1.97],.054,white)
+   box(a*gw/2,h/2+.15,z,2*post,h,2*post,white)
+   beam([a*gw/2,h+.15,z],[a*gw/2,.15,z+brace],.054,white)
    block(a*gw/2,z,.14,.14,h)
   }
   for(let j=0;j<=10;j++){
    let r=j/10
-   box(0,.15+h*(1-r),z+1.97*r,gw,.024,.024,white,'trim')
+   box(0,.15+h*(1-r),z+brace*r,gw,.024,.024,white,'trim')
   }
-  for(let i=-gw/2;i<=gw/2;i+=.24)beam([i,h+.15,z],[i,.15,z+1.97],.013,white,'trim',3)
+  for(let i=-gw/2;i<=gw/2;i+=.24)beam([i,h+.15,z],[i,.15,z+brace],.013,white,'trim',3)
   box(0,h+.15,z,gw,.127,.135,white);block(0,z+1.7,gw,.11,1.1)
  })
 }
@@ -244,10 +243,16 @@ function fieldEnds(end){
  })
 }
 
+// 与球场线叠放，单独一层，避免和自行车棚、停车棚的屋面混在一起。
+function markGoal({spot,z,half,brace}){
+ mark(0,spot,1.54,1.54,'#fffef8',3.21,.77)
+ mark(0,z+brace/2,half*2,brace,'#365f51',3.21)
+}
+
 export function stadium(x,z,angle,modern){
  at(x,z,angle,()=>{
   W.part='田径场与看台'
-  let n=modern?8:6,r=modern?36.5:trackSite.r,L=modern?84.39:trackSite.L,w=modern?66:45,d=modern?104:83,wide=r+n*1.195+(modern?1.7:.94)
+  let n=modern?8:6,r=modern?newTrack.r:trackSite.r,L=modern?newTrack.L:trackSite.L,w=modern?newTrack.width:45,d=modern?newTrack.length:83,wide=r+n*1.195+(modern?1.7:.94)
   let outer=wide*2
   pad(0,0,outer+5,L+outer+6,.04,'#b1b4a3','stone',wide+1)
   pad(0,0,outer,L+outer,.07,'#c2594b','sport',wide)
@@ -279,22 +284,31 @@ export function stadium(x,z,angle,modern){
   }
   if(modern){
   // 草坪两端各留出两米球网和四十厘米余量。
-  d-=4.8
+  d=2*newGoal.z
+  const outline=pts=>lineMark(pts,.52,'#f3f5dc',3.2)
+  outline([[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2],[-w/2,-d/2]])
+  outline([[-w/2,0],[w/2,0]])
+  outline(arc(0,0,9.15,0,TAU,42))
   rectLine(0,0,w,d,.156,.14)
   courtLine([[-w/2,0],[w/2,0]],.159,.14)
   let scale=w/66
   courtLine(arc(0,0,9.15*scale,0,TAU,55),.141,.14)
   cyl(0,.143,0,.255,.017,white,'line')
   for(let i=0;i<2;i++)at(0,0,i*PI,()=>{
-    for(let [ww,dd] of [[40.32,16.5],[18.32,5.5]])rectLine(0,d/2-dd*scale*.5,ww*scale,dd*scale,.15,.14)
-    courtLine(arc(0,d/2-11*scale,9.15*scale,-2.495,-.646,22),.133,.14)
-    cyl(0,.144,d/2-11*scale,.195,.017,white,'line')
+    for(let [ww,dd] of [[40.32,16.5],[18.32,5.5]]){
+     rectLine(0,d/2-dd*scale*.5,ww*scale,dd*scale,.15,.14)
+     const u=ww*scale/2,v=d/2-dd*scale
+     outline([[-u,d/2],[-u,v],[u,v],[u,d/2]])
+    }
+    markGoal(newGoal)
+    courtLine(arc(0,newGoal.spot,9.15*scale,-2.495,-.646,22),.133,.14)
+    cyl(0,.144,newGoal.spot,.195,.017,white,'line')
     for(let s of [-1,1]){
      cyl(w/2*s,.89,d/2,.039,1.5,'#f2f0e9','metal',.032,6)
      face([[w/2*s,1.64,d/2],[w/2*s+.46,1.47,d/2+.1],[w/2*s,1.32,d/2]],'#f5a82f','flat')
     }
   })
-  goals(w,d)
+  goals()
   }else{
     // 河岸一侧的直道外伸。原航拍中场内为连续草地，南弯处有红色扇面。
     pad(r+3.525,5,7.26,L+70,.062,'#b55045','sport')
@@ -313,6 +327,7 @@ export function stadium(x,z,angle,modern){
      beam([f*half,bar,line],[f*half,.124,line+brace],.041,'#93928a','metal',6)
     }
     box(0,bar,line,half*2+.13,.112,.125,'#93948e')
+    markGoal(oldGoal)
     cyl(0,.098,spot,.148,.009,white,'line',.148,24)
     pad(19.77,54.61,29.738,26.227,.045,'#d1c2ae','paving')
     for(let a=0;a<30;a++)for(let b=0;b<26;b++)if((a+b)%2===0){

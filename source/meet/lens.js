@@ -1,6 +1,7 @@
 import {postPhoto} from '../community/deliver.js'
 import {panel} from '../camera/panel.js'
 import {album} from '../camera/album.js'
+import {guideDial,sampleShutter} from '../camera/finder.js'
 import {glass} from '../camera/optics.js'
 import {film,listPhotos,takeFiles,video} from '../camera/media.js'
 import {readyPrint} from '../camera/print.js'
@@ -22,6 +23,7 @@ export function lens(app,actors,room){
  const adjust=controls(app,current)
  const group=groups(app,room,players,current,lock,adopt,inform,sync)
  const permitted=()=>app.canPose()&&me().site===app.site()
+ const movable=()=>s.trip&&(!!s.fixed||s.model!=='slr'&&s.mode!=='peer')
  function progress(message){
   const line=$('WaitText')
   if(line.textContent===message&&stage.hasAttribute('aria-busy'))return
@@ -40,17 +42,19 @@ export function lens(app,actors,room){
    for(const p of list)select.add(new Option(p.name,String(p.id)))
    if(!list.some(p=>p.id===s.peer)){
     s.peer=list[0]?.id
-    if(!list.length&&s.mode==='peer')s.mode=$('Mode').value='front'
+    if(!list.length&&s.mode==='peer')s.mode=$('Mode').value='walk'
    }
    select.value=String(s.peer)
-   $('Mode').options[2].disabled=!list.length
+   $('Mode').querySelector('[value=peer]').disabled=!list.length
    sync()
   }
   const here=me()
   const near=list.filter(p=>Math.hypot(p.x-here.x,p.z-here.z)<6&&Math.abs(p.y-here.y)<1.9)
   const t=performance.now()
-  const detail=s.printOnly?'随信风景　·　可调整机位再拍':s.fixed?(s.trip?'方向键或摇杆走位，停下保留朝向':'机位已固定')+(group.count?'　·　'+group.count+' 位同学已加入':''):
-   s.mode==='peer'?'从同伴眼前取景':s.mode==='walk'?'拖动换角度':(near.length?'附近 '+(near.length+1)+' 人　·　':'')+'拖动画面调整角度'
+  const how=$('Stick').offsetWidth?'摇杆':'WASD'
+  const detail=s.printOnly?'随信风景　·　可调整机位再拍':s.fixed?(s.trip?how+' 走位，箭头是你':'机位已固定')+(group.count?'　·　'+group.count+' 位同学已加入':''):
+   s.mode==='peer'?'从同伴眼前取景':!s.trip?'拖动换角度':s.model==='slr'?'拖动取景 · 固定后可走位':
+   (s.mode==='front'&&near.length?'附近 '+(near.length+1)+' 人 · ':'')+how+' 移动 · 拖动取景'
   const msg=t<messageUntil?notice:detail+(s.pro&&!s.locked?'　·　点画面对焦':'')
   $('Hint').textContent=msg
   $('Hint').classList.toggle('fcMessage',t<messageUntil)
@@ -80,8 +84,14 @@ export function lens(app,actors,room){
  }
  function sync(){
   const fixed=!!s.fixed,guest=!!s.guest
-  $('Peer').hidden=fixed||s.mode!=='peer'
-  $('Mode').hidden=fixed||!s.trip
+  const mobile=s.model==='phone'&&!fixed&&s.trip,selfie=s.mode==='front'
+  $('Person').hidden=$('Peer').hidden=!mobile||s.mode!=='peer'
+  $('Position').hidden=$('Mode').hidden=$('Flip').hidden=!mobile
+  $('Mode').value=s.mode
+  $('Flip').setAttribute('aria-pressed',String(selfie))
+  $('Flip').querySelector('span').textContent=selfie?'后置':'自拍'
+  $('Flip').title=selfie?'翻转到后置镜头':'翻转到自拍'
+  $('Flip').setAttribute('aria-label',$('Flip').title)
   $('Npc').hidden=!!s.printOnly
   $('Names').hidden=s.printOnly||!s.trip&&!room.active()
   $('Invite').hidden=guest||!room.active()||!s.trip
@@ -91,7 +101,8 @@ export function lens(app,actors,room){
   $('Adjust').hidden=guest||!fixed&&s.mode==='peer'
   $('Center').hidden=!fixed||guest||!s.trip
   $('Break').hidden=!guest
-  $('Pose').hidden=$('Stick').hidden=!fixed||!s.trip
+  $('Pose').hidden=$('Map').hidden=!fixed||!s.trip
+  $('Stick').hidden=!movable()
   $('Ratio').disabled=s.opening||s.film.busy||guest
   const ratio=$('Ratio')
   ratio.querySelector('[data-scene]')?.remove()
@@ -104,9 +115,9 @@ export function lens(app,actors,room){
   $('Reset').textContent=Number((1/s.zoom).toFixed(2))+'×'
   for(const b of $('Cameras').children)b.setAttribute('aria-pressed',String(b.dataset.camera===s.model))
   $('Spec').textContent=types[s.model]+'　'+({
-   ccd:'暖调、细颗粒，画面柔和。照片长边 1152 像素。',
-   phone:'通透、轻锐化，随手拍校园。照片长边最高 2448 像素。',
-   slr:'明暗层次丰富，细节更多。照片长边最高 3600 像素。'
+   ccd:'暖色颗粒，走动时有拖影，停稳更清楚。照片长边 1152 像素。',
+   phone:'轻触翻转切换自拍和后置，两面都能边走边拍。照片长边最高 2448 像素。',
+   slr:'站稳取景，拖动或变焦。想入镜就先固定机位，再走到镜头前。照片长边最高 3600 像素。'
   })[s.model]
   bounds()
   actors.setPhoto(s)
@@ -129,7 +140,7 @@ export function lens(app,actors,room){
   if($('Direct').checked&&!video(p))$('Download').click()
  }
  function reset(){
-  Object.assign(s,{angle:0,zoom:1,elevation:0,start:null})
+  Object.assign(s,{angle:0,zoom:1,elevation:0,start:null,bearing:null,shutter:null,previousShot:null})
   if(s.fixed&&!s.guest)Object.assign(s.fixed,s.tripod)
   sync()
  }
@@ -139,12 +150,12 @@ export function lens(app,actors,room){
   if(s.fixed)result={...s.fixed,meetShot:s.trip,printOnly:s.printOnly}
   else if(s.mode!=='walk')result=actors.camera(v,site,world)
   else{
-   result={...v,fov:limit(v.fov*s.zoom,12,112)}
-   const p=v.follow||v
-   const yaw=p.yaw+s.angle,pitch=angle(p.pitch+s.elevation)
-   if(v.follow)result.follow={...v.follow,yaw,pitch}
-   else Object.assign(result,{yaw,pitch})
+   // 第三人称漫游的跟拍镜头在背后。打开后置镜头要从眼前看出去。
+   if(!s.bearing)s.bearing={yaw:v.yaw,pitch:v.pitch}
+   result={...v,follow:null,fov:limit(v.fov*s.zoom,12,112),
+    yaw:s.bearing.yaw+s.angle,pitch:angle(s.bearing.pitch+s.elevation)}
   }
+  sampleShutter(s,result,performance.now())
   s.last=result
   return result
  }
@@ -153,19 +164,18 @@ export function lens(app,actors,room){
  }
  function lock(on){
   if(s.guest)return
+  relax();pointer=null
   if(on){
    if(!s.trip||!permitted()){inform('先在校园公共区域落地，再固定机位。');return}
-   if(!s.last||s.mode==='walk'&&!s.last.follow){
-    // 第一人称把机位放在眼前。想直接入镜时，在正面合影里放下三脚架。
-    app.render()
-   }
+   // 从刚刚对准的画面固定，包含点击前最后一次拖动或翻转。
+   app.render()
    s.fixed=frame(s.last);s.tripod={...s.fixed}
   }else{
    group.clear(s)
    s.fixed=null
-   relax()
+   if(s.model!=='phone')s.mode='walk'
   }
-  drawer();reset();info()
+  messageUntil=0;drawer();reset();info()
  }
  function start(){
   if(s||!app.viewer())return
@@ -180,7 +190,7 @@ export function lens(app,actors,room){
   const viewer=app.viewer()
   app.prepare(true)
   const trip=permitted(),origin=app.sky(),optics=glass(viewer),active=room.active()
-  const state=s={mode:trip&&active?'front':'walk',me,trip,model:'phone',names:active?room.names():'none',
+  const state=s={mode:'walk',me,trip,model:'phone',names:active?room.names():'none',
    origin,sky:{...origin},pro:false,locked:false,edit:neutral(),glass:optics,dirty:app.dirty,
    opening:true,motion:false,ended:false,ratio:0,ring:0,clock:0,sent:0,count:0,code:()=>code(state),
    get aspect(){return this.motion?this.frozen:limit(this.ratio||innerWidth/innerHeight,.2,5)}}
@@ -223,7 +233,7 @@ export function lens(app,actors,room){
    s.trip=false
    s.names=$('Names').value='none'
   }
-  Object.assign(s,{fixed:{...q.view},tripod:{...q.view},guest,model:q.model,edit:q.edit,ratio:q.aspect,sky:q.sky,
+  Object.assign(s,{mode:'walk',fixed:{...q.view},tripod:{...q.view},guest,model:q.model,edit:q.edit,ratio:q.aspect,sky:q.sky,
    pro:Object.keys(q.edit).some(k=>k!=='focus'&&q.edit[k]!==defaults[k]),zoom:1})
   s.count=0;$('Count').hidden=true
   relax()
@@ -283,10 +293,17 @@ export function lens(app,actors,room){
   if(x>=0&&x<=1&&y>=0&&y<=1)adjust.focus(x,y)
   drawer()
  }
- stage.onlostpointercapture=()=>{pointer=null}
+ stage.onlostpointercapture=e=>{if(pointer?.id===e.pointerId)pointer=null}
  stage.onwheel=e=>{if(s){e.preventDefault();zoom(Math.exp(e.deltaY*.001))}}
  $('Exit').onclick=end
- $('Mode').onchange=e=>{s.mode=e.target.value;reset();info()}
+ function position(mode){
+  if(!s||s.fixed||!s.trip||s.model!=='phone')return
+  relax();pointer=null
+  messageUntil=0;s.mode=mode
+  reset();info();app.dirty()
+ }
+ $('Flip').onclick=()=>position(s.mode==='front'?'walk':'front')
+ $('Mode').onchange=e=>position(e.target.value)
  $('Peer').onchange=e=>{s.peer=Number(e.target.value);sync();info()}
  $('Npc').onclick=app.toggleNPCs
  $('Names').onchange=e=>{s.names=e.target.value;sync()}
@@ -295,7 +312,17 @@ export function lens(app,actors,room){
  $('Near').onclick=()=>zoom(.85);$('Far').onclick=()=>zoom(1/.85)
  $('Ratio').onchange=e=>{s.ratio=Number(e.target.value)||0;sync()}
  $('Thirds').onchange=e=>{$('Grid').hidden=!e.target.checked}
- for(const b of $('Cameras').children)b.onclick=()=>{s.model=b.dataset.camera;sync()}
+ for(const b of $('Cameras').children)b.onclick=()=>{
+  if(s.model===b.dataset.camera)return
+  relax();pointer=null
+  messageUntil=0;s.model=b.dataset.camera
+  s.shutter=s.previousShot=null
+  if(s.model!=='phone'&&s.mode!=='walk'){
+   s.mode='walk'
+   if(!s.fixed)reset()
+  }
+  sync();info();app.dirty()
+ }
  $('Tripod').onclick=()=>lock(!s.fixed)
  // 固定机位后只调整自己的朝向，房主与入镜同学各自控制。取景方向由相机独立保存。
  function turn(side){
@@ -353,12 +380,12 @@ export function lens(app,actors,room){
   $('Stick').firstElementChild.style.transform='translate('+stick.x*b.width*.32+'px,'+stick.z*b.height*.32+'px)'
  }
  $('Stick').onpointerdown=e=>{
-  if(!s||stick)return
+  if(!s||stick||!movable()||e.button!==0)return
   $('Stick').setPointerCapture(e.pointerId)
   stick={id:e.pointerId};hold(e)
  }
  $('Stick').onpointermove=hold
- $('Stick').onlostpointercapture=relax
+ $('Stick').onlostpointercapture=e=>{if(stick?.id===e.pointerId)relax()}
  addEventListener('blur',relax)
  addEventListener('resize',()=>{if(s){bounds();app.dirty()}})
  function painted(){
@@ -370,6 +397,7 @@ export function lens(app,actors,room){
    // 先显示取景画面。翻过一次的相册已有封面，不必为每次按相机重新读全本缩略图。
    if(!latest)listPhotos().then(list=>{if(s===state&&!latest)image(list[0])}).catch(()=>{})
   }
+  if(s.fixed&&s.trip)guideDial($('Map'),s.fixed,me(),s.aspect)
   s.film.paint()
  }
  function step(dt,now){
@@ -379,14 +407,15 @@ export function lens(app,actors,room){
    if(n<=0){s.count=0;$('Count').hidden=true;s.film.snap(s)}
    else $('Count').textContent=n
   }
-  if(s.fixed&&s.trip){
+  if(movable()){
    const press=(a,b)=>Number(down.has('Key'+a)||down.has('Arrow'+b))
    const x=press('D','Right')-press('A','Left')+(stick?.x||0)
    const z=press('S','Down')-press('W','Up')+(stick?.z||0)
-   app.move(x,z,s.fixed.yaw,dt)
+   const yaw=s.fixed?.yaw??(s.last?s.last.yaw+(s.mode==='front'?Math.PI:0):me().yaw)
+   app.move(x,z,yaw,dt,!s.fixed)
    if((x||z)&&!room.active())actors.update(new Map([[0,room.sample()]]),0)
   }
-  if(s.motion)app.dirty()
+  if(s.motion||s.shutter)app.dirty()
   if(now>s.ring)$('Focus').hidden=true
   if(now>s.clock+190){info();s.clock=now}
   group.tick(s,now)
@@ -394,23 +423,28 @@ export function lens(app,actors,room){
  function key(e){
   if(!s)return false
   if(gallery.visible||e.isComposing||e.ctrlKey||e.altKey||e.metaKey)return true
+  // 切换倒计时或昵称后焦点仍在下拉框。保留方向键选项导航，字母键继续走位。
+  const toolbar=e.target===$('Timer')||e.target===$('Names')
+  const nav=!e.target.isContentEditable&&!e.target.matches?.('input,textarea,select')
   if(!e.repeat&&e.code==='Escape'){
    e.preventDefault()
    if(box().querySelector('.fcPanel:not([hidden])'))drawer()
    else if(s.count){s.count=0;$('Count').hidden=true}
    else if(s.motion)s.film.stop()
    else end()
-  }else if(!e.repeat&&e.shiftKey&&e.code==='KeyN'&&!s.printOnly&&!e.target.matches?.('input,textarea,select')&&!e.target.isContentEditable){
+  }else if(!e.repeat&&e.shiftKey&&e.code==='KeyN'&&!s.printOnly&&(nav||toolbar)){
    e.preventDefault();app.toggleNPCs()
   }else if(!e.repeat&&e.code==='KeyP'){e.preventDefault();$('Snap').click()}
-  else if(s.fixed&&s.trip&&!e.target.matches?.('input,textarea,select')&&['KeyZ','KeyX','KeyY'].includes(e.code)){
+  else if(s.fixed&&s.trip&&(nav||toolbar)&&['KeyZ','KeyX','KeyY'].includes(e.code)){
    e.preventDefault()
    if(!e.repeat)turn(e.code==='KeyY'?0:e.code==='KeyZ'?1:-1)
   }
-  else if(!e.target.matches?.('input,textarea')&&/^(Key[WASD]|Arrow(Up|Down|Left|Right))$/.test(e.code)){
-   if(s.fixed){
+  else if(((nav||toolbar)&&/^Key[WASD]$/.test(e.code))||(nav&&/^Arrow(Up|Down|Left|Right)$/.test(e.code))){
+   if(movable()){
     e.preventDefault();down.add(e.code)
-   }else if(!e.target.matches?.('select')&&s.mode!=='peer'&&e.code.startsWith('Arrow')){
+   }else if(!s.fixed&&s.model==='slr'&&s.trip&&!e.repeat&&/^Key[WASD]/.test(e.code)){
+    inform('单反先点固定，再走进画面。')
+   }else if(!s.fixed&&s.mode!=='peer'&&e.code.startsWith('Arrow')){
     e.preventDefault()
     if(e.code==='ArrowLeft'||e.code==='ArrowRight')s.angle+=e.code==='ArrowLeft'?.12:-.12
     else zoom(e.code==='ArrowUp'?.94:1.06)

@@ -74,7 +74,7 @@ export function quick(host,token,table,events){
    else if(peer?.disconnected&&!peer.destroyed){
     timeout=setTimeout(retry,9500)
     try{peer.reconnect()}catch{retry()}
-   }else start()
+   }else try{start()}catch{done('unavailable')}
   },tries*850)
  }
  function start(){
@@ -87,6 +87,7 @@ export function quick(host,token,table,events){
   p.on('disconnected',()=>{if(peer===p&&!stopped)retry()})
   p.on('error',e=>{
    if(stopped||peer!==p||(!host&&connected))return
+   if(e.type==='browser-incompatible')return done('unavailable')
    if(host&&p.open)return
    if(e.type==='peer-unavailable'&&cancel){const close=cancel;cancel=null;close()}
    if(!cancel)retry()

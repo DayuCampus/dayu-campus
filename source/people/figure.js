@@ -346,7 +346,11 @@ export function figure(input={},animatedLegs=false){
  pose(0,0,true)
  // 玩家和跑向栏杆的同学使用活动髋膝，常驻同学保留合批模型。
  const frame=animatedLegs?new Float32Array(31):null
- function sit(bench,external=false){
+ // 身体正面是局部 +Z，座位朝向已是世界角。本人、同伴和相机共用这一次定位。
+ function sit(x,floor,z,direction,bench,external=false){
+  root.rotation.y=direction
+  root.position.set(x,floor,z)
+  root.translateZ(bench?-.082:-.063)
   if(!external&&seatedShirt.visible&&seatedShirt.userData.bench===bench)return
   head.visible=clothes.visible=external
   book.visible=basketball.visible=false

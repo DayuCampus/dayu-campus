@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data: blob: https://dayucampus.github.io/dayu-campus/mobile/album/; connect-src https://dayucampus.github.io/dayu-campus/fonts/dayu-fang-2d55eb51.woff2 https://dayucampus.github.io/dayu-campus/postcards/ wss://0.peerjs.com https://formspree.io/f/ https://dayucampus.github.io/dayu-campus/community.json https://dayucampus.github.io/dayu-campus/community-folded.json https://dayucampus.github.io/dayu-campus/community-camera.json https://dayucampus.github.io/dayu-campus/print/ https://dayucampus.github.io/dayu-campus/field/ https://dayu-campus-mail.jelsonwang.chatgpt.site/api/deliver https://dayu-campus-mail.jelsonwang.chatgpt.site/api/submit https://dayu-campus-mail.jelsonwang.chatgpt.site/api/board; worker-src blob:; media-src blob:; object-src 'none'; form-action 'none'; frame-src https://dayucampus.github.io/dayu-campus/print/scenery.html; base-uri 'none'">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#154e43">
 <meta name="color-scheme" content="light">
 <title>江西省大余中学 · 双校区漫游</title>
@@ -30,7 +32,7 @@
 </dialog>
 <canvas id="coverHeld" hidden role="img"></canvas>
 <main id="scene" aria-label="校园三维地图">
- <canvas id="view" tabindex="0" aria-label="三维校园。可拖动或用方向键操作，按 O 打开校园手机，按问号查看说明"></canvas>
+ <canvas id="view" tabindex="0" aria-label="三维校园。可拖动或用方向键操作，按 Tab 或 O 打开校园手机，按问号查看说明"></canvas>
  <div id="wallLayer" hidden>
   <svg aria-hidden="true" width="100%" height="100%"><path id="bankStroke"/><path id="fortStroke"/></svg>
  </div>
@@ -238,8 +240,14 @@
  <button class="icon" id="closeMap" title="关闭地图" aria-label="关闭地图"><i data-icon="close"></i></button></div>
  <div class="split">
   <section id="planArea">
-   <canvas id="bigMap" aria-label="校区平面图，点击编号查看地点"></canvas>
-   <div class="legend"><span>校园地点</span><span>示意室内</span><span>当前选择</span></div>
+   <canvas id="bigMap" aria-label="校园地图。拖动平移，滚轮或双指缩放，点编号查看地点。"></canvas>
+   <div id="mapTools" role="group" aria-label="地图视野">
+    <button id="mapMe" title="回到我的位置  0" aria-label="回到我的位置"><i data-icon="loc"></i></button>
+    <button id="mapAll" title="查看全校" aria-label="查看全校">全校</button>
+    <button id="mapMore" title="放大  +" aria-label="放大地图"><i data-icon="plus"></i></button>
+    <button id="mapLess" title="缩小  −" aria-label="缩小地图"><i data-icon="minus"></i></button>
+   </div>
+   <div class="legend"><span>校园地点</span><span>示意室内</span><span>当前选择</span><span>我的朝向</span></div>
   </section>
   <aside id="directory">
    <label id="find"><i data-icon="search"></i><input id="query" type="search" autocomplete="off" spellcheck="false" placeholder="搜索楼名或地点" aria-label="搜索楼名或地点"></label>
@@ -311,10 +319,13 @@
    <div class="personActions"><button id="reopenLetter">重看录取通知书</button><button id="editProfile" class="primary">修改个人信息</button></div>
   </section>
   <section id="pocketSettings" aria-label="校园手机">
-   <h3>校园手机 <kbd>O</kbd></h3>
+   <h3>校园手机 <kbd>Tab</kbd> / <kbd>O</kbd></h3>
+   <div><label>画质<select id="graphicsQuality"><option value="auto">自动</option><option value="low">流畅</option><option value="medium">均衡</option><option value="high">高清</option></select></label>
+   <label>场景动效<select id="sceneMotion"><option value="auto">自动</option><option value="full">完整</option><option value="light">轻量</option><option value="reduce">减少动态</option></select></label></div>
+   <p id="graphicsStatus"></p>
    <div><label>漫游界面<select id="pocketScheme"><option value="quick">手机和常用功能</option><option value="full">只留手机</option><option value="classic">原界面</option></select></label>
    <label>手机与骑行动画<select id="pocketMotion"><option value="on">开启动画</option><option value="auto">跟随系统</option><option value="off">关闭动画</option></select></label></div>
-   <p>点「手机」或按 O 打开，再按 O 收起。Esc 逐层返回。去另一座校园时，打开「地图出行」，点「收藏地点」里的另一校区，再点「开始骑行」。</p>
+   <p>漫游时按 Tab 打开手机，再按一次就能收起。进入应用后，Tab 可切换焦点，Esc 逐层返回。O 也能开关手机。去另一座校园时，打开「地图出行」，点「收藏地点」里的另一校区，再点「开始骑行」。</p>
   </section>
   <div id="device">
    <div><strong id="inputName">自动识别</strong><select id="inputScheme" aria-label="操作方式"><option value="auto">自动识别</option><option value="touch">触屏摇杆</option><option value="mouse">键盘和鼠标</option></select></div>
@@ -344,7 +355,9 @@
   <div id="mouseGuide">
    <div class="moveLine"><b>按 Q 自由步行</b><span>结束导览或定点看景，从原地跟随鼠标。按 Esc 放开鼠标，再点画面继续。</span></div>
    <div class="moveLine"><b>WASD 或 ↑↓←→</b><span>前后左右移动。按住 Shift 加速，Z / X 左右转身。</span></div>
-   <div class="moveLine"><b>踢球</b><span>老校区田径场靠城墙的球门前，碰到足球就能带球。按住 F 蓄力，用鼠标或方向键瞄准。手机按住踢球键直接滑动。左右调方向，上下调仰角，松开踢出。虚线只提示出脚的一小段。在点球点按 E 或点「放回球」复位。离开足球后，F 仍可切换全屏。</span></div>
+   <div class="moveLine"><b>校园地图</b><span>点左上角的小地图或按 M，先看身边。蓝箭头指向你面朝的方向。拖动地图，滚轮或双指缩放，点定位箭头回到自己身边，点「全校」看全景。</span></div>
+   <div class="moveLine"><b>全屏</b><span>点右上角的四角图标或按 F。再次点击就能退出。若聊天窗口保留顶栏，可从右上角菜单转到系统浏览器。</span></div>
+   <div class="moveLine"><b>踢球</b><span>老校区靠城墙的球门前、新校区田径场两端的点球点都有足球。碰球就能带球，进球会有礼花。按住 F 蓄力，用鼠标或方向键瞄准。手机按住踢球键直接滑动。左右调方向，上下调仰角，松开踢出。虚线只提示出脚的一小段。在点球点按 E 或点「放回球」复位。离开足球后，F 仍可切换全屏。</span></div>
    <div class="moveLine"><b>按 Y 切换视角</b><span>步行时在第一、第三人称之间切换。镜头靠近墙壁时自动收近。</span></div>
    <div class="moveLine"><b>跟随鼠标</b><span>步行时单击画面，移动鼠标就能看四周。按 Esc 或点右键可放开鼠标，重新操作菜单。</span></div>
    <div class="moveLine"><b>走到指定位置</b><span>放开鼠标后，按住 Alt 点地面。也可以在上方切换为按住拖动，再直接点地面。</span></div>
@@ -352,7 +365,7 @@
   </div>
   <details id="keyboardGuide"><summary>键盘快捷键</summary>
   <div id="keyGrid">
-   <b><kbd>O</kbd> 校园手机</b><b><kbd>?</kbd> 查看操作</b><b><kbd>Esc</kbd> 释放鼠标或返回</b>
+   <b><kbd>Tab</kbd> / <kbd>O</kbd> 校园手机</b><b><kbd>?</kbd> 查看操作</b><b><kbd>Esc</kbd> 释放鼠标或返回</b>
    <b><kbd>V</kbd> 鸟瞰与步行</b><b><kbd>M</kbd> 开关地图</b>
    <b><kbd>Y</kbd> 第一、第三人称</b><b><kbd>Shift</kbd> 按住加速</b>
    <b><kbd>B</kbd> 楼层和教室</b><b><kbd>E</kbd> 场景互动、坐下或起身</b>
@@ -372,9 +385,10 @@
   <p>留意路上的圆形井盖。走近后按 <kbd>E</kbd> 或点「搜索井盖」，等搜索完成后点物品方框或右上角的 ×，看看手里多了什么。</p>
   <details id="basicMore"><summary>楼梯、导览与拍照的更多操作</summary>
   <h3>把这一刻带回去</h3>
-  <p>点「拍照」或按 <kbd>P</kbd> 打开相机，选 CCD、手机或单反。按白色快门拍照，点「录像」开始或停止。作品先留在当前浏览器的网页图库。手机上点开单张，点「保存」后长按图片，或用系统分享。点「下载文件」可在浏览器下载记录里找，点「多选」可打包下载。</p>
+  <p>点「拍照」或按 <kbd>P</kbd> 打开相机，镜头朝前。用手机时点「自拍」翻转，再点「后置」切回来。手机和 CCD 都能边走边拍，CCD 移动时会有拖影。手持单反时要站稳取景，固定后再走位。</p>
+  <p>按白色快门拍照，点「录像」开始或停止。作品先留在当前浏览器的网页图库。手机上点开单张，点「保存」后长按图片，或用系统分享。点「下载文件」可在浏览器下载记录里找，点「多选」可打包下载。</p>
   <p>点「天气」临时改变季节、时间和晚霞，回到漫游就会恢复。点「专业」调亮度、色温和景深。想虚化背景，开大光圈，再点画面里想拍清楚的地方。</p>
-  <p>点「固定」架好相机，再走进画面。同游时可以点「邀请同学」，对方接受后共用这个机位。每个人可以单独选择是否显示昵称、什么时候按快门。照片各自保存。</p>
+  <p>点「固定」架好相机，用 WASD 或摇杆走进画面。左下角圆图里，扇形是镜头范围，箭头标出你的位置和朝向。想转过身来，点「面向镜头」。同游时可以点「邀请同学」，对方接受后共用这个机位。每个人可以单独选择是否显示昵称、什么时候按快门。照片各自保存。</p>
   <h3>从空中看校园</h3>
   <p>拖动旋转，滚轮拉近或拉远。按住右键拖动可平移。手机上用双指缩放、平移。点击楼栋或名字查看介绍，双击空地就能落到地面。</p>
   <h3>沿路走一走</h3>

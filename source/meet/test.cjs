@@ -1,7 +1,7 @@
 // 默认只做本机双向配对。--lan 使用回环地址，--online 才连接公共信令服务。
 // 不将邀请、配对内容或真实身份写到日志。
 'use strict'
-const fs=require("fs"),{chromium}=require('playwright-core'),path=require('path'),assert=require('node:assert/strict')
+const fs=require("fs"),{chromium,firefox}=require('playwright-core'),path=require('path'),assert=require('node:assert/strict')
 const {buildSync}=require('esbuild')
 require('./test-wire.cjs')
 const wire={}
@@ -23,13 +23,18 @@ process.chdir(path.resolve(__dirname,'..'))
 fs.mkdirSync('test-images',{recursive:true})
 const online=process.argv.includes('--online')
 const checkLan=process.argv.includes('--lan')
+const firefoxHost=process.argv.includes('--firefox')
+const firefoxGuest=process.argv.includes('--firefox-guest')
 const file=require('url').pathToFileURL(path.resolve('../outputs/大余中学·双校区漫游3.0.html')).href
 ;(async()=>{const browser=await chromium.launch({channel:'chrome',args:['--disable-background-timer-throttling','--disable-renderer-backgrounding']})
 const err=[],socks=[]
+let fox
 try{
+ if(firefoxHost||firefoxGuest)fox=await firefox.launch({firefoxUserPrefs:{'media.peerconnection.enabled':!checkLan}})
+ const engine=host=>host?firefoxHost?fox:browser:firefoxGuest?fox:browser
 const wait=t=>new Promise(r=>setTimeout(r,t))
 const open=async(i,width=1130,height=717,hash='old/east',fixture=true)=>{
- const ctx=await browser.newContext({viewport:{width,height},acceptDownloads:true})
+ const ctx=await engine(i.startsWith('host')).newContext({viewport:{width,height},acceptDownloads:true})
  await require('../camera/test-pose.cjs').observe(ctx)
  if(fixture)await require('../people/fixture.cjs')(ctx)
  const p=await ctx.newPage()
@@ -93,9 +98,20 @@ if(process.argv.includes('--chalk')||process.argv.includes('--pass')){
  try{
   for(let i=0;i<100&&!hostURL;i++)await wait(100)
   assert.ok(hostURL)
+  if(fox){
+   const page=await open(firefoxHost?'host-disabled':'guest-disabled',1050,760,'old/meet',false)
+   await visible(page,'Access')
+   assert.equal(await page.evaluate(()=>typeof RTCPeerConnection),'undefined')
+   assert(!await page.isVisible('#meetCreate')&&!await page.isVisible('#meetLocal'))
+   await page.click('#meetFirefox summary')
+   assert.match(await page.innerText('#meetFirefox'),/media\.peerconnection\.enabled/)
+   assert.equal(socks.length,0)
+   await shot(page,'firefox-disabled')
+   await page.close()
+  }
   const windows=[]
   async function launch(addr,width,height){
-   const page=await browser.newPage({viewport:{width,height}})
+   const page=await engine(!windows.length).newPage({viewport:{width,height}})
    page.setDefaultTimeout(44000)
    windows.push(page)
    page.on('console',m=>{if(m.type()==='error')err.push(m.text().slice(0,138))})
@@ -108,6 +124,7 @@ if(process.argv.includes('--chalk')||process.argv.includes('--pass')){
     return r.continue()
    })
    await page.goto(addr,{waitUntil:'domcontentloaded'});await visible(page,'Invite')
+   assert(!await page.isVisible('#meetAccess'))
    return page
   }
   const a=await launch(hostURL,1150,767)
@@ -195,7 +212,9 @@ if(process.argv.includes('--chalk')||process.argv.includes('--pass')){
  await press(a,'UndoLook');assert.equal(await a.textContent('#meetLookInfo'),original)
  await checkLook(b,original)
  console.log('PASS 入房前、联机中完整捏脸与换装，取消、复原及双向同步')
- await press(a,'LensBtn');await shot(a,'front')
+ await press(a,'LensBtn')
+ assert.equal(await a.inputValue('#mlMode'),'walk')
+ await a.click('#mlFlip');await shot(a,'front')
  const save=async(p,k)=>{
   const dl=p.waitForEvent('download')
   await p.click('#mlSnap');await p.click('#mlDownload')
@@ -211,10 +230,16 @@ if(process.argv.includes('--chalk')||process.argv.includes('--pass')){
  assert.ok(files.every(p=>p.readUInt32BE(16)>=1600))
  assert.equal(new Set(files.map(p=>p.toString('base64'))).size,4)
  await a.selectOption('#mlNames','all')
- await a.selectOption('#mlMode','behind');await shot(a,'behind')
- await a.selectOption('#mlMode','peer');await shot(a,'second')
- await a.selectOption('#mlMode','front');await a.selectOption('#mlNames','none');await shot(a,'private')
- await b.click('#pkDock [data-run=shot]');await shot(b,'lens-phone')
+ const position=async mode=>{
+  await a.click('#mlOptions');await a.selectOption('#mlMode',mode)
+  await a.click('#mlSetup .fcClose')
+ }
+ await position('behind');await shot(a,'behind')
+ await position('peer');await shot(a,'second')
+ await position('front');await a.selectOption('#mlNames','none');await shot(a,'private')
+ await b.click('#pkDock [data-run=shot]')
+ assert.equal(await b.inputValue('#mlMode'),'walk')
+ await b.click('#mlFlip');await shot(b,'lens-phone')
  await require('./test-cam.cjs')({a,b,wait,shot,save})
  await a.keyboard.press("Escape");await b.click('#mlExit');await b.keyboard.press("y")
  await b.keyboard.down('d');await wait(500);await b.keyboard.up('d')
@@ -223,4 +248,4 @@ if(process.argv.includes('--chalk')||process.argv.includes('--pass')){
  await press(b,'Quit');await a.waitForFunction(()=>document.querySelectorAll('#meetRoster strong').length===1)
  console.log('outside',socks,err);assert.deepEqual(socks,[]);assert.deepEqual(err,[])
 }
-}finally{await browser.close()}})()
+}finally{await fox?.close();await browser.close()}})()

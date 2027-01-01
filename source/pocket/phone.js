@@ -28,15 +28,17 @@ export function mountPocket(api){
  const held=document.createElement('nav')
  held.id='pkDock'
  held.setAttribute('aria-label','随身工具')
- held.innerHTML=button('places',pi('map')+'地图'+cap('M'),'地图出行，按 M 打开校内地图',aboutKey('places'))+button('phone',pi('phone')+'<span>手机</span><kbd>O</kbd>','打开校园手机  O','id="pkPhone" aria-haspopup="dialog" aria-controls="pkScreen" aria-keyshortcuts="O" aria-expanded="false"')+button('shot',pi('camera')+'<span>拍照</span>'+cap('P'),'校园相机  P',aboutKey('shot'))
+ held.innerHTML=button('phone',pi('phone')+'<span>手机</span><kbd>Tab</kbd>','打开校园手机  Tab / O','id="pkPhone" aria-haspopup="dialog" aria-controls="pkScreen" aria-keyshortcuts="Tab O" aria-expanded="false"')+button('shot',pi('camera')+'<span>拍照</span>'+cap('P'),'校园相机  P',aboutKey('shot'))
  by('bar').after(held)
  const status=document.createElement('div')
  status.id='pkInfo'
- status.innerHTML=button('places',crest+'<span><b id="pkPlace"></b><small id="pkSite"></small></span>','在校园地图中查看位置')
+ status.innerHTML=button('atlas','<canvas id="pkMap" aria-hidden="true"></canvas><span class="pkAddress"><b id="pkPlace"></b>'+
+  '<small>'+crest+'<span id="pkSite"></span>'+pi('map')+cap('M')+'</small></span>','查看我的位置和朝向，按 M 打开校园地图',aboutKey('places')+' aria-haspopup="dialog" aria-controls="atlas"')
  const tools=document.createElement('div')
  tools.id='pkTools'
  tools.innerHTML=button('time','<i id="pkTimeIcon"></i><span id="pkClock"></span><small id="pkSync"></small>'+cap('T'),'校园天气与时间','id="pkTime" aria-controls="clockPanel" aria-expanded="false" '+aboutKey('time'))+
-  '<i></i>'+button('mode','','','id="pkMode" '+aboutKey('mode'))
+  '<i></i>'+button('mode','','','id="pkMode" '+aboutKey('mode'))+
+  '<i></i>'+button('full','','全屏','id="pkFull" '+aboutKey('full'))
  const quickTime=tools.querySelector('#pkTime'),mode=tools.querySelector('#pkMode')
  const hints=document.createElement('button')
  hints.id='pkHints';hints.type='button';hints.dataset.run='keys'
@@ -100,13 +102,23 @@ export function mountPocket(api){
   for(const b of [phone,meeting]){
    if(count)b.dataset.count=count
    else delete b.dataset.count
-   const text=(b===phone?'打开校园手机  O':'联机  U')+(count?'，同游中，'+count+' 人':'')
+   const text=(b===phone?'打开校园手机  Tab / O':'联机  U')+(count?'，同游中，'+count+' 人':'')
    b.title=text;b.setAttribute('aria-label',text)
   }
-  replace(quickShot.querySelector('span'),count?'合影':'拍照')
-  quickShot.setAttribute('aria-label',quickShot.title=(count?'同游合影':'校园相机')+'  P')
+  replace(quickShot.querySelector('span'),'拍照')
+  quickShot.setAttribute('aria-label',quickShot.title=(count?'校园相机，可同游合影':'校园相机')+'  P')
  }
  const runButtons=id=>scr.querySelectorAll('button[data-run="'+id+'"]')
+ function syncFullscreen(){
+  const pressed=by('full').getAttribute('aria-pressed')==='true',label=pressed?'退出全屏':'全屏'
+  for(const b of [by('pkFull'),...runButtons('full')]){
+   if(b.getAttribute('aria-pressed')===String(pressed))continue
+   b.setAttribute('aria-pressed',String(pressed))
+   b.setAttribute('aria-label',label);b.title=label+'  F'
+   b.innerHTML=pi(pressed?'shrink':'full')+'<span>'+label+'</span>'+(b===by('pkFull')?cap('F'):'')
+  }
+ }
+ syncFullscreen()
  // 保持提示和当前可用操作一致。尚未发现的彩蛋不在这里提前揭晓。
  function updateHints(){
   const fly=api.airborne(),walk=api.walk(),turn=api.locked()?['Esc','释放鼠标']:api.follows()?['单击','跟随鼠标']:['拖动','转向']
@@ -125,7 +137,9 @@ export function mountPocket(api){
   const ok=api.ready(),site=api.site(),old=site==='old'
   shelf.sync()
   const interactive=ok&&!api.blocked()
-  held.hidden=status.hidden=tools.hidden=!interactive
+  held.hidden=tools.hidden=!interactive
+  status.hidden=!interactive&&!api.guiding()
+  if(!status.hidden&&layout==='quick'&&by('pkMap').offsetWidth)api.map(by('pkMap'))
   hints.hidden=!interactive||api.touch()||!by('clockPanel').hidden
   if(!ok||layout==='classic'&&!scr.open)return
   updateRoom()
@@ -205,6 +219,7 @@ export function mountPocket(api){
   stopMotion()
   scr.removeAttribute('data-phase')
   if(!scr.open)return
+  tabStart=null
   scr.close();inside.reset();flip(false)
   document.body.classList.remove('pkInHand')
   const lock=previousLock
@@ -307,6 +322,7 @@ export function mountPocket(api){
  }
  function close(){
   if(!scr.open)return
+  if(scr.dataset.riding==='loading'){inside.reduce();return}
   if(scr.dataset.phase==='in'||scr.dataset.phase==='out'||previousLock){done();return}
   inside.pause()
   play('out')
@@ -315,6 +331,7 @@ export function mountPocket(api){
   if(e.target===lift&&scr.dataset.phase&&e.animationName.endsWith(scr.dataset.phase==='in'?'In':'Out'))settle()
  })
  function back(){
+  if(scr.dataset.riding==='loading'){inside.reduce();return}
   if(inside.back())return
   if(page!=='apps')show('apps',true)
   else close()
@@ -322,6 +339,7 @@ export function mountPocket(api){
  scr.addEventListener('cancel',e=>{e.preventDefault();back()})
  scr.addEventListener('click',e=>{if(e.target===scr)close()})
  function act(id){
+  if(scr.dataset.riding==='loading'&&id!=='skip')return
   if(id==='keys'){api.shortcuts();return}
   if(id==='phone'){open();return}
   if(id==='showMotion'){
@@ -376,20 +394,30 @@ export function mountPocket(api){
   act(b.dataset.run)
  }
  for(const n of [held,status,tools,hints,scr])n.addEventListener('click',handle)
+ // 只在漫游画面接管 Tab。用 Tab 打开后可原键收起，一旦操作手机就恢复焦点导航。
+ let tabStart=null
+ scr.addEventListener('pointerdown',()=>{tabStart=null},true)
  function keyboard(e){
   if(scr.open&&!scr.contains(e.target)&&document.querySelector('dialog[open]:not(#pkScreen)'))return
   if(e.defaultPrevented||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||e.target.isContentEditable||e.target.matches?.('input,textarea,select'))return
   const code=e.code
-  const toggle=code==='KeyO'||(code==='Tab'&&!e.shiftKey&&api.locked())
+  const tab=code==='Tab'&&!e.shiftKey
+  const toggle=code==='KeyO'||(tab&&(api.locked()||e.target===document.body||e.target===by('view')))
+  const putAway=tab&&e.target===tabStart
+  if(!e.repeat)tabStart=null
   if(!scr.open){
    if(!toggle||!api.ready()||api.blocked()||!by('clockPanel').hidden)return
    e.preventDefault();e.stopImmediatePropagation()
-   if(!e.repeat)open()
+   if(!e.repeat){open();if(tab&&scr.open)tabStart=document.activeElement}
    return
   }
   // Tab 留给焦点导航，其他漫游热键不透传。应用快捷键可跳过展开动作。
   e.stopImmediatePropagation()
-  if(code==='Tab'){scr.classList.add('pkKeyboard');return}
+  if(code==='Tab'){
+   if(putAway){e.preventDefault();if(!e.repeat)close()}
+   else scr.classList.add('pkKeyboard')
+   return
+  }
   const skip=scr.dataset.phase==='in'&&(code==='Space'||code==='Enter')
   if(!toggle&&!skip&&code!=='Escape'&&!keys[code])return
   e.preventDefault()
@@ -419,5 +447,5 @@ export function mountPocket(api){
  layoutForViewport()
  syncMotion()
  setLayout(api.review?'classic':by('pocketScheme').value)
- return {dismiss:()=>{forget();done(false)},active:()=>scr.open,forget,deeper,refresh}
+ return {dismiss:()=>{forget();done(false)},active:()=>scr.open,forget,deeper,refresh,syncFullscreen}
 }

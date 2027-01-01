@@ -2,7 +2,7 @@ import {courts,dormRoads,lanes,dormRows,academyStairs} from './newPlan.js'
 import {noticeCourt,readingPorches} from './campusDetails.js'
 import {courtRoad,academyRoad,gardenRim,wallFoot} from './academyRoad.js'
 import {W,random as R,choose,loc,pos,at,mark,polyMark,lineMark,block,curb,item,box,ell,cyl,beam,face,sign,seg,strip,arc,rounded,pad,shadow,wall,zone,floorplan,stair,dial} from './world.js'
-import {TAU,PI,D,clamp,mix,rng,inside,ground,pingHeight,fieldBank} from './data.js'
+import {TAU,PI,D,clamp,mix,rng,inside,ground,pingHeight,fieldBank,newTrack} from './data.js'
 import {roseWalk} from './roseWalk.js'
 import {academyFlowers} from './flowerBeds.js'
 import {academyFloor,teachingRise,plazaPaving,orangeSpot,courtFront} from './dimensions.js'
@@ -263,7 +263,7 @@ import {observationPlot,eastWalk,eastStepZ} from './stationSites.js'
 export function newSite(){
  W.part='教学区与连廊'
  quadrangle();W.part='正大门';gate();letterboxes('new');W.part='场地'
- stadium(-191.2,-62,0,true)
+ stadium(newTrack.x,newTrack.z,newTrack.angle,true)
  W.part='校内道路'
  for(const path of lanes)hillsideRoad(path,path===lanes[2]?crossWidth:5.6)
  pingYard()

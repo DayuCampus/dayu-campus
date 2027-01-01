@@ -5,7 +5,16 @@ import {ceremonyBlocked} from './ceremonyPlan.js'
 import {PI,TAU,clamp,inside,ground,pingHeight,len,rng,oldWalkEdge} from './data.js'
 import {oldHalls} from './dimensions.js'
 export let W
-export function use(name){W=new World(name);return W}
+export function use(name,prepared){W=prepared?.data===name?prepared:new World(name);return W}
+// 骑行出发时先布置目的地。同步建模结束就交还原校园，途中返回无需重建当前场景。
+export function prepareWorld(name,build){
+ const previous=W
+ try{
+  const next=use(name)
+  build(next)
+  return next
+ }finally{W=previous}
+}
 export function random(a=0,b=1){return a+W.rand()*(b-a)}
 export const choose=a=>a[Math.floor(W.rand()*a.length)]
 export const pos=(x,z)=>[W.ox+x*W.c+z*W.s,W.oz-x*W.s+z*W.c]

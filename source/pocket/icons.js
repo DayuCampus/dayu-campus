@@ -25,6 +25,7 @@ export function pi(name){
   north:'<circle cx="12" cy="12" r="9.6"/><path d="m16.7 7.3-2.6 6.8-6.8 2.6 2.6-6.8z"/>',
   user:'<circle cx="12" cy="7.2" r="4.1"/><path d="M4 21v-1.2C4 16 7 14 12 14s8 2 8 5.8V21"/>',
   full:'<path d="M3 9V3h6M3 15v6h6m6 0h6v-6m0-6V3h-6"/>',
+  shrink:'<path d="M9 3v6H3m0 6h6v6m6 0v-6h6m0-6h-6V3"/>',
   hide:'<path d="m3 3 18 18M6 6.5Q3 9 2 12q6 9 14 5.8M10 5.8Q17 4 22 12q-.8 2.1-3.3 4M10 10a3 3 0 0 0 4 4"/>',
   tag:'<path d="M4 21V3m0 1q4-3 8 0t8 0v11q-4 3-8 0t-8 0"/>',
   zoomin:'<path d="M4 12h16M12 4v16"/>',zoomout:'<path d="M4 12h16"/>',

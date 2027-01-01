@@ -50,7 +50,9 @@ function at(k){return Object.prototype.hasOwnProperty.call(labels,k)}
 function dataOf(v){
  const scheme=['touch','mouse','auto'].includes(v?.scheme)?v.scheme:'auto'
  const sensitivity=+v?.sensitivity,moveSpeed=+v?.moveSpeed
- return {...(['classic','full'].includes(v?.pocket)?{pocket:v.pocket}:{}),...(typeof v?.pocketMotion==='boolean'||v?.pocketMotion==='auto'?{pocketMotion:v.pocketMotion}:{}),...(v?.ambient===false?{ambient:false}:{}),scheme,moveSpeed:moveSpeed>=.5&&moveSpeed<=2.5?moveSpeed:1,viewMode:['still','classic'].includes(v?.viewMode)?v.viewMode:'stable',dragOnly:v?.dragOnly===true,sensitivity:sensitivity>=35&&sensitivity<=180?sensitivity:100}
+ return {...(['low','medium','high'].includes(v?.graphicsQuality)?{graphicsQuality:v.graphicsQuality}:{}),
+  ...(['full','light','reduce'].includes(v?.sceneMotion)?{sceneMotion:v.sceneMotion}:{}),
+  ...(['classic','full'].includes(v?.pocket)?{pocket:v.pocket}:{}),...(typeof v?.pocketMotion==='boolean'||v?.pocketMotion==='auto'?{pocketMotion:v.pocketMotion}:{}),...(v?.ambient===false?{ambient:false}:{}),scheme,moveSpeed:moveSpeed>=.5&&moveSpeed<=2.5?moveSpeed:1,viewMode:['still','classic'].includes(v?.viewMode)?v.viewMode:'stable',dragOnly:v?.dragOnly===true,sensitivity:sensitivity>=35&&sensitivity<=180?sensitivity:100}
 }
 function attributes(r){
  let controls
@@ -84,7 +86,8 @@ function put(k,source,r,resume){
  const f=document.createElement('iframe')
  f.title=labels[k];f.id='frame-'+k
  f.setAttribute('sandbox','allow-scripts allow-forms allow-downloads allow-pointer-lock allow-popups allow-popups-to-escape-sandbox')
- f.setAttribute('allow','fullscreen; clipboard-write'+(k==='scene'?'; focus-without-user-activation':''))
+ // srcdoc 的沙盒没有同源身份。让 allowfullscreen 单独授权，避免 Firefox 把裸 fullscreen 限在源站。
+ f.setAttribute('allow','clipboard-write'+(k==='scene'?'; focus-without-user-activation':''))
  f.setAttribute('allowfullscreen','')
  f.referrerPolicy='no-referrer'
  const handoff=resume?.point?'<meta name="dayu-handoff" content="1"><meta name="dayu-clock" content="'+encodeURIComponent(JSON.stringify(resume.clock||{}))+'">':''
@@ -277,7 +280,7 @@ function automatic(){
  }
  // 版本页、角色卡或漫游任务正使用旧场景时不抢焦点。超时等同于尚未就绪。
  const scene=frames.scene,token=pageToken
- const idle=()=>!pending&&!changing&&!document.hidden&&view==='scene'&&scene&&scene===frames.scene&&
+ const idle=()=>!pending&&!changing&&!document.hidden&&!document.fullscreenElement&&!document.webkitFullscreenElement&&view==='scene'&&scene&&scene===frames.scene&&
   token===pageToken&&!$('dayuSave')&&!$('settings').open&&(gate?.chosen||!$('firstDesk')?.takeReceipt)
  const later=()=>{probeTimer=setTimeout(automatic,1600)}
  if(!idle()){later();return}

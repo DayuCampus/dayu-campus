@@ -41,50 +41,65 @@ function town(up){
 }
 
 export function journey({api,scr,leave,minimal}){
- let frame=0,target=null
+ let frame=0,trip=null
  const find=id=>scr.querySelector('#'+id)
  function cancel(){
-  target=null
+  trip=null
   cancelAnimationFrame(frame);frame=0
   delete scr.dataset.riding
+  delete scr.dataset.quiet
  }
  function finish(){
-  if(!target||!scr.open)return
-  const id=target
-  cancel();leave()
-  if(!api.ready()||api.site()===id)return
-  const loader=document.getElementById('loading')
-  const token=document.createElement('div')
-  token.className='pxArrival'
-  token.innerHTML=scooter()+'<span>快到'+(id==='old'?'老校区东大门':'新校区校门')+'啦</span>'
-  loader.prepend(token)
-  loader.classList.add('pxArrivalMode')
-  if(minimal())token.classList.add('pxQuiet')
-  api.travel(id).finally(()=>{
-   token.remove()
-   loader.classList.remove('pxArrivalMode')
-  })
+  if(!trip||!scr.open)return
+  trip.skip=true
+  trip.depart()
  }
- function start(id){
-  if(target||!scr.open||!api.ready())return
-  target=id
-  if(minimal()){finish();return}
-  scr.dataset.riding='true'
+ function start(target){
+  if(trip||!scr.open||!api.ready()||api.site()===target)return
+  const ride=trip={stage:0,ready:false,skip:minimal(),progress(n){ride.stage=n}}
+  scr.dataset.riding='departing'
+  if(ride.skip)scr.dataset.quiet=''
   find('pxStart').hidden=true
-  find('pxSkip').hidden=false
-  find('pxSkip').focus({preventScroll:true})
+  const skip=find('pxSkip')
+  skip.hidden=ride.skip
+  if(!ride.skip)skip.focus({preventScroll:true})
   find('pxRiding').hidden=false
+  // 起步时可返回地图。切换渲染器后保留同一张导航，直到校门首帧画好。
+  ride.depart=()=>{
+   if(trip!==ride||!scr.open)return
+   if(ride.skip)skip.hidden=true
+   if(ride.loading)return
+   ride.loading=true
+   scr.dataset.riding='loading'
+   api.travel(target,ride).then(()=>{
+    if(trip===ride)ride.ready=true
+   },()=>{
+    if(trip!==ride)return
+    cancel();leave();api.toast('骑行中断，请重新打开地图。')
+   })
+  }
   const way=find('pxWay'),length=way.getTotalLength(),bike=find('pxDot'),line=find('pxDone')
   const track=find('pxTrack'),meter=scr.querySelector('.pxMeter i'),wheels=scr.querySelectorAll('.pxSpokes'),say=find('pxRideLine')
   const up=target==='new',startAt=performance.now()
   const left=find('pxRemaining'),estimate=minutes(target)
-  let last=startAt,elapsed=0
+  let last=startAt,elapsed=0,position=0
   function update(now){
-   if(!target||!scr.open)return
+   if(trip!==ride||!scr.open)return
    if(now!==startAt&&now-last<30){frame=requestAnimationFrame(update);return}
-   elapsed+=Math.min(120,now-last)
+   const dt=Math.max(0,now-last)
+   elapsed+=dt
    last=now
-   const t=Math.max(0,Math.min(1,(elapsed-640)/3660))
+   if(!ride.loading){
+    if(ride.skip||elapsed>1450)ride.depart()
+    else if(!ride.world&&elapsed>=150){
+     try{ride.world=api.prepareRide(target)}
+     catch{ride.depart()}
+    }
+   }
+   const limit=ride.ready?1:[.29,.43,.58,.78,.92,.98][ride.stage]
+   const pace=ride.skip?limit:Math.min(limit,Math.max(0,(elapsed-550)/3450))
+   position=ride.skip?pace:Math.min(pace,position+Math.min(dt,180)/1350)
+   const t=position
    const p=way.getPointAtLength(t*length)
    bike.setAttribute('visibility','visible')
    bike.setAttribute('transform','translate('+p.x+' '+p.y+')')
@@ -93,12 +108,13 @@ export function journey({api,scr,leave,minimal}){
    meter.style.transform='scaleX('+t+')'
    turnWheels(wheels,t)
    const message=t<.43?'骑车记得戴好头盔哟':t<.82?(up?'沿庾岭大道，向山那边去。':'拐进胜利路，快到东门了。'):(up?'前面就是新校门啦！':'老校区的红塔到了！')
-   if(say.textContent!==message)say.textContent=message
-   const text=t<.03?'准备出发':t>=.985?'到达校门':'还剩 '+(4.9*(1-t)).toFixed(1)+' 公里'
-   const time=t>=.985?'':('约 '+Math.ceil(estimate*(1-t))+' 分钟')
+   const status=ride.skip?(ride.stage<4?'正在准备校园':'快到校门了'):message
+   if(say.textContent!==status)say.textContent=status
+   const text=t<.03?'准备出发':t>=1?'到达校门':t>=.92?'正在进校门':'还剩 '+(4.9*(1-t)).toFixed(1)+' 公里'
+   const time=t>=.92?'':('约 '+Math.ceil(estimate*(1-t))+' 分钟')
    if(left.textContent!==time)left.textContent=time
    if(track.textContent!==text)track.textContent=text
-   if(t>=1){finish();return}
+   if(t>=1){cancel();leave();return}
    frame=requestAnimationFrame(update)
   }
   update(startAt)

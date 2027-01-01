@@ -29,6 +29,17 @@ const html=`
   </div>
   <p class="meetIntro">同房可见昵称、造型、游戏位置、动作和房间板书。本机原笔迹、班级与证件照不会自动分享。</p>
   <button class="mText" id="meetAlbums">同游板书 →</button>
+  <section id="meetAccess" hidden aria-labelledby="meetAccessTitle">
+   <h3 id="meetAccessTitle">当前窗口没有开放 WebRTC</h3>
+   <p>邀请链接和配对卡都需要 WebRTC 才能直连。可以用支持直连的浏览器重新打开校园。</p>
+   <details id="meetFirefox" hidden><summary>在 Firefox 里怎么看？</summary>
+    <p>桌面版 Firefox 也能当房主。在地址栏输入 <code>about:config</code>，查看 <code>media.peerconnection.enabled</code> 是否为 <code>false</code>。扩展也可能限制直连。</p>
+    <p>这项设置影响当前配置里的所有网站。想保留原设置，可以单独建一个 Firefox 配置来逛校园。</p>
+   </details>
+   <h3>在同一个 Wi-Fi 下</h3>
+   <p>Windows 电脑可以用 <b>DayuLAN.exe</b> 开房。同学扫码加入，无需开启 WebRTC。只在可信的家庭 Wi-Fi 或个人热点上使用。</p>
+   <a href="https://dayucampus.github.io/dayu-campus/together/#wifi" target="_blank" rel="noopener noreferrer">查看同网开房步骤和下载入口 ↗</a>
+  </section>
   <div id="meetInvite" hidden>
    <h3 id="meetAsk">同学邀你一起逛校园</h3>
    <div class="meetButtons"><button id="meetAccept" class="mPrimary">加入同学的房间</button><button id="meetDecline">其他方式</button></div>
@@ -98,6 +109,8 @@ const messages={
  expired:'卡片已过期。请重新生成一张，配对时让两边的浏览器都留在前台。',lost:'与同学的连接断开。请重新配对。',
  timeout:'卡片没有连通。请确认两端都在前台，检查 Wi-Fi 是否允许设备互访，或改用手机热点。',
  blocked:'暂时连不上快捷邀请。请确认房主仍在线，或改用下面的配对卡。',
+ unavailable:'浏览器未能启动 WebRTC 直连。请检查当前窗口和扩展是否允许直连，或用局域网版开房。',
+ signal:'未能连上邀请服务。可重试，或直接用配对卡。同一 Wi-Fi 下可选「创建局域网邀请卡」。',
  paused:'快捷邀请暂时不可用。可以用配对卡继续邀请，已经直连的同学可继续漫游。'
 }
 
@@ -125,8 +138,10 @@ export function together(app){
   text('meetNote',s);show('meetNote',!!s)
   el('meetNote').toggleAttribute('data-loading',page==='waiting'||s.startsWith('正在'))
  }
+ // 局域网版走房主电脑的 WebSocket，关闭 WebRTC 的浏览器也能开房和加入。
+ const canConnect=()=>localRoom||typeof RTCPeerConnection==='function'
  const gate=()=>{
-  if(!localRoom&&typeof RTCPeerConnection!=='function'){note('当前浏览器不支持直连。请用系统浏览器、Chrome 或 Edge 打开漫游。');return false}
+  if(!canConnect()){screen('home');return false}
   const name=nickname(el('meetName').value)
   if(!name){note('取个 1 到 10 字的联机昵称。');el('meetName').focus();return false}
   alias=el('meetName').value=name
@@ -225,15 +240,18 @@ export function together(app){
   const share=next==='link',a=next==='a',b=next==='b',home=next==='home',input=next==='input'
   if(!share&&!a&&!b){el('meetCode').value='';el('meetQR').width=1}
   show('meetHome',home||input||(!active&&next==='options'))
-  show('meetChoice',home&&!invitation&&!localRoom)
-  show('meetInvite',home&&!!(localRoom||invitation))
+  const available=canConnect()
+  show('meetAccess',home&&!available)
+  show('meetFirefox',!available&&/Firefox\//i.test(navigator.userAgent))
+  show('meetChoice',home&&available&&!invitation&&!localRoom)
+  show('meetInvite',home&&available&&!!(localRoom||invitation))
   show('meetLive',next==='live'||(share&&active))
   show('meetCard',share||a||b)
   show('meetInput',input||a)
   show('meetOptions',next==='options')
   show('meetBack',!home&&next!=='live')
-  show('meetTips',!localRoom&&next!=='waiting')
-  show('meetSafety',next!=='live')
+  show('meetTips',available&&!localRoom&&next!=='waiting')
+  show('meetSafety',available&&next!=='live')
   const dressing=el('meetLook')
   show('meetLook',home||input||next==='live')
   el(next==='live'?'meetInbox':'meetAlbums').before(dressing)
@@ -376,6 +394,11 @@ export function together(app){
   }catch{leave('请用系统浏览器打开这次邀请。')}
  }
  function online(key){
+  // 只有快捷邀请需要浏览器提供的双向验证，不能把无法验证的连接当成已入房。
+  if(!globalThis.crypto?.subtle||typeof WebSocket!=='function'){
+   note('当前窗口不能使用快捷邀请。请通过 HTTPS 打开校园，或与同学互发配对卡。')
+   return
+  }
   if(!session){
    if(!gate())return
    begin(!key)
@@ -408,7 +431,7 @@ export function together(app){
     if(session!==instance||signal!==broker)return
     ready=false
     if(host&&active){if(!local)screen('live',messages[kind]);return}
-    leave(messages[kind]||messages.lost)
+    leave(host&&kind==='paused'?messages.signal:messages[kind]||messages.lost)
    }
   })
  }
@@ -441,7 +464,7 @@ export function together(app){
    if(host)card(body,'① 把邀请卡 A 给一位同学','发文字码或二维码。让同学点「接收邀请卡」，把生成的 B 卡回给你。请留在这一页。')
    else card(body,'② 把回卡 B 交给房主','请把这张卡的文字码或图片回发给房主。留在这里，连上后会自动进入校园。')
   }catch(e){
-   if(n===pending)back(e.name==='Error'?e.message:'无法生成配对卡，请两边都用系统浏览器重新配对。')
+   if(n===pending)back(e.name==='Error'?e.message:messages.unavailable)
   }
  }
  function back(message=''){

@@ -238,8 +238,14 @@ export function winter(viewer){
    weather.relief?.update(view)
    if(flakes)flakes.visible=!!snow&&view.y<105
    if(rain)rain.visible=amount>.001&&view.y<105
-   if(rain?.visible)weather.uniforms.wetTime.value=rain.material.uniforms.elapsed.value=steady?0:t%3600
+   if(rain?.visible){
+    const g=rain.geometry
+    g.setDrawRange(0,viewer.lightEffects?Math.floor(g.attributes.position.count/4)*2:Infinity)
+    weather.uniforms.wetTime.value=rain.material.uniforms.elapsed.value=steady?0:t%3600
+   }
    if(flakes?.visible){
+    const g=flakes.geometry
+    g.setDrawRange(0,viewer.lightEffects?Math.floor(g.attributes.position.count/2):Infinity)
     const u=flakes.material.uniforms
     u.pixel.value=r.getPixelRatio()
     u.elapsed.value=steady?0:t
