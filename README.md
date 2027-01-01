@@ -293,6 +293,7 @@
 
 | 你正在改 | 哪些地方要一起看 |
 | --- | --- |
+| 主站新增页面或资源 | 核对[旧网址生成范围](source/release/legacy.cjs)。站点地图 `sitemap.xml` 只在主站发布，旧址的 `robots.txt` 继续引用主站地址。更新 [兼容测试](source/release/test-legacy.cjs) 后连同新文件一起暂存，再从仓库根目录运行 `node source/release/test-legacy.cjs --staged`。 |
 | 道路、楼层、房间、校门 | 将模型、可走高度、障碍、导览和传送点一起校准。保留房号、视点 ID 和旧网址。核对[分层图](source/rooms/catalog.js)与现场的方向。改动会影响取景时重绘对应视点，查看竖屏。构建会从两校场景自动更新[纸条纪念图底图](source/meet/print-map.cjs)，有变化就带上 `source/meet/floors.json`。 |
 | 黑板、石板、预置板书 | 对照 [interior.js](source/interior.js)、[brushDesk.js](source/brushDesk.js) 与 [pen/store.js](source/pen/store.js) 的板面编号。改位置或朝向时沿用原编号，新增编号同步更新校验、导入和[同游消息](source/meet/wire.js)。4.2.0 新校区每层三间教室，每间各有 `left`、`right` 两面黑板。旧版各层尾号 04 至 06 的房间已退出场景，保留这些键的读写和备份能力，不要把旧笔迹分配给其他房间。原板书初次显示，擦过的内容重开后保持擦除。个人存档和房间共写分开，退出时由本人决定保留或合并，水迹按时间淡出。 |
 | 萤竹楼阅览室、图书馆小亭 | [阅览室临街立面](source/readingFront.js)只在老校区一楼。两端楼梯、卫生间外侧仍开放，靠阅览室的木纹铁门常锁。两侧进出都走中间玻璃门。移动书架时检查六组家具、书和碰撞边界，尤其从东梯回看隔墙。改墙、玻璃和门须同步改 [行走路线](source/rooms/doors.js)、高度、碰撞和[视点](source/viewpoints.js)。[图书馆庭院](source/oldGarden.js)的石桌只在西侧樟树下，小亭前是通道。 |
@@ -868,7 +869,7 @@ git diff --stat c3036ac f8ed15d
 5. 新站确认可用后才启用旧网址跳转。旧地址仅指向已核实的项目站点，逐页保留路径、查询参数与锚点。验证老二维码、书签、缓存入口、已分享的房间号和影片视点。保留旧站所需的非网页资源和第三方授权。校牌和照片按浏览器来源隔离，换域名后可能需要重新签收，不把资料放在网址里传递。
 6. 在原地址与新地址对照同一份协作协议。组织主页、兼容站和项目仓库有各自用途，所有源码 PR 都回到编号 `1513808898` 的 `main`。迁移未完成时记录实际停点，避免重复转移或向错误的仓库授权。
 
-页面兼容由[旧站生成工具](source/release/legacy.cjs)处理。新增网页时，明确它有无旧址，并同步补充[兼容测试](source/release/test-legacy.cjs)。`save/index.html`、`print/scenery.html` 和按机位生成的随信相纸仅在主站提供。旧站保留原有三份公开信箱清单。参见[迁移与旧网址维护步骤](PUBLISH.md#迁移组织和保留旧网址)。本地验证命令为 `node source/release/test-legacy.cjs`。安装依赖后即可运行，无需上传文件或提供发布密钥。
+页面兼容由[旧站生成工具](source/release/legacy.cjs)处理。新增网页时，明确它有无旧址，并同步补充[兼容测试](source/release/test-legacy.cjs)。`save/index.html`、`print/scenery.html` 和按机位生成的随信相纸仅在主站提供。旧站保留原有三份公开信箱清单。参见[迁移与旧网址维护步骤](PUBLISH.md#迁移组织和保留旧网址)。本地验证命令为 `node source/release/test-legacy.cjs`，提交前加上 `--staged` 可检查暂存区里的发布文件清单。安装依赖后即可运行，无需上传文件或提供发布密钥。
 
 参阅 GitHub 的[仓库转移规则](https://docs.github.com/en/repositories/creating-and-managing-repositories/transferring-a-repository)、[组织仓库角色](https://docs.github.com/en/organizations/managing-user-access-to-your-organizations-repositories/managing-repository-roles/repository-roles-for-an-organization)和[用户站与项目站](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)。
 
