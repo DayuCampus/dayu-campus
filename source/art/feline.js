@@ -39,22 +39,29 @@ const curled=[
  [.121,.105,-.076,.099,.1],[.147,.1,-.012,.084,.093],[.146,.094,.04,.076,.08],
  [.096,.09,.071,.071,.078],[.053,.087,.086,.026,.046]
 ]
+const seated=[
+ [0,.109,-.169,.002,.001],[0,.105,-.147,.065,.078],[0,.107,-.102,.092,.103],
+ [0,.124,-.054,.088,.109],[0,.177,-.01,.081,.111],[0,.229,.025,.073,.097],
+ [0,.259,.057,.072,.088],[0,.275,.085,.065,.062],[0,.306,.108,.045,.045],[0,.326,.123,.004,.003]
+]
 export function feline(id='tabby',pose='walk'){
  const fur=coat(id),{base,cream,dark,iris}=fur
  const {root,joint,ball,mesh,shape,curve,sweep,finish}=sculpt()
- const curledUp=pose==='curl',loaf=pose==='loaf',sleep=curledUp||loaf
+ const curledUp=pose==='curl',loaf=pose==='loaf',stretch=pose==='stretch',side=pose==='side'
+ const sleep=curledUp||loaf||stretch||side,sit=pose==='sit'
  const arch=pose==='arch',low=pose==='crouch',stare=arch||low,ginger=id==='orange'
  const furWidth=ginger?1.135:arch?1.078:1
  const back=joint(root)
- let forms=curledUp?curled:standing.map(([x,y,z,w,h],i)=>{
+ let forms=curledUp?curled:sit?seated:standing.map(([x,y,z,w,h],i)=>{
   const arching=max(0,1-((z+.022)/.237)**2)
+  if(stretch||side)return [x,.093+(y-.19)*.72,z*1.04,w*1.13,h*.943]
   if(loaf)return [x,.099+(y-.19)*1.1,z*.876,w*1.13,h*.953]
   if(arch)return [x,y+.092*arching-.013,z*.925,w,h+arching*.024]
   if(low)return [x,y-.071-.092*z,z*1.016,w*1.16,h*.935]
   return [x,y,z,w,h]
  })
  mesh(back,spine(forms,fur,furWidth),base)
- const muzzle=joint(root,...(curledUp?[-.019,.112,.082]:loaf?[0,.166,.179]:low?[0,.171,.243]:arch?[0,.252,.204]:[0,.27,.231]))
+ const muzzle=joint(root,...(curledUp?[-.019,.112,.082]:sit?[0,.345,.128]:side?[.018,.123,.237]:stretch?[0,.112,.228]:loaf?[0,.166,.179]:low?[0,.171,.243]:arch?[0,.252,.204]:[0,.27,.231]))
  const face=shape(muzzle,base,[[-.062,.005,.009,.018],[-.054,.039,.046,.012],[-.036,.061,.059,.009],
  [-.026,.072,.06,.004],[-.014,.077,.064],[-.004,.079,.066],[.008,.078,.065],[.018,.075,.062],[.026,.071,.06],
  [.032,.067,.057],[.04,.063,.051],[.048,.056,.045],[.054,.047,.038],[.061,.032,.025],[.065,0,0]],46)
@@ -101,10 +108,12 @@ export function feline(id='tabby',pose='walk'){
  }else ball(jaw,mask,0,-.045,.057,.022,.012,.018,0,0,0,14)
  shape(muzzle,nose,[[-.027,.002,.002,.082],[-.018,.0115,.005,.082],[-.015,.009,.004,.082]],12)
  curve(muzzle,ink,.0014,[[0,-.024,.083],[0,-.031,.082],[0,-.034,.079]],5)
- const tailOrigin=curledUp?[-.154,.079,.029]:loaf?[0,.102,-.16]:arch?[0,.212,-.167]:low?[0,.12,-.195]:[0,.217,-.199]
+ const tailOrigin=curledUp?[-.154,.079,.029]:sit?[0,.065,-.114]:side||stretch?[0,.082,-.199]:loaf?[0,.102,-.16]:arch?[0,.212,-.167]:low?[0,.12,-.195]:[0,.217,-.199]
  const tail=joint(root,...tailOrigin)
  const tailPath=curledUp?
   [[0,0,0],[-.02,-.025,.069],[.036,-.032,.129],[.111,-.033,.151],[.213,-.037,.14],[.309,-.031,.103]]:
+  sit?[[0,0,0],[-.086,-.031,-.058],[-.149,-.045,.036],[-.145,-.044,.178],[-.088,-.041,.254],[.011,-.04,.278]]:
+  side||stretch?[[0,0,0],[-.062,-.048,-.105],[-.173,-.058,-.094],[-.204,-.059,.003],[-.199,-.056,.092],[-.174,-.054,.138]]:
   loaf?[[0,0,0],[-.089,-.034,-.057],[-.128,-.062,.008],[-.114,-.07,.126],[-.106,-.064,.219],[-.081,-.058,.275]]:
   arch?[[0,0,0],[0,-.02,-.103],[.01,-.068,-.178],[.009,-.128,-.24],[.055,-.154,-.291],[.111,-.13,-.307]]:
   low?[[0,0,0],[-.066,.007,-.082],[-.148,-.013,-.081],[-.177,-.062,-.003],[-.177,-.073,.077],[-.148,-.057,.12]]:
@@ -122,6 +131,25 @@ export function feline(id='tabby',pose='walk'){
  }
  for(let s of [-1,1]){
   if(curledUp){ball(root,cream,-.051,.035,.101,.085,.036,.045);paw(root,-.077,.025,.116);break}
+  if(sit){
+   // 后腿收在两侧，前腿直立，尾尖落在脚前。
+   fur.leg(ball(root,base,s*.069,.088,-.052,.058,.088,.096,.35),'upper')
+   fur.leg(ball(root,base,s*.082,.031,-.008,.033,.03,.092),'lower')
+   paw(root,s*.083,.003,.057)
+   const fore=joint(root,s*.037,0,.096)
+   fur.leg(shape(fore,base,[[.017,.019,.022,.018],[.06,.02,.021,.014],[.137,.023,.026,0],[.192,.031,.03,-.011],[.225,.039,.04,-.018],[.25,.021,.024,-.016]],16),'upper')
+   paw(root,s*.037,.002,.129)
+   continue
+  }
+  if(stretch||side){
+   const dx=side?.048+.037*s:s*.04,reach=side?.245+.031*s:.345+.022*s
+   fur.leg(ball(root,base,s*.069,.057,-.15,.057,.057,.099,.22),'upper')
+   paw(root,s*.096,.003,-.073)
+   const from=[s*.051,.085,.111]
+   fur.leg(sweep(root,base,[from,[s*.063+.014,.045,.16],[dx,.031,reach-.049],[dx,.024,reach]],[.039,.029,.02,.017]),'lower')
+   paw(root,dx,.002,reach)
+   continue
+  }
   if(loaf){ball(root,cream,.038*s,.038,.136,.033,.036,.065);paw(root,.034*s,.004,.179);continue}
   for(let front of [false,true]){
    const height=low?.116:arch?.221:.197,z=front?(low?.17:.133):(low?-.146:arch?-.125:-.155)
@@ -155,9 +183,11 @@ export function feline(id='tabby',pose='walk'){
   const nod=.007*cos(phase*2)*stride
   back.position.y=nod
   muzzle.position.copy(initial);muzzle.position.y+=.0024*breath+nod*.66
-  if(curledUp)muzzle.rotation.set(.32,-.793,-.37,'YXZ')
+  if(side)muzzle.rotation.set(.18,-.36,.77+.014*sway,'YXZ')
+  else if(stretch)muzzle.rotation.set(.47+.022*breath,-.071,-.1,'YXZ')
+  else if(curledUp)muzzle.rotation.set(.32,-.793,-.37,'YXZ')
   else{
-   muzzle.rotation.set((loaf?.39:low?-.073:arch?-.04:.04)+.023*breath+.045*stride*cos(phase)-.105*hiss,look+.052*sin(t*.91),.033*sway,'YXZ')
+   muzzle.rotation.set((loaf?.39:sit?-.105:low?-.073:arch?-.04:.04)+.023*breath+.045*stride*cos(phase)-.105*hiss,look+.052*sin(t*.91),.033*sway,'YXZ')
    if(stare){
     jaw.rotation.x=.55*hiss
     jaw.position.y=-.034-.009*hiss
@@ -171,7 +201,7 @@ export function feline(id='tabby',pose='walk'){
    ears[i].rotation.set(stare?-.41-.24*hiss-.24*flinch+.27*Math.abs(look):loaf?-.24:0,.2*s*sway,s*((stare?-.82:sleep?-.4:-.14)-.07*sin(3.3*t+i)*max(0,cos(t*.7+i))))
    eyes[i].scale.y=(stare?.71:1)*min(1,max(.046,Math.abs((t+1.49)%4.33-.16)*13))
   }
-  if(!sleep){
+  if(!sleep&&!sit){
    tail.rotation.y=(arch?.32:low?.13:.44)*sin(2.9*t+phase*.16)
    if(stare)tail.rotation.y+=(arch?.47:-.36)*(flinch-hiss)
    tail.rotation.x=stare?.09*breath+.19*hiss:.08*stride*sin(phase)+.087*sway

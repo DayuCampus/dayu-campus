@@ -29,6 +29,8 @@ async function run(browser,align,changed){
  const p=await browser.newPage({serviceWorkers:'block'}),errors=[]
  p.on('pageerror',e=>errors.push(e.message))
  let count=0,bytes=0
+ // 同时覆盖未实现原生 toBase64 的浏览器。
+ if(changed)await p.addInitScript(()=>Object.defineProperty(Uint8Array.prototype,'toBase64',{value:undefined}))
  let body=launcher(old)
  await p.addInitScript(()=>top===window&&localStorage.setItem('dayu.materials.v1','near'))
  await p.route('**/*',async r=>{

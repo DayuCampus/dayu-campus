@@ -5,7 +5,15 @@ const white='#fff'
 let loading,crest,signature,code
 function read(url){
  return new Promise(done=>{
-  if(!url||!url.startsWith('data:image/')&&!(location.protocol.startsWith('http')&&url.startsWith(location.origin+'/')))return done(null)
+  if(!url)return done(null)
+  if(!url.startsWith('data:image/')){
+   if(!/^https?:$/.test(location.protocol))return done(null)
+   try{
+    const asset=new URL(url,document.baseURI)
+    if(asset.origin!==location.origin)return done(null)
+    url=asset.href
+   }catch{return done(null)}
+  }
   const image=new Image()
   image.onload=()=>done(image)
   image.onerror=()=>done(null)

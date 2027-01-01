@@ -25,19 +25,72 @@ body[data-pk=full] #pkDock button:not(#pkPhone),body:is(.holding,.detail,.meetFr
 }
 #pkDock #pkPhone kbd{border:1px solid #fff8;padding:0 4px;border-radius:5px;background:#fff1;font:normal 12px/17px system-ui;color:inherit;box-shadow:none}
 .onTouch :is(#pkInfo,#pkTools,#pkDock,#pkScreen) kbd,#pkScreen:not([data-shape=fold]) .pkGrid button[data-key]:before,.onTouch #pkScreen .pkGrid button[data-key]:before{display:none}
-#pkInfo{top:var(--top);left:var(--left);border-radius:20px;padding:4px}
-#pkMap{display:block;flex:none;width:78px;height:62px;border-radius:15px;box-shadow:inset 0 0 0 1px #1c5e411a;background:#eef0e8}
-#pkInfo button{padding:0 11px 0 0;gap:11px;border-radius:16px}
-#pkInfo b{display:block;text-align:left;font-size:15px;max-width:min(28vw,258px);overflow:hidden;text-overflow:ellipsis}
-#pkInfo small{display:flex;align-items:center;gap:5px;font:500 12px/1.2 var(--ui);margin-top:5px;color:#385a55}
-#pkInfo .pkSeal{width:19px;height:19px}
-#pkInfo .pi{width:16px;height:16px;margin-left:4px}
-#pkInfo kbd{font-size:10px;line-height:14px}
+/* 小地图和地点各有自己的触控区。楼层操作在窄屏收进同一张卡片的下一行。 */
+#pkInfo{top:var(--top);left:var(--left);border-radius:20px;padding:4px;max-width:calc(100vw - var(--left) - var(--right) - var(--tools-space,330px))}
+#pkInfo .pkLocation{display:flex;align-items:stretch;min-width:0;gap:3px}
+#pkInfo #pkOpenMap{position:relative;flex:none;overflow:hidden;padding:0;border-radius:15px;box-shadow:inset 0 0 0 1px #1c5e411a;background:#eef0e8}
+#pkMap{display:block;width:92px;height:66px}
+#pkOpenMap>span{position:absolute;bottom:2px;display:flex;align-items:center;gap:3px;background:#fffffff0;padding:1px 5px;border-radius:8px;font-size:10px;font-weight:600;line-height:15px}
+#pkInfo #pkOpenMap:hover>span{background:#fff}
+#pkOpenMap .pi,#pkInfo .pkFast .pi{width:14px;height:14px}
+#pkInfo #pkWalk{flex:1;min-width:0;flex-direction:column;align-items:flex-start;gap:5px;padding:5px 10px;border-radius:13px;text-align:left}
+#pkInfo b{display:block;max-width:min(100%,268px);overflow:hidden;text-overflow:ellipsis;font-size:15px}
+#pkInfo small,#pkInfo .pkFast{display:flex;align-items:center;gap:4px;font:500 12px/1.25 var(--ui);color:#385a55}
+#pkInfo .pkFast{color:#126254;font-weight:650;margin-left:4px;padding-left:6px;border-left:1px solid #c8d9d3}
+#pkInfo .pkSeal{width:18px;height:18px}
+#pkInfo kbd{font-size:10px;line-height:14px;padding:0 3px}
+#pkInfo #localFloor{position:static;transform:none;max-width:none;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;border:none;border-radius:0;flex:none;gap:2px;padding:0 0 0 4px;border-left:1px solid #dbe4df}
+#pkInfo #locationText{display:none}
+#pkInfo #localFloor button{min-width:36px;padding:0 9px;font-size:13px;min-height:40px}
+#pkInfo #localFloor #sit{min-width:51px}
+#pkInfo #localFloor :is(#upOne,#downOne){gap:3px}
+#pkInfo #localFloor :is(#upOne,#downOne)::after{content:attr(aria-label);font-size:12px}
+#pkInfo #localFloor:not(.ascent,.bench):has(#upOne:disabled):has(#downOne:disabled):has(#sit[hidden]){display:none}
+@media(max-width:1020px),(max-height:510px){
+ #pkInfo{flex-direction:column;align-items:stretch;border-radius:16px;padding:3px;--tools-space:252px}
+ #pkInfo #localFloor{margin:2px 4px 0;border-left:none;border-top:1px solid #dbe4df;padding:3px 0 0}
+ #pkInfo #localFloor button{flex:1;min-width:33px;padding:0 5px;font-size:12px;min-height:36px}
+ #pkInfo #localFloor #sit{min-width:44px}
+ #pkInfo #localFloor :is(#upOne,#downOne){gap:1px;padding:0 2px}
+ #pkInfo #localFloor :is(#upOne,#downOne)::after{font-size:11px}
+ #pkInfo #pkOpenMap{border-radius:13px}
+ #pkMap{width:65px;height:49px}
+ #pkOpenMap>span{font-size:9px;gap:2px;padding:0 4px;line-height:13px}
+ #pkInfo #pkWalk{padding:4px 8px;gap:3px}
+ #pkInfo b{font-size:13px}
+ #pkInfo small,#pkInfo .pkFast{font-size:11px;gap:3px}
+ #pkInfo .pkSeal{width:15px;height:15px}
+ #pkInfo kbd{display:none}
+}
+@media(max-width:530px){
+ #pkInfo{--tools-space:161px}
+ #pkMap{width:48px;height:46px}
+ #pkInfo #pkOpenMap>span{bottom:0;right:0;padding:1px 3px}
+ #pkOpenMap>span>span,#pkInfo .pkSeal,#pkInfo .pkFast .pi,#pkTools #pkMode span{display:none}
+ #pkInfo #pkOpenMap .pi{width:13px;height:13px}
+ #pkInfo #pkWalk{padding:3px 5px;gap:4px}
+ #pkInfo b{font-size:12px;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;word-spacing:-2px;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25}
+ #pkInfo small,#pkInfo .pkFast{font-size:10px;gap:1px}
+ #pkInfo .pkFast{padding-left:4px;margin-left:3px}
+ #pkTools #pkMode .pi{display:block}
+ #pkTools button{padding:0 6px}
+ #pkTools #pkFull,#pkTools #pkMode{width:39px}
+}
+@media(max-width:405px){
+ #pkTools #pkTimeIcon{display:none}
+ #pkInfo #pkWalk{padding-inline:3px}
+}
+@media(max-width:334px){
+ #pkMap{width:41px}
+ #pkInfo #localFloor:has(#sit:not([hidden])) :is(#upOne,#downOne)::after{display:none}
+ #pkInfo #pkSite{display:none}
+ #pkInfo .pkFast{border:none;margin-left:0;padding-left:0}
+}
 #pkTools{top:var(--top);right:var(--right);border-radius:30px;padding:3px}
 #pkTools button{padding:0 13px}
 #pkTools #pkFull[aria-pressed=true]{background:#e4f0eb}
 @media(max-width:1020px),(max-height:510px){
- #pkTools #pkFull{width:44px;padding:0}
+ #pkTools #pkFull{width:42px;padding:0}
  #pkFull span,#pkFull kbd{display:none}
 }
 #pkTools>i{height:18px;width:1px;background:#2a4b452e}
@@ -64,48 +117,25 @@ body[data-pk=full] #pkDock button:not(#pkPhone),body:is(.holding,.detail,.meetFr
  body:is([data-pk=quick],[data-pk=full]) #ui #npcLine{bottom:calc(var(--bottom) + 63px)}
 }
 #pkInfo,#pkTools,#pkDock,#pkScreen{font-family:var(--ui)}
-body[data-pk=quick] #localFloor{top:calc(var(--top) + 68px)}
 body[data-pk=full] #localFloor{top:var(--top)}
 @media(hover:hover){
  #pkDock button:hover,#pkInfo button:hover,#pkTools button:hover{background:#e4f0eb}
  #pkDock #pkPhone:hover{background:#1a7360}
 }
 @media(max-width:720px),(max-height:510px){
- #pkInfo{border-radius:16px;padding:2px}
- #pkMap{width:48px;height:42px;border-radius:13px}
- #pkInfo .pkSeal{width:14px;height:14px}
- #pkInfo .pi{width:13px;height:13px;margin-left:2px}
- #pkInfo button{gap:7px;min-height:42px;padding:0 7px 0 0;font-size:13px}
- #pkInfo b{max-width:25vw;font-size:13px}
- #pkInfo small{font-size:10px;margin-top:2px;gap:3px}
- #pkInfo kbd{display:none}
  #pkTools button{font-size:13px;padding:0 9px;gap:5px}
  #pkTools{padding:0}
  #pkTools #pkTimeIcon{width:24px}
  #pkTools kbd,#pkTools #pkSync,#pkDock kbd{display:none}
  #pkDock{padding:4px}
  #pkDock button{min-height:43px;padding:0 15px;font-size:14px;gap:6px}
- body[data-pk=quick] #localFloor{top:calc(var(--top) + 53px)}
-}
-@media(max-width:429px){
- #pkTools #pkMode .pi{display:none}
- #pkInfo b{max-width:min(28vw,calc(100vw - var(--left) - var(--right) - 280px))}
 }
 @media(max-width:379px){
- #pkMap{width:40px;height:40px}
- #pkInfo b{max-width:calc(100vw - var(--left) - var(--right) - 208px);font-size:12px}
- #pkInfo button{gap:5px;padding-right:4px}
  #pkTools button{padding:0 7px}
- #pkTools #pkMode .pi{display:block}
- #pkTools #pkMode span,#pkTools #pkMode kbd{display:none}
  #pkDock button{padding:0 11px}
 }
 @media(max-height:470px) and (min-width:515px){
  #pkDock button{padding:0 10px;font-size:13px}
- #pkInfo b{max-width:18vw}
-}
-@media(max-height:470px) and (min-width:760px){
- body[data-pk=quick] #localFloor{top:var(--top)}
 }
 #pkScreen{
  --pw:min(886px,91vw,143vh);--pw:min(886px,91vw,143dvh);
@@ -369,3 +399,43 @@ body.pkInHand #pkDock{pointer-events:none}
 @media(max-width:779px),(max-height:475px){#pkScreen #pkMotionOffer{display:none}}
 #pkScreen[data-shape=phone] #pkMotionOffer{display:none}
 @media(prefers-reduced-motion:reduce){body:not([data-pk-motion=on]) #pkScreen *,body:not([data-pk-motion=on]) #pkScreen::backdrop{animation:none!important}}
+
+/* 手持时留出走动空间。整部手机一起缩放，屏上的按钮和滚动区域仍是真实控件。 */
+#pkScreen.pkPalm[data-shape=phone]{
+ --pw:366px;--ph:calc(var(--pw)*2.085);
+ inset:var(--grip-y) auto auto var(--grip-x);margin:0;z-index:65;
+ transform:translate(-50%,-50%) rotate(var(--grip-tilt)) scale(var(--grip-size));
+ transform-origin:center;pointer-events:none
+}
+#pkScreen.pkPalm .pkLift{border-radius:var(--rad);box-shadow:0 8px 24px #16132170}
+#pkScreen.pkPalm .pkHinge{pointer-events:auto}
+body.pkHolding :is(#pkDock,#pkHints,#dock,#aim,#pins,#npcToggle){visibility:hidden}
+
+/* 从手里的手机继续读信、选楼层、看同学录，沿用原窗口的输入、草稿与返回路径。 */
+body.pkHolding dialog:is(#postOffice,#levels,#club,#about,#atlas,#photoAlbum,#meetRoom,#pnDesk)[open]{
+ position:fixed;inset:var(--grip-y) auto auto var(--grip-x);margin:0;
+ width:366px;height:763px;box-sizing:border-box;max-width:none;max-height:none;
+ transform:translate(-50%,-50%) rotate(var(--grip-tilt)) scale(var(--grip-size));
+ transform-origin:center;animation:none;transition:none;overscroll-behavior:contain;
+ border:6px solid #141d21;border-radius:34px;box-shadow:0 0 0 2px #86969a,0 8px 24px #16132170;
+ scrollbar-width:thin
+}
+body.pkHolding dialog:is(#postOffice,#levels,#club,#about,#atlas,#photoAlbum,#meetRoom,#pnDesk)::backdrop{background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+body.pkHolding #postOffice .deskHead{padding:9px 8px;gap:3px}
+body.pkHolding #postOffice .deskHead nav{gap:2px;flex:1}
+body.pkHolding #postOffice .deskHead nav button{font-size:13px;white-space:nowrap;padding:6px 5px;letter-spacing:0}
+body.pkHolding #postOffice .deskHead nav svg{display:none}
+body.pkHolding #postOffice #letterSheet{padding:0 15px 14px}
+body.pkHolding #levels #levelBody{padding:0 12px 12px}
+body.pkHolding #levels #levelFooter{flex-direction:column;align-items:stretch;padding:14px 16px}
+body.pkHolding #levels :is(#wings,#floorList){gap:3px}
+body.pkHolding #levels #floorList button{flex:1;padding:0;font-size:12px}
+body.pkHolding #levels .planBox{padding:11px 8px 12px}
+body.pkHolding #atlas .split{display:flex;flex-direction:column}
+body.pkHolding #atlas #planArea{height:42%;flex:none}
+body.pkHolding #atlas #directory{flex:1;padding:10px 12px 12px}
+body.pkHolding #atlas .windowTop{padding:11px 15px}
+body.pkHolding :is(#levels,#atlas,#club) .windowTop h2{font-size:19px}
+body.pkHolding.pkSeated #stick{visibility:hidden}
+body.pkHolding.onTouch.walking #stick{bottom:var(--bottom);left:var(--left)}
+body.pkHolding #jumpBtn{visibility:hidden}

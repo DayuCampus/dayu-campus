@@ -1,5 +1,6 @@
 import {W,at,box,cyl,beam,ell,sign} from './world.js'
 import {barrier} from './storey.js'
+import {desk} from './interior.js'
 import {PI} from './data.js'
 import {stallCenters,stallRow,washNames,washLayout,washStyleAt} from './washroomPlan.js'
 
@@ -67,17 +68,21 @@ function squat(s,z){
 
 function stall(b,f,r,s,z,i,obstacle){
  const {stallDepth:span}=washLayout(r.w),y=b.y(f),x=r.x+s*(span-hinge),v=b.front+z
- at(s*span,0,0,()=>squat(-s,z))
+ const study=r.x>b.x&&f===1&&i===stallRow.count-1
+ if(study){
+  at(s*.505,z,s>0?0:PI,()=>desk(0,0,false,null,1,-1),.02)
+  obstacle(s*.505,z,.485,.652)
+ }else at(s*span,0,0,()=>squat(-s,z))
  const plate=i%2?'#e2e4e2':'#f2f2ee'
  box(s*(span-hinge),1.891,z,.063,.075,stallRow.step,metal,'metal')
  for(let k of [-1,1]){
   box(s*(span-hinge),1,z+.489*k,.045,1.708,.158,plate)
   obstacle(s*(span-hinge),z+.489*k,.062,.159)
  }
- const door={x,y,z:v+.406,s:-s}
+ const door={x,y,z:v+.406,s:-s,study}
  if(W.collect){
   // 导出的静态模型保留开门姿态。
-  for(const [u,t,d,w,h,l,c] of doorParts(-s))box(s*(span-hinge-d),t,z+.406-s*u,w,h,l,c,'flat',s*PI/2)
+  for(const [u,t,d,w,h,l,c] of doorParts(-s))box(s*(span-hinge+(study?d:-d)),t,z+.406+(study?s:-s)*u,w,h,l,c,'flat',s*PI/2)
  }else if(W.render)(W.cubicles??=[]).push(door)
 }
 export function doorParts(s){

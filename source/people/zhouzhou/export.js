@@ -76,7 +76,7 @@ export async function buildModel(){
  const file=await new GLTFLoader().parseAsync(data,'')
  const find=n=>file.scene.getObjectByName(n),mixer=new T.AnimationMixer(file.scene)
  const check=(v,s)=>{if(!v)throw Error(s)}
- check(find('洲洲')?.userData.lines?.length===5,'台词丢失')
+ check(find('洲洲')?.userData.lines?.length===zhouzhouNPC.lines.length,'台词丢失')
  check(find('NavyPolo')&&find('Lens_R')?.material.transparent&&find('Lens_L')?.material.transparent,'校服或镜片丢失')
  check(file.animations.length===actions.length,'动作缺失')
  const stats={}

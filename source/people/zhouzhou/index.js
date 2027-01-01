@@ -61,6 +61,9 @@ export function zhouzhou(){
    chest.rotation.set(0,.021*breath,.009*breath)
    head.rotation.set(.011*breath+.14*nod,-.028*breath+clamp(yaw,-.52,.52),.014*breath+.024*greet,'YXZ')
   }
+  expression(u,talk,still)
+ }
+ function expression(u,talk,still){
   for(const eye of eyes)eye.scale.y=still?1:.045+.955*smoothstep(Math.abs(u%4-1.82),.014,.115)
   for(const lip of lips)lip.morphTargetInfluences[0]=still?0:clamp(talk,0,1)
  }
@@ -70,7 +73,7 @@ export function zhouzhou(){
   animate(t,{still,nod:still?0:nod,yaw:still?0:yaw,talk:syllables(age,1.3)})
  }
  animate(0,{still:true})
- return {...actor,animate,frame,tagY:1.95}
+ return {...actor,animate,expression,frame,tagY:1.95}
 }
 
 // 每段开口前后留出停顿，不依赖帧率。

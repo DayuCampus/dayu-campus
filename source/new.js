@@ -600,6 +600,7 @@ function quadrangle(){
  // 两只猫的鼻尖之间不足一人宽，连续的短边让迎面停下后能直接侧身绕开。
  const [[left,zCat],[right]]=gateCats
  block((left+right)/2,zCat,right-left+.62,.35,.39)
+ W.gatePair=W.obs.at(-1)
 }
 function academic(x,z,w,d,n,id,name,opt={}){
  at(x,z,0,()=>{

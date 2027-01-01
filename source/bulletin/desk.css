@@ -53,9 +53,7 @@ body:has(#campusBulletin[open]) :is(#noticeTap,#boxTap){display:none}
 .nbFoot output{flex:1;font-size:14px}
 .nbIntro{margin:0 0 18px}
 .nbIntro p,.nbRoute,.nbFine{color:var(--fine)}
-.nbChapters section,.nbWork section{padding:16px 0;border-top:1px solid var(--rule)}
-.nbChapters section{display:flex;gap:16px}
-.nbChapters section>span{font:700 22px/1.2 var(--stamp);color:var(--clay)}
+.nbWork section{padding:16px 0;border-top:1px solid var(--rule)}
 .nbWork h3{margin-top:4px}
 .nbWork code{font:12px/1.6 ui-monospace,monospace;color:var(--fine)}
 .nbFilters{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
@@ -166,4 +164,29 @@ body:has(#campusBulletin[open]) :is(#noticeTap,#boxTap){display:none}
  .nbBody .nbCover{padding:12px}
  .nbBody .nbCover h2{font-size:26px}
  .nbCover figure{max-width:190px}
+}
+
+.nbCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:21px 17px}
+.nbBody .nbCard{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;padding:0;overflow:hidden;background:#fffefa;color:var(--pine);border:1px solid #d8d6c5;border-radius:9px;text-align:left;box-shadow:0 3px 8px #5033070b}
+.nbBody .nbCard:focus-visible{outline:3px solid var(--clay);outline-offset:3px}
+.nbBody .nbCard img{flex:none;display:block;aspect-ratio:1.64;width:100%;height:auto;max-height:none;object-fit:cover;object-position:center;background:#e6eadb}
+.nbCard>span{display:grid;position:relative;padding:12px 15px 15px;gap:3px}
+.nbCard>span:after{content:'↗';position:absolute;right:15px;top:7px;font:400 22px/1.3 system-ui;color:var(--clay)}
+.nbCard strong{font:700 20px/1.5 var(--stamp)}
+.nbCard>span>span{font:500 14px/1.5 var(--ui);color:var(--fine)}
+.nbLesson{max-width:710px;margin:auto}
+.nbLesson h2{margin-top:4px}
+.nbLesson ol{margin:22px 0 18px;padding:0;list-style:none;counter-reset:lesson}
+.nbLesson li{position:relative;counter-increment:lesson;margin:0;padding:0 0 22px 42px}
+.nbLesson li:before{position:absolute;inset:0 auto auto 0;content:counter(lesson,decimal-leading-zero);font:700 18px/1.4 var(--stamp);color:var(--clay)}
+.nbLesson li+li{border-top:1px solid var(--rule);padding-top:18px}
+.nbLesson li+li:before{top:18px}
+.nbLesson li .dyPhotos{margin-bottom:0}
+.nbLesson p{color:#384b40}
+@media(max-width:600px){
+ .nbCards{grid-template-columns:minmax(0,1fr);gap:16px}
+ .nbCard>span{padding:9px 12px 13px}
+ .nbCard strong{font-size:19px}
+ .nbLesson li{padding-left:30px}
+ .nbLesson li .dyPhotos{margin-left:-30px}
 }

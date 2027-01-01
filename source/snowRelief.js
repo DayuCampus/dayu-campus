@@ -31,13 +31,13 @@ function settledMaterial(uniforms,depth,car,lite=false){
  m.customProgramCacheKey=()=>car?'car-snow':lite?'branch-snow-lite':'branch-snow'
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,uniforms)
-  s.vertexShader=depth+s.vertexShader.replace('#include <begin_vertex>',`
+  s.vertexShader='uniform float snow;\n'+depth+s.vertexShader.replace('#include <begin_vertex>',`
    #include <begin_vertex>
    vec3 centre=instanceMatrix[3].xyz;
    float covered=topAt(centre.xz)-centre.y;
    float show=1.-smoothstep(${car?'.10,.32':'.37,1.82'},covered);
    ${car?'':lite?'show*=1.-smoothstep(24.,35.,length(cameraPosition-centre));':'show*=1.-smoothstep(42.,61.,length(cameraPosition-centre));'}
-   transformed*=show;
+   transformed*=show*sqrt(snow);
   `)
  }
  return m
@@ -56,17 +56,17 @@ function branches(viewer,group,depth){
    const i=Math.floor(pos[0]/side),j=Math.floor(pos[2]/side),key=i+4096*j
    let tile=tiles.get(key)
    if(!tile)tiles.set(key,tile={x:(i+.5)*side,z:(j+.5)*side,matrices:[]})
-   transform.makeRotationY(yaw).scale(scale.fromArray(size)).setPosition(...pos)
+   transform.makeRotationY(yaw).scale(scale.fromArray(size).multiplyScalar(viewer.illumination.season===3?.928:1)).setPosition(...pos)
    for(let k=0;k<attr.count;k+=3){
-    if(attr.getY(k)+attr.getY(k+1)+attr.getY(k+2)<.18||random()>.61)continue
+    if(attr.getY(k)+attr.getY(k+1)+attr.getY(k+2)<.18||random()>.18)continue
     a.fromBufferAttribute(attr,k).applyMatrix4(transform)
     b.fromBufferAttribute(attr,k+1).applyMatrix4(transform).sub(a)
     c.fromBufferAttribute(attr,k+2).applyMatrix4(transform).sub(a)
     normal.crossVectors(b,c).normalize()
     if(normal.y<.19)continue
     point.copy(a).addScaledVector(b,.18+.28*random()).addScaledVector(c,.18+.28*random())
-    const r=Math.min(.97,Math.sqrt(size[0]*size[2])*(.20+.216*random()))
-    const h=.03+r*(.078+.075*random())
+    const r=Math.min(.56,Math.sqrt(size[0]*size[2])*(.13+.132*random()))
+    const h=.012+r*(.045+.049*random())
     point.addScaledVector(normal,.13*h)
     rotation.setFromUnitVectors(up,normal).multiply(spin.setFromAxisAngle(up,random()*Math.PI*2))
     transformCopy.compose(point,rotation,scale.set(r,h,r*(.33+.47*random()))).toArray(tile.matrices,tile.matrices.length)
@@ -92,7 +92,7 @@ function vehicles(viewer,group,depth){
   if(size[0]!==1.67||size[1]!==.11||size[2]!==2.63)continue
   // 车身局部原点在车顶前方 25 厘米，前后盖分别落在车身顶面。
   const base=new T.Matrix4().makeRotationY(angle).setPosition(...pos)
-  for(const [z,y,w,d,h] of [[0,.063,1.657,2.62,.085],[1.865,-.49,1.81,1.06,.076],[-1.615,-.49,1.81,.58,.063]]){
+  for(const [z,y,w,d,h] of [[0,.057,1.47,2.28,.035],[1.865,-.49,1.59,1.06,.032],[-1.615,-.49,1.51,.58,.027]]){
    caps.push(base.clone().multiply(new T.Matrix4().makeScale(w/2,h,d/2).setPosition(0,y,z)))
   }
  }
@@ -106,7 +106,7 @@ function vehicles(viewer,group,depth){
 function blanket(viewer,group,depth){
  const steps=viewer.lite?144:208
  const geo=new T.PlaneGeometry(steps,steps,steps,steps).rotateX(-Math.PI/2)
- const mat=new T.MeshLambertMaterial({color:0xe1ecf8})
+ const mat=new T.MeshLambertMaterial({color:0xe1ecf8,transparent:true,opacity:.45,depthWrite:false})
  const {weather,field}=viewer.context
  mat.userData.key='paving'
  mat.customProgramCacheKey=()=>'snow-ground'
@@ -117,6 +117,7 @@ function blanket(viewer,group,depth){
   Object.assign(s.uniforms,weather.uniforms)
   const vary='varying float validSnow; varying float drift;\n'
   s.vertexShader=depth+vary+`
+   uniform float snow;
    // 插值噪声及两个偏导，沿同一雪面计算高度与光照法线。
    vec3 driftAt(vec2 x,float scale){
     vec2 p=x*scale,cell=floor(p),f=fract(p);
@@ -143,8 +144,8 @@ function blanket(viewer,group,depth){
    float fade=(1.-smoothstep(.27,.49,length(position.xz)/${steps}.))*(1.-smoothstep(34.,54.,cameraPosition.y));
    vec3 noiseDrift=driftAt(q,.53)*.65+driftAt(q,1.38)*.28+driftAt(q,2.14)*.07;
    drift=noiseDrift.x;
-   float heightSnow=(.063+.048*drift+.028*bank)*fade*(1.-.86*shade);
-   objectNormal=normalize(vec3(-.105*noiseDrift.y,1.,-.105*noiseDrift.z));
+   float heightSnow=(.005+.026*drift+.012*bank)*snow*fade*(1.-.86*shade);
+   objectNormal=normalize(vec3(-.038*noiseDrift.y,1.,-.038*noiseDrift.z));
   `).replace('#include <begin_vertex>',`
    vec3 transformed=vec3(q.x,base+heightSnow-.012,q.y);
   `)
@@ -152,10 +153,11 @@ function blanket(viewer,group,depth){
    #include <color_fragment>
    if(validSnow<.999)discard;
    diffuseColor.rgb*=.92+.105*drift;
+   diffuseColor.a*=smoothstep(.23,.89,drift);
   `)
  }
  const mesh=new T.Mesh(geo,mat)
- mesh.name='露天起伏雪面';mesh.receiveShadow=true;mesh.frustumCulled=false
+ mesh.renderOrder=-2;mesh.name='露天起伏雪面';mesh.receiveShadow=true;mesh.frustumCulled=false
  group.add(mesh)
  return mesh
 }

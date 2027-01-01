@@ -1,5 +1,5 @@
 import {feline} from '../art/feline.js'
-import {residents,patrol} from './catPaths.js'
+import {refuge} from './catShelter.js'
 import {contact} from './sculpt.js'
 import {nameTag} from './nameTag.js'
 import {conversation} from './dialogue.js'
@@ -77,10 +77,7 @@ function visible(w,cat,v){
 }
 export function cats(w,parent,floor){
  const old=w.data.id==='old'
- const pack=residents(w).map(spec=>{
-  const route=spec.roads?patrol(spec.roads):null
-  return {...spec,route,p:spec.spot||route.advance(2.2+Math.random()*11),seed:Math.random()*22}
- })
+ const shelter=refuge(w),{pack}=shelter
  const distance=(a,v)=>Math.abs((v.level??v.y-1.685)-(a.p.y||0))>.59?Infinity:(a.p.x-v.x)**2+(a.p.z-v.z)**2
  let since=-100,last=0,t=0,near=0,shouting=false,awake=false
  const sound=calls(()=>{
@@ -93,37 +90,49 @@ export function cats(w,parent,floor){
   since=t;sound.play(near,first)
  })
  function show(a){
-  const cat=a.cat=feline(a.id,a.pose)
+  if(a.cat){
+   a.tag?.dispose();a.tag=null
+   a.cat.root.removeFromParent()
+   const used=new Set()
+   a.cat.root.traverse(o=>{
+    if(o.geometry)o.geometry.dispose()
+    if(o.material&&!used.has(o.material)){
+     if(o.material.userData.free)o.material.map.dispose()
+     o.material.dispose();used.add(o.material)
+    }
+   })
+  }
+  a.lastPose=a.state
+  const cat=a.cat=feline(a.id,a.state)
   const root=cat.root
   root.scale.setScalar(a.id==='orange'?1.11:a.id==='tabby'?1.05:a.id==='grey'?.915:.98)
   root.name=a.name||'猫'
   contact(root,0,.004,0,.59,.75,.53)
   if(a.name){
    const tag=a.tag=nameTag(a.name)
-   a.headroom=a.pose==='curl'?.345:a.pose==='loaf'?.39:.505
+   a.headroom=a.state==='curl'?.345:a.state==='loaf'?.39:.505
    root.add(tag.sprite)
   }
   parent.add(root)
  }
- function frame(v,time,allow,still){
+ function frame(v,time,allow,still,lighting){
   const dt=last?Math.max(0,time-last):0
   last=t=time
   near=Infinity;awake=false
+  shelter.frame(v,lighting,dt,still,allow)
   for(const a of pack){
    const {p}=a
-   if(a.route&&!still){
-    a.route.advance(dt)
-   }
-   if(a.route&&v.ground&&Math.abs(p.x-v.x)<21&&Math.abs(p.z-v.z)<21)p.y=floor(p.x,p.z,w.height(p.x,p.z))+.001
+   if(!p.roof&&v.ground&&Math.abs(p.x-v.x)<21&&Math.abs(p.z-v.z)<21)p.y=floor(p.x,p.z,p.y)+.001
    const d=v.ground?distance(a,v):Infinity
    if(d>400||!allow){
     if(a.cat)a.cat.root.visible=false
     continue
    }
    const seen=d<26&&visible(w,a,v)
-   if(d<144)awake=true
-   if(a.pair&&seen)near=Math.min(near,Math.sqrt(d))
-   if(!a.cat)show(a)
+   if(d<144||a.path)awake=true
+   const pair=a.pair&&shelter.paired
+   if(pair&&seen)near=Math.min(near,Math.sqrt(d))
+   if(a.lastPose!==a.state)show(a)
    const root=a.cat.root,phase=p.phase||0
    root.visible=true
    root.position.set(p.x,p.y,p.z)
@@ -134,12 +143,12 @@ export function cats(w,parent,floor){
     a.tag.update(v,r,seen&&r>.34)
    }
    let gaze=0
-   if(a.route){
+   if(a.state==='walk'||a.state==='sit'){
     const delta=Math.atan2(v.x-p.x,v.z-p.z)-p.dir
-    gaze=seen&&d<7?.58*Math.sin(delta):.46*Math.sin(t*.84+a.seed)*(1-p.stride)
+    gaze=seen&&d<7?.58*Math.sin(delta):.46*Math.sin(t*.84+a.seed)*(1-(p.stride||0))
    }
    let hiss=0,flinch=0,reach=0
-   if(a.pair&&!still){
+   if(pair&&!still){
     const elapsed=t-since,leads=(a.pose==='crouch')===first
     for(let i=0;i<replies.length;i++){
      const beat=elapsed-replies[i]
@@ -159,5 +168,5 @@ export function cats(w,parent,floor){
   if(near<(shouting?4.71:3.79)){line.enter();shouting=true}
   else if(shouting){line.leave();sound.stop();shouting=false;since=-100}
  }
- return {frame,active:v=>v?.ground&&awake,dispose(){line.leave();sound.dispose()}}
+ return {frame,pack,active:v=>v?.ground&&awake,dispose(){line.leave();sound.dispose()}}
 }

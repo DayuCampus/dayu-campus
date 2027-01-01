@@ -246,6 +246,7 @@ class World {
   let list=this.spatial[Math.floor(x/8)*4096+Math.floor(z/8)]
   if(!list)return false
   for(let o of list) {
+   if(o===this.gatePair&&this.gateClear)continue
    let dx=x-o.x,dz=z-o.z,u=Math.abs(dx*o.c-dz*o.s)-o.w,v=Math.abs(dx*o.s+dz*o.c)-o.d
    if(u>=r||v>=r)continue
    if(u>0&&v>0&&u*u+v*v>=r*r)continue

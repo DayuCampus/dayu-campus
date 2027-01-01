@@ -8,7 +8,8 @@ const folder=path.resolve(__dirname,'../../../outputs/洲洲')
 const preview=pathToFileURL(path.join(folder,'洲洲·人物预览.html')).href
 
 function checkAsset(){
- assert.deepEqual(groups.map(v=>v.length),[2,2,2,3,3])
+ assert.deepEqual(groups.map(v=>v.length),[2,2,2,3,3,1,1,1])
+ assert.deepEqual(groups.slice(5).flat(),['北航人能飞','余中人能飞','21世纪是计算机的世纪'])
  assert(groups.flat().every(s=>s.length<=15))
  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(folder,'洲洲·台词.json'),'utf8')),groups)
  const glb=fs.readFileSync(path.join(folder,'洲洲·老款短袖.glb'))
@@ -20,7 +21,7 @@ function checkAsset(){
  assert.equal(root.extras.kit,1)
  assert.deepEqual(root.extras.lines,groups)
  assert(!scene.images&&!scene.textures,'模型应只含几何、材质和动画')
- console.log('PASS 洲洲、老款短袖、五个动作、五组十二句，GLB 内附台词')
+ console.log('PASS 洲洲、老款短袖、五个动作、八组十五句，GLB 内附台词')
 }
 async function checkConversation(page){
  // 单独验证校园使用的对白函数。用虚拟时间跑完整轮次，不访问正式站点。
@@ -35,20 +36,20 @@ async function checkConversation(page){
   window.clearTimeout=()=>{notify=null}
   const talk=conversation(npc.name,npc.lines,line,()=>batches.push([]))
   talk.enter()
-  for(let i=0;i<170;i++){
+  for(let i=0;i<7*npc.lines.flat().length*2;i++){
    if(!line.hidden)batches.at(-1).push(line.textContent)
    notify()
-   if(batches.length===31)break
+   if(batches.length===npc.lines.length*6+1)break
   }
   talk.leave()
   if(notify||!line.hidden||line.textContent)throw Error('离开后未清空对白')
   ;[window.setTimeout,window.clearTimeout]=real
-  return batches.slice(0,30)
+  return batches.slice(0,npc.lines.length*6)
  })
  const expected=groups.map(group=>group.map(p=>'洲洲：'+p))
- assert.equal(seq.length,30)
- for(let i=0;i<seq.length;i+=5){
-  assert.deepEqual(seq.slice(i,i+5).sort(),expected.slice().sort())
+ assert.equal(seq.length,groups.length*6)
+ for(let i=0;i<seq.length;i+=groups.length){
+  assert.deepEqual(seq.slice(i,i+groups.length).sort(),expected.slice().sort())
   if(i)assert.notDeepEqual(seq[i-1],seq[i])
  }
  console.log('PASS 漫游原生对白六轮，每组短句连读、不串句、不连抽、离开会停')
@@ -74,18 +75,18 @@ async function checkUI(browser,mode){
   assert(await $('#poster').evaluate(o=>o.naturalHeight>400))
   assert(!(await $('#tools').isVisible()))
  }
- const sequence=[]
- for(let i=0;i<10;i++){
+ const sequence=[],count=groups.length
+ for(let i=0;i<2*count;i++){
   sequence.push(await $('#saying span').allTextContents())
   if(fallback||i!==3)await click('#next');else await click('#turn')
  }
- assert.deepEqual(sequence.slice(0,5).sort(),groups.slice().sort())
- assert.deepEqual(sequence.slice(5).sort(),groups.slice().sort())
- assert.notDeepEqual(sequence[4],sequence[5])
+ assert.deepEqual(sequence.slice(0,count).sort(),groups.slice().sort())
+ assert.deepEqual(sequence.slice(count).sort(),groups.slice().sort())
+ assert.notDeepEqual(sequence[count-1],sequence[count])
  if(!fallback){
   for(const [width,height] of mobile?[[320,568],[390,844],[753,380],[844,390]]:[[1280,790],[900,600],[768,1024]]){
    await page.setViewportSize({width,height})
-   for(let i=0;i<5;i++){
+   for(let i=0;i<count;i++){
     const dims=await page.evaluate(()=>{
      const rect=s=>document.querySelector(s).getBoundingClientRect()
      return [document.documentElement.scrollWidth-innerWidth,rect('#saying span:last-child').bottom-rect('#next').top,

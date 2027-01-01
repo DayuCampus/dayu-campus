@@ -2,24 +2,34 @@ import * as T from 'three'
 import {rainStreaks,wetSurface} from './rain.js'
 import {snowRelief} from './snowRelief.js'
 import {rng} from './data.js'
+import {forestFloor} from './leafLitter.js'
 
 // 雨、雪与地表共用俯视深度，按需生成，切换校区后重绘。
 const top=128,range=154
 export function surfaceWeather(){
- const uniforms={leafTint:{value:new T.Vector3(1,1,1)},wet:{value:0},wetTime:{value:0},wetSky:{value:new T.Color()},snow:{value:0},snowDepth:{value:null},snowMask:{value:null},extent:{value:new T.Vector3()}}
+ const uniforms={
+  autumn:{value:0},winter:{value:0},leafField:{value:null},leafTile:{value:null},leafBounds:{value:new T.Vector4()},
+  leafTint:{value:new T.Vector3(1,1,1)},wet:{value:0},wetTime:{value:0},wetSky:{value:new T.Color()},snow:{value:0},snowDepth:{value:null},snowMask:{value:null},extent:{value:new T.Vector3()}}
  function shade(mat){
   const key=mat.userData.key
   const foliage=['canopy','leaves','hedge'].includes(key)
   const ground=['grass','ground','line','paint','paving','marbleTile','asphalt','sport','worn','pebble','labStone','ringTile'].includes(key)
   if(!foliage&&!ground&&!['metal','flat','slate','tar','block','stone','brick','cream','floor','greyBrick','agedBrick','trim','strips','wood','terrazzo','galleryTile','tile','bark'].includes(key))return
   const prev=mat.onBeforeCompile,base=mat.customProgramCacheKey()
-  const kind=key==='leaves'?'tips':foliage?'leaf':ground?'ground':'solid'
+  const litter=ground&&!['sport','marbleTile'].includes(key)
+  const kind=foliage?key:litter?'path':ground?'ground':'solid'
   mat.customProgramCacheKey=()=>base+'-weather-'+kind
   mat.onBeforeCompile=function(shader,renderer){
    prev.call(this,shader,renderer)
    Object.assign(shader.uniforms,uniforms)
    const vary='varying vec3 snowWorld;varying float slope;varying float leafGroup;\n'
-   shader.vertexShader=vary+shader.vertexShader.replace('#include <project_vertex>',`
+   shader.vertexShader=vary+'uniform float winter;\n'+shader.vertexShader.replace('#include <project_vertex>',`
+     ${key==='leaves'?`
+      #ifdef USE_INSTANCING
+       float shed=fract(dot(instanceMatrix[3].xyz,vec3(.427,.723,.239)));
+       transformed*=1.-winter*(.105+.895*step(.83,shed));
+      #endif
+     `:key==='canopy'?'transformed*=1.-.072*winter;':''}
      #include <project_vertex>
      vec4 outdoor=vec4(transformed,1.);
      leafGroup=.5;
@@ -35,6 +45,8 @@ export function surfaceWeather(){
     uniform vec3 extent;
     uniform float snow,wet,wetTime;
     uniform vec3 leafTint,wetSky;
+    uniform float autumn,winter;
+    ${litter?'uniform sampler2D leafField,leafTile;uniform vec4 leafBounds;':''}
     // 先比较深度再插值，避免树影边缘出现方格，也避免屋檐下误积雪。
     float exposed(vec2 at,float y){
      float highest=${top}.0-texture2D(snowDepth,at).r*${range}.0;
@@ -56,11 +68,38 @@ export function surfaceWeather(){
    `+shader.fragmentShader.replace('#include <color_fragment>',`
      #include <color_fragment>
      ${foliage?`
-     // 常绿树只让少量叶簇变化，使用与观察位置无关的分组。
+     // 一棵树里也有向阳的黄叶和背阴的绿叶，分组固定在枝上。
      float tip=smoothstep(.74,.97,leafGroup);
-     diffuseColor.rgb*=mix(vec3(1.),leafTint,tip);`:''}
+     diffuseColor.rgb*=mix(vec3(1.),leafTint,tip);
+     float turn=autumn+.86*winter;
+     if(turn>.001){
+      float leafPatch=leafGroup+.29*(fleck(snowWorld.xz*2.1+snowWorld.y)-.5);
+      float amber=smoothstep(.35,.76,leafPatch)*turn*${key==='hedge'?'.22':'1.'};
+      float green=max(diffuseColor.g,.013);
+      vec3 yellow=mix(vec3(1.58,1.42,.19),vec3(2.86,1.51,.12),smoothstep(.51,1.,leafPatch));
+      diffuseColor.rgb=mix(diffuseColor.rgb,green*yellow,amber);
+     }`:''}
      // 路面与操场使用双面多边形，按当前可见面判断积雪朝向。
      float up=gl_FrontFacing?slope:-slope;
+     ${litter?`
+     float leafSeason=autumn+.31*winter;
+     if(leafSeason>.001&&up>.72){
+      vec2 pos=snowWorld.xz;
+      vec2 uv=(pos-leafBounds.xy)*leafBounds.zw;
+      vec2 f=texture2D(leafField,uv).rg;
+      float dy=abs(snowWorld.y-(f.g*63.75-16.));
+      float amount=f.r*leafSeason*(1.-smoothstep(.32,.56,dy));
+      if(amount>.008&&all(lessThan(abs(uv-.5),vec2(.5)))){
+       // 叶堆底色压暗，稀疏边缘露出路面。两层纹理错开角度和重复周期。
+       vec4 blade=texture2D(leafTile,pos*.252);
+       vec4 cover=texture2D(leafTile,mat2(.184,.225,-.225,.184)*pos+.31);
+       float ridge=amount*(.72+.42*fleck(pos*1.36));
+       vec3 under=mix(diffuseColor.rgb,vec3(.157,.067,.012),.75*smoothstep(.15,.88,ridge));
+       float scatter=smoothstep(.035,.255,ridge+blade.r*.16-.081);
+       under=mix(under,blade.rgb*(1.21+.12*ridge)/max(.47,blade.a),blade.a*scatter);
+       diffuseColor.rgb=mix(under,cover.rgb/max(.47,cover.a),cover.a*smoothstep(.17,.77,ridge));
+      }
+     }`:''}
      ${ground?wetSurface:''}
      if(snow>.001 && up>.08){
       vec2 p=snowWorld.xz;
@@ -85,7 +124,7 @@ export function surfaceWeather(){
        `:''}
       `:''}
       vec3 ice=vec3(.83,.90,.98)*(.9+.10*field);
-      diffuseColor.rgb=mix(diffuseColor.rgb,ice,cap*exposure*drift*snow);
+      diffuseColor.rgb=mix(diffuseColor.rgb,ice,cap*exposure*drift*snow*.46);
      }
    `)
   }
@@ -94,7 +133,7 @@ export function surfaceWeather(){
 }
 
 function snowfall(lite){
- const random=rng(783),count=lite?9700:19600,buf=new Float32Array(count*4)
+ const random=rng(783),count=lite?2150:4350,buf=new Float32Array(count*4)
  for(let i=0;i<buf.length;i++)buf[i]=random()
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.BufferAttribute(new Float32Array(count*3),3))
@@ -113,7 +152,7 @@ function snowfall(lite){
     vec3 p=flake.xyz*size;
     p.x+=t*(.29+k*.34)+.48*sin(t*.82+flake.y*32.)+.12*sin(t*1.71+flake.z*42.);
     p.z+=.32*cos(t*.67+flake.x*36.);
-    p.y-=t*(.85+1.05*k);
+    p.y-=t*(.66+.79*k);
     vec3 offset=mod(p-cameraPosition+size*.5,size)-size*.5;
     p=cameraPosition+offset;
     vec2 uv=(p.xz-extent.xy)*vec2(1.,-1.)/extent.z+.5;
@@ -121,9 +160,9 @@ function snowfall(lite){
     float floorSnow=${top}.0-dot(texture2D(snowMask,uv).gb,vec2(256.,1.)/257.)*${range}.0;
     float d=length(offset);
     opacity=mix(.26,1.,smoothstep(.02,.29,p.y-h))*smoothstep(.04,.27,p.y-floorSnow)*(1.-smoothstep(11.,19.5,d))*smoothstep(.45,1.8,d)
-      *(1.-smoothstep(10.,13.5,abs(offset.y)))*(.52+.46*k);
+      *(1.-smoothstep(10.,13.5,abs(offset.y)))*(.38+.47*k);
     gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
-    gl_PointSize=pixel*clamp((17.+24.*k*k)/max(.5,d),1.5,9.);
+    gl_PointSize=pixel*clamp((9.+13.*k*k)/max(.5,d),1.,4.2);
    }`,
   fragmentShader:`
    varying float opacity;
@@ -181,7 +220,7 @@ export function winter(viewer){
    if(weather.relief)weather.relief.group.visible=false
    viewer.model.traverseVisible(node=>{
     if((node.isMesh||node.isSprite||node.isPoints||node.isLine)&&
-       (!node.isMesh||node.material?.transparent||node.material?.userData.key==='leaves')){
+       (!node.isMesh||node.userData.litter||node.material?.transparent||node.material?.userData.key==='leaves')){
       hidden.push(node);node.visible=false
     }else if(node.isMesh){
       const key=node.material.userData?.key
@@ -212,6 +251,9 @@ export function winter(viewer){
   set(a){
    const {weather}=viewer.context,u=weather.uniforms
    u.leafTint.value.fromArray(a.leafTint||[1.38,1.22,.84])
+   u.autumn.value=+(a.season===2)
+   u.winter.value=+(a.season===3)
+   if(u.autumn.value||u.winter.value)weather.litter??=forestFloor(viewer,u)
    u.snow.value=a.snowDepth??(a.snow?1:0)
    u.wet.value=a.rain??0
    u.wetSky.value.set(a.fog)
@@ -222,7 +264,7 @@ export function winter(viewer){
     if(a.snow)weather.relief??=snowRelief(viewer,top,range)
    }else if(site!==viewer.w.data.id)site=null
    if(flakes){
-    flakes.material.uniforms.light.value=(.68+.32*a.day)*u.snow.value
+    flakes.material.uniforms.light.value=(.68+.32*a.day)
     flakes.visible=!!a.snow
    }
    if(rain){
@@ -236,6 +278,7 @@ export function winter(viewer){
    const {weather}=viewer.context
    if((snow||amount>.001)&&!site)bake()
    weather.relief?.update(view)
+   weather.litter?.banks(view,weather.uniforms.autumn.value+.48*weather.uniforms.winter.value)
    if(flakes)flakes.visible=!!snow&&view.y<105
    if(rain)rain.visible=amount>.001&&view.y<105
    if(rain?.visible){
@@ -245,7 +288,7 @@ export function winter(viewer){
    }
    if(flakes?.visible){
     const g=flakes.geometry
-    g.setDrawRange(0,viewer.lightEffects?Math.floor(g.attributes.position.count/2):Infinity)
+    g.setDrawRange(0,Math.floor(g.attributes.position.count*weather.uniforms.snow.value*(viewer.lightEffects?.5:1)))
     const u=flakes.material.uniforms
     u.pixel.value=r.getPixelRatio()
     u.elapsed.value=steady?0:t

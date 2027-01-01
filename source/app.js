@@ -21,8 +21,9 @@ import {campusWalks,trailPath} from './walks.js'
 import {Navigator, guidePath, BODY} from './nav.js'
 import {icon,decorate} from './icons.js'
 import {lastLevel,roofPose} from './yingRoofPlan.js'
-import {roleAccess,wrongSide,washSide,washNames,washApproach} from './washroomPlan.js'
+import {roleAccess,wrongSide,washSide,washNames,washApproach,stallAt,stallSeat} from './washroomPlan.js'
 import {galleryDestinations,galleryName,officePassage,skyFloor} from './skyway.js'
+import {leafSteps} from './leafSound.js'
 import {route3,inPassage,stepY,floorY,wingAt,inspectFloor,roomRay} from './storey.js'
 import {seatNear,roomPose,hallPose,floorLabel,roomByExam} from './decks.js'
 import {shots,reviewShots} from './viewpoints.js'
@@ -99,6 +100,7 @@ const keySteps={
 const sprinting=()=>joy.run||keys.has('ShiftLeft')||keys.has('ShiftRight')
 const arrows={ArrowUp:'KeyW',ArrowDown:'KeyS',ArrowLeft:'KeyA',ArrowRight:'KeyD'}
 const walk=()=>mode==='walk'
+const crunch=leafSteps(()=>loaded&&!!viewer?.context?.weather?.uniforms.autumn.value)
 let flightReady=false,spaceAt=-1000,flightTap=null
 const airborne=()=>walk()&&!!foot?.airborne
 const flightInput=flightCode(()=>{
@@ -352,7 +354,10 @@ function followCamera(v){
 }
 function camera(){
  const v=campusCamera()
- return meeting?.framing()?meeting.view(v,c.id,viewer):v
+ if(meeting?.framing())return meeting.view(v,c.id,viewer)
+ const hand=pocket?.hand()
+ if(hand&&walk()&&!airborne())return {...v,hand,look:(student||userState?.student)?.look}
+ return v
 }
 function campusCamera(){
  if(airborne())return {...foot,ground:false}
@@ -372,6 +377,7 @@ function campusCamera(){
  }
  if(walk()){
   const v={...foot,y:foot.y+(foot.jump?foot.jump.height-(foot.jump.bend||0):(steady()?0:Math.sin(phase)*foot.bob||0))-(foot.crouch||0),fov:foot.fov+(innerWidth/innerHeight<.84?12:0)}
+  if(stallAt(w,foot))return v
   return followCamera(viewer?.football?.frameKick(v,thirdPerson)??v)
  }
  let {x,z,yaw,pitch,d}=air
@@ -522,10 +528,10 @@ function layoutCampus(world){
  roleAccess(world,(student||userState?.student)?.look)
 }
 async function loadSite(id,opening=null,resume=null,ride=null){
- leaveStory()
- flightInput.reset()
  if(busy||!['old','new'].includes(id))return
  if(loaded&&c?.id===id&&!opening)return
+ leaveStory()
+ flightInput.reset()
  bulletin.dismiss();if(!ride)pocket?.dismiss()
  coverUI?.exit()
  paperUI?.exit(false)
@@ -535,6 +541,8 @@ async function loadSite(id,opening=null,resume=null,ride=null){
  if(modal()){el('atlas').close();el('about').close();el('levels').close();el('club').close();el('postOffice').close()}
  el('toast').classList.remove('active')
  const loader=el('loading')
+ let mapped=false
+ el('retryCampus').hidden=true
  if(!ride)window.campusAlbum?.select(id)
  loader.hidden=!!ride
  loader.classList.toggle('quick',loaded);loader.classList.remove('ready')
@@ -545,12 +553,13 @@ async function loadSite(id,opening=null,resume=null,ride=null){
  }
  c=campuses[id]
  set('loadText','正在打开'+c.name+' · '+c.short)
- function stage(step,title){
-  if(ride){ride.progress(step);return}
-  if(lowMotion)loader.classList.add('steady')
-  set('loadText',title)
-  loader.style.setProperty('--load',step*20+'%')
-  if(loaded||step>1)window.campusAlbum?.step(title,step)
+ loader.classList.toggle('steady',lowMotion)
+ function stage(step,title,part=0){
+  if(ride){ride.progress(step,part);return}
+  const ratio=[0,.08,.20,.34,.87,1][step]+(step===3?.53*part:0)
+  if(el('loadText').textContent!==title)set('loadText',title)
+  loader.style.setProperty('--load',ratio*100+'%')
+  if(loaded||step>1)window.campusAlbum?.step(title,step,ratio)
  }
  stage(1,'正在打开'+c.name)
  const started=beginAdmission()
@@ -578,12 +587,15 @@ async function loadSite(id,opening=null,resume=null,ride=null){
   if(admission?.ticket)await raf()
   if(!ride?.world)layoutCampus(w)
   await raf()
-  performance.mark('layout');plan=new Plan(w)
+  performance.mark('layout');plan=new Plan(w);mapped=true
   points=new Map(c.points.map(p=>[p.id,p]))
   if(viewer){
    stage(3,'正在铺开'+c.name+'的地图')
    if(tilesReady)await Promise.race([tilesReady,new Promise(res=>setTimeout(res,55))])
-   await viewer.load(w,clock.read(c.angle))
+   await viewer.load(w,clock.read(c.angle),false,part=>{
+    const title=part<.54?'正在布置楼栋和校道':part<.68?'正在摆放书本':part<.91?'正在挂上门牌和校名':part<.96?'正在铺好材质':'正在迎接校友'
+    stage(3,title,part)
+   })
    pen.connect(w,viewer)
    viewer.roomActors=meeting?.actors
   }
@@ -642,7 +654,7 @@ async function loadSite(id,opening=null,resume=null,ride=null){
   }
   if(window!==parent&&document.querySelector('meta[name="dayu-host"]'))parent.postMessage({type:'dy:entered'},'*')
   if(!ride)window.campusAlbum?.finish()
-  setTimeout(()=>{if(!busy)loader.hidden=true},420)
+  setTimeout(()=>{if(!busy&&loader.classList.contains('ready'))loader.hidden=true},420)
   if(viewer&&usePersonal&&!student&&!waiting)await identity(opening,admission,resumed)
   if(viewer&&student){
    if(resume&&!resumed)toast('上次的位置已不能落脚，回到了'+c.name+'校门。',4100)
@@ -662,13 +674,20 @@ async function loadSite(id,opening=null,resume=null,ride=null){
   if(!ride)window.campusAlbum?.finish()
   if(el('issue').open)el('issue').close()
   console.error(e)
-  if(w&&plan&&c?.points){
+  if(mapped&&w.data===c&&c.points){
    body.classList.add('no3d');viewer=null
    points=new Map(c.points.map(p=>[p.id,p]));air=defaultAir()
    mode='air';foot=pose(c.points[0]);buildList();refresh()
    render2d();openAtlas();loader.hidden=true;loaded=true
    toast('三维画面未能载入，已打开平面地图',5000)
-  }else{loader.hidden=false;set('loadText','打开失败，请使用 Chrome 或 Edge 重新打开')}
+  }else{
+   loader.hidden=false;loader.classList.remove('ready')
+   set('loadText','校园暂时没能打开，请重新加载。')
+   const retry=el('retryCampus')
+   retry.hidden=false
+   retry.onclick=()=>location.reload()
+   if(ride)throw e
+  }
  }finally{
   if(nextVisit&&viewer&&!busy&&!waiting){
    const path=nextVisit;nextVisit=''
@@ -1469,10 +1488,15 @@ function step(now){
   const owner=foot,x=foot?.x,z=foot?.z
   if(!throwing())tickManual(elapsed/parts,now)
   if(guide)tickTrip(elapsed/parts,now)
+  if(owner&&owner===foot&&walk()&&(foot.x!==x||foot.z!==z))crunch(viewer.context.weather,foot,foot.x-x,foot.z-z,now)
   if(thirdPerson&&!airborne())advanceGait(elapsed/parts,owner,x,z)
   if(viewer.football?.step(elapsed/parts,footballPlayer(),lowMotion))dirty=true
   if(onSummit())return
  }
+ // 隔间只认本人脚下和这扇门的关闭状态。拍照、飞行、切校不会借用手持界面。
+ const door=walk()&&!airborne()&&!guide&&shown&&w.cubicles?stallAt(w,foot):null
+ pocket?.atDoor(door?.closed?door:null)
+ if(pocket?.liftHand(elapsed)||viewer.doorsMoving)dirty=true
  paperUI.step(elapsed,now)
  if(viewer.football)footballUI.sync(shown)
  if(dirty&&now-lastRender<13.8)return
@@ -1576,11 +1600,14 @@ function benchSeat(){
 function sit(){
  if(foot?.jump)return
  if(!walk()||guide||!viewer||busy)return
- const a=currentLevel(),bench=!a&&benchSeat()
- if(!foot.seat&&!bench&&!a?.r?.unit){toast('靠近长椅或走进教室，按 E 坐下');return}
+ const a=currentLevel(),bench=!a&&benchSeat(),stall=stallAt(w,foot,true)
+ if(!foot.seat&&!stall&&!bench&&!a?.r?.unit){toast('靠近长椅或走进教室，按 E 坐下');return}
  transition();resetInput()
  if(foot.seat){
   foot.seat=null;foot.pitch=-.035
+ }else if(stall){
+  foot.seat=stallSeat(stall)
+  foot.pitch=-.48;foot.yaw=foot.seat.direction+Math.PI;foot.bob=0
  }else if(bench){
   const {yaw,...position}=bench
   foot.seat=position;foot.pitch=-.028;foot.yaw=yaw;foot.bob=0
@@ -1612,7 +1639,7 @@ function syncLevel(){
  el('localFloor').classList.toggle('ascent',ascent)
  el('localFloor').hidden=(!a&&!link&&!bench&&!ascent)||!!info
  el('localFloor').classList.toggle('bench',bench)
- el('sit').hidden=(!a?.r?.unit&&!bench)||!!guide
+ el('sit').hidden=(!a?.r?.unit&&!bench&&!(a?.r?.kind==='W'&&stallAt(w,foot,true)))||!!guide
  let seated=!!foot?.seat
  if(el('sit').textContent!==(seated?'起身':'坐下')){
    set('sit',seated?'起身':'坐下');pressed('sit',seated)
@@ -2194,7 +2221,7 @@ function keydown(e){
  const funcs={
   KeyQ:()=>inputUI.freeWalk(),KeyE:()=>{
    if(coverUI.start()||pen.open(null,!e.shiftKey))return
-   if(foot?.seat&&walk())sit()
+   if(walk()&&(foot?.seat||stallAt(w,foot,true)))sit()
    else if(noticeKey())bulletin.open(c.id)
    else if(nearbyBox())openMail()
    else if(climbAvailable())climb()
@@ -2268,7 +2295,9 @@ function joinSchool(){
    if(!x&&!z)return
    const a=Math.cos(yaw),b=Math.sin(yaw),k=dt*2.9/Math.max(1,Math.hypot(x,z))
    const dx=(x*a+z*b)*k,dz=(z*a-x*b)*k
+   const beforeX=foot.x,beforeZ=foot.z
    moveBy(dx,dz);foot.y=foot.level+eye;foot.yaw=handheld?yaw:Math.atan2(-dx,-dz)
+   crunch(viewer.context.weather,foot,foot.x-beforeX,foot.z-beforeZ,performance.now())
    current=null;markDirty()
   },
   allowed:()=>!busy&&loaded&&!!viewer&&!waiting&&!activeStory&&!throwing()&&!pen?.active(),
@@ -2423,6 +2452,9 @@ function bind(){
   if(!loaded||busy)return
   if(!viewer)render2d()
   if(el('atlas').open)campusMap.draw()
+  if(pocket?.hand()&&modal())requestAnimationFrame(()=>{
+   if(pocket?.hand()&&viewer&&loaded&&!busy)viewer.frame(camera(),performance.now()/1000)
+  })
   refresh()
  })
  for(const type of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(type,syncFullscreen)
@@ -2499,9 +2531,11 @@ pocket=mountPocket({
  airborne,canFly:()=>flightReady,seated:()=>!!(walk()&&foot?.seat),follows:mouseFollows,shortcuts:showKeys,
  site:()=>c?.id,walk,touch:isTouch,moment:()=>clock.snapshot(),locked,still,toast,
  name:()=>student?.name,review:!usePersonal,
- begin(){releaseMouse();resetInput();clock.close()},
- finish(lock){
-  resetInput();lastTick=performance.now();markDirty()
+ begin(){releaseMouse();resetInput();clock.close();markDirty()},
+ handTaken:()=>walk()&&stallAt(w,foot),
+ finish(lock,walking){
+  if(!walking)resetInput()
+  lastTick=performance.now();markDirty()
   canvas.focus({preventScroll:true})
   if(lock&&walk()&&!modal()&&!meeting?.framing()&&document.hasFocus())inputUI.capture()
  },

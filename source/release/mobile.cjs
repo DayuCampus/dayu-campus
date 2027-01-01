@@ -21,7 +21,8 @@ function mobile(scene,dir,version){
  cut('<script id="dayu-studio">');cut('<script id="dayu-campus">')
  cut('<script id="album-slides" type="application/json">')
  const shots=JSON.parse(cut('<script type="application/json" id="campus-pictures">'))
- for(const [id,url] of Object.entries(shots)){
+ const news=JSON.parse(cut('<script type="application/json" id="bulletin-pictures">'))
+ for(const [id,url] of [...Object.entries(shots),...Object.entries(news).map(([id,url])=>['nb-'+id,url])]){
   if(!/^[\w-]+$/.test(id)||!url.startsWith('data:image/webp;base64,'))throw Error('检查视点 '+id)
   const file='views/'+id+'.webp'
   write(file,Buffer.from(url.split(',')[1],'base64'))
@@ -61,5 +62,6 @@ function mobile(scene,dir,version){
  if(bytes>59500||html.includes('__CAMPUS_PHOTO_')||!html.includes('data-light-campus='))throw Error('检查首屏 '+bytes)
  fs.writeFileSync(path.join(dir,'play.html'),html)
  console.log('直达页 gzip',bytes,'人物和校园',groups.map(g=>g.items.reduce((n,v)=>n+v.bytes,0)),'视点',Object.keys(shots).length)
+ return groups.flatMap(g=>g.items.map(item=>item.file))
 }
 module.exports={mobile}

@@ -122,7 +122,7 @@ export function mountApps({scr,api,button,minimal,leave,shelf}){
    minimal()?(api.still()?'跟随系统时，定点看景不播放动画。':'系统正减少动态效果。')+'选「开启动画」可单独开启。':''
   right.querySelector('[data-link=pocketMotion] option[value=auto]').textContent='跟随系统'+(motion==='auto'?(minimal()?' · 关':' · 开'):'')
   right.querySelector('.pxHint').textContent=info||(choice==='classic'?'收起手机后恢复原界面。按 Tab 或 O 仍可打开。':
-   choice==='full'?'收起手机后只保留手机入口和现场操作。':'点左上角地图或按 M 看附近，点击底栏拍照。')
+   choice==='full'?'收起手机后只保留手机入口和现场操作。':'点左上角小地图或按 M 看附近，点地点名或按 B 快速步行。')
  }
  const change=e=>{
   const field=e.target

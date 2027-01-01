@@ -47,3 +47,19 @@ export function washApproach(w,b,f,r){
   name:'萤竹楼 · '+(f+1)+' 楼'+(r.x<b.x?'西':'东')+'端卫生间',
   x,z,h:b.y(f)+2,fy:b.y(f),vx:x,vz:z,tx:x,tz:b.front-2,pitch:-.085,rank:4}
 }
+
+// 门轴和门口共用隔间坐标。只认脚下的楼层和当前门框，镜头隔墙看进去不触发。
+export function stallAt(w,p,chair=false){
+ if(!w?.cubicles||!p||p.jump||washSide(w,p.x,p.z,p.level)<0||wrongSide(w,p.x,p.z,p.level))return null
+ if(p.seat)return p.seat.stall||null
+ for(const d of w.cubicles){
+  if(d.study!==chair||Math.abs(p.level-d.y)>.18||Math.abs(p.z-d.z+.406)>.40)continue
+  const depth=(p.x-d.x)*d.s
+  if(chair?depth>-.86&&depth<.37:depth>=.406&&depth<.96)return d
+ }
+ return null
+}
+export function stallSeat(stall){
+ const {x,y,z,s}=stall
+ return {x:x+s*.253,z:z-.406,y:y+1.231,floor:y+.02,direction:s*Math.PI/2,stall}
+}

@@ -7,7 +7,9 @@ const closing='</body></html>'
 function previewOf(scene){
  const start=scene.indexOf(galleryStart)
  if(start<0)return null
- const end=scene.indexOf('</script>',start)
+ let end=scene.indexOf('</script>',start)
+ const bulletin=scene.indexOf('<script type="application/json" id="bulletin-pictures">',end+9)
+ if(end>=0&&bulletin>0&&!scene.subarray(end+9,bulletin).toString().trim())end=scene.indexOf('</script>',bulletin)
  if(end<0||scene.subarray(end+9).toString().replace(/\s/g,'')!==closing)throw Error('校园视点必须在正文末尾')
  return Buffer.concat([scene.subarray(0,start),Buffer.from(closing)])
 }
@@ -35,8 +37,12 @@ function split(portable,dir,id,pack){
  for(let start=0;start<bytes.length;){
   // 前两段较小，慢网选择轻量版时无需等一整份校园传完。
   let end=Math.min(bytes.length,start+(parts.length<2?64:256)*1024)
-  if(preview)for(const at of [preview.end,preview.tail])if(start<at&&at<end)end=at
-  const zip=zlib.gzipSync(bytes.subarray(start,end),{level:9})
+  if(preview)for(const at of [preview.from,preview.end,preview.tail])if(start<at&&at<end)end=at
+  // 离线文件为便于直接打开，HTML 里还有一层 Base64。网络只传原始场景字节。
+  const scene=preview&&start>=preview.from&&start<preview.tail
+  const data=scene?pack.files.scene.subarray((start-preview.from)/4*3,(end-preview.from)/4*3):bytes.subarray(start,end)
+  if(scene&&data.toString('base64')!==bytes.toString('ascii',start,end))throw Error('场景边界不能还原')
+  const zip=zlib.gzipSync(data,{level:9})
   const name='standard-'+String(parts.length).padStart(2,'0')+'.bin'
   fs.writeFileSync(path.join(folder,name),zip)
   parts.push({name,at:start,length:end-start,bytes:zip.length,hash:sha(zip)})

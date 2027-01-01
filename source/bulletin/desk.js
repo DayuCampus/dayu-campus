@@ -1,7 +1,9 @@
 import {localSlides} from '../people/album.js'
+import figures from './figures.cjs'
+import {bindPictures} from './photos.js'
 import {bindHistory} from './history.js'
 
-const {updates,places,walks,people,thanks,qq,through,gates}=__CAMPUS_BOARD__
+const {lessons,updates,places,walks,people,thanks,qq,through,gates}=__CAMPUS_BOARD__
 const campus={O:'老校区',N:'新校区'}
 const tabs={home:'公告栏',updates:'历次更新',play:'漫游玩法',places:'待补地点',guide:'拍摄指南',credits:'共建名录'}
 const entries=Object.fromEntries(places.map(p=>[p.id,p]))
@@ -25,23 +27,27 @@ function home(site){
   tile('credits','04','谁在搭建余中','翻翻贡献名录，留下一条自己的线索')+'</div>'+
   '<div class="nbFoot"><span>记得哪间教室的门朝哪边开吗？</span>'+action('join','我也来补一笔','nbLink')+'</div>'
 }
-const play=[
- ['从天上回到地面','鸟瞰时双击或双点想去的地方。步行时电脑用 WASD 移动，按住 Shift 加速，空格跳跃，Y 切换人称。手机用左手摇杆移动，推过外圈就跑，右手滑动看四周。走到公告栏前点牌面，或按 E 看公告。'],
- ['先看看身边','点左上角的小地图或按 M。蓝箭头就是你，滚轮和双指都能缩放。点「全校」看整座校园，点定位箭头回到身边。想把校园铺满屏幕，试试右上角的全屏按钮。'],
- ['从一座校门骑到另一座','点「手机」或按 Tab，进「地图出行」，从收藏地点选另一座校园。看好路线，点「开始骑行」，记得戴好头盔。地图还能找楼，在教学楼里试试楼层选择。'],
- ['把天色留在放学那一刻','点右上角的时钟或按 T，调时间和天气，想回来就切回现实时间。按 C 或在手机里选校庆，去老校区东门、光华楼和升旗台找找变化。'],
- ['人齐了，来张合影','点「拍照」或按 P，先拍眼前。手机能翻转自拍，CCD 走起来会拖影，单反适合站稳取景。想和同桌入镜就点「固定」，看左下角的箭头，走进扇形里。点「邀请同学」一起拍。照片先留在本机图库，想带走请再选保存。'],
- ['有话留给校友','在校门边找信箱，或打开手机里的「校友信箱」。写封信，也可以写一张便签，点「投递」或直接撕下。署名可以自由填写，不代表身份已核实。'],
- ['放学后，再逛五分钟','去教室坐坐、在黑板上留几个字，去新校区田径场两头或老校区城墙边踢球，进一个看看礼花，或者去石板上蘸水写字。想自己看风景，在右下角隐藏 NPC，联机同学仍在。'],
- ['下次从这里接着走','打开校园手机，在「设置」里可以让校园自动选画质和场景动效，也能自己调、换布局，或查看「版本与更新」。同一浏览器会记住上次的落脚点。电脑按 ? 能翻按键表，按 H 暂时收起界面。']
-]
-function chapters(list){
- return '<div class="nbChapters">'+list.map(([t,d],i)=>'<section><span>'+String(i+1).padStart(2,'0')+'</span><div><h3>'+html(t)+'</h3><p>'+html(d)+'</p></div></section>').join('')+'</div>'
+function playList(){
+ const cards=lessons.map(({id,title,topic,tag,photos},i)=>{
+  const {key,w,h}=photos[0]
+  return action('lesson:'+id,
+   '<img data-photo="'+key+'" loading="lazy" alt="" width="'+w+'" height="'+h+'">'+
+   '<span><small>'+String(i+1).padStart(2,'0')+'　'+html(tag)+'</small><strong>'+html(title)+'</strong>'+
+   '<span>'+html(topic)+'</span></span>','nbCard')
+ })
+ return '<div class="nbPlay">'+intro('下课了，去哪儿？','点开一张照片，照着试一回。读完按返回，还在刚才翻到的地方。')+
+  '<div class="nbCards">'+cards.join('')+'</div></div>'
+}
+function lesson(page){
+ return '<article class="nbLesson"><small>'+html(page.tag)+'　/　'+html(page.topic)+'</small><h2>'+html(page.title)+'</h2>'+
+  figures([page.photos[0]])+'<ol>'+page.steps.map(([title,body],i)=>
+   '<li><h3>'+html(title)+'</h3><p>'+html(body)+'</p>'+(i===0?figures([page.photos[1]]):'')+'</li>').join('')+'</ol>'+
+  action('back','‹  回到漫游玩法','nbRed')+'</article>'
 }
 function recordList(){
- return '<div class="nbRecords">'+updates.map(({title,version,body},i)=>
+ return '<div class="nbRecords"><div class="nbFine nbArchiveNote">点标题翻开当期，点图放大。旧版画面保留了当时的按钮。</div>'+updates.map(({title,version,body,photos},i)=>
   '<article><details'+(!i?' open':'')+'><summary><small>'+html(version)+'</small><strong>'+html(title)+'</strong></summary>'+
-  body.split('　').map(t=>'<p>'+html(t)+'</p>').join('')+'</details></article>').join('')+'</div>'
+  figures(photos)+body.split('　').map(t=>'<p>'+html(t)+'</p>').join('')+'</details></article>').join('')+'</div>'
 }
 function credits(){
  return '<div class="nbContribute"><div><h2>这座校园，有你一笔</h2><p>照片、视频、素材和灵感，请到 QQ 群 <strong>'+qq+'</strong> 用纯文字登记。</p></div>'+
@@ -141,16 +147,17 @@ export function mountBulletin({start,finish}){
  const drafts=new Map()
  function draw(restore=false){
   const {key,arg,filters}=active
-  const tab=key==='work'||key==='join'?'credits':key==='point'?(history[history.length-1]?.key||'places'):key
+  const tab=key==='lesson'?'play':key==='work'||key==='join'?'credits':key==='point'?(history[history.length-1]?.key||'places'):key
   for(const b of desk.querySelectorAll('nav button'))b.setAttribute('aria-current',b.dataset.nb===tab?'page':'false')
   name.textContent=(site==='O'?'老校区':'新校区')+' · 校园公告栏'
   const render={
-   home:()=>home(site),play:()=>intro('从校门口开始','手机和电脑都能走完这趟路。')+chapters(play),
+   home:()=>home(site),play:playList,lesson:()=>lesson(lessons.find(p=>p.id===arg)),
    places:()=>missing(filters),guide:()=>guide(filters.site,filters.zone),point:()=>detail(entries[arg]),
    updates:recordList,credits,work:()=>work(arg),join:()=>join(entries[arg],drafts.get(arg))
   }
   view.innerHTML=render[key]()
   if(key==='places')view.querySelector('.nbResults').innerHTML=results(filters)
+  if(key==='play'||key==='lesson')bindPictures(view.firstElementChild)
   if(key==='updates'){
    const root=view.querySelector('.nbRecords')
    bindHistory(root,updates,filters)
@@ -174,6 +181,7 @@ export function mountBulletin({start,finish}){
  }
  function close(silent=false){
   if(!desk.open)return
+  document.querySelector('.dyLightbox[open]')?.close()
   document.querySelector('.dyBatch[open]')?.close()
   desk.close()
   view.replaceChildren()
@@ -199,7 +207,7 @@ export function mountBulletin({start,finish}){
   const [key,arg]=b.dataset.nb.split(':')
   if(view.contains(b))active.last=b.dataset.nb
   const f=active.filters
-  if(key==='back')back()
+  if(key==='back'||key==='play'&&active.key==='lesson')back()
   else if(key==='close')close()
   else if(key==='prev'||key==='next'||key==='clear'){
    if(key==='clear')Object.assign(f,{priority:'',q:'',page:0})

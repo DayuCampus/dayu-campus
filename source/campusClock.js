@@ -185,7 +185,6 @@ export function campusClock(change,release,watch){
   else draw(new Date())
  })
  choices.forEach((b,i)=>b.addEventListener('click',()=>{
-  weather=i===3?'snow':weather==='snow'?'auto':weather
   chooseDate(current.year+'-'+['04','07','10','12'][i]+'-15')
  }))
  el('seasonAuto').addEventListener('click',()=>chooseDate(null))

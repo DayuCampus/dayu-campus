@@ -91,7 +91,14 @@ function stage(pack,dir,local,privateKey,prior){
   require('../photo-transfer/build.cjs').write(dir)
   fs.writeFileSync(path.join(local,autoName),portable)
   fs.writeFileSync(path.join(dir,'dayu-campus.html'),portable)
-  require('./mobile.cjs').mobile(fs.readFileSync(path.join(local,outputNames.scene)),dir,manifest.version)
+  const light=require('./mobile.cjs').mobile(fs.readFileSync(path.join(local,outputNames.scene)),dir,manifest.version)
+  // 重新压缩后可能少用几个分段。两份入口都写好后只移除本次未用的生成文件。
+  const keep=new Set([...web.parts.map(part=>part.name),...light]),folder=path.join(dir,'mobile')
+  for(const item of fs.readdirSync(folder,{withFileTypes:true})){
+   if(item.isFile()&&/^(standard|studio|campus)-\d{2,}\.bin$/.test(item.name)&&!keep.has(item.name)){
+    fs.unlinkSync(path.join(folder,item.name))
+   }
+  }
  }
  return manifest
 }

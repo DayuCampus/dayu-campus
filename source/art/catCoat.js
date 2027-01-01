@@ -9,13 +9,18 @@ export const coats={
  calico:['#fff5e8','#312c2e','#fff9ef','#fffaf4','#be9c52'],
  black:['#26272a','#1a1b1d','#323237','#232428','#bed16d'],
  white:['#f4efe6','#dfdad3','#fffaf4','#fffaf4','#94b5bc'],
+ honey:['#efc279','#c08141','#fff5d8','#fff3e0','#a5cb92'],
+ silver:['#c6c9d4','#68737d','#fffdf9','#e7eeed','#85aa72'],
+ cocoa:['#915d47','#593629','#fff1dc','#fff5df','#d0ac68'],
+ smoke:['#69727d','#363e47','#eae6dd','#eef1e9','#d6a551'],
+ apricot:['#f2b676','#b75d22','#fff5e1','#fff2da','#9cbd68'],
  orange:['#df9245','#b75d22','#ffedcb','#ffeaca','#a9b75e']
 }
 const {sin,cos,abs,max,min}=Math
 const sat=n=>min(1,max(0,n))
 export function coat(id){
  const [base,dark,cream,foot,iris]=coats[id],black='#292529',ginger='#d98036'
- const stripe=['tabby','grey','socks','orange'].includes(id),tux=id==='tuxedo',calico=id==='calico'
+ const stripe=['tabby','grey','socks','orange','silver','honey'].includes(id),tux=['tuxedo','smoke','apricot','cocoa'].includes(id),calico=id==='calico'
  const swatches=new Map([base,dark,cream,foot,black,ginger].map(k=>[k,new T.Color(k)]))
  const slab=new T.Color()
  function paint(o,fn){

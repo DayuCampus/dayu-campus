@@ -6,7 +6,7 @@ if(online&&window===top&&host?.attachShadow&&!/^#(guide|atlas|role)$/.test(locat
  const root=host.attachShadow({mode:'open'})
  const find=id=>root.getElementById(id)
  root.innerHTML='<style>'+__GATE_STYLE__+'</style>'+
-  '<div class="start" id="start"><span>江西省大余中学</span><i></i><small role="status">正在准备签收单</small></div>'+
+  '<div class="start" id="start"><span>江西省大余中学</span><i></i><small role="status">正在准备签收单</small><span class="count" aria-hidden="true"></span></div>'+
   '<aside id="prompt" hidden aria-label="选择校园版本">'+
   '<div id="message" role="status" aria-live="polite"><strong id="title"></strong><small id="copy"></small></div>'+
   '<div class="buttons"><button id="later"></button><button id="choose"></button></div></aside>'
@@ -64,6 +64,8 @@ if(online&&window===top&&host?.attachShadow&&!/^#(guide|atlas|role)$/.test(locat
   // 仅在此页的两个同源窗口间交接签收单。姓名、年份和照片均不写入地址。
   receipt=Promise.resolve(draft??desk?.takeReceipt?.()).catch(()=>null)
   if(desk)desk.hidden=true
+  start.classList.remove('counted')
+  start.querySelector('.count').textContent=''
   start.hidden=false
   start.querySelector('small').textContent='正在打开轻量版'
   const url=new URL('./play.html',location.href)
@@ -124,6 +126,16 @@ if(online&&window===top&&host?.attachShadow&&!/^#(guide|atlas|role)$/.test(locat
  }
 /*<web>*/ {
   Object.defineProperty(window.dayuLoading,'playing',{get:()=>inCampus})
+  window.dayuLoading.progress=(name,n,total)=>{
+   if(chosen||start.hidden||!total)return
+   start.classList.add('counted')
+   const pc=Math.min(100,n/total*100)
+   start.style.setProperty('--received',pc.toFixed(1)+'%')
+   const label=n===total?'正在核对校园文件':'正在接收'+name
+   const title=start.querySelector('small')
+   if(title.textContent!==label)title.textContent=label
+   start.querySelector('.count').textContent=Math.floor(pc)+'%'
+  }
   window.dayuLoading.retry=fn=>{
    if(settled)return
    dismiss()

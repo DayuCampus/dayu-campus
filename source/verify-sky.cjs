@@ -48,8 +48,11 @@ run(async({page,call,click,ready})=>{
  await click('time')
  for(const i of [0,1,2,3]){
   await page.locator('#seasons button').nth(i).click()
-  assert.deepEqual(await state(),[i,i===3,false,false,0])
+  assert.deepEqual(await state(),[i,false,false,false,0])
  }
+ await page.click('[aria-controls=weatherPage]')
+ await click('snowfall')
+ assert.deepEqual(await state(),[3,true,false,false,0])
  await click('clockClose')
  const inspect=()=>page.evaluate(()=>{
   const v=art.session().viewer,group=v.context.weather.relief.group
@@ -63,7 +66,7 @@ run(async({page,call,click,ready})=>{
   }
  })
  const relief=await inspect()
- assert(relief.visible&&relief.flakes>=9700&&relief.trees>0&&relief.ground>6000)
+ assert(relief.visible&&relief.flakes>=2000&&relief.flakes<=4400&&relief.trees>0&&relief.ground>6000)
  assert(relief.cars>0&&relief.cars%3===0&&relief.thickness>1)
  // 相机垂直向下，比较同一材质在开启与关闭积雪时的亮度，排除天空、光照和雪花干扰。
  const changes=await page.evaluate(()=>{
