@@ -40,7 +40,8 @@ export function consolidate(pivot,mat){
  for(let [k,v]of [['position',data],['normal',norm],['color',rgb]])geom.setAttribute(k,new T.Float32BufferAttribute(v,3))
  geom.setIndex(index);pivot.add(new T.Mesh(geom,mat))
 }
-export function figure(input={},animatedLegs=false){
+// 常驻同学可以单独雕刻头部，仍沿用校服、手臂和眨眼动作，不改校牌与联机的外形编号。
+export function figure(input={},animatedLegs=false,portrait=null){
  let q=appearance(input)
  const root=new T.Group(),skin=colors.skin[q.skin]
  let mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.79,metalness:0}),variants={},segments=[]
@@ -78,15 +79,15 @@ export function figure(input={},animatedLegs=false){
  hparts.scale.set(faceWidth,1,1+broad*.036)
  const H=(p,c,rows,n)=>place(p,loft(rows,n),c)
  const tool={mesh:place,ball,curve,joint:group}
- const eyes=features(tool,hparts,q)
- hairCut(tool,hparts,q)
+ const eyes=(portrait?.draw??features)(tool,hparts,q)
+ if(!portrait?.draw)hairCut(tool,hparts,q)
  const clothes=group(chest)
  clothes.scale.set(tw,1,1+broad*.145)
  const wide=(1+broad*.114)*.184
  // 行走时的衣摆比腰身松，给前迈的大腿留出余量。
  const ease=animatedLegs?.018-.006*broad:0
  // 脖子在下颌内收口，衣领与翻领沿领座的同一条曲线缝合。
- H(clothes,skin,[[.49,.086,.083],[.537,.078,.074],[.563,.073,.071],[.603,.072,.068],[.645,.083,.077],[.65,.002,.002]],32)
+ H(clothes,skin,portrait?.neck??[[.49,.086,.083],[.537,.078,.074],[.563,.073,.071],[.603,.072,.068],[.645,.083,.077],[.65,.002,.002]],32)
  // 前领窝在两片领尖之间收成 V 形，避免领座横穿脖子。
  function neckline(g){
   const v=g.attributes.position
@@ -466,5 +467,5 @@ export function figure(input={},animatedLegs=false){
   }
   solve(arm,wrist,new V(-.09*side,-.28,-.57),[0,0,0])
  }
- return {root,pose,run,sit,locomotion,head,chest,cradle,shoulderOffset:.211*tw*root.scale.x,hangingWrist,carry,dispose(){root.traverse(o=>o.geometry?.dispose());mat.dispose();for(let c of Object.values(variants))c.dispose()}}
+ return {root,pose,run,sit,locomotion,head,chest,cradle,base,legs,arms,clothes,solve,shoulderOffset:.211*tw*root.scale.x,hangingWrist,carry,dispose(){root.traverse(o=>o.geometry?.dispose());mat.dispose();for(let c of Object.values(variants))c.dispose()}}
 }

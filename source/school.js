@@ -17,7 +17,7 @@ import {initDecks,barrier} from './storey.js'
 import {skyFloor} from './skyway.js'
 import {classroom,stacks,lampRow,office} from './interior.js'
 import {cooling,guangRear,liDetails,yingDetail} from './details.js'
-import {floorLabel,flightWidth,firstRise,frogSpot} from './decks.js'
+import {floorLabel,flightWidth,firstRise,frogSpot,zhouHall} from './decks.js'
 const tile='#f3f3f0',old='#eeefea',white='#fffdf6',edge='#d1cfca',gray='#7b7e7f',metal='#6f7979',blue='#5f7d80',red='#9c4036',brick='#ac5142',ink='#553b3d'
 function slab(a,b,c,d,y,h=.201,col='#dddcd6',m='floor'){
  if(b-a>.025&&d-c>.025)box((a+b)/2,y-h/2,(c+d)/2,b-a,h,d-c,col,m)
@@ -548,6 +548,7 @@ function frontModule(b,r,f){
     box(t,y+H-.381,b.hall,.12,.022,1.452,'#fffde8','light')
    }
    if(f>=1&&r.key==='r'&&(r.index+f)%2===0)windowGarden(b,r,f)
+   if(b.id===zhouHall.b.id&&f===zhouHall.f&&zhouHall.x>l&&zhouHall.x<u)barrier(b,f,zhouHall.x,zhouHall.z,.58,.55)
  }
  if(r.key==='r'){
   if(!m&&!(li&&f===0&&r.index===2))box(r.x,y+H-.372,b.hall,.241,.356,b.F-b.front,edge)

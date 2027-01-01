@@ -5,7 +5,7 @@ const {lerp,clamp}=T.MathUtils,pi=Math.PI,tau=pi*2
 const blend=(a,b,f)=>new T.Color(a).lerp(new T.Color(b),f).getHex()
 
 // 按面部曲率铺眼睑和唇形。改脸型、眼距或下巴时五官仍贴在皮肤表面。
-function surface(cols,rows,point,paint){
+export function surface(cols,rows,point,paint){
  const xyz=[],ix=[],rgb=[]
  for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
   const u=i/cols,v=j/rows

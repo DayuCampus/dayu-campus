@@ -15,7 +15,7 @@ a:focus-visible{outline:3px solid #c16c43;outline-offset:3px}
 .wrap,main,footer{width:min(880px,100% - 52px);margin:auto}
 header{background:var(--green);color:#fffdf4;overflow:hidden}
 header .wrap{position:relative;padding:27px 0 36px}
-.brand{position:relative;z-index:1;color:#eff8ed;font-size:15px;font-weight:560;letter-spacing:.09em}
+.brand{display:inline-flex;align-items:center;gap:9px;position:relative;z-index:1;color:#eff8ed;font-size:15px;font-weight:560;letter-spacing:.09em}
 header svg{width:56%;position:absolute;bottom:0;right:-1%;color:#cfe1c9}
 h1{font:700 clamp(36px,6vw,58px)/1.25 var(--song);margin:42px 0 12px;letter-spacing:.08em}
 header p{margin:0;color:#f7d59c;letter-spacing:.08em;font-size:15px;font-variant-numeric:tabular-nums}
@@ -74,6 +74,8 @@ article{padding:10pt 0;break-inside:avoid}
 article p{margin:2pt 0 0}
 }
 {{HISTORY_CSS}}
+.dyReadMe{margin:20px 0 0;color:#5c7066;font-size:15px}
+@media(min-width:701px){main article .dyPhotos{margin-left:90px}}
 .dyHistoryBar{top:56px;z-index:1;background:var(--paper)}
 article{display:flow-root}article p{clear:both}article:has(input:checked){background:#eff4ec}
 section,article{scroll-margin-top:133px}
@@ -83,7 +85,7 @@ section,article{scroll-margin-top:133px}
 </head>
 <body id="top">
 <header><div class="wrap">
-<a class="brand" href="https://dayucampus.github.io/dayu-campus/">大余中学 · 双校区漫游</a>
+<a class="brand" href="https://dayucampus.github.io/dayu-campus/"><img alt="大余中学校徽" width="32" height="32" src="__SCHOOL_EMBLEM__"><span>大余中学 · 双校区漫游</span></a>
 <h1>历次更新</h1><p>初版　—　{{LATEST}}</p>
 <svg viewBox="0 0 500 210" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
 <defs>
@@ -105,9 +107,10 @@ section,article{scroll-margin-top:133px}
 </div></header>
 <nav aria-label="按版本浏览"><div class="wrap">{{NAV}}<a class="home" href="https://dayucampus.github.io/dayu-campus/">进入校园 ↗</a></div></nav>
 <main>
+<div class="dyReadMe">从前的校园，留着当时的模样。点图看大图，操作以今天的「漫游玩法」为准。</div>
 {{SECTIONS}}
 </main>
-<footer><a href="https://dayucampus.github.io/dayu-campus/">进入校园</a><a href="contributors.html">贡献记录</a><a href="https://dayucampus.github.io/dayu-campus/resources/">校园开放素材 ↗</a><a href="#top">回到页首 ↑</a></footer>
+<footer><em class="schoolInk" style="width:150px">江西省大余中学</em><a href="https://dayucampus.github.io/dayu-campus/">进入校园</a><a href="contributors.html">贡献记录</a><a href="https://dayucampus.github.io/dayu-campus/resources/">校园开放素材 ↗</a><a href="#top">回到页首 ↑</a></footer>
 <script>{{HISTORY_JS}}</script>
 </body>
 </html>

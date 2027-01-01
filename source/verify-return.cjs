@@ -69,7 +69,7 @@ async function check(b){
   assert.deepEqual(await read(),last)
   console.log('PASS 标准版回到',room,'第三人称',last.level)
   await q('#downOne').click()
-  await q('#locationText').filter({hasText:'四层至五层'}).waitFor()
+  await q('#pkPlace:visible, #locationText:visible').filter({hasText:'四层至五层'}).waitFor()
   await p.waitForFunction(([k,h])=>JSON.parse(localStorage.getItem(k))?.level<h-.25,[key,last.level])
   await p.keyboard.press('Escape')
   await q('#travel').waitFor({state:'hidden'})

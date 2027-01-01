@@ -10,7 +10,7 @@ export function shuffleLines(count){
 }
 
 // 计时与渲染帧率解耦。低动态、静止镜头下也继续说话，离开时取消尚未播放的句子。
-export function conversation(name,lines,line,onStart){
+export function conversation(name,lines,line,onStart,{onPart,remember=false}={}){
  let timer,active=false,draw
  const prefix=name+'：'
  function clear(){
@@ -28,6 +28,7 @@ export function conversation(name,lines,line,onStart){
   onStart()
   function show(i){
    line.textContent=prefix+parts[i];line.hidden=false
+   onPart?.(parts[i])
    if(i+1<parts.length)later(()=>show(i+1),Math.max(1450,parts[i].length*195))
    else later(()=>{
     clear()
@@ -39,7 +40,8 @@ export function conversation(name,lines,line,onStart){
  return {
   enter(){
    if(active||!line)return
-   active=true;draw=shuffleLines(lines.length)
+   active=true
+   if(!remember||!draw)draw=shuffleLines(lines.length)
    next()
   },
   leave(){

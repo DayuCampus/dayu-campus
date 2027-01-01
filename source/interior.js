@@ -32,7 +32,7 @@ export function lampRow(x,y,z,w=1.29){
  box(x,y-.245,z,w,.087,.176,'#dbdbd0')
  box(x,y-.304,z,w-.04,.041,.148,'#fffef9','tube')
 }
-function desk(x,z,modern,seed,k,withBooks){
+export function desk(x,z,modern,seed,k,withBooks){
  let rng=seed
  if(modern)studyDesk(x,z)
  else{
@@ -173,16 +173,16 @@ export function classroom(b,r,f){
  let x=r.x,z=r.cz,y=b.y(f),modern=b.modern
  // 留出一间毕业影像中清桌后的教室。其余班级保留书堆、笔和黑板上的练习。
  let variant=(b.id==='guang'&&r.index===2&&f===2||b.id==='ying'&&f===5)?3:(r.index+f*2)%3
- const {n,columns,first,last,taken}=deskRows(b,r)
+ const {n,columns,first,last,reserved,occupied}=deskRows(b,r)
  const angle=r.axis<0?PI:0
- repeat((modern?'新校区':b.id)+'-课桌-'+r.w.toFixed(3)+'-'+variant+'-'+r.axis+(taken?'-'+r.unit:''),x,y,z,()=>at(0,0,angle,()=>{
+ repeat((modern?'新校区':b.id)+'-课桌-'+r.w.toFixed(3)+'-'+variant+'-'+r.axis+(reserved.length?'-'+r.unit:''),x,y,z,()=>at(0,0,angle,()=>{
    let seed=rng(248+variant*13+b.id.length)
    boardAndLight(b,r,variant,seed)
    for(let row=0;row<n;row++){
     let px=mix(first,last,row/(n-1))
     for(let k=0;k<8;k++){
       let v=seed(),how=v>(variant===1?.46:.76)?2:v>.27?1:0
-      const clear=variant===3||modern&&variant===2||row===taken?.row&&k===taken.col
+      const clear=variant===3||modern&&variant===2||occupied(row,k)
       desk(px,columns[k],modern,seed,k+row,clear?-1:how)
     }
    }

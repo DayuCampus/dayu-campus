@@ -1,5 +1,7 @@
 // 仓库、网页和离线包共用同一份校友版更新记录。
 const fs=require('node:fs'), path=require('node:path'), assert=require('node:assert/strict')
+const {archive,image}=require('../bulletin/pictures.cjs')
+const figures=require('../bulletin/figures.cjs')
 const root=path.resolve(__dirname,'../..')
 const escape=text=>text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 function parse(text){
@@ -20,7 +22,7 @@ function parse(text){
   assert(group.id==='early'||version.startsWith(group.key+'.'),'版本分组有误 '+version)
   assert(!versions.has(version),'版本重复 '+version)
   versions.add(version)
-  group.items.push({version,title,body,id:version==='初版'?'first':'v'+version})
+  group.items.push({version,title,body,photos:archive[version]?.photos||[],id:version==='初版'?'first':'v'+version})
  }
  assert(groups.length&&groups.every(group=>group.items.length),'没有更新记录或分组为空')
  return groups
@@ -28,8 +30,8 @@ function parse(text){
 function render(groups){
  const nav=groups.map(({id,key})=>'<a href="#'+id+'">'+key+'</a>').join('')
  const content=groups.map(({id,key,heading,items})=>{
-  const entries=items.map(({id,version,title,body})=>
-   '<article id="'+id+'"><h3><a href="#'+id+'">'+version+'</a><span>'+escape(title)+'</span></h3><p>'+escape(body).replaceAll('　','</p><p>')+'</p></article>'
+  const entries=items.map(({id,version,title,body,photos})=>
+   '<article id="'+id+'"><h3><a href="#'+id+'">'+version+'</a><span>'+escape(title)+'</span></h3>'+figures(photos,image)+'<p>'+escape(body).replaceAll('　','</p><p>')+'</p></article>'
   ).join('\n')
   return '<section id="'+id+'"><h2><small>'+key+'</small>'+escape(heading)+'</h2>\n'+entries+'\n</section>'
  }).join('\n')
@@ -37,7 +39,7 @@ function render(groups){
  const css=fs.readFileSync(path.resolve(__dirname,'../bulletin/history.css'),'utf8')
  const js=require('esbuild').buildSync({entryPoints:[path.resolve(__dirname,'../bulletin/history-page.js')],
   bundle:true,minify:true,charset:'utf8',target:'es2020',write:false}).outputFiles[0].text
- return template.replace('{{HISTORY_CSS}}',()=>css).replace('{{HISTORY_JS}}',()=>js.replace(/<\/script/gi,'<\\/script')).replace('{{LATEST}}',groups[0].items[0].version).replace('{{NAV}}',()=>nav).replace('{{SECTIONS}}',()=>content)
+ return require('../art/brand.cjs')(template).replace('{{HISTORY_CSS}}',()=>css).replace('{{HISTORY_JS}}',()=>js.replace(/<\/script/gi,'<\\/script')).replace('{{LATEST}}',groups[0].items[0].version).replace('{{NAV}}',()=>nav).replace('{{SECTIONS}}',()=>content)
 }
 function write(){
  const groups=parse(fs.readFileSync(path.join(root,'UPDATES.md'),'utf8'))

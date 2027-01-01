@@ -1,5 +1,3 @@
-import {coats} from '../art/catCoat.js'
-
 const home={
  tabby:'花花',grey:'小梨花',socks:'白手套',tuxedo:'黑猫警长',
  calico:'小三花',black:'咪咪',white:'小白',orange:'胖菊'
@@ -25,34 +23,67 @@ const newPaths=[
  [[[62,-10],[126,-10]]]
 ]
 export function routes(site){return site==='old'?oldPaths:newPaths}
-// 在教室对着外窗的后墙留出一个角，不占座位、讲台或开门的范围。
-function nook(w,building,number){
- const b=w.buildings.find(o=>o.id===building)
- const level=b?.levels[1],r=level?.rooms.find(o=>o.unit===number&&o.open)
- if(!r)return null
- return {x:r.x+r.axis*(r.w/2-.68),z:b.N+.68,y:level.y+.005,dir:-r.axis*.42,b,r}
+// 标在一楼外廊的墙边，避开门扇、楼梯口和洗手间。正角度朝走廊右前方。
+const corners={
+ old:{
+  guang:[-146.42,-135.06,-123.02,-110.61,-98.6,-88.12],
+  li:[-66.44,-43.03,-41.02,-19.27],
+  ying:[11.05,13.75,66.49,69.08],
+  mei:[83.08,88.81,90.31,116.61,120.21,126.53],
+  library:[-58.63,-32.98,-31.36,-23.69,-19.65],
+  lab1:[55.09,79.5,80.88,89.69],
+  dining:[7.62,18.75,23.08,45.79]
+ },
+ new:{
+  westclass:[-125.21,-115.39,-101.8,-90.79,-79.78,-68.68,-63.22],
+  westclassN:[-125.21,-115.39,-101.8,-90.79,-79.78,-68.68,-63.22],
+  eclass:[62.35,68.68,79.72,90.72,101.72,115.31,125.18],
+  eclassN:[62.35,68.68,79.72,90.72,101.72,115.31,125.18],
+  emei:[55.35,61.68,72.72,83.72,94.72,108.31,118.18],
+  emeiN:[55.35,61.68,72.72,83.72,94.72,108.31,118.18]
+ }
+}
+export function dryCorners(w){
+ const spots=[]
+ for(const b of w.buildings){
+  for(const x of corners[w.data.id][b.id]||[]){
+   const z=b.front+.56
+   const dir=w.solid(x+.78,z,.23)?-.63:.63
+   if(w.walk(x,z,.27))spots.push({x,z,y:b.y(0)+.004,dir,roof:b.id})
+  }
+ }
+ return spots
 }
 const fixed=(x,z,y,dir)=>({x,z,y,dir})
 export function residents(w,random=Math.random){
  const pick=list=>list[Math.floor(random()*list.length)]
+ const covered=dryCorners(w)
+ const corner=x=>covered.find(p=>p.x===x)
+ const outside=(x,z,dir)=>fixed(x,z,w.height(x,z),dir)
  if(w.data.id==='old'){
   const street=['grey','socks','tuxedo','calico','black']
-  // 每次进校时决定哪两只休息，花花始终在路上。
   const restA=pick(['grey','calico','black']),restB=pick(street.filter(k=>k!==restA))
-  const nap=nook(w,'ying','202'),rest=nook(w,'li','204')
   const patrol=['tabby',...street.filter(k=>k!==restA&&k!==restB)]
   const list=patrol.map((id,i)=>({id,roads:oldPaths[i===3&&random()>.5?4:i]}))
-  list.push({id:restA,pose:'curl',spot:nap},{id:restB,pose:'loaf',spot:rest},
-   {id:'white',pose:'crouch',spot:fixed(92.615,6.747,.049,-Math.PI/2)},
-   {id:'orange',pose:'arch',spot:fixed(91.38,6.747,.049,Math.PI/2)})
-  return list.map((o,i)=>({...o,name:home[o.id],roads:o.spot?null:o.roads||oldPaths[4],pair:i>=6}))
+  list.push({id:restA,pose:'curl',spot:corner(13.75)},{id:restB,pose:'loaf',spot:corner(-41.02)},
+   {id:'white',pose:'crouch',spot:fixed(92.615,6.747,.049,-Math.PI/2),pair:true},
+   {id:'orange',pose:'arch',spot:fixed(91.38,6.747,.049,Math.PI/2),pair:true},
+   {id:'honey',pose:'stretch',spot:corner(-88.12)},
+   {id:'silver',pose:'side',spot:outside(-25.76,53.59,-.64)},
+   {id:'cocoa',pose:'loaf',spot:outside(48.71,6.73,2.79)},
+   {id:'smoke',pose:'curl',spot:outside(165.5,3.79,2.62)})
+  return list.map(o=>({...o,name:home[o.id]}))
  }
  const rivals=['calico','tuxedo']
- const roads=newPaths.slice(),keys=Object.keys(coats).filter(id=>!rivals.includes(id))
+ const roads=newPaths.slice(),keys=Object.keys(home).filter(id=>!rivals.includes(id))
  const one=arr=>arr.splice(Math.floor(random()*arr.length),1)[0]
  const list=Array.from({length:4},()=>({id:one(keys),roads:one(roads)}))
- const spot=nook(w,pick(['westclass','eclass']),pick(['202','201','203']))
- if(spot)list.push({id:one(keys),pose:random()<.61?'curl':'loaf',spot})
+ list.push({id:one(keys),pose:pick(['curl','loaf']),spot:corner(-68.68)},
+  {id:'honey',pose:'stretch',spot:corner(68.68)},
+  {id:'silver',pose:'curl',spot:corner(61.68)},
+  {id:'cocoa',pose:'side',spot:outside(-85.34,-60.55,.94)},
+  {id:'smoke',pose:'loaf',spot:outside(24.4,-25.61,-.66)},
+  {id:'apricot',pose:'stretch',spot:outside(6.12,8.94,-.75)})
  for(const [i,[x,z]] of gateCats.entries()){
   list.push({id:rivals[i],pose:i?'arch':'crouch',spot:fixed(x,z,.055,i?-Math.PI/2:Math.PI/2),pair:true})
  }

@@ -56,7 +56,7 @@ export function journey({api,scr,leave,minimal}){
  }
  function start(target){
   if(trip||!scr.open||!api.ready()||api.site()===target)return
-  const ride=trip={stage:0,ready:false,skip:minimal(),progress(n){ride.stage=n}}
+  const ride=trip={stage:0,ready:false,skip:minimal(),part:0,progress(n,part=0){ride.stage=n;ride.part=part}}
   scr.dataset.riding='departing'
   if(ride.skip)scr.dataset.quiet=''
   find('pxStart').hidden=true
@@ -87,7 +87,8 @@ export function journey({api,scr,leave,minimal}){
    if(trip!==ride||!scr.open)return
    if(now!==startAt&&now-last<30){frame=requestAnimationFrame(update);return}
    const dt=Math.max(0,now-last)
-   elapsed+=dt
+   // 低帧率下准备楼栋可能占用整帧，让用户仍有机会在发车前返回。
+   elapsed+=ride.loading?dt:Math.min(dt,100)
    last=now
    if(!ride.loading){
     if(ride.skip||elapsed>1450)ride.depart()
@@ -96,7 +97,7 @@ export function journey({api,scr,leave,minimal}){
      catch{ride.depart()}
     }
    }
-   const limit=ride.ready?1:[.29,.43,.58,.78,.92,.98][ride.stage]
+   const limit=ride.ready?1:[.29,.43,.58,.70+.22*ride.part,.92,.98][ride.stage]
    const pace=ride.skip?limit:Math.min(limit,Math.max(0,(elapsed-550)/3450))
    position=ride.skip?pace:Math.min(pace,position+Math.min(dt,180)/1350)
    const t=position

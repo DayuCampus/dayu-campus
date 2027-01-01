@@ -28,7 +28,7 @@ function noise(n){
  n=Math.imul(n^(n>>>15),0x846ca68b)
  return ((n^(n>>>16))>>>0)/4294967296
 }
-// 校园里常绿树较多，保留绿色树冠。入春的嫩叶和秋天的少量黄叶随月份渐变。
+// 校园里常绿树较多，保留绿色树冠。基础色随月份渐变，秋冬的黄叶另按叶簇分组。
 export function seasonTint(day){
  const stops=[[15,.88,.92,1.1],[105,1.44,1.24,.8],[196,.87,1.02,.88],[298,1.78,.93,.57],[380,.88,.92,1.1]]
  if(day<15)day+=365
@@ -41,7 +41,7 @@ const forecast=block=>{
  const month=new Date(Math.floor(block/6)*86400000).getUTCMonth()
  const winter=month===11||month<=1
  const wet=month>=2&&month<=5
- return v<(wet?.47:.64)?'sunny':v<(wet?.73:.87)?'overcast':winter&&v>.9?'snow':'rain'
+ return v<(wet?.47:.64)?'sunny':v<(wet?.73:.87)?'overcast':winter&&v>.995?'snow':'rain'
 }
 export function weatherAt(day,minute,mode='auto'){
  const n=day*6+Math.floor(minute/240)

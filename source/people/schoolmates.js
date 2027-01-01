@@ -35,7 +35,7 @@ function drawingBoard(){
  return root
 }
 export function skyWatcher(){
- const girl=figure({style:1,kit:1,build:33,skin:1,hair:6,shape:0,eyes:0,eyeSize:47,brow:2,mouth:2})
+ const girl=figure({style:1,kit:1,build:33,skin:1,hair:3,shape:0,eyes:0,eyeSize:47,brow:2,mouth:2})
  const {root,head}=girl
  girl.chest.add(drawingBoard())
  contact(root,0,.011,.018,.71,.49,.49)

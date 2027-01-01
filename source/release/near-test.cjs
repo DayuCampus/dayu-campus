@@ -10,14 +10,17 @@ const scene=file('scene.html')
 const from=portable.indexOf('"scene":"'+scene.subarray(0,21).toString('base64'))+9
 const to=from+4*Math.ceil(scene.indexOf('<script type="application/json" id="campus-pictures">')/3)
 const tail=from+4*Math.ceil(scene.length/3)
-const parts=fs.readdirSync(path.join(folder,'mobile')).filter(f=>/^standard-\d+\.bin$/.test(f)).sort()
+const parts=fs.readdirSync(path.join(folder,'mobile')).filter(f=>/^standard-\d+\.bin$/.test(f)).sort((a,b)=>a.localeCompare(b,'en',{numeric:true}))
 const later=new Set()
 let offset=0,core=0,total=0
 for(const part of parts){
  const b=file('mobile/'+part)
  if(offset>=to&&offset<tail)later.add(part)
  else core+=b.length
- offset+=zlib.gunzipSync(b).length;total+=b.length
+ const plain=zlib.gunzipSync(b)
+ const data=offset>=from&&offset<tail?Buffer.from(plain.toString('base64')):plain
+ assert(data.equals(portable.subarray(offset,offset+data.length)),part+' 与签名文件不一致')
+ offset+=data.length;total+=b.length
 }
 assert.equal(offset,portable.length)
 assert(core>0&&core<total*.6)

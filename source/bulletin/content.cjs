@@ -21,5 +21,8 @@ module.exports=function content(){
   work:work.map(({title,body,version,refs,pr})=>({title,body,version,pr,ids:refs.map(r=>r.sha.slice(0,7))})).reverse()}))
  const gates={}
  for(const id of ['O01','N01'])gates[id[0]]='data:image/webp;base64,'+fs.readFileSync(path.resolve(__dirname,'../art/album',id+'.webp')).toString('base64')
- return {places,walks,qq:links.id,updates,people,thanks:require('../release/thanks.json'),through:last.sha.slice(0,7),gates}
+ const {lessons}=require('./pictures.cjs')
+ assert.equal(new Set(lessons.map(p=>p.id)).size,lessons.length)
+ for(const p of lessons)assert(/^[a-z]+$/.test(p.id)&&p.photos.length===2&&p.steps.length>=3,p.id)
+ return {lessons,places,walks,qq:links.id,updates,people,thanks:require('../release/thanks.json'),through:last.sha.slice(0,7),gates}
 }

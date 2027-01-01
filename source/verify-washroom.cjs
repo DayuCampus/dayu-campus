@@ -44,6 +44,7 @@ run(async({page,call,shot,browser})=>{
   let tested=0,denied=0
   yes(!w.washEntries,'corridor entries must be open')
   yes(w.cubicles.length===120,'stall door count',w.cubicles.length)
+  yes(w.cubicles.filter(d=>d.study).length===2,'seat count')
   const signs=w.signs.filter(a=>['男厕','女厕'].includes(a.t)&&a.part?.includes('萤竹楼'))
   yes(signs.length===24,'entry signs',signs.length)
   for(const style of [0,1]){
@@ -75,14 +76,24 @@ run(async({page,call,shot,browser})=>{
       yes(Math.hypot(c.foot.x-u,c.foot.z-v)<.002,'blocked',mark,[u,v],'actual',[c.foot.x,c.foot.z])
      }
      for(let i=0;i<5;i++){
-      const z=b.front-3.055-(i+.5)*1.136,q=r.x+.64*s
+      const study=outer===1&&l.f===1&&i===4
+      const z=b.front-3.055-(i+.5)*1.136,q=r.x+(study?1.58:.64)*s
       const path=route3(w,[x,p.vz,y],[q,z,y])
       yes(path,'missing route',mark,i,q,z)
       for(const [u,v]of path)walk(u,v)
       const a=inspectFloor(w,c.foot.x,c.foot.z,c.foot.level)
       yes(a.r.kind==='W'&&a.f===l.f,'room recognition',mark)
+      const d=c.stallAt(w,c.foot,study)
+      yes(d&&d.s===-s&&Math.abs(d.z-z-.406)<.01,'wrong stall',mark,i)
+      c.viewer.context.doors(c.foot,0,true)
+      yes(d.closed!==study,'wrong door state',mark,i)
+      if(study){
+       const v=c.stallSeat(d)
+       c.viewer.context.doors({...v,seat:v},0,true)
+       yes(d.closed&&Math.sign(Math.sin(v.direction))===-s,'wrong seat',mark,i)
+      }
       c.moveBy(-s*1.8,0)
-      yes((c.foot.x-r.x)*s>.298,'through divider',mark)
+      yes((c.foot.x-r.x)*s>(study?.83:.298),'through divider or table',mark)
       walk(x,z);walk(x,p.vz)
       tested++
      }

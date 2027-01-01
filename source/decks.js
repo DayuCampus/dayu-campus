@@ -187,19 +187,30 @@ export function deskRows(b,r){
  const n=r.w>11.8?8:r.w>=9.85?7:r.w<8.5?4:6
  const columns=b.front-b.N<8.5?[-3.456,-2.782,-1.406,-.732,.732,1.406,2.782,3.456]:[-3.52,-2.844,-1.488,-.812,.812,1.488,2.844,3.52]
  // 行号从黑板向后算，外窗在北侧。桌椅随教室转向时，北侧对应的列也要翻转。
- const taken=b.id==='guang'&&r.unit==='205'?{row:3,col:r.axis===1?0:columns.length-1}:
-  b.id==='li'&&r.unit==='405'?{row:0,col:r.axis===-1?5:columns.length-6}:null
- return {n,columns,first:-r.w/2+2.19,last:r.w/2-2.226,taken}
+ const windowCol=r.axis===1?0:columns.length-1
+ const reserved=b.id==='guang'&&r.unit==='205'?[
+  {key:'coral',row:3,col:windowCol},{key:'zhouzhou',row:n-1,col:windowCol}
+ ]:b.id==='li'&&r.unit==='405'?[{key:'orange',row:0,col:r.axis===-1?5:columns.length-6}]:[]
+ const occupied=(row,col)=>reserved.some(d=>d.row===row&&d.col===col)
+ return {n,columns,first:-r.w/2+2.19,last:r.w/2-2.226,reserved,occupied}
 }
-function reservedDesk(id,f,unit){
+function reservedDesk(id,f,unit,key){
  const b=oldBlocks.find(b=>b.id===id),r=b.levels[f].rooms.find(r=>r.unit===unit)
- const {n,columns,first,last,taken}=deskRows(b,r)
- const x=r.x+r.axis*(first+(last-first)*taken.row/(n-1)),z=r.cz+r.axis*columns[taken.col]
+ const {n,columns,first,last,reserved}=deskRows(b,r)
+ const {row,col}=reserved.find(d=>d.key===key)
+ const x=r.x+r.axis*(first+(last-first)*row/(n-1)),z=r.cz+r.axis*columns[col]
  return {x,y:b.y(r.f),z,b,r,dir:-r.axis*Math.PI/2}
 }
-export const coralDesk=reservedDesk('guang',1,'205')
+export const coralDesk=reservedDesk('guang',1,'205','coral')
+export const zhouDesk=reservedDesk('guang',1,'205','zhouzhou')
+
+// 萤竹楼南楼的教室从东向西编号。站在 301 外花盆东侧与下一根柱子之间，留出走廊中线。
+const southYing=newBlocks.find(b=>b.id==='westclass')
+const eastRoom=southYing.levels[2].rooms.find(r=>r.unit==='301')
+export const zhouHall={b:southYing,f:eastRoom.f,x:eastRoom.x+1.03,z:southYing.F-.67,
+ y:southYing.y(eastRoom.f),dir:.72,balcony:true}
 // 从南侧门边向北数第六列，第一排靠东侧黑板。桌面、椅子和座位选择共用同一行列。
-export const orangeDesk=reservedDesk('li',3,'405')
+export const orangeDesk=reservedDesk('li',3,'405','orange')
 
 // 丽泽二楼 B202 门外，斜披与外廊交界的西侧。给楼下仰望的人留出视线。
 const lize=oldBlocks.find(b=>b.id==='li')
@@ -212,10 +223,10 @@ export const frogSpot={b:lize,x:lize.x-lize.lobby.porch.half-.40,z:lize.F-.75,y:
 const ying=oldBlocks.find(b=>b.id==='ying')
 export const bearSpot={b:ying,x:terrace.left+1.18,z:terrace.front-.98,y:ying.y(terrace.viewFloor),dir:2.06,balcony:true}
 export function seatNear(b,r,x,z){
- const {n,columns,first,last,taken}=deskRows(b,r)
+ const {n,columns,first,last,occupied}=deskRows(b,r)
  let best=null,min=Infinity
  for(let i=0;i<n;i++)for(let [j,col] of columns.entries()){
-  if(i===taken?.row&&j===taken.col)continue
+  if(occupied(i,j))continue
   let u=r.x+r.axis*(first+(last-first)*i/(n-1)+.365),v=r.cz+r.axis*col
   let d=(x-u)**2+(z-v)**2
   if(d<min){best=[u,v];min=d}

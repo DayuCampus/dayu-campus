@@ -32,8 +32,11 @@ export function mountPocket(api){
  by('bar').after(held)
  const status=document.createElement('div')
  status.id='pkInfo'
- status.innerHTML=button('atlas','<canvas id="pkMap" aria-hidden="true"></canvas><span class="pkAddress"><b id="pkPlace"></b>'+
-  '<small>'+crest+'<span id="pkSite"></span>'+pi('map')+cap('M')+'</small></span>','查看我的位置和朝向，按 M 打开校园地图',aboutKey('places')+' aria-haspopup="dialog" aria-controls="atlas"')
+ const floor=by('localFloor'),origin=document.createComment('楼层操作')
+ floor.before(origin)
+ status.innerHTML='<div class="pkLocation">'+
+  button('atlas','<canvas id="pkMap" aria-hidden="true"></canvas><span>'+pi('map')+'<span>展开地图</span>'+cap('M')+'</span>','展开地图，查看位置和朝向  M','id="pkOpenMap" '+aboutKey('places')+' aria-haspopup="dialog" aria-controls="atlas"')+
+  button('floors','<b id="pkPlace"></b><small>'+crest+'<span id="pkSite"></span><span class="pkFast">'+pi('walk')+'快速步行</span>'+cap('B')+'</small>','快速步行，选楼层和房间  B','id="pkWalk" '+aboutKey('floors')+' aria-haspopup="dialog" aria-controls="levels"')+'</div>'
  const tools=document.createElement('div')
  tools.id='pkTools'
  tools.innerHTML=button('time','<i id="pkTimeIcon"></i><span id="pkClock"></span><small id="pkSync"></small>'+cap('T'),'校园天气与时间','id="pkTime" aria-controls="clockPanel" aria-expanded="false" '+aboutKey('time'))+
@@ -45,6 +48,9 @@ export function mountPocket(api){
  hints.setAttribute('aria-label','查看全部键盘快捷键')
  hints.setAttribute('aria-keyshortcuts','/')
  by('ui').append(status,tools,hints)
+ if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{
+  if(tools.offsetWidth)status.style.setProperty('--tools-space',(tools.offsetWidth+10)+'px')
+ }).observe(tools)
  const scr=document.createElement('dialog')
  scr.id='pkScreen'
  scr.setAttribute('aria-labelledby','pkTitle')
@@ -74,14 +80,52 @@ export function mountPocket(api){
   document.body.dataset.pkMotion=motion.value
   by('pkMotionOffer').hidden=page!=='apps'||motion.value!=='auto'||!systemReduce.matches||api.still()
  }
+ // 屏幕使用同一份竖屏应用。手、屏幕和触摸落点共用一组以 CSS 像素计的尺寸。
+ let spot=null,grip=null,raised=1
+ function inPalm(on){
+  scr.classList.toggle('pkPalm',on)
+  if(!on){
+   grip=null;raised=1
+   document.body.classList.remove('pkHolding','pkSeated')
+   for(const key of ['x','y','size','tilt'])document.body.style.removeProperty('--grip-'+key)
+   return
+  }
+  const w=innerWidth,h=innerHeight,portrait=h>w
+  const width=Math.min(340,w*.64,h*(portrait?.302:w<1024?.342:.30))
+  const x=w*(portrait?.515:.59),y=h*(portrait?.49:.50),tilt=.056
+  grip={x,y,width,tilt}
+  document.body.classList.toggle('pkSeated',api.seated())
+  Object.entries({x:x+'px',y:y+'px',size:String(width/366),tilt:tilt+'rad'}).forEach(([key,value])=>document.body.style.setProperty('--grip-'+key,value))
+ }
+ // 与漫游共用一帧，手臂和屏幕按同一条弧线抬起，慢帧也不脱开。
+ function liftHand(dt){
+  if(!grip||raised>=1)return false
+  raised=minimal()||api.still()?1:Math.min(1,raised+dt/.30)
+  const rest=(1-raised)**3
+  grip.y=innerHeight*((innerHeight>innerWidth?.49:.50)+.73*rest)
+  grip.tilt=.056-.16*rest
+  document.body.style.setProperty('--grip-y',grip.y+'px')
+  document.body.style.setProperty('--grip-tilt',grip.tilt+'rad')
+  return true
+ }
+ function atDoor(door){
+  if(door===spot)return
+  spot=door
+  if(grip){forget();done(false,true);inPalm(false)}
+  if(door)open()
+ }
  const layoutForViewport=()=>{
+  if(grip)inPalm(true)
   const tall=innerHeight>innerWidth*1.09
   const small=innerWidth<610&&innerHeight>=innerWidth*.9
-  const screen=tall||small?'phone':api.touch()?'wide':'fold'
+  const screen=grip||tall||small?'phone':api.touch()?'wide':'fold'
   if(screen!==scr.dataset.shape){scr.dataset.shape=screen;settle()}
  }
  function setLayout(value){
   layout=['full','quick'].includes(value)?value:'classic'
+  // 共用同一组上下楼和座位控件，切回经典布局时放回原处。
+  if(layout==='quick')status.append(floor)
+  else if(status.contains(floor))origin.after(floor)
   document.body.dataset.pk=layout
   by('pocketScheme').value=layout
   update()
@@ -147,7 +191,11 @@ export function mountPocket(api){
   const title=by('time').dataset.clock||''
   const time=by('time').querySelector('small')?.textContent||''
   const label=old?'老校区':'新校区'
-  replace(by('pkPlace'),current);replace(by('pkSite'),label)
+  if(by('pkPlace').textContent!==current||by('pkSite').textContent!==label){
+   replace(by('pkPlace'),current);replace(by('pkSite'),label)
+   const desc=label+' · '+current+'，快速步行，选择楼层和房间  B'
+   by('pkWalk').setAttribute('aria-label',desc);by('pkWalk').title=desc
+  }
   replace(by('pkClock'),time)
   const name=by('time').dataset.glyph||'sun',art=by('pkTimeIcon')
   if(art.dataset.glyph!==name){
@@ -215,16 +263,17 @@ export function mountPocket(api){
   cancelAnimationFrame(playback)
   playback=0
  }
- function done(resume=true){
+ function done(resume=true,walking=false){
   stopMotion()
   scr.removeAttribute('data-phase')
   if(!scr.open)return
   tabStart=null
   scr.close();inside.reset();flip(false)
-  document.body.classList.remove('pkInHand')
+  document.body.classList.remove('pkInHand','pkHolding')
+  inPalm(false)
   const lock=previousLock
   previousLock=false
-  api.finish(resume&&lock)
+  api.finish(resume&&lock,walking)
   refresh()
  }
  function settle(){
@@ -233,6 +282,7 @@ export function mountPocket(api){
   else scr.removeAttribute('data-phase')
  }
  function play(which){
+  if(grip)return
   stopMotion()
   if(minimal()){if(which==='out')done();else settle();return}
   scr.dataset.phase=which
@@ -273,6 +323,7 @@ export function mountPocket(api){
  function forget(){
   if(!trail.length)return
   trail.length=0;previousLock=false;inside.reset()
+  if(grip&&!scr.open)inPalm(false)
  }
  function deeper(id,action){
   const dialog=by(id)
@@ -287,10 +338,11 @@ export function mountPocket(api){
   const {dialog,focus,offsets}=trail.pop()
   if(dialog===scr){
    api.begin();layoutForViewport()
-   document.body.classList.add('pkInHand')
+   document.body.classList.add(grip?'pkHolding':'pkInHand')
    flip(true)
   }
-  dialog.showModal()
+  if(dialog===scr&&grip)dialog.show()
+  else dialog.showModal()
   if(dialog===scr){update();inside.refreshSettings();inside.resize()}
   if(dialog.contains(focus)&&focus.offsetWidth)focus.focus({preventScroll:true})
   for(const [node,y,x] of offsets){node.scrollTop=y;node.scrollLeft=x}
@@ -309,13 +361,17 @@ export function mountPocket(api){
  function open(){
   if(scr.open||!api.ready()||api.blocked())return
   forget()
+  const insideDoor=api.handTaken?.()
+  inPalm(!!insideDoor?.closed)
+  if(grip){spot=insideDoor;raised=0}
   previousLock=api.locked()
   scr.classList.toggle('pkKeyboard',!api.touch())
   api.begin()
   layoutForViewport()
   show('apps')
-  scr.showModal()
-  document.body.classList.add('pkInHand')
+  if(grip){liftHand(0);scr.show();by('view').focus({preventScroll:true})}
+  else scr.showModal()
+  document.body.classList.add(grip?'pkHolding':'pkInHand')
   flip(true)
   update()
   play('in')
@@ -323,7 +379,7 @@ export function mountPocket(api){
  function close(){
   if(!scr.open)return
   if(scr.dataset.riding==='loading'){inside.reduce();return}
-  if(scr.dataset.phase==='in'||scr.dataset.phase==='out'||previousLock){done();return}
+  if(grip||scr.dataset.phase==='in'||scr.dataset.phase==='out'||previousLock){done();return}
   inside.pause()
   play('out')
  }
@@ -411,10 +467,11 @@ export function mountPocket(api){
    if(!e.repeat){open();if(tab&&scr.open)tabStart=document.activeElement}
    return
   }
+  if(grip&&['KeyW','KeyA','KeyS','KeyD','KeyE','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight'].includes(code))return
   // Tab 留给焦点导航，其他漫游热键不透传。应用快捷键可跳过展开动作。
   e.stopImmediatePropagation()
   if(code==='Tab'){
-   if(putAway){e.preventDefault();if(!e.repeat)close()}
+   if(putAway||grip&&toggle){e.preventDefault();if(!e.repeat)close()}
    else scr.classList.add('pkKeyboard')
    return
   }
@@ -447,5 +504,5 @@ export function mountPocket(api){
  layoutForViewport()
  syncMotion()
  setLayout(api.review?'classic':by('pocketScheme').value)
- return {dismiss:()=>{forget();done(false)},active:()=>scr.open,forget,deeper,refresh,syncFullscreen}
+ return {dismiss:()=>{spot=null;forget();done(false);inPalm(false)},atDoor,liftHand,hand:()=>grip,active:()=>scr.open&&!grip,forget,deeper,refresh,syncFullscreen}
 }

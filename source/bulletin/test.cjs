@@ -15,6 +15,37 @@ async function exported(page,button){
  const [dl]=await Promise.all([page.waitForEvent('download'),button.click()])
  return png(fs.readFileSync(await dl.path()))
 }
+async function openPicture(page,button){
+ await button.click()
+ const box=page.locator('dialog.dyLightbox[open]')
+ await box.locator('img').evaluate(im=>im.decode())
+ await box.locator('img').click()
+ assert(await box.evaluate(el=>el.classList.contains('dyZoom')))
+ await page.keyboard.press('Escape')
+ await box.waitFor({state:'detached'})
+}
+async function guides(page,desk,tab,act){
+ await tab('play')
+ const cards=desk.locator('.nbCard'),area=desk.locator('.nbBody')
+ assert.equal(await cards.count(),data.lessons.length)
+ for(const [i,p] of data.lessons.entries()){
+  const card=cards.nth(i)
+  await card.scrollIntoViewIfNeeded()
+  await card.locator('img').evaluate(im=>im.decode())
+  const y=await area.evaluate(el=>el.scrollTop)
+  await card.click()
+  const section=desk.locator('.nbLesson')
+  assert.equal(await section.locator('h2').textContent(),p.title)
+  assert.equal(await section.locator('ol li').count(),p.steps.length)
+  assert.equal(await section.locator('img').count(),2)
+  assert(await area.evaluate(el=>el.scrollWidth<=el.clientWidth+1),p.id+' 正文横向越界')
+  await section.locator('img').evaluateAll(list=>Promise.all(list.map(im=>{im.loading='eager';return im.decode()})))
+  if(!i)await openPicture(page,section.locator('.dyEnlarge').first())
+  await act('back')
+  assert(await card.evaluate(el=>document.activeElement===el),p.id+' 返回焦点')
+  assert(Math.abs(await area.evaluate(el=>el.scrollTop)-y)<=2,p.id+' 返回位置')
+ }
+}
 async function web(browser,touch){
  const page=await browser.newPage({offline:true,isMobile:touch,hasTouch:touch,viewport:{width:touch?360:1190,height:755}})
  page.setDefaultTimeout(15000)
@@ -22,6 +53,8 @@ async function web(browser,touch){
  await page.goto(history)
  const q=s=>page.locator(s)
  assert.equal(await q('.dyHistoryItem').count(),data.updates.length)
+ assert.equal(await q('img[data-photo]').count(),data.updates.reduce((n,it)=>n+it.photos.length,0))
+ await openPicture(page,q('.dyEnlarge').first())
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
  if(!touch){
   const one=await exported(page,q('article .dyHistoryItem button').first())
@@ -96,6 +129,7 @@ run(async({browser,page,call,ready})=>{
   await tab(key)
   assert(await desk.locator('.nbBody').evaluate(el=>el.scrollWidth<=el.clientWidth+1),key+' 页面横向越界')
  }
+ await guides(page,desk,tab,act)
  await act('close')
  await page.setViewportSize({width:1080,height:661})
  await call('site','new');await ready()
@@ -105,6 +139,7 @@ run(async({browser,page,call,ready})=>{
  await page.keyboard.press('e')
  await desk.waitFor()
  assert.match(await desk.innerText(),/新校区/)
+ await guides(page,desk,tab,act)
  await tab('guide')
  assert.equal(await desk.locator('[data-filter=site]').inputValue(),'N')
  await act('point:N01')
@@ -112,5 +147,5 @@ run(async({browser,page,call,ready})=>{
  await act('close')
  await web(browser,false);await web(browser,true)
  assert.deepEqual(errors,[])
- console.log('PASS 双校区公告栏，现场点击与 E、按地点登记、返回后筛选及草稿、全部更新保存',data.updates.length,'条')
+ console.log('PASS 双校区公告栏，现场点击与 E、按地点登记、返回后筛选及草稿、全部更新保存',data.updates.length,'条，图文玩法',data.lessons.length,'篇')
 },{width:1080,height:661}).catch(e=>{console.error(e);process.exitCode=1})

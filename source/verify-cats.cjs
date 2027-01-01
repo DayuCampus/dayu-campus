@@ -9,11 +9,12 @@ const {outputFiles}=buildSync({stdin:{resolveDir:__dirname,contents:`
  import {oldSite} from './old.js'
  import {newSite} from './new.js'
  import {shoeFloor} from './people/footing.js'
- import {patrol,residents,routes,gateCats} from './people/catPaths.js'
+ import {patrol,residents,routes,gateCats,dryCorners} from './people/catPaths.js'
+ import {refuge} from './people/catShelter.js'
  import {coats} from './art/catCoat.js'
  import {feline} from './art/feline.js'
  import * as T from 'three'
- export {patrol,residents,routes,gateCats,shoeFloor,coats,feline,T}
+ export {patrol,residents,routes,gateCats,shoeFloor,coats,feline,T,refuge,dryCorners}
  export function build(k){
   const c=campuses[k],w=use(c)
   groundBase(c);(k==='new'?newSite:oldSite)()
@@ -25,31 +26,57 @@ const {build,patrol,residents,routes,gateCats,shoeFloor,coats,feline,T}=mod.expo
 let seed=94
 const rng=()=>((seed=seed*16807%2147483647)-1)/2147483646
 const oldNames=['花花','小梨花','白手套','黑猫警长','小三花','咪咪','小白','胖菊']
+const shelters={}
 for(const k of ['old','new']){
  const w=build(k),floor=shoeFloor(w)
  for(let n=0;n<128;n++){
   const animals=residents(w,rng)
-  assert.equal(animals.length,k==='old'?8:7)
+  assert.equal(animals.length,12)
   assert.equal(new Set(animals.map(a=>a.id)).size,animals.length)
   if(k==='old'){
-   assert.deepEqual(animals.map(a=>a.name).sort(),oldNames.slice().sort())
+   assert.deepEqual(animals.map(a=>a.name).filter(Boolean).sort(),oldNames.slice().sort())
    assert(animals.find(a=>a.id==='tabby').roads)
    assert.deepEqual(animals.filter(a=>a.pair).map(a=>a.name),['小白','胖菊'])
   }else{
    assert(animals.every(a=>!a.name))
    assert.equal(animals.filter(a=>a.roads).length,4)
-   assert.equal(animals.filter(a=>a.spot?.b).length,1)
    assert.deepEqual(animals.filter(a=>a.pair).map(a=>a.pose),['crouch','arch'])
    for(const {spot:p} of animals.filter(a=>a.pair)){
     assert(!w.walk(p.x,p.z,.25))
     assert(Math.abs(floor(p.x,p.z,0)-p.y)<.002)
    }
   }
-  for(const a of animals)if(a.spot?.b){
-   const {x,z,r,b}=a.spot
-   assert(r.open&&r.kind==='C'&&x>r.l&&x<r.r&&z>b.N&&z<b.front)
-  }
+  const sleepers=animals.filter(a=>a.spot&&!a.pair)
+  assert.equal(sleepers.length,6)
+  assert.equal(sleepers.filter(a=>a.spot.roof).length,3)
+  assert.equal(new Set(sleepers.map(a=>a.pose)).size,4)
+  for(const {spot:p} of sleepers)assert(w.walk(p.x,p.z,.25)&&Math.abs(floor(p.x,p.z,0)-p.y)<.22)
  }
+ shelters[k]=mod.exports.dryCorners(w)
+ const {pack,frame}=mod.exports.refuge(w,rng)
+ for(const climate of [{},{rain:.5},{snow:true},{}]){
+  const wet=!!(climate.rain||climate.snow)
+  frame({ground:false},climate,0,true,true)
+  assert.equal(new Set(pack.map(a=>a.p)).size,pack.length)
+  for(const a of pack){
+   if(wet){
+    const p=a.p,b=w.buildings.find(b=>b.id===p.roof)
+    assert(b&&Math.abs(b.y(0)-p.y)<.01&&p.z>=b.front&&p.z<b.F)
+    if(!a.home.roof)assert.equal(a.state,'sit')
+   }else assert.equal(a.p,a.home)
+  }
+  if(k==='new')assert.equal(w.walk(0,gateCats[0][1],.25),wet)
+ }
+ const pair=pack.find(a=>a.pair),near={...pair.p,level:0,ground:true}
+ frame(near,{rain:.64},.05,false,true)
+ assert(pair.path&&pair.state==='walk')
+ for(let i=0;i<720;i++){
+  const {x,z}=pair.p
+  frame(near,{snow:true},.1,false,true)
+  assert(Math.hypot(pair.p.x-x,pair.p.z-z)<.34)
+ }
+ assert(pair.state==='sit'&&pair.p.roof)
+ frame(near,{},.12,true,true)
  if(k==='new'){
   assert(!w.walk(0,gateCats[0][1],.25))
   for(const x of [-1,1.65])for(let z=-13;z>=-20;z-=.05)assert(w.walk(x,z,.25))
@@ -74,7 +101,7 @@ for(const k of ['old','new']){
  }
  console.log('PASS',k,places,'positions, 128 visits')
 }
-for(const id of Object.keys(coats))for(const posture of ['walk','curl','loaf','arch','crouch']){
+for(const id of Object.keys(coats))for(const posture of ['walk','curl','loaf','arch','crouch','stretch','side','sit']){
  const q=feline(id,posture)
  for(let i=0;i<6;i++){
   const show=['arch','crouch'].includes(posture)
@@ -116,6 +143,29 @@ async function test({page,call,shot,wait,ready}){
   await page.waitForFunction(n=>window.catSound.calls>=n&&window.catSound.peaks.length>0,wanted,{timeout:4000})
   assert.equal(await page.evaluate(()=>window.catSound.calls),wanted)
  }
+ const cover=async site=>{
+  const {sits,open,exposed}=await page.evaluate(corners=>{
+   const {viewer:v,camera,w}=art.session(),a=v.illumination
+   v.setTime({...a,rain:.7,snow:false})
+   v.cats.frame(camera(),performance.now()/1000,true,true,v.illumination)
+   const u=v.context.weather.uniforms,t=u.snowMask.value.renderTarget,e=u.extent.value
+   const px=new Uint8Array(4),exposed=[]
+   for(const p of corners)for(const dx of [-.25,0,.25])for(const dz of [-.25,0,.25]){
+    const x=Math.floor((.5+(p.x+dx-e.x)/e.z)*t.width)
+    const y=Math.floor((.5-(p.z+dz-e.y)/e.z)*t.height)
+    v.r.readRenderTargetPixels(t,x,y,1,1,px)
+    if(128-(px[1]*256+px[2])*154/65535<p.y+2.35)exposed.push([p.x,p.z])
+   }
+   const sits=v.cats.pack.filter(a=>a.state==='sit').length,open=w.walk(0,-16.36,.25)
+   v.setTime(a)
+   v.cats.frame(camera(),performance.now()/1000,true,true,a)
+   return {sits,open,exposed}
+  },shelters[site])
+  assert.deepEqual(exposed,[])
+  assert.equal(sits,9)
+  if(site==='new')assert(open)
+  console.log('PASS',site,'雨雪遮挡',shelters[site].length,'处')
+ }
  const reset=()=>page.evaluate(()=>{window.catSound.peaks.length=0})
  const mute=on=>page.evaluate(on=>{
   const pick=document.querySelector('#natureSound')
@@ -129,6 +179,13 @@ async function test({page,call,shot,wait,ready}){
   const {viewer}=art.session()
   return {line:document.querySelector('#npcLine').textContent,vis:viewer.model.children.filter(o=>o.isGroup&&o.visible).map(o=>[o.name,o.children.some(q=>q.isSprite&&q.visible)])}
  })
+ const clear=()=>page.evaluate(()=>{
+  document.querySelector('[data-weather=sunny]').click()
+  const {viewer:v,camera}=art.session()
+  v.cats.frame(camera(),performance.now()/1000,true,true,{})
+ })
+ await clear()
+ await aim(92.1,.5,92,6.74,.32)
  await page.keyboard.press('x')
  await aim(92.1,4.28,92,6.74,.33)
  let result=await state()
@@ -142,13 +199,15 @@ async function test({page,call,shot,wait,ready}){
  await aim(92.1,4.28,92,6.74,.33,45,3.8)
  assert(!(await state()).line)
  await page.keyboard.press('h')
- await call('jump','ying',2,2)
- await aim(30.43,-19.26,30.91,-20.42,4.36,35,4.253)
+ await call('jump','ying',1)
+ await aim(13.4,-10.28,13.75,-11.63,.31,35,.173)
  assert((await state()).vis.some(([n,on])=>oldNames.includes(n)&&on))
  await shot('curl400')
- await aim(30.4,-19.27,30.91,-20.42,4.36,35,.173)
+ await aim(13.4,-10.28,13.75,-11.63,4.36,35,4.253)
  assert(!(await state()).vis.some(([n,on])=>oldNames.includes(n)&&on))
- await call('site','new');await ready()
+ await cover('old')
+ await call('site','new');await ready();await clear()
+ await aim(.26,-9.8,.32,-16.36,.32)
  await reset()
  await aim(.26,-13.85,.32,-16.36,.32)
  const quarrel=await state()
@@ -193,16 +252,10 @@ async function test({page,call,shot,wait,ready}){
  }
  await aim(0,0,0,-10,.52)
  assert(!(await state()).line)
- const rooms=await page.evaluate(()=>art.session().buildings.filter(b=>['westclass','eclass'].includes(b.id)).flatMap(b=>b.levels[1].rooms.filter(r=>['202','201','203'].includes(r.unit)).map(r=>[b.id,+r.unit%100,r.x+r.axis*(r.w/2-.68),b.N+.68,b.y(1)])))
- let found=false
- for(const [id,no,x,z,y] of rooms){
-  await call('jump',id,2,no)
-  await aim(x,z+1.14,x,z,y+.12,35,y)
-  if(await page.evaluate(([x,z])=>art.session().viewer.model.children.some(q=>q.name==='猫'&&q.visible&&Math.hypot(q.position.x-x,q.position.z-z)<.01&&!q.children.some(c=>c.isSprite)),[x,z])){
-   await shot('anon400');found=true;break
-  }
- }
- assert(found)
+ await aim(-68.5,-71.94,-68.68,-73.385,.30,35,.173)
+ assert(await page.evaluate(()=>art.session().viewer.cats.pack.some(a=>a.cat?.root.visible&&a.p.x===-68.68&&!a.tag)))
+ await shot('anon400')
+ await cover('new')
  assert.deepEqual(errors,[])
  console.log('PASS 相遇、字幕、隔层、无界面、新校区不显示名字')
 }

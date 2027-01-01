@@ -196,7 +196,7 @@ function receive(e){
  }else if(k==='scene'&&data?.type==='dy:entered'){
   downloads?.enter()
  }else if(k==='scene'&&data?.type==='dy:want-gallery'&&pkg.baked===pkg.current&&!pkg.baked.near){
-  sendGallery()
+  sendGallery(data.group==='bulletin')
  }else if(k==='scene'&&view==='scene'&&data?.type==='dy:story'){
   storyMode(data.active===true);uncover()
  }else if(k==='scene'&&view==='scene'&&data?.type==='dy:request-light'&&gate&&!gate.chosen){
@@ -361,27 +361,47 @@ function finishCampus(){
  frames.scene.contentWindow.postMessage({type:'dy:gallery-ready'},'*')
 }
 // 首次翻到视点时才解析完整相册，正常步行无需在两个页面间复制几兆的图片。
-function sendGallery(){
- const source=decoder.decode(pkg.baked.files.scene)
- const token='<script type="application/json" id="campus-pictures">'
- const start=source.indexOf(token),end=source.indexOf('</script>',start)
- if(start>=0&&end>start){
-  const images=JSON.parse(source.slice(start+token.length,end))
-  frames.scene.contentWindow.postMessage({type:'dy:gallery',images},'*')
+function locate(bytes,marker,from=0){
+ // 固定的 ASCII 分隔符，按字节定位，翻阅公告时无须再解码整份校园和视点相册。
+ next:for(let i=bytes.indexOf(60,from);i!==-1;i=bytes.indexOf(60,i+1)){
+  for(let j=1;j<marker.length;j++)if(bytes[i+j]!==marker.charCodeAt(j))continue next
+  return i
+ }
+ return -1
+}
+const tag=id=>'<script type="application/json" id="'+id+'">'
+function gallery(bytes,id){
+ const token=tag(id),start=locate(bytes,token)
+ if(start<0)return
+ const end=locate(bytes,'</script>',start+token.length)
+ if(end>start)return decoder.decode(bytes.subarray(start+token.length,end))
+}
+function supplyModule(i){
+ const scene=pkg.baked.files.scene
+ const end=locate(scene,tag('campus-pictures'))
+ return segment(decoder.decode(end<0?scene:scene.subarray(0,end)),i)
+}
+function sendGallery(bulletin){
+ const data=gallery(pkg.baked.files.scene,(bulletin?'bulletin':'campus')+'-pictures')
+ if(data){
+  const images=JSON.parse(data)
+  frames.scene.contentWindow.postMessage({type:bulletin?'dy:bulletin-pictures':'dy:gallery',images},'*')
  }
 }
 function enableStandard(){
  // 只取已校验场景里的视点数据，当前相机、操控和校牌都原地保留。
  const frame=gate.frame,doc=frame.contentDocument
- const source=decoder.decode(pkg.current.files.scene)
- const token='<script type="application/json" id="campus-pictures">'
- const start=source.indexOf(token),end=source.indexOf('</script>',start)
- if(doc&&start>=0&&end>start&&!doc.getElementById('campus-pictures')){
-  const gallery=doc.createElement('script')
-  gallery.type='application/json';gallery.id='campus-pictures'
-  gallery.textContent=source.slice(start+token.length,end)
-  doc.body.append(gallery)
+ for(const id of ['campus-pictures','bulletin-pictures']){
+  if(!doc||doc.getElementById(id))continue
+  const data=gallery(pkg.current.files.scene,id)
+  if(data){
+   const script=doc.createElement('script')
+   script.type='application/json';script.id=id
+   script.textContent=data
+   doc.body.append(script)
+  }
  }
+ frame.contentWindow.postMessage({type:'dy:gallery-ready'},'*')
  frame.title=labels.scene
  hidden('bar',false)
  document.title='江西省大余中学 · '+labels.scene
@@ -477,7 +497,7 @@ async function boot(){
  const inspection=check()
  if(navigator.onLine&&!gate?.chosen)await Promise.race([inspection,new Promise(done=>setTimeout(done,410))])
  opening=false
- gate?.complete(enableStandard,restoreStandard,i=>segment(decoder.decode(pkg.baked.files.scene),i))
+ gate?.complete(enableStandard,restoreStandard,supplyModule)
  if(gate?.chosen){
   frames.scene=gate.frame
   frames.scene.contentWindow.postMessage({type:'dy:pocket-query'},'*')

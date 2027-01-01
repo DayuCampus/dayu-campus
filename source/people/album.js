@@ -35,7 +35,7 @@ export function prepareAlbum(site,root=document){
   '<span class="snapImage"><img alt="" decoding="async"></span><span class="snapBack" aria-hidden="true"><b>余中画笺</b><i></i><span class="snapTip"></span></span></button>'+
   '<figcaption><b></b><i></i></figcaption></figure><article class="dayuLeaf" hidden></article></div>'+
   '<div class="snapButtons"><button type="button" class="snapFlip">翻面</button><button type="button" class="snapPause">暂停轮换</button><button type="button" class="snapNext">换一张 ›</button></div>'+
-  '<div class="snapFoot"><p class="snapText" role="status"></p><div class="snapLine"><i></i></div><small class="snapNote"></small>'+
+  '<div class="snapFoot"><p class="snapText" role="status"></p><div class="snapLine" role="progressbar" aria-label="进校进度"><i></i></div><small class="snapNote"></small>'+
   '<div class="snapActions" hidden><button type="button">重试</button><a href="./scene.html?full=1">完整单页版</a></div></div></div>'
  const get=s=>el.querySelector(s),figure=get('figure'),note=get('.snapNote'),line=get('.snapLine'),status=get('.snapText')
  let page=site,interval,alarm,job,issue=false,request=0,slides,order=[]
@@ -134,6 +134,13 @@ export function prepareAlbum(site,root=document){
   watch?.disconnect();watch=null
   request++;clearTimeout(alarm);clearTimeout(interval);interval=null
  }
+ function meter(ratio,text){
+  const value=Math.min(100,Math.max(0,ratio*100))
+  line.classList.add('counted')
+  line.setAttribute('aria-valuenow',Math.floor(value))
+  line.style.setProperty('--part',value.toFixed(1)+'%')
+  if(note.textContent!==text)note.textContent=text
+ }
  function progress(data){
   job=data
   if(el.hidden)return
@@ -141,10 +148,15 @@ export function prepareAlbum(site,root=document){
   const blocked=busy&&data.failed
   if(busy){
    const ratio=Math.min(1,data.loaded/data.total)
-   line.style.setProperty('--part',(ratio*100).toFixed(1)+'%')
-   note.textContent=blocked?'加载中断，已收到的部分会保留。':(Math.round(data.loaded/1024)+' / '+Math.round(data.total/1024)+' KB　·　'+Math.floor(ratio*100)+'%')
-  }else note.textContent=''
-  line.classList.toggle('counted',!!busy)
+   const unit=data.total>=1048576?'MB':'KB'
+   const count=n=>unit==='MB'?(n/1048576).toFixed(2):Math.round(n/1024)
+   const state=blocked?'加载中断，已收到的部分会保留。':(data.label+'　'+count(data.loaded)+' / '+count(data.total)+' '+unit+'　·　'+Math.floor(ratio*100)+'%')
+   meter(ratio,state)
+  }else{
+   note.textContent=''
+   line.removeAttribute('aria-valuenow')
+   line.classList.remove('counted')
+  }
   get('.snapActions').hidden=!blocked
  }
  function show(title,container){
@@ -152,8 +164,9 @@ export function prepareAlbum(site,root=document){
   if(el.parentNode!==mount)mount.append(el)
   el.classList.toggle('still',document.getElementById('loading')?.classList.contains('steady'))
   const first=el.hidden
-  el.hidden=false;status.textContent=title
-  progress(job)
+  el.hidden=false
+  if(status.textContent!==title)status.textContent=title
+  if(first||issue)progress(job)
   if(!first)return
   clear();catalogue();watchSlides();picture()
   const guarded=root!==document&&window.dayuLoading
@@ -200,14 +213,10 @@ export function prepareAlbum(site,root=document){
  }else get('a').hidden=true
  const album=window.campusAlbum={
   select(k){if(views[k]&&k!==page){page=k;if(!el.hidden){catalogue();picture()}}},
-  step(text,step){
+  step(text,step,ratio=step/5){
    if(issue)return
    show(text)
-   if(step){
-    line.classList.add('counted')
-    line.style.setProperty('--part',step*20+'%')
-    note.textContent='校园准备　'+step+' / 5'
-   }
+   if(step)meter(ratio,'校园准备　'+step+' / 5')
   },
   progress,
   wait(text){issue=true;show(text,root.getElementById('issue'))},

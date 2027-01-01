@@ -5,6 +5,7 @@ import {skyF,skyUniforms,setClouds} from './clouds.js'
 import {skyGlow} from './nightZones.js'
 import {surfaceWeather,winter} from './weather.js'
 import {stallDoors} from './stallDoors.js'
+import {phoneGrip} from './pocket/grip.js'
 import {petals} from './art/petals.js'
 import {classCard,clockFace,examBoard,gradeBoard,offScreen} from './art/newClass.js'
 import {nationalFlag,display} from './art/teaching.js'
@@ -153,7 +154,7 @@ export function surface(w,group) {
 function* layers(w,group) {
  let materials={},geos={},store={},field=lightfield(w),weather=surfaceWeather(),zones=regions(group)
  let split=performance.now()
- const pause=()=>{if(performance.now()-split<21)return false;split=performance.now();return true}
+ const pause=()=>{if(performance.now()-split<15)return false;split=performance.now();return true}
  yield 0
  performance.mark('shadowfield')
  function mat(key,f=false){
@@ -179,7 +180,11 @@ function* layers(w,group) {
    mesh.computeBoundingSphere()
    return mesh
  }
- for(let [key,all] of Object.entries(w.batches)){
+ // 进度按已处理的实例、书本和标牌页推进。导出模型的同步调用会直接消费这些批次。
+ const batches=Object.entries(w.batches),rooms=Object.entries(w.repeats)
+ const objects=batches.reduce((n,[,all])=>n+all.length,0)||1
+ let built=0,bookmarks=0
+ for(let [key,all] of batches){
   let [tag,type]=key.split(':'),g=geos[tag]??=geom(tag)
   let chunks={},near={},dim=all.length>2500?150:all.length>650?250:1e4
   const small=!w.collect&&all.length>325&&!['leaves','canopy','bark','glass','lampglass','veil','paving','marbleTile','ground','grass','line','paint'].includes(type)
@@ -205,9 +210,11 @@ function* layers(w,group) {
    if(!w.collect&&mesh.name.startsWith('@'))zones.interior(mesh.name,w.repeats[mesh.name],mesh)
    else add(mesh,!staticMat.includes(type)&&type!=='leaves'&&type!=='light',type!=='leaves')
   }
-  if(pause())yield .3
+  built+=all.length
+  if(pause())yield .54*built/objects
  }
- for(const [key,room] of Object.entries(w.repeats)){
+ for(const [key,room] of rooms){
+  bookmarks++
   if(!room.books?.length)continue
   if(!materials.books){
    materials.books=bookMaterial()
@@ -217,7 +224,7 @@ function* layers(w,group) {
   const stack=pack(g,'books',[[[0,0,0],[1,1,1],0xffffff,0,null,key]])
   if(w.collect)add(stack,false)
   else zones.interior(key,room,stack)
-  if(pause())yield .3
+  if(pause())yield .54+.10*bookmarks/rooms.length
  }
  performance.mark('objects')
  for(let [raw,parts] of Object.entries(w.faces)){
@@ -283,8 +290,8 @@ function* layers(w,group) {
    g.restore();atlas.needsUpdate=true;card.title=title
   }
  }
- for(let entries of pages){
-  if(pause())yield .7
+ for(let [index,entries] of pages.entries()){
+  if(pause())yield .68+.22*index/pages.length
   let data=[],uv=[],ix=[]
   let stamps=[]
   let atlas=paper(2048,2048,(g,N)=>{
@@ -481,14 +488,16 @@ export class Viewer{
   this.r.setSize(innerWidth,innerHeight,false)
   this.cam.aspect=innerWidth/innerHeight;this.cam.updateProjectionMatrix()
  }
- async load(w,t,background=false){
+ async load(w,t,background=false,progress){
   this.cats?.dispose();this.cats=null
+  this.grip?.dispose();this.grip=null;this.doorsMoving=false
   this.neighbors?.dispose()
   this.neighbors=null
   this.w=w
   this.shoeFloor=shoeFloor(w)
   if(this.model){
    this.context.zones.release()
+   this.context.weather.litter?.dispose()
    this.scene.remove(this.model)
    this.context.field.map.dispose();this.context.field.rooms.texture.dispose()
    let seen=new Set()
@@ -507,11 +516,14 @@ export class Viewer{
   for(;;){
    const step=build.next()
    if(step.done){this.context=step.value;break}
+   progress?.(step.value)
    if(background)await new Promise(res=>requestAnimationFrame(res))
    else if(globalThis.scheduler?.yield)await scheduler.yield()
-   else if(step.value!==.3)await new Promise(res=>setTimeout(res,0))
+   else await new Promise(res=>setTimeout(res,0))
   }
+  progress?.(.91)
   await this.context.assetsReady
+  progress?.(.96)
   this.scene.add(this.model)
   this.neighbors=neighbors(w,this.model,this.context.field.actor)
   this.shoeFloor.prepare()
@@ -566,7 +578,7 @@ export class Viewer{
   const vectors=[scene.fog.color,U.topC.value,U.horiz.value,U.sunny.value,U.cloudLit.value,
    U.cloudShape.value,fill.color,fill.groundColor,sun.color,wet.leafTint.value]
   const numbers=[[fill,'intensity'],[sun,'intensity'],[context.glowMat,'opacity'],
-   ...[U.cloud,U.stars,U.overcast,U.rainfall,wet.wet,context.field.dark].map(o=>[o,'value'])]
+   ...[U.cloud,U.stars,U.overcast,U.rainfall,wet.wet,wet.autumn,wet.winter,context.field.dark].map(o=>[o,'value'])]
   const start=vectors.map(v=>v.clone()),before=numbers.map(([obj,k])=>obj[k])
   const from=this.lightFar??this.illumination.far
   return ()=>{
@@ -668,7 +680,11 @@ export class Viewer{
    root.rotation.y=view.yaw+Math.PI+follow.turn
    locomotion(t,follow)
   }
-  if(show)this.context.field.actor(this.avatar.root)
+  if(show){
+   const arm=this.avatar.arms[0]
+   for(const part of [arm.upper,arm.fore,arm.hand])part.visible=!view.hand
+   this.context.field.actor(this.avatar.root)
+  }
   cam.position.set(position.x,position.y,position.z)
   cam.rotation.set(position.pitch,position.yaw,0,'YXZ')
   // 步行时给远处薄层和砖缝留出深度精度。坐姿、跟拍和自由飞行仍要允许靠近物件。
@@ -696,7 +712,7 @@ export class Viewer{
    pos.needsUpdate=true;f.geometry.computeVertexNormals()
   }
   this.context.zones.update(view)
-  this.context.doors?.(view,t,steady)
+  this.doorsMoving=this.context.doors?.(view,t,steady||this.reducedMotion)
   this.context.boom?.(view)
   this.context.fortDoor?.(view)
   if(this.festival?.visible)this.festival.userData.tick?.(steady?0:t)
@@ -706,13 +722,19 @@ export class Viewer{
   const allow=showNPCs&&!this.pass?.visible&&!this.inStory
   this.friends?.frame(view,t,allow,showNPCs)
   this.neighbors?.frame(view,t,allow,steady||this.stillFans,showNPCs)
-  this.cats?.frame(view,t,allow,this.reducedMotion||this.stillFans)
+  this.cats?.frame(view,t,allow,this.reducedMotion||this.stillFans,this.illumination)
   this.station?.frame(position,t,this.illumination,steady||this.reducedMotion)
   this.cardCases?.(position,this.illumination.day)
   this.paper?.frame(cam)
   if(this.finder)this.finder.draw(this.scene)
   else this.r.render(this.scene,cam)
   if(!view.printOnly)this.pass?.draw(this.r,t,this.time,steady)
+  if(view.hand&&!view.printOnly&&!this.finder){
+   if(!this.grip||this.grip.tone!==(view.look?.skin??1)){
+    this.grip?.dispose();this.grip=phoneGrip(view.look)
+   }
+   this.grip.draw(this.r,view.hand)
+  }
  }
  project(p){
   let v=new V(...p).project(this.cam)

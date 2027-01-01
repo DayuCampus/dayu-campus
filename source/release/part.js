@@ -57,15 +57,23 @@ export async function readPart(file,bytes,hash,control,attempt,report,priority='
   let result
   if(!key.startsWith(home)||navigator.onLine===false)result=await primary
   else{
-   const other=()=>mirror??=source(raw+file,alternate)
    result=await new Promise((resolve,reject)=>{
     let failed=0
     const miss=e=>{if(++failed===2||signal.aborted)reject(e)}
-    const start=()=>other().then(resolve,miss)
-    delayed=setTimeout(()=>{
-     if(!largest||attempt)start()
-     else delayed=setTimeout(()=>{if(largest<Math.min(65536,bytes))start()},3900)
-    },attempt?650:3500)
+    function start(){
+     if(mirror||signal.aborted)return
+     mirror=source(raw+file,alternate)
+     mirror.then(resolve,miss)
+    }
+    function check(){
+     const at=largest
+     if(!at||attempt){start();return}
+     delayed=setTimeout(()=>{
+      if(largest===at)start()
+      else check()
+     },3900)
+    }
+    delayed=setTimeout(check,attempt?650:3500)
     primary.then(resolve,error=>{
      if(signal.aborted||!attempt&&!mirror){reject(error);return}
      if(!mirror)start()

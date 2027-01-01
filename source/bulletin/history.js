@@ -1,3 +1,4 @@
+import {bindPictures} from './photos.js'
 import {printHistory} from './print.js'
 import {saveMedia,handheld} from '../save-media.js'
 
@@ -52,6 +53,7 @@ function separate(items){
 }
 // 漫游弹窗和独立的历次更新共用筛选、选择顺序和成图逻辑。独立页没脚本也可阅读全文。
 export function bindHistory(root,items,state={}){
+ bindPictures(root)
  const selected=state.selected??=new Set()
  const tools=document.createElement('div')
  tools.className='dyHistoryBar'
@@ -75,8 +77,8 @@ export function bindHistory(root,items,state={}){
   const q=(state.query=search.value).toLowerCase().trim()
   const exact=items.find(it=>it.version===q||'v'+it.version===q)
   visible=[]
-  for(const [i,{version,title,body,id}] of items.entries()){
-   const hit=exact?version===exact.version:!q||[version,title,body,id].join(' ').toLowerCase().includes(q)
+  for(const [i,{version,title,body,id,photos}] of items.entries()){
+   const hit=exact?version===exact.version:!q||[version,title,body,id,...photos.map(p=>p.caption)].join(' ').toLowerCase().includes(q)
    articles[i].hidden=!hit
    if(hit)visible.push(i)
   }
