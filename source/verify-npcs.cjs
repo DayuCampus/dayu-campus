@@ -67,6 +67,8 @@ async function visit(browser,touch){
   const ready=()=>$('#loading[hidden]').waitFor({state:'attached'})
   await ready()
   await $('body.walking #pkPhone').waitFor()
+  // 雨雪时两只猫会去走廊。这里检查它们在门口碰面时的字幕与显隐。
+  await p.evaluate(()=>document.querySelector('[data-weather=sunny]').click())
   const pair=['小白','胖菊']
   await check(true,pair)
   await $('#npcLine').waitFor()
