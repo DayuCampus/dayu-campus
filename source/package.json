@@ -55,6 +55,8 @@
     "test:fitting": "node verify-fitting.cjs",
     "test:schoolmates": "node verify-schoolmates.cjs",
     "preview:bin": "node preview-bin.cjs",
+    "preview:zhouzhou": "node people/zhouzhou/build.cjs",
+    "test:zhouzhou": "node people/zhouzhou/test.cjs",
     "test:lab": "node verify-lab.cjs",
     "test:wall": "node verify-wall.cjs",
     "test:npcs": "node verify-npcs.cjs",

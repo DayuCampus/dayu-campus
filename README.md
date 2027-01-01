@@ -306,6 +306,7 @@
 | 隐藏 NPC | [漫游](source/app.js)和[相机](source/meet/lens.js)共用 `Viewer.hideNPCs`，默认关闭隐藏，切校区不重置。不写入校牌、浏览器偏好或联机协议。新角色接入[渲染器](source/render.js)时同步检查模型、影子、随身物、字幕、声音、互动和特写让位。保持 `roomActors`、玩家和独立剧情的角色各自控制。公开风景不带本机同学。 |
 | 道源书院与新校区铺地 | [尺寸](source/dimensions.js)里书院地板按萤竹楼四层层高之和定位。[山坡断面](source/data.js)西、北、东侧从院墙到环山路、环山路到山脚水泥步道内缘分别放坡，西侧水泥护坡沿阶席延伸至坡脚，西北角与砖墙端面齐平，北侧院墙下用 80 × 40 厘米黄泥砖立墙，弯道按[道路半径和东园挡墙](source/academyRoad.js)逐断面计算，正面 C 沿用台阶断面。[折返梯](source/newPlan.js)按栏杆轮廓裁去梯内草地，栏外保持原坡。山脚[水泥步道与月季](source/roseWalk.js)共用路缘偏移，步道宽 5 米、高出路面 20 厘米，单排月季沿线每 0.8 米一株，在两处梯口断开。调整办公楼后直道时同步核对 crossZ、横路宽度、导览和坡脚。调整坡度时一起核对环山路、正面台地、北梯和东北梯的栏外土坡。原白色大理石场地与芷宾楼前广场共用 `plazaPaving` 和 `paving`。沿用原地点与存档编号，旧步行高度与原山坡断面吻合时按新坡面恢复，再检查碰撞。 |
 | 新校区生活区及校外道路 | [道路坐标](source/fitnessPlan.js)、[生活区](source/newPlan.js)、[地形和步行边界](source/world.js)与[实体](source/new.js)要一起核对。房屋中心在步行范围外，墙角也可能伸进来。用 `wall` 显式登记碰撞，运行 `npm test` 检查荣兴路、庾岭大道、台阶和宿舍通行。 |
+| 独立 NPC 模型 | [洲洲](source/people/zhouzhou/index.js) 使用原有的老款短袖和单独的头部几何。改台词时在 [lines.json](source/people/zhouzhou/lines.json) 中把连读的短句放在同一组，组间随机轮换。模型不带站位。确定地点后，可在 [neighbors.js](source/people/neighbors.js) 的对应校区使用 `{...zhouzhouNPC,place}`，按同层、遮挡、隐藏和拍照规则复测。不要把参考人像放进预览文件或代码库。 |
 | 捏脸、校服、角色动作 | [profile.js](source/people/profile.js) 的 `lookKeys` 顺序和各选项下标同时用于旧校牌、角色包和联机。保留原值，扩展时给旧记录默认值，改传输格式要校验新旧消息。访客和持牌同学都用 [issue.js](source/people/issue.js) 的同一套捏脸界面。检查加入前、加入后、取消、恢复、另一端看到的样子。临时装扮不改校牌，不传证件照。 |
 | 联机、纸条、合影 | [同游面板](source/meet/desk.js) 连接链接邀请、面对面配对和局域网。保留免注册直入。两端分别试接收、拒绝和断开。验证同一机位能各自走动、按快门和选昵称。传纸条只在房间内流转，投稿只送选中的一张文字和纸色。改入口同步[图文教程](docs/together/index.html)及离线版。 |
 | 自动换版 | 在 [启动页](source/release/launcher.js) 先核验签名和文件散列。只有当前场景通过专用消息通道返回可接续状态才自动重开，写信、联机、相机、校牌编辑等交互期间继续使用原场景。新增交互时同步维护 [app.js](source/app.js) 的 `handoff` 和 [换版测试](source/release/test.cjs)。坐标和时间只在本机交接，保持显式回退有效。 |
@@ -513,6 +514,7 @@ node verify-views.cjs
 
 | 范围 | 在 `source/` 运行 | 人工复核 |
 | --- | --- | --- |
+| 洲洲的独立模型与对白 | `npm run preview:zhouzhou` → `npm run test:zhouzhou` | 在 `outputs/洲洲/` 生成离线预览、模型图、GLB 和分组台词。检查动画回读、连续抽取、触屏和无 WebGL 模式。台词 JSON 供模型使用，同学录导入仍沿用角色卡格式。 |
 | 人物外观与校园日常 | `npm run test:fitting` → `npm run test:schoolmates` → `npm run test:cats` → `npm run test:after-class` | 校牌预览、分辨率、同层对话、路线与交互退出 |
 | 第三人称 | `npm run test:perspective` | 双校区按键和按钮切换、步行与跑跳动作、教室和楼梯避障、坡脚镜头与鞋底落点、小屏按钮位置 |
 | 自由步行与跳跃 | `npm run build` → `node verify-jump.cjs` → `node verify-controls.cjs real` → `node verify-ui.cjs` | 两校区越低栏、遇高障碍停下、长按连跳、松开落地、横竖屏双指操作，M 切地图、导览时空格暂停 |
