@@ -90,8 +90,10 @@ async function run(){
   stage(pack,fixture,null,privateKey)
   const result=entry('new','--redirect',config,fixture)
   assert.equal(result.site,target)
-  assert(fs.existsSync(path.join(pub,'sitemap.xml')))
-  assert(!fs.existsSync(path.join(result.website,'sitemap.xml')))
+  for(const name of ['sitemap.xml','save/index.html','save/get/index.html']){
+    assert(fs.existsSync(path.join(pub,name)),name)
+    assert(!fs.existsSync(path.join(result.website,name)),name)
+  }
   assert.equal(sha256(read(fixture,'robots.txt')),sha256(read(result.website,'robots.txt')))
   assert(!fs.existsSync(path.join(result.website,'fonts')))
   for(const folder of ['resources','postcards','together','field','save','print/scenery.html'])assert(!fs.existsSync(path.join(result.website,folder)))
