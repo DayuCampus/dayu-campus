@@ -79,6 +79,31 @@ async function run(){
   await p.waitForFunction(()=>document.getElementById('dayuSave').shadowRoot.querySelector('#saveFile').getBoundingClientRect().bottom<568)
   await p.keyboard.press('Escape')
   await $('dialog').waitFor({state:'detached'})
+  // 两次触摸可能送来同一张照片，也可能同名、同大小却内容不同。
+  const repeated=await p.evaluate(async()=>{
+   const frame=document.createElement('iframe')
+   document.body.append(frame)
+   const send=n=>new Promise((resolve,reject)=>{
+    const {port1,port2}=new MessageChannel()
+    port1.onmessage=({data})=>{
+     if(data==='ready'){
+      const blob=new Blob([fixture,Uint8Array.of(n)],{type:fixture.type})
+      port1.postMessage({blob,name:'留影.png'})
+     }else{
+      port1.close()
+      if(data==='shown')resolve(document.getElementById('dayuSave'))
+      else reject(Error('无法保存图片'))
+     }
+    }
+    output.receiveMedia({ports:[port2],source:frame.contentWindow},frame)
+   })
+   const a=await send(1),b=await send(1),c=await send(2)
+   frame.remove()
+   return [a===b,b!==c]
+  })
+  assert.deepEqual(repeated,[true,true])
+  await $('#saveClose').tap()
+  await $('dialog').waitFor({state:'detached'})
   assert.deepEqual(errors,[])
   assert.deepEqual(requests,['https://test.invalid/'])
   console.log('PASS 长按、分享取消与降级、返回、下载原图、无网络上传')

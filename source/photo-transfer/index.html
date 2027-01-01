@@ -27,8 +27,14 @@ button,a{font:inherit;color:#095446;text-decoration:none;background:#f2f7f4;padd
 #msg:not(:empty){margin-top:12px}
 #msg.ok{color:#095446}
 #pic{display:block;width:100%;height:auto;border:1px solid #e8eee8;touch-action:pinch-zoom pan-y;-webkit-touch-callout:default}
-#tools{margin:10px 0;display:flex;gap:8px}
-#tools>*{flex:1}
+#tools{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 5px}
+#tools>*{flex:1 1 42%;padding:10px 4px;font-size:15px}
+#tools #store{flex-basis:100%}
+#file.primary{width:auto}
+#size{font-size:14px;margin-bottom:8px}
+#ready p{margin-top:0}
+#ready #msg{margin:6px 0}
+#ready #pic{max-height:54vh;object-fit:contain;background:#f4f9f6;border-radius:10px}
 #again{font-size:14px;margin:auto;border-color:transparent;background:none}
 footer{font-size:14px;margin:16px 7px;color:#546963}
 footer p{margin:8px 0}
@@ -47,9 +53,12 @@ footer p{margin:8px 0}
 </section>
 <section id="ready" hidden>
 <p id="size"></p>
-<p>长按图片，选择“保存图片”或“保存到相册”。</p>
-<div id="tools"><button id="share" class="primary" hidden>系统分享</button><a id="file">下载原件</a></div>
+<p>长按图片保存，或选下方的保存方式。</p>
 <img id="pic" alt="从本机剪贴板取回的图片">
+<div id="tools">
+ <button id="store" class="primary" hidden>存到文件</button><button id="share" hidden>系统分享</button>
+ <a id="file">下载原件</a><button id="capture">截屏留图</button>
+</div>
 <button id="again">清除图片，重新取图</button>
 </section>
 <p role="status" id="msg"></p>

@@ -1,4 +1,4 @@
-// 跨应用传图只走用户主动复制的剪贴板，不把照片放进网址、站点存储或网络请求。
+// 照片码只经用户主动复制的剪贴板传递，不把图片放进网址、站点存储或网络请求。
 import {inspectPhoto} from './inspect.js'
 export const maxBytes=12*1024*1024
 const maxText=4*Math.ceil(maxBytes/3)+64
@@ -17,7 +17,7 @@ export function packPhoto(url,size){
 export function unpackPhoto(text){
  if(!text||text.length>maxText)throw Error(text?'这张照片太大，请改复制轻巧版。':instructions)
  const match=/^DAYUIMG1\|([1-9]\d{0,7})\|data:image\/(jpeg|png);base64,([0-9a-zA-Z+/]+={0,2})\|END$/.exec(text.trim())
- if(!match)throw Error(text.trim().startsWith('DAYUIMG1|')?'照片码没有复制完整。请回到校园，选轻巧版再试。':instructions)
+ if(!match)throw Error(text.trim().startsWith('DAYUIMG1|')?'照片码没有复制完整。请回到校园，改选「短码」或「轻巧版」。':instructions)
  const [,count,ext,data]=match
  if(+count>maxBytes||data.length!==4*Math.ceil(+count/3))throw Error('照片码长度不对，请重新复制。')
  const raw=atob(data)
