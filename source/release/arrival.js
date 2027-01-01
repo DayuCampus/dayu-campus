@@ -71,7 +71,8 @@ if(online&&window===top&&host?.attachShadow&&!/^#(guide|atlas|role)$/.test(locat
   url.searchParams.delete('lite');url.searchParams.delete('full')
   light=document.createElement('iframe')
   light.id='frame-scene';light.title='双校区漫游 · 轻量版'
-  light.allow='fullscreen; clipboard-write; focus-without-user-activation'
+  light.allow='clipboard-write; focus-without-user-activation'
+  light.allowFullscreen=true
   light.referrerPolicy='no-referrer';light.src=url.href
   light.style.zIndex='1'
   host.after(light)

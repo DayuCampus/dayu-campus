@@ -39,13 +39,13 @@
 #pkScreen #pxRideLine{font-size:clamp(12px,calc(16*var(--u)),21px);color:#154a44}
 #pkScreen .pxMeter{height:calc(5*var(--u));width:86%;background:#d3e5ea;border-radius:12px;overflow:hidden;margin-top:calc(5*var(--u))}
 #pkScreen .pxMeter i{display:block;height:100%;background:#128777;transform:scaleX(0);transform-origin:left center}
+#pkScreen[data-riding=loading] .pxNav button{visibility:hidden}
+#pkScreen[data-riding=loading]::backdrop{background:#0f2527ee}
+#pkScreen[data-riding][data-quiet] :is(.pxHelmet,.pxWind){animation:none}
 #pkScreen[data-riding] .pxHelmet{animation:pxFit .63s cubic-bezier(.34,.72,.25,1) both;transform-origin:118px 20px}
-#pkScreen[data-riding] .pxWind,#loading .pxArrival:not(.pxQuiet) .pxWind{animation:pxBreeze .8s linear infinite}
+#pkScreen[data-riding] .pxWind{animation:pxBreeze .8s linear infinite}
 @keyframes pxFit{0%{transform:translate(12px,-55px) rotate(20deg)}60%{transform:translate(0,2px)}87%{transform:translate(0,-1px)}100%{transform:none}}
 @keyframes pxBreeze{0%{transform:translateX(12px);opacity:0}35%,65%{opacity:.85}100%{transform:translateX(-18px);opacity:0}}
-#loading.pxArrivalMode>.badge,#loading.pxArrivalMode>h1{display:none}
-#loading .pxArrival{display:flex;flex-direction:column;align-items:center;gap:10px;margin:0 auto 18px;font-weight:650;font-size:18px;color:#16463a}
-#loading .pxArrival svg{width:min(230px,63vw,54vh)}
 #pkScreen[data-shape=phone][data-app=path] .pkLeaf{height:54%}
 #pkScreen[data-shape=phone][data-app=path] .pkRight{height:46%}
 #pkScreen[data-shape=phone] .pxStations{padding:calc(6*var(--u)) calc(13*var(--u))}

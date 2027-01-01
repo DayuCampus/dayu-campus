@@ -69,7 +69,7 @@ export function coverSearch({world,player,reset,locked,capture,dirty,reduce}){
   if(!s)return
   const v=world(),l=s.cover
   if(!dialog.open){
-   const t=reduce?1:(now-s.start)/940
+   const t=reduce()?1:(now-s.start)/940
    const tilt=smooth((t-.26)/.22)*(1-smooth((t-.59)/.29)),slide=smooth((t-.37)/.46)
    const ca=Math.cos(s.yaw),sa=Math.sin(s.yaw)
    l.lid.position.set((ca-.27*sa)*slide*.355,.012+.079*tilt+.028*slide,-(sa+.27*ca)*slide*.355)
@@ -82,7 +82,7 @@ export function coverSearch({world,player,reset,locked,capture,dirty,reduce}){
    return
   }
   if(!s.item||s.found)return
-  const t=reduce?1:(now-s.since)/2670
+  const t=reduce()?1:(now-s.since)/2670
   if(t>=1){
    s.found=true;dialog.dataset.stage='found'
    el('coverTitle').textContent='搜索完成'

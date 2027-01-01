@@ -127,7 +127,7 @@ body.onTouch.walking #ui #npcToggle{bottom:calc(var(--stick-bottom) + var(--stic
  #holding{left:auto;right:var(--right);transform:none}
 }
 @media(max-height:540px) and (orientation:landscape) and (max-width:670px){
- #brand .badge,#full{display:none}
+ #brand .badge{display:none}
  #switcher button{min-width:62px}
  #utilities #help{padding:0 8px}
  .onTouch #ui{--stick-size:84px}

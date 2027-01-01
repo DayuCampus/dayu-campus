@@ -6,7 +6,7 @@ import {mountPocket} from './pocket/phone.js'
 import {postPhoto} from './community/deliver.js'
 import {tracker,makePoint} from './returnPoint.js'
 import {campuses, PI, TAU, D, len, mix, clamp, smooth, inside, ground} from './data.js'
-import {use} from './world.js'
+import {use,prepareWorld} from './world.js'
 import {groundBase} from './landscape.js'
 import {oldSite} from './old.js'
 import {placementNote} from './rooms/homerooms.js'
@@ -14,6 +14,7 @@ import {newSite} from './new.js'
 import {ceremonyTitle} from './ceremonyPlan.js'
 import {beginTextures} from './materials.js'
 import {Viewer} from './render.js'
+import {effects,profiles} from './display.js'
 import {cameraLight} from './camera/light.js'
 import {campusClock} from './campusClock.js'
 import {campusWalks,trailPath} from './walks.js'
@@ -27,6 +28,7 @@ import {seatNear,roomPose,hallPose,floorLabel,roomByExam} from './decks.js'
 import {shots,reviewShots} from './viewpoints.js'
 import {pictureOf,resetGallery} from './people/gallery.js'
 import {Plan} from './map.js'
+import {browseMap} from './map-controls.js'
 import {controls,steady,still,locked,releaseMouse,mouseFollows,recentlyUnlocked,manualSpeed,speedFactor,isTouch} from './controls.js'
 import * as studioViews from './people/studio.js'
 import {holder as makeHolder} from './people/holder.js'
@@ -44,7 +46,7 @@ import {footballControls} from './football.js'
 import {paperControls} from './paperGame.js'
 import {canFly,flyBy,touchdown,flightCode} from './freeFlight.js'
 import {coverSearch} from './coverSearch.js'
-import {localPlayer,penaltyPose} from './penalty.js'
+import {penaltyPose,stadiumField} from './penalty.js'
 import {letterDesk} from './community/desk.js'
 import {pickPrint} from './postcards/rack.js'
 import {mailboxes,approach as mailboxPose} from './community/letterboxes.js'
@@ -66,8 +68,7 @@ function touchBin(x,y){
 function footballPlayer(){
  if(airborne())return null
  if(!viewer?.football||!walk()||!foot||foot.seat||guide||info||viewer.pass?.visible||busy||modal())return null
- const p=localPlayer(foot)
- return Math.abs(p.x)<41&&Math.abs(p.z)<69?p:null
+ return viewer.football.player(foot)
 }
 let companions
 // 仅本地快速检查页跳过校牌，不读取或写入个人档案。
@@ -80,7 +81,8 @@ const pressed=(id,b)=>el(id).setAttribute('aria-pressed',b?'true':'false')
 const raf=()=>new Promise(ok=>requestAnimationFrame(ok))
 let inputUI=null,pocket=null
 const narrow=()=>innerWidth<716
-const lowMotion=matchMedia('(prefers-reduced-motion: reduce)').matches
+const systemMotion=matchMedia('(prefers-reduced-motion: reduce)')
+let lowMotion=systemMotion.matches
 const delta=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a))
 const eye=1.685
 let celebration=false
@@ -297,12 +299,12 @@ function followCamera(v){
  // 贴近足球时从肩后看脚下；从点球点瞄准时，镜头仍指向前方约 11 米。
  const ballView=viewer.football?.framing(v)||0
  const pitch=clamp(v.pitch-.16-ballView*clamp(.055+v.pitch*.64,-.23,.055),-1.25,1.15)
- const offset=.34*(viewer.hideNPCs?0:viewer.neighbors?.shoulder(v)||0)+.47*ballView
+ const offset=guide?.route?0:.34*(viewer.hideNPCs?0:viewer.neighbors?.shoulder(v)||0)+.47*ballView
  const now=performance.now()
  const continuous=boom&&boom.owner===foot&&Math.hypot(v.x-boom.x,v.z-boom.z)<2
  const dt=continuous?clamp((now-boom.time)/1000,0,.1):0
  const eased=continuous&&!steady()&&!lowMotion
- const shoulder=eased?mix(boom.shoulder,offset,1-Math.exp(-dt*10)):offset
+ const shoulder=eased&&!guide?.route?mix(boom.shoulder,offset,1-Math.exp(-dt*10)):offset
  const dx=Math.sin(v.yaw+shoulder)*Math.cos(pitch),dz=Math.cos(v.yaw+shoulder)*Math.cos(pitch),dy=-Math.sin(pitch)
  const limit=indoor?2.35:3.6
  let distance=0,level=v.level
@@ -514,12 +516,17 @@ function resumePosition(p){
  }
  return false
 }
-async function loadSite(id,opening=null,resume=null){
+function layoutCampus(world){
+ groundBase(world.data)
+ if(world.data.id==='old')oldSite();else newSite()
+ roleAccess(world,(student||userState?.student)?.look)
+}
+async function loadSite(id,opening=null,resume=null,ride=null){
  leaveStory()
  flightInput.reset()
  if(busy||!['old','new'].includes(id))return
  if(loaded&&c?.id===id&&!opening)return
- bulletin.dismiss();pocket?.dismiss()
+ bulletin.dismiss();if(!ride)pocket?.dismiss()
  coverUI?.exit()
  paperUI?.exit(false)
  meeting?.cancelPhoto();meeting?.close()
@@ -528,8 +535,8 @@ async function loadSite(id,opening=null,resume=null){
  if(modal()){el('atlas').close();el('about').close();el('levels').close();el('club').close();el('postOffice').close()}
  el('toast').classList.remove('active')
  const loader=el('loading')
- window.campusAlbum?.select(id)
- loader.hidden=false
+ if(!ride)window.campusAlbum?.select(id)
+ loader.hidden=!!ride
  loader.classList.toggle('quick',loaded);loader.classList.remove('ready')
  clock.close()
  if(id!==c?.id||id==='new'){
@@ -539,6 +546,7 @@ async function loadSite(id,opening=null,resume=null){
  c=campuses[id]
  set('loadText','正在打开'+c.name+' · '+c.short)
  function stage(step,title){
+  if(ride){ride.progress(step);return}
   if(lowMotion)loader.classList.add('steady')
   set('loadText',title)
   loader.style.setProperty('--load',step*20+'%')
@@ -562,15 +570,13 @@ async function loadSite(id,opening=null,resume=null){
    stage(2,'正在准备校园画面')
    try{
     if(!window.WebGL2RenderingContext)throw Error('WebGL 2')
-    viewer=new Viewer(canvas);viewer.stillFans=lowMotion
+    viewer=new Viewer(canvas,el('graphicsQuality').value);syncEffects()
    }catch(e){console.warn('WebGL 2 unavailable',e);body.classList.add('no3d')}
   }
   stage(2,'正在布置道路和楼栋')
-  performance.mark('renderer');w=use(c)
+  performance.mark('renderer');w=use(c,ride?.world)
   if(admission?.ticket)await raf()
-  groundBase(c)
-  if(id==='old')oldSite();else newSite()
-  roleAccess(w,(student||userState?.student)?.look)
+  if(!ride?.world)layoutCampus(w)
   await raf()
   performance.mark('layout');plan=new Plan(w)
   points=new Map(c.points.map(p=>[p.id,p]))
@@ -599,6 +605,7 @@ async function loadSite(id,opening=null,resume=null){
    if(code&&code.building.site===id){tags=false;jump(arrive(w,code),false)}
    else if(block==='post')jump(mailboxPose(c.id,f),false)
    else if(id==='old'&&opening==='track/penalty')jump({...points.get(block),...penaltyPose()},false)
+   else if(id==='new'&&block==='sports'&&f==='penalty')jump({...points.get(block),...penaltyPose(stadiumField,unit==='north'?-1:1)},false)
    else if(b?.lab&&f==='entry')jump({...points.get(block),vx:b.x+.57,vz:b.F+2.75,tx:b.x-.24,tz:b.T,pitch:-.042},false)
    else if(block==='view')positionShot(f,false)
    else if(block==='walk'&&id==='old'&&Object.prototype.hasOwnProperty.call(campusWalks,f))startWalk(f,unit)
@@ -634,7 +641,7 @@ async function loadSite(id,opening=null,resume=null){
    try{parent.dayuLoading?.entered(window)}catch{}
   }
   if(window!==parent&&document.querySelector('meta[name="dayu-host"]'))parent.postMessage({type:'dy:entered'},'*')
-  window.campusAlbum?.finish()
+  if(!ride)window.campusAlbum?.finish()
   setTimeout(()=>{if(!busy)loader.hidden=true},420)
   if(viewer&&usePersonal&&!student&&!waiting)await identity(opening,admission,resumed)
   if(viewer&&student){
@@ -652,7 +659,7 @@ async function loadSite(id,opening=null,resume=null){
   if(!viewer)toast('浏览器未启用 WebGL 2，已打开平面地图',5400)
  }catch(e){
   busy=false
-  window.campusAlbum?.finish()
+  if(!ride)window.campusAlbum?.finish()
   if(el('issue').open)el('issue').close()
   console.error(e)
   if(w&&plan&&c?.points){
@@ -661,7 +668,7 @@ async function loadSite(id,opening=null,resume=null){
    mode='air';foot=pose(c.points[0]);buildList();refresh()
    render2d();openAtlas();loader.hidden=true;loaded=true
    toast('三维画面未能载入，已打开平面地图',5000)
-  }else set('loadText','打开失败，请使用 Chrome 或 Edge 重新打开')
+  }else{loader.hidden=false;set('loadText','打开失败，请使用 Chrome 或 Edge 重新打开')}
  }finally{
   if(nextVisit&&viewer&&!busy&&!waiting){
    const path=nextVisit;nextVisit=''
@@ -709,6 +716,19 @@ function toggleFestival(){
  toast(celebration?'1923 — 2023　百年校庆':'已回到平日的校园',1750)
 }
 function markDirty(){dirty=true;repaintMap=true}
+function syncEffects(){
+ const level=viewer?.quality.level??1
+ const motion=effects(el('sceneMotion').value,level,systemMotion.matches)
+ lowMotion=motion==='reduce'
+ if(viewer){
+  viewer.stillFans=viewer.reducedMotion=lowMotion
+  viewer.lightEffects=motion==='light'
+  const current={full:'完整动效',light:'轻量动效',reduce:'减少动态'}[motion]
+  el('graphicsStatus').textContent='当前为'+profiles[level].name+'画质、'+current+'。'+
+   (viewer.quality.auto?'自动档会按漫游时的流畅度调整画质。':'画质已手动固定。')
+ }
+ markDirty()
+}
 let lastShown=true
 function refresh(){
  if(lastShown!==shown){
@@ -842,9 +862,10 @@ function nearestPlace(){
  }
  return best
 }
+const campusMap=browseMap(()=>plan,mapState,mapTap)
 function mapState(){
  let u=walk()?foot:air,route=guide?.route,path=route?[[u.x,u.z],...route.slice(guide.cursor)]:[]
- return {x:u.x,z:u.z,yaw:u.yaw,walk:walk(),active:el('atlas').open?chosen?.id:(guide?.p?.id||info?.id||current?.id),path}
+ return {x:u.seat?.x??u.x,z:u.seat?.z??u.z,yaw:u.yaw,walk:walk(),active:el('atlas').open?chosen?.id:(guide?.p?.id||info?.id||current?.id),path}
 }
 function walkPlaceName(){
  if(current)return current.name
@@ -980,8 +1001,9 @@ function drawHUD(){
  if(wallOverview())ramparts.paint(viewer,air.shot)
  else drawPins()
  if(repaintMap){
-  if(!el('mini').classList.contains('folded')&&el('mini').offsetWidth>0)plan.draw(el('smallMap'),mapState())
-  if(el('atlas').open)plan.draw(el('bigMap'),mapState(),true)
+  if(!el('mini').classList.contains('folded')&&el('mini').offsetWidth>0)plan.draw(el('smallMap'),mapState(),false,walk()?{}:null)
+  if(el('pkMap')?.offsetWidth)plan.draw(el('pkMap'),mapState(),false,{})
+  if(el('atlas').open)campusMap.draw()
   let name=loc|| (walk()?walkPlaceName():air.title|| (air.d<185?nearestPlace().name+'附近':'全校鸟瞰'))
   if(el('miniName').textContent!==name)set('miniName',name)
   repaintMap=false
@@ -1244,7 +1266,7 @@ function lookAt(yaw,pitch,k,dt){
 function tickTrip(dt,now){
  let g=guide
  if(!g||g.paused||still())return
- let canLook=now-lastRotate>1300||lastRotate===0
+ const canLook=lastRotate===0||now-lastRotate>(g.route?650:1300)
  if(g.arriving){
   const dest=pose(g.p)
   if(canLook)lookAt(dest.yaw,dest.pitch,1-Math.exp(-dt*4.2),dt)
@@ -1263,30 +1285,33 @@ function tickTrip(dt,now){
   markDirty();return
  }
  let {route:r}=g,a=[foot.x,foot.z]
- let cursor=g.cursor,q=r[cursor],near=len(a,q)
- let facing=Math.atan2(a[0]-q[0],a[1]-q[1])
- let inner=wingAt(w,...a,.36)||inPassage(w,...a,foot.level)||fortSurface(w,...a)!=null,ahead=inner?.96:4
- let slope=Math.atan2((q[2]??floorY(w,...q))-foot.level,Math.max(.25,near))
- if(near<ahead&&r[cursor+1]){
-  let u=r[cursor+1],heading=Math.atan2(q[0]-u[0],q[1]-u[1])
-  facing+=delta(facing,heading)*.66*smooth(1-near/ahead)
+ const i=g.cursor,q=r[i],prev=r[i-1],near=g.dist[i]-g.traveled
+ const inner=wingAt(w,...a,.36)||inPassage(w,...a,foot.level)||fortSurface(w,...a)!=null
+ const heading=(b,e)=>Math.atan2(b[0]-e[0],b[1]-e[1])
+ const facing=heading(prev,q)
+ const slope=(b,e)=>Math.atan2((e[2]??floorY(w,...e))-(b[2]??floorY(w,...b)),Math.max(.03,len(b,e)))
+ const incline=slope(prev,q)
+ const pace=steady()?(g.tour?(inner?1.21:2.68):inner?Math.abs(incline)>.19?1.58:2.23:3.65):
+  inner?(Math.abs(incline)>.19?1.67:2.31):g.tour?5.68:4.12
+ const velocity=pace*speed
+ let k=clamp(.24+(g.len-g.traveled)*.28,.3,1)
+ if(canLook&&near>.0001){
+  // 仅稍稍望向下一段。发夹弯在平台上转完再迈步，避免镜头横着穿过楼梯。
+  const next=r[i+1]
+  const bend=next?delta(facing,heading(q,next)):0
+  const anticipate=next?smooth(1-near/clamp(velocity*.29,.4,inner?.95:2.4)):0
+  const target=facing+clamp(bend*.45,-.123,.123)*anticipate
+  const rise=next?mix(incline,slope(q,next),anticipate*.45):incline
+  const pitch=clamp((inner?-.074:.012)+rise*(steady()?.24:.69),-.45,.32)
+  const maxTurn=dt*(steady()?1.07:4.9)
+  foot.yaw+=clamp(delta(foot.yaw,target)*(1-Math.exp(-dt*12)),-maxTurn,maxTurn)
+  foot.pitch+=clamp((pitch-foot.pitch)*(1-Math.exp(-dt*8)),-maxTurn*.58,maxTurn*.58)
+  const mismatch=Math.abs(delta(foot.yaw,facing))
+  k*=1-.48*anticipate*smooth(Math.abs(bend)/1.3)
+  k*=1-smooth((mismatch-.065)/.11)
  }
- let turn=canLook?Math.abs(delta(foot.yaw,facing)):0
- let remaining=g.len-g.traveled
- let k=clamp(.21+remaining*.22,.25,1)*clamp(1.26-turn*.49,.085,1)
- if(canLook){
-  let pitch=clamp((inner?-.085:.012)+slope*(steady()?.24:.7),-.43,.29)
-  let finalRange=inner?2.45:4.6
-  if(remaining<finalRange&&g.p){
-   let aim=pose(g.p),t=smooth(1-remaining/finalRange)
-   facing+=delta(facing,aim.yaw)*t;pitch=mix(pitch,aim.pitch,t)
-   k=clamp(.45+remaining*.145,.37,1)
-  }
-  lookAt(facing,pitch,1-Math.exp(-dt*4.5),dt)
- }
- let step=dt*(steady()?(g.tour?(inner?1.21:2.68):inner?Math.abs(slope)>.19?1.58:2.23:3.65):g.tour?5.68:inner?Math.abs(slope)>.19?1.67:2.31:4.12)*k*speed
- if(canLook&&turn>2.2&&remaining>5)step*=.25
- g.traveled=Math.min(g.len,g.traveled+step)
+ // 一次积分最多走到当前折点，下一次先按新方向校准。终点观景朝向只在站定后接管。
+ g.traveled=Math.min(g.dist[i],g.traveled+dt*velocity*k)
  while(g.cursor<r.length&&g.dist[g.cursor]<=g.traveled)g.cursor++
  if(g.cursor>=r.length){
   foot.x=r.at(-1)[0];foot.z=r.at(-1)[1]
@@ -1296,10 +1321,11 @@ function tickTrip(dt,now){
   if(g.tour){
    g.route=null;g.wait=5.7;g.age=0;transport()
   }else{
-   if(g.p){
-    let dest=pose(g.p)
-    if(canLook&&!steady()){foot.yaw=dest.yaw;foot.pitch=dest.pitch}
-    else if(canLook&&Math.abs(delta(foot.yaw,dest.yaw))>.03){g.arriving=true;g.traveled=g.len;markDirty();return}
+   if(g.p&&canLook){
+    const dest=pose(g.p)
+    if(Math.abs(delta(foot.yaw,dest.yaw))+Math.abs(foot.pitch-dest.pitch)>.03){
+     g.arriving=true;g.traveled=g.len;markDirty();return
+    }
    }
    endTrip();toast('已到达'+(g.p?.name||'选定位置'),1650)
   }
@@ -1459,11 +1485,16 @@ function step(now){
  const actors=renderCard||npcs||(!lowMotion&&viewer.station?.active(view))
  const idleFigure=view.follow?.show&&!view.follow.quiet&&!viewer.software
  if(!dirty&&!transition&&!actors&&!precipitation&&idleFigure&&now-lastRender<(viewer.lite?110:76))return
- if(!dirty&&!transition&&(actors||precipitation)&&now-lastRender<(viewer.pass?.fast(now/1000)?16:viewer.software?250:viewer.lite?63:45))return
+ if(!dirty&&!transition&&(actors||precipitation)&&now-lastRender<(viewer.pass?.fast(now/1000)?16:viewer.software?250:viewer.lightEffects?90:viewer.lite?63:45))return
  if(!dirty&&!transition&&!actors&&!precipitation&&!idleFigure){
-  const drift=!lowMotion&&!viewer.software&&viewer.illumination.day>.07
+  const drift=!lowMotion&&!viewer.lightEffects&&!viewer.software&&viewer.illumination.day>.07
   if(now-lastRender<(lowMotion?8000:viewer.software?2500:inRoom?65:walk()?130:350))return
   if(!drift&&(!walk()||Math.abs(foot.x)>155))return
+ }
+ const moving=dirty&&!!(keys.size||pointers.size||joy.x||joy.z||now-lastRotate<160||guide&&!guide.paused||focusMotion)
+ if(viewer.quality.observe(now,moving)){
+  viewer.applyQuality()
+  syncEffects()
  }
  view=camera()
  viewer.frame(view,now/1000)
@@ -1486,8 +1517,9 @@ function buildList(){
  none.id='none';none.textContent='未找到这个地点，请试试楼名或地点编号。'
  none.hidden=true;list.append(none)
 }
-function selectList(p,scroll=false){
+function selectList(p,scroll=false,locate=true){
  if(!p)return
+ if(locate)campusMap.locate(p)
  chosen=p
  el('enterMap').hidden=!viewer||!buildingFor(p)
  set('chosen',p.name);set('chosenText',p.desc)
@@ -1498,7 +1530,7 @@ function selectList(p,scroll=false){
   if(yes&&scroll)b.scrollIntoView({block:'nearest'})
  }
  el('routeMap').title=walk()?'从当前位置步行前往':'从校门步行前往'
- plan.draw(el('bigMap'),mapState(),true)
+ campusMap.draw()
 }
 function filterList(){
  let query=el('query').value.trim().toLowerCase(),first=null,count=0
@@ -1790,8 +1822,9 @@ function openAtlas(){
  el('atlas').showModal()
  let p=info||guide?.p||current||(walk()?nearestPlace():c.points[0])
  if(!points.has(p.id))p=points.get(p.block)||nearestPlace()
- selectList(p,true)
- requestAnimationFrame(()=>plan.draw(el('bigMap'),mapState(),true))
+ campusMap.home()
+ selectList(p,true,false)
+ requestAnimationFrame(campusMap.draw)
 }
 function showHelp(page=0){
  updateCommunity();releaseMouse();inputUI?.update()
@@ -1885,7 +1918,7 @@ function mapTap(e){
  let hit=plan.pick(el('bigMap'),e.clientX-box.left,e.clientY-box.top)
  if(!hit.pos)return
  let p=hit.place||c.points.slice().sort((a,b)=>len(hit.pos,[a.x,a.z])-len(hit.pos,[b.x,b.z]))[0]
- el('query').value='';filterList();selectList(p,true)
+ el('query').value='';filterList();selectList(p,true,false)
 }
 
 function resetInput(){
@@ -2054,11 +2087,39 @@ function viewTools(open){
  el('viewMore').setAttribute('aria-expanded',String(open))
  el('viewMore').setAttribute('aria-label',open?'收起视图工具':'展开视图工具')
 }
-async function fullscreen(){
+// 全屏状态由浏览器确认。Esc、手机返回键和按键退出都要同步到三个入口。
+const isFullscreen=()=>!!(document.fullscreenElement||document.webkitFullscreenElement||document.webkitIsFullScreen)
+let fullTimer=0
+function syncFullscreen(){
+ clearTimeout(fullTimer);fullTimer=0
+ const active=isFullscreen(),button=el('full'),label=active?'退出全屏':'全屏'
+ pressed('full',active)
+ button.innerHTML=icon(active?'exit':'full')+'<span>'+(active?'退出':'全屏')+'</span>'
+ button.setAttribute('aria-label',label)
+ button.title=label+'  F'
+ pocket?.syncFullscreen()
+ markDirty()
+}
+function fullscreen(){
+ if(fullTimer)return
+ const doc=document,root=doc.documentElement,active=isFullscreen()
+ const enter=root.requestFullscreen||root.webkitRequestFullscreen||root.webkitRequestFullScreen
+ const leave=doc.exitFullscreen||doc.webkitExitFullscreen||doc.webkitCancelFullScreen
+ function failed(){
+  syncFullscreen()
+  if(active!==isFullscreen())return
+  if(active)return toast(isTouch()?'请用系统返回键退出全屏。':'请按 Esc 退出全屏。')
+  const desktop=/Mac/.test(navigator.platform)?'Control + ⌘ + F':'F11'
+  toast(isTouch()?'当前窗口无法隐藏顶栏。请点右上角「…」，选择在浏览器打开，再点全屏。':
+   '当前窗口不允许网页全屏，可按 '+desktop+' 切换浏览器全屏。',5500)
+ }
+ if(active?!leave:!enter){failed();return}
+ // 部分内置浏览器暴露接口却不返回 Promise，也不派发全屏事件。
+ fullTimer=setTimeout(failed,2400)
  try{
-  if(document.fullscreenElement)await document.exitFullscreen()
-  else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen()
- }catch(e){toast('当前窗口暂不支持全屏')}
+  const result=active?leave.call(doc):enter===root.requestFullscreen?enter.call(root,{navigationUI:'hide'}):enter.call(root)
+  result?.catch(failed)
+ }catch{failed()}
 }
 function photo(){meeting?.shoot(!!viewer?.pass?.visible)}
 function keydown(e){
@@ -2201,13 +2262,13 @@ function joinSchool(){
    foot.pitch=0
    markDirty()
   },
-  move(x,z,yaw,dt){
+  move(x,z,yaw,dt,handheld=false){
    if(!canPose())return
    tickJump(dt)
    if(!x&&!z)return
    const a=Math.cos(yaw),b=Math.sin(yaw),k=dt*2.9/Math.max(1,Math.hypot(x,z))
    const dx=(x*a+z*b)*k,dz=(z*a-x*b)*k
-   moveBy(dx,dz);foot.y=foot.level+eye;foot.yaw=Math.atan2(-dx,-dz)
+   moveBy(dx,dz);foot.y=foot.level+eye;foot.yaw=handheld?yaw:Math.atan2(-dx,-dz)
    current=null;markDirty()
   },
   allowed:()=>!busy&&loaded&&!!viewer&&!waiting&&!activeStory&&!throwing()&&!pen?.active(),
@@ -2244,7 +2305,7 @@ function bind(){
  footballUI=footballControls(()=>viewer?.football,footballPlayer,markDirty,rotate)
  paperUI=paperControls({startCarry,scene:()=>viewer?.paper,player:binPlayer,reset:resetInput,dirty:markDirty,toast,rotate,instant:()=>lowMotion||still()})
  coverUI=coverSearch({world:()=>viewer,player:()=>viewer&&shown&&walk()&&foot&&!foot.seat&&!guide&&!info&&!viewer.pass?.visible&&!busy&&!modal()&&!throwing()?foot:null,
-  reset:()=>{releaseMouse();resetInput();clock.close()},locked,capture:()=>inputUI.capture(),dirty:markDirty,reduce:lowMotion})
+  reset:()=>{releaseMouse();resetInput();clock.close()},locked,capture:()=>inputUI.capture(),dirty:markDirty,reduce:()=>lowMotion})
  let lockedBeforeBoard=false
  pen=writingRoom({
   dirty:markDirty,
@@ -2294,6 +2355,13 @@ function bind(){
   if(!walk())jump(info||c.points[0],false)
   info=null;return true
  },onMotion:()=>{guide=null;focusMotion=null;speed=1;if(foot){foot.bob=0;foot.y=foot.level+eye}},bounceMap:openAtlas,walking:walk,reset:resetInput,canLock:()=>loaded&&!!viewer&&walk()&&!guide&&!info&&!busy&&!modal(),refresh:()=>{if(loaded&&!busy)refresh()},rotate,toast,help:()=>showHelp(0)})
+ el('graphicsQuality').addEventListener('change',()=>{
+  if(viewer){viewer.quality.set(el('graphicsQuality').value);viewer.applyQuality()}
+  syncEffects()
+ })
+ el('sceneMotion').addEventListener('change',syncEffects)
+ systemMotion.addEventListener?.('change',syncEffects)
+ syncEffects()
  // 移动端在一次滑动后可能只派发触摸事件。仅接管单指短按，列表滚动和地图的多指手势仍交给原控件。
  let tapButton=null
  document.addEventListener('touchstart',e=>{
@@ -2354,11 +2422,11 @@ function bind(){
   if(wallOverview())air=wallCamera(shots.find(q=>q.id===air.shot),innerWidth,innerHeight)
   if(!loaded||busy)return
   if(!viewer)render2d()
-  if(el('atlas').open)plan.draw(el('bigMap'),mapState(),true)
+  if(el('atlas').open)campusMap.draw()
   refresh()
  })
- document.addEventListener('fullscreenchange',()=>{el('full').innerHTML=icon(document.fullscreenElement?'exit':'full')+'<span>'+(document.fullscreenElement?'退出':'全屏')+'</span>';markDirty()})
- if(!document.fullscreenEnabled)el('full').hidden=true
+ for(const type of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(type,syncFullscreen)
+ syncFullscreen()
  for(let id of ['new','old'])on(id,()=>loadSite(id))
  on('idBtn',liftCard);on('putAway',liftCard);on('captureID',photo)
  on('changeHand',()=>{viewer.pass?.swap();body.classList.toggle('rightHand',viewer.pass?.right);markDirty()})
@@ -2419,7 +2487,6 @@ function bind(){
   })
  }
  el('query').addEventListener('input',filterList)
- on('bigMap',mapTap)
  on('gotoMap',()=>{let p=chosen;el('atlas').close();jump(p)})
  on('lookMap',()=>{let p=chosen;el('atlas').close();overhead(p)})
  on('routeMap',()=>{let p=chosen;el('atlas').close();routeTo(null,p)})
@@ -2438,8 +2505,10 @@ pocket=mountPocket({
   canvas.focus({preventScroll:true})
   if(lock&&walk()&&!modal()&&!meeting?.framing()&&document.hasFocus())inputUI.capture()
  },
- map:node=>plan?.draw(node,mapState()),
- travel:target=>loadSite(target,target==='old'?'east':'main'),
+ map:node=>plan?.draw(node,mapState(),false,node.id==='pkMap'?{}:null),
+ guiding:()=>!!guide&&shown&&!busy&&!modal(),
+ prepareRide:id=>prepareWorld(campuses[id],layoutCampus),
+ travel:(id,ride)=>loadSite(id,id==='old'?'east':'main',null,ride),
  bulletin:(key,back)=>bulletin.open(c.id,key,back),
  welcomeMail:show=>correspondence.welcome(show),mail:action=>openMail(null,action),
  gallery:()=>meeting?.gallery.open({post:postPhoto}),
@@ -2459,7 +2528,7 @@ if(usePersonal&&parent!==window&&(hostedScene||lightScene)){
   },{capture:true,passive:true})
  }
  function handoff(){
-  if(el('dayuSave')||document.hidden||performance.now()-lastAction<3500)return
+  if(el('dayuSave')||isFullscreen()||document.hidden||performance.now()-lastAction<3500)return
   const desk=el('issue')
   if(!student&&!edited&&desk.open&&desk.classList.contains('mailOpen')&&
     !desk.classList.contains('depart')&&!desk.querySelector('button#continueMail:disabled')&&

@@ -13,6 +13,7 @@ import {ceremony,sportsMeet} from './ceremony.js'
 import {historyWall} from './centenary.js'
 import {birthday} from './festival.js'
 import {football} from './football.js'
+import {Quality,profiles,resolution} from './display.js'
 import {paperScene} from './paperScene.js'
 import {drainCovers} from './coverScene.js'
 import {bookGeometry,bookMaterial} from './art/textbooks.js'
@@ -430,15 +431,17 @@ function* layers(w,group) {
 }
 const skyV='varying vec3 vSky;void main(){vSky=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.99999;}'
 export class Viewer{
- constructor(canvas){
+ constructor(canvas,quality='auto'){
   this.hideNPCs=false
   this.reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches
-  this.canvas=canvas;this.lite=innerWidth<800||navigator.hardwareConcurrency<6
+  this.canvas=canvas
   const renderer=this.r=new T.WebGLRenderer({canvas,alpha:false,antialias:true,powerPreference:'high-performance',stencil:false})
   const gl=renderer.getContext()
   const gpu=gl.getExtension('WEBGL_debug_renderer_info')
   this.software=gpu&&/swiftshader|llvmpipe|software|basic render/i.test(gl.getParameter(gpu.UNMASKED_RENDERER_WEBGL))
-  if(this.software)this.lite=true
+  this.quality=new Quality({software:this.software,cores:navigator.hardwareConcurrency,
+   memory:navigator.deviceMemory,touch:matchMedia('(pointer: coarse)').matches},quality)
+  this.lite=this.quality.level<2
   renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false
   renderer.shadowMap.type=T.PCFSoftShadowMap
   renderer.outputColorSpace=T.SRGBColorSpace
@@ -460,10 +463,21 @@ export class Viewer{
   this.scene.add(this.fill,this.sun,this.sun.target)
   this.scene.fog=new T.Fog(0xd0e1e6,40,1150)
   this.ray=new T.Raycaster()
+  this.applyQuality()
+ }
+ applyQuality(){
+  const level=this.quality.level,shadow=this.sun.shadow
+  this.lite=level<2
+  const size=Math.min(this.r.capabilities.maxTextureSize,profiles[level].shadow)
+  if(shadow.mapSize.x!==size){
+   shadow.map?.dispose();shadow.map=null
+   shadow.mapSize.setScalar(size)
+   this.r.shadowMap.needsUpdate=true
+  }
   this.resize()
  }
  resize(){
-  this.r.setPixelRatio(this.ratio||Math.min(devicePixelRatio||1,this.software?1:this.lite?1.45:1.8,Math.sqrt(3550000/(innerWidth*innerHeight))))
+  this.r.setPixelRatio(this.ratio||resolution(this.quality.level,devicePixelRatio||1,innerWidth,innerHeight))
   this.r.setSize(innerWidth,innerHeight,false)
   this.cam.aspect=innerWidth/innerHeight;this.cam.updateProjectionMatrix()
  }
@@ -504,7 +518,7 @@ export class Viewer{
   this.cats=cats(w,this.model,this.shoeFloor)
   this.station=localStation(this.model,w.data.id)
   this.cardCases=nearPress(this.model,w.data.id)
-  this.football=w.data.id==='old'?football(this.model):null
+  this.football=football(this.model,w.data.id==='new')
   this.paper=w.data.id==='old'?paperScene(this.model,w):null
   this.covers=drainCovers(this.model,w.data.id)
   this.historyWall=w.data.id==='old'?historyWall():null
@@ -514,7 +528,6 @@ export class Viewer{
   if(this.sportsDay)this.model.add(this.sportsDay)
   this.zones=w.zones.map(o=>{let ob=new T.Box3(new V(-o.w/2,-o.h/2,-o.d/2),new V(o.w/2,o.h/2,o.d/2))
    let inv=new M().makeRotationY(o.a).setPosition(...o.p).invert();return {ob,inv,id:o.id}})
-  this.sun.shadow.mapSize.setScalar(Math.min(this.r.capabilities.maxTextureSize,this.lite?2048:4096))
   this.setTime(t)
  }
  async warm(p){
@@ -644,11 +657,7 @@ export class Viewer{
   }
   if(seat){
    // 视线可以转向黑板或同桌，腿始终跟座椅同向。
-   const {root,sit}=this.avatar
-   root.rotation.y=seat.direction
-   root.position.set(seat.x,seat.floor,seat.z)
-   root.translateZ(seat.bench?-.082:-.063)
-   sit(seat.bench)
+   this.avatar.sit(seat.x,seat.floor,seat.z,seat.direction,seat.bench)
   }else if(follow?.show){
    const {root,locomotion}=this.avatar
    const base=view.jump?.base||0
@@ -670,7 +679,7 @@ export class Viewer{
   }
   this.sky.position.copy(cam.position)
   const skyU=this.sky.material.uniforms
-  skyU.breeze.value=steady||this.reducedMotion?0:(t*.012)%4096
+  skyU.breeze.value=steady||this.reducedMotion||this.lightEffects?0:(t*.012)%4096
   if(this.zoneSite!==this.w||Math.abs(position.x-this.zoneX)+Math.abs(position.z-this.zoneZ)>.45){
    this.zoneSite=this.w;this.zoneX=position.x;this.zoneZ=position.z
    this.localLight=skyGlow(this.w.data.id,position.x,position.z)

@@ -56,12 +56,27 @@ async function visit(browser,phone){
   if(app)await back()
   await wait('#pkApps')
  }
+ const ride=async()=>{
+  await p.evaluate(()=>{
+   const loading=document.getElementById('loading'),screen=document.getElementById('pkScreen')
+   window.rideCheck={loader:!loading.hidden,covered:false}
+   const watcher=new MutationObserver(()=>{
+    if(!loading.hidden)rideCheck.loader=true
+    if(screen.dataset.riding==='loading'&&screen.open&&!document.getElementById('pxRiding').hidden)rideCheck.covered=true
+    if(!screen.open)watcher.disconnect()
+   })
+   watcher.observe(loading,{attributes:true,attributeFilter:['hidden']})
+   watcher.observe(screen,{attributes:true,attributeFilter:['open','data-riding']})
+  })
+  await tap('#pxStart')
+ }
  const site=async (where,gate)=>{
   await closed()
   await $('#'+where+'[aria-pressed=true]').waitFor({state:'attached'})
   await wait('body.walking #pkPhone')
   await p.waitForFunction(label=>document.getElementById('miniName').textContent.includes(label),gate)
   assert.equal(await $('.pxArrival').count(),0)
+  assert.deepEqual(await p.evaluate(()=>rideCheck),{loader:false,covered:true})
  }
  const pref=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('dayu.control.v1')))
  try{
@@ -194,23 +209,22 @@ async function visit(browser,phone){
   await save('plan')
   await tap('#pxStart');await wait('#pxRiding .pxHelmet')
   assert(await $('#pxRideLine').textContent().then(text=>text.includes('头盔')))
-  await p.waitForTimeout(950)
+  await p.waitForTimeout(260)
   assert.match(await $('#pxRemaining').textContent(),/\d+ 分钟/)
-  await save('ride')
   await back()
   await wait('#pxFavorite')
   assert(!await $('#pkScreen[data-riding]').count())
-  await tap('#pxFavorite');await tap('#pxStart');await tap('#pxSkip')
+  await tap('#pxFavorite');await ride();await tap('#pxSkip')
   await site('new','正大门')
   await theme('高三成人礼$','ceremony')
   await theme('田径运动会$')
-  await tap('#pkDock [data-run=places]')
+  await launch('places')
   await wait('#pkScreen:not([data-phase]) #pxFavorite')
   assert.equal(await favorite.locator('b').innerText(),'老校区')
   await tap('#pxFavorite')
   assert.equal((await $('.pxEstimate b').textContent()).replace(/\s/g,''),'预计24分钟')
   await save('return')
-  await tap('#pxStart')
+  await ride();await wait('#pkScreen[data-riding=loading] #pxRiding');await save('ride')
   await site('old','东大门')
   await theme('^百年校庆$')
   await theme('^$')
@@ -245,6 +259,7 @@ async function visit(browser,phone){
     await $('#noteBodyInk').fill('临时校牌测试')
     await $('#noteBodyInk').press('o')
     await $('#noteBodyInk').press('p')
+    await $('#noteBodyInk').press('Tab')
     assert(!await $('#pkScreen').isVisible())
     assert(!await $('#meetLens').isVisible())
    }
@@ -342,8 +357,13 @@ async function visit(browser,phone){
   await wait('body[data-pk-motion=on] #pkPhone')
   await launch()
   assert(!await $('#pkMotionOffer').isVisible())
-  await tap('.pkShort [data-run=across]');await tap('#pxStart')
+  await tap('.pkShort [data-run=across]');await ride()
   await site('new','正大门')
+  await launch('help')
+  await control('pocketMotion').selectOption('off')
+  await back()
+  await tap('.pkShort [data-run=across]');await ride()
+  await site('old','东大门')
   assert.deepEqual(errors,[])
   console.log('OK',name,'校门往返、取消、跳过、预计用时、教学楼、图库、相机、信箱、输入、布局记忆、减少动画')
  }catch(e){

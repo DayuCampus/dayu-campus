@@ -1,9 +1,9 @@
 /* 随身手机。场景内的附近提示、摇杆、跳跃和正在进行的故事沿用原来的层级。 */
-body:is([data-pk=full],[data-pk=quick]):not(.no3d,.travelling,.detail) :is(#brand,#switcher,#moments,#utilities,#rail,#mini,#bar,#hint){display:none!important}
+body:is([data-pk=full],[data-pk=quick]):not(.no3d,.detail) :is(#brand,#switcher,#moments,#utilities,#rail,#mini,#bar,#hint){display:none!important}
 #pkInfo,#pkTools,#pkDock{display:none}
 body[data-pk=quick]:not(.no3d) :is(#pkInfo,#pkTools,#pkDock):not([hidden]),
 body[data-pk=full]:not(.no3d) #pkDock:not([hidden]){display:flex}
-body[data-pk=full] #pkDock button:not(#pkPhone),body:is(.holding,.travelling,.detail,.meetFraming,.photoOnly) :is(#pkInfo,#pkTools,#pkDock){display:none!important}
+body[data-pk=full] #pkDock button:not(#pkPhone),body:is(.holding,.detail,.meetFraming,.photoOnly) :is(#pkInfo,#pkTools,#pkDock),body.travelling :is(#pkTools,#pkDock){display:none!important}
 :is(#pkInfo,#pkTools,#pkDock,#pkScreen) .pi{display:block;width:20px;height:20px;flex:none}
 #pkDock,#pkInfo,#pkTools{align-items:center;background:#fffffff2;color:#153e3d;border:1px solid #fff9;box-shadow:0 4px 16px #041f1b21,0 1px 3px #071a1221;pointer-events:auto}
 #pkDock{padding:5px;gap:2px;border-radius:40px;white-space:nowrap}
@@ -17,22 +17,29 @@ body[data-pk=full] #pkDock button:not(#pkPhone),body:is(.holding,.travelling,.de
  box-shadow:0 2px 5px #12362f30;color:white;font:700 12px/1 system-ui;font-variant-numeric:tabular-nums
 }
 #pkScreen #pkApps [data-run=meet][data-count]:after{top:2%;right:8%}
-#pkTools kbd,#pkDock kbd,#pkScreen .pkFoot kbd{border:1px solid #32545244;padding:0 4px;border-radius:5px;background:#fff7;color:#395855;font:normal 11px/16px system-ui;box-shadow:none}
+#pkInfo kbd,#pkTools kbd,#pkDock kbd,#pkScreen .pkFoot kbd{border:1px solid #32545244;padding:0 4px;border-radius:5px;background:#fff7;color:#395855;font:normal 11px/16px system-ui;box-shadow:none}
 #pkScreen .pkGrid button[data-key]:before{
  content:attr(data-key);position:absolute;z-index:1;right:6%;top:max(0px,calc(50% - 49*var(--u)));
  background:#fffffff0;color:#365558;border:1px solid #36555836;border-radius:5px;padding:0 2px;min-width:16px;
  text-align:center;font:600 11px/16px system-ui;box-shadow:0 1px 3px #09262019;pointer-events:none
 }
 #pkDock #pkPhone kbd{border:1px solid #fff8;padding:0 4px;border-radius:5px;background:#fff1;font:normal 12px/17px system-ui;color:inherit;box-shadow:none}
-.onTouch :is(#pkTools,#pkDock,#pkScreen) kbd,#pkScreen:not([data-shape=fold]) .pkGrid button[data-key]:before,.onTouch #pkScreen .pkGrid button[data-key]:before{display:none}
-#pkInfo{top:var(--top);left:var(--left);border-radius:18px;padding:4px}
-#pkInfo .pkSeal{width:34px;height:34px}
-#pkInfo button{padding:0 10px 0 6px;gap:9px}
-#pkInfo b,#pkInfo small{display:block;text-align:left}
-#pkInfo b{font-size:14px;max-width:min(35vw,260px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#pkInfo small{font-weight:500;font-size:11px;margin-top:2px;color:#546864}
+.onTouch :is(#pkInfo,#pkTools,#pkDock,#pkScreen) kbd,#pkScreen:not([data-shape=fold]) .pkGrid button[data-key]:before,.onTouch #pkScreen .pkGrid button[data-key]:before{display:none}
+#pkInfo{top:var(--top);left:var(--left);border-radius:20px;padding:4px}
+#pkMap{display:block;flex:none;width:78px;height:62px;border-radius:15px;box-shadow:inset 0 0 0 1px #1c5e411a;background:#eef0e8}
+#pkInfo button{padding:0 11px 0 0;gap:11px;border-radius:16px}
+#pkInfo b{display:block;text-align:left;font-size:15px;max-width:min(28vw,258px);overflow:hidden;text-overflow:ellipsis}
+#pkInfo small{display:flex;align-items:center;gap:5px;font:500 12px/1.2 var(--ui);margin-top:5px;color:#385a55}
+#pkInfo .pkSeal{width:19px;height:19px}
+#pkInfo .pi{width:16px;height:16px;margin-left:4px}
+#pkInfo kbd{font-size:10px;line-height:14px}
 #pkTools{top:var(--top);right:var(--right);border-radius:30px;padding:3px}
 #pkTools button{padding:0 13px}
+#pkTools #pkFull[aria-pressed=true]{background:#e4f0eb}
+@media(max-width:1020px),(max-height:510px){
+ #pkTools #pkFull{width:44px;padding:0}
+ #pkFull span,#pkFull kbd{display:none}
+}
 #pkTools>i{height:18px;width:1px;background:#2a4b452e}
 #pkTimeIcon{display:flex;width:30px;flex-shrink:0}
 #pkTimeIcon svg{width:100%}
@@ -64,11 +71,14 @@ body[data-pk=full] #localFloor{top:var(--top)}
  #pkDock #pkPhone:hover{background:#1a7360}
 }
 @media(max-width:720px),(max-height:510px){
- #pkInfo{border-radius:16px;padding:0}
- #pkInfo .pkSeal{width:28px;height:28px}
- #pkInfo button{gap:6px;padding:0 7px;font-size:13px}
- #pkInfo b{max-width:28vw;font-size:13px}
- #pkInfo small{font-size:10px;margin-top:1px}
+ #pkInfo{border-radius:16px;padding:2px}
+ #pkMap{width:48px;height:42px;border-radius:13px}
+ #pkInfo .pkSeal{width:14px;height:14px}
+ #pkInfo .pi{width:13px;height:13px;margin-left:2px}
+ #pkInfo button{gap:7px;min-height:42px;padding:0 7px 0 0;font-size:13px}
+ #pkInfo b{max-width:25vw;font-size:13px}
+ #pkInfo small{font-size:10px;margin-top:2px;gap:3px}
+ #pkInfo kbd{display:none}
  #pkTools button{font-size:13px;padding:0 9px;gap:5px}
  #pkTools{padding:0}
  #pkTools #pkTimeIcon{width:24px}
@@ -77,12 +87,25 @@ body[data-pk=full] #localFloor{top:var(--top)}
  #pkDock button{min-height:43px;padding:0 15px;font-size:14px;gap:6px}
  body[data-pk=quick] #localFloor{top:calc(var(--top) + 53px)}
 }
-@media(max-width:365px){#pkInfo .pkSeal{display:none}#pkInfo button{padding-left:9px}#pkTools button{padding:0 7px}#pkTools #pkMode .pi{display:none}}
-@media(max-width:328px){#pkInfo b{max-width:25vw}#pkDock button{padding:0 11px}}
+@media(max-width:429px){
+ #pkTools #pkMode .pi{display:none}
+ #pkInfo b{max-width:min(28vw,calc(100vw - var(--left) - var(--right) - 280px))}
+}
+@media(max-width:379px){
+ #pkMap{width:40px;height:40px}
+ #pkInfo b{max-width:calc(100vw - var(--left) - var(--right) - 208px);font-size:12px}
+ #pkInfo button{gap:5px;padding-right:4px}
+ #pkTools button{padding:0 7px}
+ #pkTools #pkMode .pi{display:block}
+ #pkTools #pkMode span,#pkTools #pkMode kbd{display:none}
+ #pkDock button{padding:0 11px}
+}
 @media(max-height:470px) and (min-width:515px){
  #pkDock button{padding:0 10px;font-size:13px}
- body[data-pk=quick] #localFloor{top:var(--top)}
  #pkInfo b{max-width:18vw}
+}
+@media(max-height:470px) and (min-width:760px){
+ body[data-pk=quick] #localFloor{top:var(--top)}
 }
 #pkScreen{
  --pw:min(886px,91vw,143vh);--pw:min(886px,91vw,143dvh);

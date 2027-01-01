@@ -1,6 +1,7 @@
 import {handheld} from '../save-media.js'
 const svg=shapes=>'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+shapes+'</svg>'
 const icons={
+ flip:svg('<path d="M20 9a8.6 8.6 0 0 0-15-3L3 9m0-5v5h5m-4 6a8.6 8.6 0 0 0 15 3l2-3m0 5v-5h-5"/><circle cx="12" cy="12" r="2.5"/>'),
  back:svg('<path d="M20 12H4m7-7-7 7 7 7"/>'),
  weather:svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M19 5l-1.5 1.5M5 19l1.5-1.5m11 0L19 19"/>'),
  album:svg('<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1"/><path d="m3 17 4-4 4 3 5-6 5 6"/>'),
@@ -38,7 +39,8 @@ export const panel=`<section id="meetLens" aria-label="校园相机" hidden>
  </div>
  <div id="mlCount" hidden></div>
  <div id="mlWait" hidden role="status" aria-live="polite"><i class="littlePrint" aria-hidden="true"></i><span id="mlWaitText"></span></div>
- <div id="mlStick" hidden aria-label="移动人物"><i></i></div>
+ <div id="mlNavigate"><canvas id="mlMap" hidden width="288" height="288" role="img" aria-label="固定机位示意图，扇形是取景范围，箭头是你的位置和朝向"></canvas>
+ <div id="mlStick" hidden aria-label="移动人物"><i></i></div></div>
    <div id="mlPose" hidden role="group" aria-label="调整自己的朝向">
    <button id="mlTurnLeft" title="向左转 15°" aria-keyshortcuts="Z">左转<kbd>Z</kbd></button>
    <button id="mlFace" title="让自己面向相机" aria-keyshortcuts="Y">面向镜头<kbd>Y</kbd></button>
@@ -48,8 +50,7 @@ export const panel=`<section id="meetLens" aria-label="校园相机" hidden>
   <div id="mlHint" role="status"></div>
   <div id="mlSaved" hidden><span id="mlSavedText"></span><button id="mlDownload">${handheld()?'保存':'下载'}</button></div>
   <div id="mlLine">
-   <select id="mlMode" aria-label="镜头位置"><option value="front">正面合影</option><option value="behind">第三人称</option><option value="peer">同伴视角</option><option value="walk">眼前风景</option></select>
-   <select id="mlPeer" aria-label="从谁的视角看" hidden></select>
+   <button id="mlFlip" hidden aria-pressed="false" aria-label="翻转到自拍">${icons.flip}<span>自拍</span></button>
    <div id="mlAdjust"><button id="mlFar" aria-label="拉远">−</button><button id="mlReset">1×</button><button id="mlNear" aria-label="拉近">＋</button></div>
    <select id="mlTimer" aria-label="倒计时"><option value="0">即拍</option><option value="3">3 秒</option><option value="5">5 秒</option><option value="10">10 秒</option></select>
   </div>
@@ -91,6 +92,8 @@ export const panel=`<section id="meetLens" aria-label="校园相机" hidden>
  </section>
  <section id="mlSetup" class="fcPanel" hidden aria-label="取景设置">
   ${tab('Setup','取景设置')}
+  <label id="mlPosition">手机镜头<select id="mlMode"><option value="walk">后置镜头</option><option value="front">自拍合影</option><option value="behind">第三人称</option><option value="peer">同伴视角</option></select></label>
+  <label id="mlPerson" hidden>同伴<select id="mlPeer" aria-label="从谁的视角看"></select></label>
   <label>画幅<select id="mlRatio"><option value="auto">随屏幕</option><option value="1.3333333">4 ∶ 3</option><option value="1.5">3 ∶ 2</option><option value="1.7777778">16 ∶ 9</option><option value="1">正方形</option><option value=".75">3 ∶ 4</option><option value=".5625">9 ∶ 16</option></select></label>
   <label>九宫格<input id="mlThirds" type="checkbox"></label>
   <label>${handheld()?'拍完打开保存页':'同时下载照片'}<input id="mlDirect" type="checkbox"></label>

@@ -1,7 +1,85 @@
 {
   "repository": "DayuCampus/dayu-campus",
-  "revision": "4a6015f96bb3e6a54203750237397bf1c85b0b6a",
+  "revision": "43e29a4f7b334c2932bef878b840f7a217a2d9c3",
   "commits": [
+    {
+      "sha": "43e29a4f7b334c2932bef878b840f7a217a2d9c3",
+      "author": "Simuluv",
+      "date": "2026-12-31",
+      "merge": true
+    },
+    {
+      "sha": "572db6567f337e12383f5d15bf3e4cf24fc379bb",
+      "author": "Simuluv",
+      "date": "2026-12-31",
+      "merge": false
+    },
+    {
+      "sha": "43189bec7c91a0fb9cad9b2051916085a5ea3230",
+      "author": "Simuluv",
+      "date": "2026-12-31",
+      "merge": false
+    },
+    {
+      "sha": "5d030d66fe3c416e06bbbc989220bae834256d8f",
+      "author": "Simuluv",
+      "date": "2026-12-31",
+      "merge": false
+    },
+    {
+      "sha": "a983bbd8a3657bb213e495e1903ecce8ed01bc41",
+      "author": "Simuluv",
+      "date": "2026-12-31",
+      "merge": false
+    },
+    {
+      "sha": "ae5d52799e37f2c2c0a80783ab8746ed5e644ac2",
+      "author": "Simuluv",
+      "date": "2026-12-31",
+      "merge": false
+    },
+    {
+      "sha": "b6cedba788bbd66412a983e7a4c07f1df07ddd9e",
+      "author": "Simuluv",
+      "date": "2026-12-31",
+      "merge": true
+    },
+    {
+      "sha": "da22677d5126ac920921030e00d1928fe0cb7c4f",
+      "author": "JelsonWang",
+      "date": "2026-12-31",
+      "merge": true
+    },
+    {
+      "sha": "ce99e9c923229452f11e458d4e0444024218275c",
+      "author": "JelsonWang",
+      "date": "2026-12-31",
+      "merge": false
+    },
+    {
+      "sha": "de856704752eaa530c0375dba4b0e949f1086e45",
+      "author": "Simuluv",
+      "date": "2026-12-31",
+      "merge": false
+    },
+    {
+      "sha": "9d98e9af451acd751ca66681452a3e7b28bf39f0",
+      "author": "Simuluv",
+      "date": "2026-12-31",
+      "merge": false
+    },
+    {
+      "sha": "4fcf57b819761ce63d14411c46ebeb036574526e",
+      "author": "Simuluv",
+      "date": "2026-12-31",
+      "merge": false
+    },
+    {
+      "sha": "2a4710f7593ea8fe06d35df19ddb048d2d2bf9c6",
+      "author": "Simuluv",
+      "date": "2026-12-31",
+      "merge": false
+    },
     {
       "sha": "4a6015f96bb3e6a54203750237397bf1c85b0b6a",
       "author": "JelsonWang",
@@ -1339,6 +1417,22 @@
       "by": "JelsonWang",
       "mergedAt": "2026-12-31T04:45:34Z",
       "sha": "4a6015f96bb3e6a54203750237397bf1c85b0b6a",
+      "reviews": []
+    },
+    {
+      "number": 23,
+      "author": "JelsonWang",
+      "by": "JelsonWang",
+      "mergedAt": "2026-12-31T08:03:32Z",
+      "sha": "da22677d5126ac920921030e00d1928fe0cb7c4f",
+      "reviews": []
+    },
+    {
+      "number": 24,
+      "author": "Simuluv",
+      "by": "Simuluv",
+      "mergedAt": "2026-12-31T12:40:21Z",
+      "sha": "43e29a4f7b334c2932bef878b840f7a217a2d9c3",
       "reviews": []
     }
   ]

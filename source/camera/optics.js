@@ -31,6 +31,8 @@ const fragment=shared+`
  uniform float strength,dioptre,radius,grainStep;
  uniform int kind;
  uniform vec4 sliders;
+ uniform vec3 travel;
+ uniform vec2 pan,scale;
  float coc(float z){return min(radius,strength*abs(dioptre-1./z));}
  vec3 shot(vec2 point){return sRGBTransferEOTF(textureLod(picture,point,0.)).rgb;}
  float hash(vec2 p){
@@ -40,6 +42,17 @@ const fragment=shared+`
  }
  vec3 lens(){
   vec3 src=shot(st);
+  // 短曝光内的屏幕位移。平移随深度衰减，向前走从画心向外拖开；转动则整幅平移。
+  if(kind==1 && (dot(travel,travel)+dot(pan,pan))>1.e-9){
+   vec2 shift=pan+((st-.5)*travel.z-travel.xy*scale)/max(.45,metres(st));
+   float span=length(shift/stepUV);
+   if(span>.65){
+    shift*=min(1.,16./span);
+    vec3 trail=vec3(0.);
+    for(int i=0;i<8;i++)trail+=shot(st+(float(i)-3.5)*shift/8.);
+    src=mix(src,trail*.125,smoothstep(.65,1.8,span));
+   }
+  }
   if(strength<.00001)return src;
   float z=metres(st),r=coc(z);
   if(r<.64)return src;
@@ -101,6 +114,7 @@ export function glass(viewer){
  const orth=new T.OrthographicCamera(-1,1,1,-1,0,1)
  const u={stepUV:val(new V()),spot:val(new V()),zTex:val(null),planes:val(new V()),
   strength:val(0),radius:val(0),dioptre:val(1),picture:val(null),kind:val(0),
+  travel:val(new T.Vector3()),pan:val(new V()),scale:val(new V()),
   sliders:val(new T.Vector4()),grainStep:val(0)}
  function quad(shader){
   const mat=new T.ShaderMaterial({uniforms:u,defines:{SAMPLES:soft?14:small?20:32},
@@ -172,6 +186,16 @@ export function glass(viewer){
    u.radius.value=span
    u.strength.value=f?span*1.4/f*limit(3.6*52/cam.fov,2.5,10):0
    u.kind.value=s.model==='phone'?0:s.model==='ccd'?1:2
+   const motion=s.model==='ccd'&&!s.fixed?s.shutter:null
+   if(motion){
+    const fade=limit((92-(performance.now()-motion.at))/65,0,1)
+    const k=.5/Math.tan(cam.fov*Math.PI/360)
+    u.scale.value.set(k/a,k)
+    u.travel.value.set(motion.right,motion.up,motion.depth).multiplyScalar(fade)
+    u.pan.value.set(motion.turn,-motion.rise).multiply(u.scale.value).multiplyScalar(fade)
+   }else{
+    u.travel.value.set(0,0,0);u.pan.value.set(0,0)
+   }
    u.sliders.value.set(edit.exposure/10,edit.warmth/50,edit.contrast/50,edit.color/50)
    u.grainStep.value=s.motion?Math.floor(performance.now()*.012)%96:0
    renderer.setRenderTarget(old)

@@ -155,12 +155,24 @@ dialog::backdrop{background:#142d2a6e;backdrop-filter:blur(5px)}
 #mapTitle{margin-bottom:1px}
 .split{display:grid;grid-template-columns:1.55fr 1fr;flex:1;min-height:0;border-top:1px solid #18382e13}
 #planArea{display:flex;flex-direction:column;min-height:0;min-width:0;background:#eef0e8;position:relative;overflow:hidden}
-#bigMap{width:100%;min-height:0;flex:1;cursor:pointer;touch-action:manipulation}
+#bigMap{width:100%;min-height:0;flex:1;cursor:grab;touch-action:none}
+#mapTools{display:flex;flex-direction:column;position:absolute;top:14px;left:14px;border-radius:18px;background:#fffffff2;padding:4px;gap:2px;box-shadow:0 2px 10px #16392722}
+#mapTools button{width:39px;height:39px;border-radius:14px;display:grid;place-items:center;background:none;font-size:12px;color:var(--green);min-width:0;padding:0}
+#mapTools button:is(:hover,[aria-pressed=true]){background:#e1f0e9}
+#mapTools button:disabled{opacity:.4}
+#mapTools button:active{transform:scale(.97)}
+#mapTools svg{width:20px;height:20px}
+@media(max-height:620px),(max-width:650px){
+ #mapTools{left:8px;top:8px;flex-direction:row;padding:2px}
+ #mapTools button{width:35px;height:35px}
+ #planArea .legend{gap:10px;font-size:10px}
+}
 .legend{display:flex;align-items:center;justify-content:center;gap:22px;font-size:11px;color:#425f54;padding:11px 4px 14px}
 .legend span{display:flex;align-items:center;gap:6px;white-space:nowrap}
 .legend span:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green)}
 .legend span:nth-child(2):before{background:#775483}
 .legend span:nth-child(3):before{background:#db6d3a}
+.legend span:nth-child(4):before{background:#087dea;clip-path:polygon(50% 0,98% 100%,50% 78%,0 100%);border-radius:0;transform:rotate(30deg);width:10px;height:11px}
 #directory{display:flex;flex-direction:column;padding:15px 15px 19px;min-width:0;min-height:0}
 #find{background:#f1f3ee;border-radius:11px;display:flex;align-items:center;gap:9px;padding:0 13px;height:39px;color:#5b716b;margin-bottom:9px;flex:none}
 #find svg{width:17px;height:17px}
