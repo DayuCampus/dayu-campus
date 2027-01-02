@@ -2,6 +2,8 @@ import {W,at,box,beam,face,cyl,ell,pad,mark,seg,block,sign,shadow} from '../worl
 import {PI,rng} from '../data.js'
 import {dormRows} from '../newPlan.js'
 import {roadX,yardFrame} from '../fitnessPlan.js'
+import {car} from '../landscape.js'
+import {arrow} from './roadMarks.js'
 import {petalLamp} from '../fitness.js'
 import {sapling} from './farm.js'
 import {sheet,milk} from './forms.js'
@@ -83,9 +85,44 @@ function railTurn(v,dir){
   for(let k=1;k<=3;k++)beam(point(k/3,.379),point(k/3,k===3?1.319:1.075),k===3?.026:.015,tone,steel,6)
  }
 }
+
+// 从宿舍上路往外看，护栏下是接送车道。以荣兴路直段为轴，车位留在白线外，南端接大台阶。
+function arrivalLane(){
+ const z=-493,a=Math.atan(112/207),x=roadX(z)-20.86/Math.cos(a)
+ const random=W.rand
+ W.rand=rng(102062)
+ at(x,z,a,()=>{
+  const white='#f2f0df',height=.074
+  pad(0,9,20.7,122,height,'#707479','asphalt',2.77)
+  mark(0,9,20.7,122,'#c4c8c7',2,2.77)
+  pad(1.2,79,12.93,22,height+.002,'#707479','asphalt',.79)
+  for(const s of [-1,1]){
+   const u=s*7.77
+   for(let j=0;j<=36;j++){
+    const v=-41+j*2.86
+    box(u,.087,v,4.9,.01,.103,white,'line')
+    if((s<0?[0,1,4,9,10,23,30]:[2,8,14,17,19,28]).includes(j))car(u,v+1.43,-s*PI/2)
+   }
+   box(s*5.294,.087,10.48,.112,.011,102.96,white,'line')
+   for(const v of [-25,17,52])arrow(s*2.27,v,s>0?0:PI,.093)
+   for(const v of [-43,-21,1,23,45,66]){
+    at(s*10.7,v,0,()=>{
+     cyl(0,2.94,0,.071,6.04,'#aeb5b6','metal',.042,8)
+     beam([0,5.616,0],[-s*.696,6.086,0],.036,'#aeb5b6','metal',8)
+     ell(-s*.82,6.092,0,.431,.073,.123,'#fff1be','light')
+     block(0,0,.158,.158,6.08)
+    })
+   }
+  }
+  for(let v=-45;v<67;v+=4.7)box(0,.09,v,.11,.01,2.28,white,'line')
+  for(let j=-5;j<=5;j++)box(j*.915,.089,-44,.443,.01,3.29,white,'line')
+ },-5)
+ W.rand=random
+}
 // 护栏外的低处仍为原有荣兴路。红砖柱和球灯沿对面一侧排开。
 export function eastPedestrianEdge(){
  W.part='生活区东侧校道'
+ arrivalLane()
  at(yardFrame.x,yardFrame.z,yardFrame.a,()=>{
   railTurn(-145.4,1)
   railTurn(-103.1,-1)

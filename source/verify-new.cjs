@@ -12,7 +12,7 @@ import {lanes,academyStairs,clearStairs,savedHillLevel} from './newPlan.js'
 import {academyBank,westFoot,walkEdge,walkWidth} from './academyRoad.js'
 import {rosePlants} from './roseWalk.js'
 import {tableXY} from './newCampus/dining.js'
-import {crossZ,crossWidth,roadAxes,yardXY} from './fitnessPlan.js'
+import {crossZ,crossWidth,roadAxes,yardXY,roadX} from './fitnessPlan.js'
 import {newSite} from './new.js'
 const c=campuses.new,w=use(c)
 groundBase(c);newSite()
@@ -59,6 +59,17 @@ test([[-19,-332],[-19,-339],[-16.53,-339],[-16.53,-346.602]],'生活区门厅')
 test([[-20,-334],[-21.85,-335.7],[-22.29,-338.75],[-22.29,-340]],'生活区值班窗')
 test([[-6,-422],[-19.9,-422]],'③号宿舍入口台阶')
 assert(w.height(-19.9,-422)>.64&&!w.walk(-20.71,-422,BODY))
+{
+ const a=Math.atan(112/207),cs=Math.cos(a),sn=Math.sin(a)
+ const down=(u,v)=>[roadX(-493)-20.86/cs+u*cs+v*sn,-493-u*sn+v*cs]
+ for(const u of [-2.3,2.3])test([down(u,-51),down(u,89)],'宿舍下方接送车道')
+ for(const v of [-52,-22,0,26,49,54,61,70])for(const u of [-10.7,10.7])assert.equal(w.height(...down(u,v)),-5)
+ for(const v of [-278,-210,-179]){
+  assert.equal(w.height(...yardXY(4.67,v)),0)
+  assert(w.height(...yardXY(10,v))< -2)
+  assert(!w.walk(...yardXY(4.36,v),BODY))
+ }
+}
 test([[-2,-155],[0,-120],[2,-96]].map(p=>yardXY(...p)),'生活区东路')
 for(const s of [-1,1]){
  const atEnd=s<0?-145.4:-103.1
