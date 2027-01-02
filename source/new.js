@@ -6,6 +6,7 @@ import {farm,cutBank} from './newCampus/farm.js'
 import {fireLane,roadSectionMark,westDrive} from './newCampus/roadMarks.js'
 import {swimmingHall,courtGates} from './newCampus/aquatics.js'
 import {residences} from './newCampus/residences.js'
+import {residenceGarden,eastPedestrianEdge} from './newCampus/residenceGarden.js'
 import {diningHall} from './newCampus/dining.js'
 import {courts,dormRoads,lanes,academyStairs} from './newPlan.js'
 import {noticeCourt,readingPorches} from './campusDetails.js'
@@ -27,6 +28,7 @@ import {classroom,utilWing,steps,balustrade,glass,windowRow,paneDoor,pitched,arc
 import {inscription,busStop} from './arrival.js'
 import {stadium,basketball,tennis,pingYard,ballFence} from './sports.js'
 import {fitness} from './fitness.js'
+import {curbRun} from './newCampus/strips.js'
 import {crossWidth,avenueEdge,junctionX,stairShift,yardLevel,rongxing,roadX,roadAxes,yardRoads} from './fitnessPlan.js'
 const brick='#b4614c',brickDeep='#9e4636',pearl='#f7f4ec',gray='#c2c4c0',pave=plazaPaving,slate='#525c67'
 const gh=(x,z)=>ground(x,z,'new')
@@ -38,6 +40,7 @@ function pillar(x,z,w,d,h,b=0){
  if(b<.56)block(x,z,w,d,h+b)
 }
 const westExit=[[-137,-6],[-138,30],[-136,53],[-135,59]]
+
 // 路口留净空，路缘石不能拦腰穿过另一条路。
 const academyLines=new Map([courtRoad,academyRoad].map(path=>[path,path.map(p=>[p.x,p.z])]))
 const roadEdges=[...lanes,dormRoads.eastDorm,...academyStairs.map(s=>s.path),...Object.values(yardRoads),westExit,...academyLines.values()].flatMap(path=>
@@ -72,13 +75,18 @@ function hillsideRoad(pts,width=7,tone='#787f7a',mat='asphalt') {
    const rise=pts===rongxing?mix(lift,.11,clamp((z-16)/24,0,1)):lift
    return [x,pingHeight(x,z,gh(x,z))+rise,z]
   }
+  const stone=(x,y)=>beam(x,y,.115,'#e3dccb','stone',5)
+  const leftCurb=curbRun(stone),rightCurb=curbRun(stone)
   for(let k=0;k<count;k++){
    let p=k/count,q=(k+1)/count
    for(let j of [-1,1]){
     face([pt(p,0),pt(p,width/2*j),pt(q,width/2*j),pt(q,0)],tone,mat)
     let x=pt(p,width/2*j),y=pt(q,width/2*j)
     for(let u of [x,y])u[1]+=.053
-    if(width>=13||!junction(pts,x,y))beam(x,y,.115,'#e3dccb','stone',5)
+    if(width>=13||!junction(pts,x,y)){
+     if(W.collect)stone(x,y)
+     else (j<0?leftCurb:rightCurb).add(x,y)
+    }
     if(width>=13){
      const stripe=(offset,w,c)=>{
       let p1=[pt(p,offset),pt(p,offset+w),pt(q,offset+w),pt(q,offset)]
@@ -91,7 +99,8 @@ function hillsideRoad(pts,width=7,tone='#787f7a',mat='asphalt') {
     }
    }
   }
-
+  leftCurb.flush()
+  rightCurb.flush()
  }
 }
 function academyDrive(path){
@@ -154,7 +163,9 @@ function backCampus(){
  dormConnection()
  W.part='生活区道路与绿化'
  residences()
+ residenceGarden()
  fitness(hillsideRoad)
+ eastPedestrianEdge()
  // 书院坡脚的方灯贴外侧步道，保留两处梯口和车道。
  const [[sx,sz],[ex,ez]]=yardRoads.teaching
  for(const t of [.157,.341,.536,.726,.915])latticeLamp(mix(sx,ex,t)-4.19,mix(sz,ez,t),0,.2)

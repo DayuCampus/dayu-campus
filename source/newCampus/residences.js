@@ -125,8 +125,15 @@ export function residences(){
   box(0,top-rise,0,w+.5,.198,2*d+.485,milk)
   whiteEaves(w,2*d,top)
   if(open){
-   for(const s of [-1,1])wall(s*(w+10)*.25,0,(w-10)*.5,d*2,base,granite)
-   wall(0,-d*.5,10,d,base,granite)
+   // 正面敞开公共门厅，左边留出值班窗的进深，后侧只接一段短廊。
+   const infill=(l,r,front=d,back=-d)=>wall((l+r)/2,(front+back)/2,r-l,front-back,base,granite)
+   infill(-w/2,-8.112)
+   infill(-8.112,-5,d,d-.237)
+   infill(-8.112,-5,.358)
+   infill(-5,1.081,d-6.528)
+   infill(1.081,3.856,d-12.613)
+   infill(3.856,5,d-6.528)
+   infill(5,w/2)
   }else wall(0,0,w,d*2,base,granite)
   for(const s of [-1,1]){
    at(s*w/2,0,s*PI/2,()=>{

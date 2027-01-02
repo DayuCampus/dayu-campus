@@ -35,7 +35,7 @@ function farmSign(){
 
 export function sapling(x,z,h=5.72){
  const n=W.trees.length
- tree(x,z,h,'pop')
+ tree(x,z,h,'sapling')
  if(n===W.trees.length)return
  at(x,z,0,()=>{
   for(const a of [0,2*PI/3,4*PI/3])beam([Math.cos(a)*.652,.041,Math.sin(a)*.652],[0,1.598,0],.04,'#765741','bark',5)

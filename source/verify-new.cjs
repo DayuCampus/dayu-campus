@@ -11,7 +11,8 @@ import {byCode} from './rooms/catalog.js'
 import {lanes,academyStairs,clearStairs,savedHillLevel} from './newPlan.js'
 import {academyBank,westFoot,walkEdge,walkWidth} from './academyRoad.js'
 import {rosePlants} from './roseWalk.js'
-import {crossZ,crossWidth,roadAxes} from './fitnessPlan.js'
+import {tableXY} from './newCampus/dining.js'
+import {crossZ,crossWidth,roadAxes,yardXY} from './fitnessPlan.js'
 import {newSite} from './new.js'
 const c=campuses.new,w=use(c)
 groundBase(c);newSite()
@@ -54,7 +55,23 @@ for(const k of [-1,1]){
  test([[-238.6,z],[-245.75,z],[-245.75,z-k*2.92],[-240.83,z-k*2.92],[-240.83,-62-k*42.39],[-251.15,-62-k*42.39],[-251.15,-62-k*29]],'西看台侧翼 '+k)
  test([[-238.6,z],[-245.75,z],[-245.75,z+k*2.64],[-240.72,z+k*2.64],[-240.72,-62-k*9.437],[-248.27,-62-k*9.437],[-248.27,-62]],'西看台平台 '+k)
 }
-test([[-19,-332],[-19,-339],[-21,-339]],'生活区门厅')
+test([[-19,-332],[-19,-339],[-16.53,-339],[-16.53,-346.602]],'生活区门厅')
+test([[-20,-334],[-21.85,-335.7],[-22.29,-338.75],[-22.29,-340]],'生活区值班窗')
+test([[-6,-422],[-19.9,-422]],'③号宿舍入口台阶')
+assert(w.height(-19.9,-422)>.64&&!w.walk(-20.71,-422,BODY))
+test([[-2,-155],[0,-120],[2,-96]].map(p=>yardXY(...p)),'生活区东路')
+for(const s of [-1,1]){
+ const atEnd=s<0?-145.4:-103.1
+ test([[1,atEnd+2*s],[3,atEnd],[5,atEnd-4*s],[7,atEnd-6*s]].map(p=>yardXY(...p)),'台阶口回弯 '+s)
+ assert(!w.walk(...yardXY(4.36,atEnd),BODY))
+}
+test([[-30,-5],[-22,-5],[-22,1],[-29,1],[-29,17],[-22,17],[-22,26],[-30,26]].map(p=>tableXY(...p)),'食堂双门廊')
+const outside=Array.from({length:20},(_,j)=>{
+ const t=(j/19-.5)*2.314
+ assert(!w.walk(...tableXY(17.8*Math.sin(t),27.78+17.8*Math.cos(t)),BODY))
+ return tableXY(23.62*Math.sin(t),27.78+23.62*Math.cos(t))
+})
+test(outside,'食堂圆厅外弧')
 test([[109.23,-199.8],[121,-199.8],[121,-209],[104,-209]],'羽毛球场外沿')
 test([[42,-194],[60,-194]],'梅国楼月洞门')
 test([[-61,-72.44],[-77,-72.44]],'萤竹楼饮水角')
