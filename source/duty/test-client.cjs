@@ -172,6 +172,34 @@ async function test(){
  await until(()=>writes.length===9,'切到影像对照')
  await delay(120)
  await ctx.close()
+ // 两个可见窗口等候，先排队的窗口退到后台。另一个应在主窗口关闭后直接接班。
+ const trio=await browser.newContext({serviceWorkers:'block'})
+ const base=writes.length,readerCount=reads.length
+ const owner=await pageFor(trio)
+ await owner.frame.evaluate(()=>enter())
+ await owner.frame.locator('#pkDuty.connected').waitFor()
+ const away=await pageFor(trio)
+ await away.frame.evaluate(()=>enter())
+ await until(()=>reads.length===readerCount+1,'首个候补窗口')
+ const next=await pageFor(trio)
+ await next.frame.evaluate(()=>enter())
+ await until(()=>reads.length===readerCount+2,'另一个候补窗口')
+ assert.equal(writes.length,base+1)
+ await away.page.evaluate(()=>window.dispatchEvent(new Event('pagehide')))
+ now+=30
+ await owner.page.evaluate(()=>test.view(false))
+ await until(()=>writes.length>=base+3,'主窗口退出自动接班')
+ assert.deepEqual(writes.slice(base).map(e=>e.op).sort(),['enter','enter','leave'])
+ const tickets=writes.slice(base).filter(e=>e.op==='enter').map(e=>e.ticket)
+ assert.notEqual(tickets[0],tickets[1])
+ now+=20
+ await next.page.evaluate(()=>test.view(false))
+ await until(()=>writes.length>=base+4,'在前台的窗口交票')
+ await delay(250)
+ assert.equal(writes.length,base+4)
+ assert.equal(writes.at(-1).ticket,tickets[1])
+ assert.equal(writes.at(-1).op,'leave')
+ await trio.close()
  for(const setting of ['dnt','gpc','optout','mirror']){
   const n=writes.length
   const temp=await browser.newContext({serviceWorkers:'block'})
@@ -189,7 +217,7 @@ async function test(){
   await temp.close()
  }
  assert(!errors.length,errors[0])
- console.log('PASS 值班室 · 沙箱消息、同浏览器多窗口、全程无 Cookie 和来源页、丢包重发、隐私开关、断网、前后台与键盘读图，共 '+passes+' 次本地应答')
+ console.log('PASS 值班室 · 沙箱消息、多窗口前台接班、全程无 Cookie 和来源页、丢包重发、隐私开关、断网、前后台与键盘读图，共 '+passes+' 次本地应答')
  }finally{await browser.close();db.sql.close()}
 }
 test().catch(e=>{console.error(e);process.exitCode=1})

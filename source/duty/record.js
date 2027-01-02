@@ -34,7 +34,7 @@ export function countVisits(publish){
  try{enabled=localStorage.getItem(privacyKey)!=='no'}catch{}
  const setting=()=>restricted?'protected':enabled?'on':'off'
  let current=null,inScene=false,visible=true,loaded=false,kind=0,stopped=false
- let timer=null,lockPending=false,failed=false,latest=null,checked=0,readPending=false
+ let timer=null,lockPending=null,failed=false,latest=null,checked=0,readPending=false
  const front=()=>!stopped&&visible&&!document.hidden&&inScene&&loaded
  const willing=()=>front()&&setting()==='on'
  const post=()=>publish({type:'dy:duty-info',admitted:loaded,mode:setting(),online:navigator.onLine!==false&&Date.now()-checked<92000?latest:null})
@@ -45,7 +45,7 @@ export function countVisits(publish){
  async function read(){
   if(readPending||Date.now()-checked<26000)return
   readPending=true
-  try{update(await getBoard('live',house))}catch{post()}finally{readPending=false}
+  try{const info=await getBoard('live',house);if(!current&&front())update(info)}catch{post()}finally{readPending=false}
  }
  // 每次只报告一个新到访区域以及各类事件发生次数。所有字段重新构造，不转发场景的消息。
  function summary(session,op){
@@ -57,11 +57,11 @@ export function countVisits(publish){
   const session=current
   if(!session)return
   current=null
-  session.unlock?.()
   // 最后一次离开只清票。关闭统计时连同尚未发送的几项计数一起丢弃。
   if(setting()!=='on'){session.queue=[];session.counts.fill(0)}
   const data=summary(session,'leave')
   send(data,true).then(v=>{if(!current)update(v)}).catch(()=>{})
+  session.unlock?.()
  }
  const fresh=()=>({ticket:randomTicket(),since:Date.now(),seq:0,visited:new Set(),counts:[0,0,0,0,0],queue:[]})
  async function report(session){
@@ -95,27 +95,45 @@ export function countVisits(publish){
   }finally{session.busy=false}
  }
  function start(unlock){
-  if(!willing()||current){unlock?.();return}
+  if(!willing()||current||navigator.onLine===false){unlock?.();return}
   current=fresh();current.unlock=unlock
   report(current)
  }
+ // 在前台排队等同一浏览器的登记权。现有窗口退出时直接接班，退到后台则取消排队。
+ function cancelWait(){
+  const slot=lockPending
+  if(!slot)return
+  lockPending=null
+  clearTimeout(slot.preview)
+  slot.controller.abort()
+ }
+ function takeTurn(){
+  if(!navigator.locks?.request){start();return}
+  if(lockPending){read();return}
+  const slot=lockPending={controller:new AbortController()}
+  slot.preview=setTimeout(()=>{if(lockPending===slot)read()},180)
+  navigator.locks.request('dayu-campus-visit',{signal:slot.controller.signal},()=>{
+   if(lockPending!==slot)return
+   clearTimeout(slot.preview)
+   lockPending=null
+   return new Promise(release=>start(release))
+  }).catch(()=>{
+   if(lockPending!==slot)return
+   clearTimeout(slot.preview)
+   lockPending=null
+   start()
+  })
+ }
  function step(){
   clearTimeout(timer)
+  if(!willing()||navigator.onLine===false)cancelWait()
   if(!willing())end()
   if(navigator.onLine===false)checked=0
   if(!front()||navigator.onLine===false){post();return}
   timer=setTimeout(step,30000)
   if(!willing()){read();return}
   if(current){report(current);return}
-  if(lockPending)return
-  // 一个浏览器同时开几个可见窗口时选一个登记。无 Web Locks 的浏览器以页面计。
-  if(!navigator.locks?.request){start();return}
-  lockPending=true
-  navigator.locks.request('dayu-campus-visit',{mode:'exclusive',ifAvailable:true},lock=>{
-   lockPending=false
-   if(!lock){read();return}
-   return new Promise(release=>start(release))
-  }).catch(()=>{lockPending=false;start()})
+  takeTurn()
  }
  function leave(){visible=false;step()}
  function resume(){visible=true;step()}
@@ -154,6 +172,6 @@ export function countVisits(publish){
  return {
   receive,
   view(on){if(inScene!==on){inScene=on;step()}},
-  destroy(){stopped=true;clearTimeout(timer);end();for(const [t,k,f] of listeners)t.removeEventListener(k,f)}
+  destroy(){stopped=true;clearTimeout(timer);cancelWait();end();for(const [t,k,f] of listeners)t.removeEventListener(k,f)}
  }
 }
