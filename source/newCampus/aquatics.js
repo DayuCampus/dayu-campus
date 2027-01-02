@@ -1,5 +1,6 @@
-import {W,at,beam,box,cyl,face,mark,block,pad,shadow,wall,zone} from '../world.js'
-import {PI} from '../data.js'
+import {W,at,beam,box,cyl,face,loc,mark,block,pad,shadow,wall,zone} from '../world.js'
+import {PI,rng} from '../data.js'
+import {sapling} from './farm.js'
 import {ballFence} from '../sports.js'
 import {petalLamp} from '../fitness.js'
 import {milk,terra,glazedDoor,pane,roofName} from './forms.js'
@@ -41,6 +42,36 @@ function deck(){
  }
  for(let i=-2;i<=2;i++)box(0,.11,d/6*i,w-.1,.028,.054,'#e4f0f6','line')
 }
+// 北边的球网与步道之间留一排撑木小树。池边深槽一直通到墙脚的水龙头。
+function poolEdge(){
+ const random=W.rand
+ W.rand=rng(19912)
+ for(const x of [-16.658,-8.536,-.901,6.881,13.4])sapling(x,-16.426,5.47+.39*Math.sin(x))
+ for(const s of [-1,1]){
+  const x=-2+s*17.48
+  for(const z of [-12.425,-5.135,2.009])sapling(x,z,5.297+.3*s)
+  pad(-2+s*19.867,-3.37,2.42,27.676,.074,'#c8c3b8')
+  box(-2+s*18.723,.072,-3.37,.147,.129,27.681,'#c9c7ba','stone')
+ }
+ pad(-2,-18.438,42.166,2.479,.076,'#bcb6a6')
+ box(-2,.073,-17.247,42.166,.126,.151,'#c9c7ba','stone')
+ for(const [x,z,wide,deep] of [[-2,-14.662,32.47,1.17],[-2,6.669,32.46,2.41],[-17.931,-4.31,.7,19.563],[13.9,-4.31,.62,19.563]])
+  pad(x,z,wide,deep,.161,'#ddd1b8')
+ for(const x of [-17.078,13.078]){
+  box(x,.225,-3.392,.252,.02,22.489,'#6a7174','metal')
+  for(const s of [-1,1])box(x+s*.146,.229,-3.392,.038,.019,22.492,'#adb1ad','metal')
+ }
+ const x=14.858,z=7.233
+ cyl(x,.519,z,.037,.913,'#606d76','metal')
+ beam([x,.96,z],[x,.96,z-.239],.036,'#858e92','metal')
+ cyl(x,.941,z-.211,.053,.157,'#aebcc1','stainless')
+ cyl(x,1.019,z-.211,.031,.087,'#5b4866','metal')
+ box(x,1.079,z-.211,.119,.044,.043,'#304487','metal')
+ block(x,z-.091,.125,.294,1.112)
+ pad(x,6.922,.431,.38,.094,'#6d7174','stone')
+ for(let k=-3;k<=3;k++)box(x+k*.057,.103,6.922,.019,.024,.367,'#b4bcc2','metal')
+ W.rand=random
+}
 export function swimmingHall(){
  at(-192,-270,0,()=>{
   W.part='游泳馆'
@@ -70,6 +101,7 @@ export function swimmingHall(){
    pad(0,depth*.5+2.049,9.413,4.168,.094,'#b7b3a6','stone')
   })
   at(-2,-4.478,0,deck)
+  poolEdge()
   ballFence([[-18.285,7.792],[-18.285,-15.291],[14.218,-15.291],[14.218,7.792]])
   for(const i of [-1,1]){
    petalLamp(i*14,17.578,4.24)
@@ -81,15 +113,26 @@ export function swimmingHall(){
   }
  })
 }
-export function courtGates(){
- W.part='篮球场'
- const mesh='#214f45'
- // 两处双开门向场外展开。半扇留在门口一侧，内外沿网线都留行走口。
- for(const s of [-1,1]){
-  const z=-203+33.64*s
-  box(-186,3.296,z,4.279,.126,.116,mesh,'metal')
+function courtFloodlight(x,z){
+ at(x,z,0,()=>{
+  const col='#dbdfe1'
+  cyl(0,3.982,0,.096,7.962,col,'metal',.063)
+  cyl(0,.516,0,.148,.891,'#acbbc4','metal',.116)
+  box(0,7.946,0,.918,.091,.12,col,'metal')
+  for(const d of [-1,1])for(const side of [-1,1]){
+   box(d*.268,8.078,side*.157,.343,.254,.143,col,'metal')
+   box(d*.268,8.066,side*.237,.303,.218,.021,'#f6f5db','light')
+   beam([d*.268,7.894,0],[d*.268,8.143,side*.189],.025,col,'metal',5)
+  }
+  block(0,0,.317,.317,8.24)
+  W.flares.push([loc(0,8.036,0),8.426])
+ })
+}
+function meshGate(){
+  const mesh='#214f45'
+  box(0,3.296,0,4.279,.126,.116,mesh,'metal')
   for(const dir of [-1,1]){
-   at(-186+dir*2.08,z,dir*s*1.399,()=>{
+   at(dir*2.08,0,dir*1.399,()=>{
     const end=-dir*2.026
     for(const x of [0,end])box(x,1.677,0,.081,3.061,.091,mesh,'metal')
     for(const y of [.216,3.186])box(end/2,y,0,2.108,.08,.082,mesh,'metal')
@@ -98,8 +141,25 @@ export function courtGates(){
     block(end/2,0,2.14,.145,3.261)
    })
   }
+}
+export function courtGates(north){
+ W.part='篮球场'
+ // 南北门留在相邻两片场地之间，从门心直走避开两端球架。
+ const axis=-195.23
+ for(const s of [-1,1]){
+  const z=-203+s*33.64
+  at(axis,z,s===1?0:PI,meshGate)
+  ballFence([[s>0?-232:-213.6,z],[axis-2.1,z]])
+  ballFence([[axis+2.1,z],[-139.08,z]])
+  if(s<0)ballFence([[-232,north-.4],[-213.6,north-.4],[-213.6,z]])
+  pad(axis,z+s*1.061,4.209,4.108,.105,'#54a298','sport')
  }
- ballFence([[-232,-228.9],[-232,-169.36]])
+ for(let i=0;i<6;i++)courtFloodlight(-232+18.442*i+(i===2?1.007:0),-206.846)
+ // 门前绿道沿中线铺进两排球场，门扇向外打开。
+ pad(-137.448,-203,5.248,4.271,.106,'#54a298','sport')
+ for(const s of [-1,1])box(-137.488,.089,-203+s*2.21,4.896,.165,.148,'#c4bea9','stone')
+ at(-139.08,-203,PI/2,meshGate)
+ ballFence([[-232,north-.4],[-232,-169.36]])
  // 靠教学区一侧的球场门在两排交界处。
  for(const s of [-1,1])ballFence([[-139.08,-203+s*2.131],[-139.08,-203+s*33.64]])
 }

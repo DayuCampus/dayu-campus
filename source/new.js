@@ -26,7 +26,7 @@ import {links,officeCore,skyFloor} from './skyway.js'
 import {schoolBlocks} from './school.js'
 import {classroom,utilWing,steps,balustrade,glass,windowRow,paneDoor,pitched,arch,ivory,white,blue,tile,gold,roof,iron,footing} from './architecture.js'
 import {inscription,busStop} from './arrival.js'
-import {stadium,basketball,tennis,pingYard,ballFence} from './sports.js'
+import {stadium,basketball,tennis,pingYard} from './sports.js'
 import {fitness} from './fitness.js'
 import {curbRun} from './newCampus/strips.js'
 import {crossWidth,avenueEdge,junctionX,stairShift,yardLevel,rongxing,roadX,roadAxes,yardRoads} from './fitnessPlan.js'
@@ -247,16 +247,10 @@ export function newSite(){
  mark(-222.92,center,18.64,depth,'#47988b',3)
  for(const z of [-212.5,-182.5])tennis(-222.92,z)
  W.part='篮球场'
- for(let i=1;i<5;i++)for(let j of [-1,1])basketball(-186+(i-2)*18.46,-203+j*16.49,0,true)
- for(let i of [-1,1]){
-  let z=-203+i*33.64
-  ballFence([[i>0?-232:-213.6,z],[-188.1,z]])
-  ballFence([[-183.9,z],[-139.08,z]])
-  if(i<0)ballFence([[-232,north-.4],[-213.6,north-.4],[-213.6,z]])
- }
- courtGates()
+ pad(-176.8,-203,73.7,2,.104,'#54a298','sport')
+ for(let i=1;i<5;i++)for(let j of [-1,1])basketball(-186+(i-2)*18.46,-203+j*16.49,0,true,-j)
+ courtGates(north)
  zone('court',-186,-204,92,64,.4)
- for(let i=0;i<6;i++)lamp(-232+18.442*i,-202.95,7.737)
  for(let i=0;i<3;i++)tree(-204.2+i*26,i<2?-165.5:-165,6.28)
  swimmingHall()
  academy();backCampus();edges();academyFlowers();noticeCourt();observationPlot('new');eastWalk()

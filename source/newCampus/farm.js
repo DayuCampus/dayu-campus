@@ -103,6 +103,30 @@ export function farm(){
  for(const [x,z] of [[-176.814,-319.177],[-171.426,-319.759],[-164.886,-323.446],[-160.901,-326.258]])sapling(x,z,5.84)
 }
 
+// 球架背后的护坡有一段浅色格梁，格子里能看到红土和稀疏草丛。
+function bankGrid(a,b,point,span){
+ const col='#bfa682',rows=6,columns=Math.round(span/2.51)
+ const atGrid=(u,v,depth)=>{
+  const edge=a.map((x,k)=>x+(b[k]-x)*u)
+  const p=point(edge,.162+.812*v)
+  p[0]+=depth
+  return p
+ }
+ face([atGrid(0,0,.049),atGrid(0,1,.049),atGrid(1,1,.049),atGrid(1,0,.049)],'#986444','ground',[[0,0],[0,3],[9,3],[9,0]])
+ for(let i=0;i<=rows;i++){
+  const v=i/rows
+  face([atGrid(0,v-.008,.117),atGrid(0,v+.008,.117),atGrid(1,v+.008,.117),atGrid(1,v-.008,.117)],col,'stone')
+ }
+ for(let j=0;j<=columns;j++){
+  const u=j/columns
+  face([atGrid(u-.0025,0,.123),atGrid(u-.0025,1,.123),atGrid(u+.0025,1,.123),atGrid(u+.0025,0,.123)],col,'stone')
+  if(j===columns)continue
+  for(let i=0;i<rows;i++)if((i+2*j)%4){
+   const [x,y,z]=atGrid(u+.48/columns,(i+.4)/rows,.143)
+   ell(x,y,z,.273,.378+(j%3)*.072,.57+(i%3)*.131,['#736440','#828343','#625536','#69774b'][(i+j)%4],'hedge','tiny')
+  }
+ }
+}
 // 随围栏走势分段收坡。坡脚和坡顶的折线共用节点，避免拐角出现漏缝。
 export function cutBank(){
  W.part='运动区 · 山侧挡坡'
@@ -114,6 +138,7 @@ export function cutBank(){
   for(const [m,n,c] of [[0,.496,'#9b9b91'],[.496,.514,'#b5b6a7'],[.514,1,'#a8a697']]){
    face([point(a,m),point(a,n),point(b,n),point(b,m)],c,'stone',[[0,m*a[2]],[0,n*a[2]],[span,n*b[2]],[span,m*b[2]]])
   }
+  if(i===2)bankGrid(a,b,point,span)
   const count=Math.ceil(span/5)
   for(let j=0;j<count;j++){
    const v=j/count,p=a.map((u,k)=>u+(b[k]-u)*v),top=point(p,1)

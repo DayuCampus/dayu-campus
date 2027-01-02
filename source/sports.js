@@ -101,7 +101,31 @@ function olderHoop(){
  // 旧篮板为透明板，边框和方框单独建模。
  face([[-.886,3.073,12.903],[.886,3.073,12.903],[.886,4.117,12.903],[-.886,4.117,12.903]],'#89aeaa','backboard')
 }
-export function basketball(x,z,ang=0,modern=false){
+// 每片球场都朝本地正 z 端组装。中线两侧共用一只底箱，背靠背的斜撑在底箱中央落脚。
+function blueRack(col,paired,drawBase){
+ if(!paired||drawBase){
+  const center=paired?16.49:15.23,length=paired?3.226:1.423
+  box(0,.512,center,1.186,.774,length,col,'metal')
+  box(0,.163,center,1.137,.114,length-.052,'#1f2e4a')
+  box(0,.91,center,1.2,.061,length+.02,'#4560ac','metal')
+  block(0,center,1.152,length,3.5)
+  shadow(0,center,2.214,length+1.356,.56,.138)
+ }
+ for(const s of [-1,1]){
+  const x=s*.31
+  const v=paired?15.028:14.93
+  beam([x,.887,v],[x,3.042,v],.082,col,'metal',5)
+  beam([x,.887,paired?16.435:15.842],[x,2.532,v],.057,col,'metal',5)
+  beam([x,3.02,v],[x,3.614,13.694],.059,col,'metal',5)
+  beam([x,3.614,13.694],[x,3.614,12.947],.059,col,'metal',5)
+  beam([x,2.803,v],[x,3.203,12.979],.047,col,'metal',5)
+  beam([x,3.076,13.596],[x,3.614,13.694],.039,col,'metal',4)
+  beam([x,3.579,13.636],[x,3.181,12.976],.04,col,'metal',4)
+  beam([x,3.598,13.699],[x,2.967,14.238],.034,col,'metal',4)
+ }
+ for(const y of [1.65,2.74])box(0,y,paired?15.028:14.93,.644,.085,.081,col,'metal')
+}
+export function basketball(x,z,ang=0,modern=false,pairedEnd=0){
  at(x,z,ang,()=>{
   const main=modern?'#d47a77':'#96b5a5',end=modern?'#54a298':'#9cb6a5',surface=modern?'sport':'worn'
   pad(0,0,modern?18.25:17.61,modern?31.92:31.684,.108,modern?end:main,surface)
@@ -120,18 +144,7 @@ export function basketball(x,z,ang=0,modern=false){
    let col=modern?'#304e9a':'#266048'
    if(!modern)olderHoop()
    else{
-   box(0,.38,15.23,1.21,.52,1.423,col)
-   // 蓝色双斜撑在底座处分开，篮板端有三角桁架。
-   for(const s of [-1,1]){
-    const x=s*.31
-    beam([x,.55,15.56],[x,2.875,14.813],.076,col,'metal',5)
-    beam([x,.55,14.791],[x,1.899,15.128],.05,col,'metal',5)
-    beam([x,2.866,14.813],[x,3.594,12.983],.051,col,'metal',5)
-    beam([x,2.73,14.868],[x,3.176,12.991],.054,col,'metal',5)
-    beam([x,3.321,13.69],[x,2.983,13.89],.032,col,'metal',4)
-    beam([x,3.362,13.598],[x,3.175,12.994],.033,col,'metal',4)
-   }
-   for(const y of [1.65,2.74])box(0,y,y>2?14.857:15.212,.644,.085,.081,col,'metal')
+   blueRack(col,pairedEnd===(i?-1:1),i===0)
    box(0,3.565,12.914,1.82,1.08,.063,'#c7e1e0','backboard')
    for(let s of [-1,1]){
     box(.921*s,3.565,12.915,.062,1.171,.091,col,'metal')
@@ -158,7 +171,7 @@ export function basketball(x,z,ang=0,modern=false){
      for(let k=0;k<4;k++)for(let s of [0,k%2?1:-1])beam(knot(j,k),knot(j+s,k+1),.0067,k?'#ac4439':'#efe8d7','trim',3)
     }
    }
-   block(0,15.23,1,1.33,3.5);shadow(0,15,2.27,2.6,.6,.139)
+   if(!modern){block(0,15.23,1,1.33,3.5);shadow(0,15,2.27,2.6,.6,.139)}
   })
  })
 }

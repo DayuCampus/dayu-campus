@@ -1,4 +1,4 @@
-import {W,at,box,beam,face,ell,pad,mark,seg,block,sign,shadow} from '../world.js'
+import {W,at,box,beam,face,cyl,ell,pad,mark,seg,block,sign,shadow} from '../world.js'
 import {PI,rng} from '../data.js'
 import {dormRows} from '../newPlan.js'
 import {roadX,yardFrame} from '../fitnessPlan.js'
@@ -89,6 +89,14 @@ export function eastPedestrianEdge(){
  at(yardFrame.x,yardFrame.z,yardFrame.a,()=>{
   railTurn(-145.4,1)
   railTurn(-103.1,-1)
+  // 护栏收头的红锥留在白线外，避免走进校道时绊住。
+  at(3.983,-145.879,.13,()=>{
+   box(0,.171,0,.381,.041,.381,'#454445')
+   cyl(0,.538,0,.156,.701,'#c3343e','paint',.024,12)
+   cyl(0,.674,0,.083,.103,'#f8f3e2','paint',.064,12)
+   shadow(0,0,.61,.545,.48,.157)
+   block(0,0,.317,.317,.87)
+  },-.059)
  })
  at(0,0,0,()=>{
   const a=-544,b=-384,n=26,wall='#a95949',p=j=>[roadX(a+(b-a)*j/n)+11.751,a+(b-a)*j/n]
