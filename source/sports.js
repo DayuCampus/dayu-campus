@@ -120,10 +120,18 @@ export function basketball(x,z,ang=0,modern=false){
    let col=modern?'#304e9a':'#266048'
    if(!modern)olderHoop()
    else{
-   box(0,.38,15.23,1.08,.52,1.33,col)
-   box(0,1.78,15.25,.196,3.1,.22,col)
-   beam([0,2.71,15.25],[0,3.39,12.94],.093,col)
-   beam([0,2.16,15.25],[0,3.13,13.86],.06,col)
+   box(0,.38,15.23,1.21,.52,1.423,col)
+   // 蓝色双斜撑在底座处分开，篮板端有三角桁架。
+   for(const s of [-1,1]){
+    const x=s*.31
+    beam([x,.55,15.56],[x,2.875,14.813],.076,col,'metal',5)
+    beam([x,.55,14.791],[x,1.899,15.128],.05,col,'metal',5)
+    beam([x,2.866,14.813],[x,3.594,12.983],.051,col,'metal',5)
+    beam([x,2.73,14.868],[x,3.176,12.991],.054,col,'metal',5)
+    beam([x,3.321,13.69],[x,2.983,13.89],.032,col,'metal',4)
+    beam([x,3.362,13.598],[x,3.175,12.994],.033,col,'metal',4)
+   }
+   for(const y of [1.65,2.74])box(0,y,y>2?14.857:15.212,.644,.085,.081,col,'metal')
    box(0,3.565,12.914,1.82,1.08,.063,'#c7e1e0','backboard')
    for(let s of [-1,1]){
     box(.921*s,3.565,12.915,.062,1.171,.091,col,'metal')
@@ -265,7 +273,7 @@ export function stadium(x,z,angle,modern){
    mark(0,0,2*r,L+2*r,'#90b878',3.1,r)
   }
   let nStrip=modern?18:0
-  for(let i=0;i<nStrip;i++)pad(0,-d/2+(i+.5)*d/nStrip,w+.78,d/nStrip+.007,.113,i%2?'#68a456':'#84b94b','grass')
+  for(let i=0;i<nStrip;i++)pad(0,-d/2+(i+.5)*d/nStrip,w+.78,d/nStrip+.007,.113,i%2?'#50844a':'#94bf42','grass')
   for(let j=0;j<=n;j++){
    let R=r+j*1.195
    for(let i=0;i<2;i++)at(0,0,i*PI,()=>{
@@ -343,6 +351,9 @@ export function stadium(x,z,angle,modern){
   if(modern)for(let i of [-1,1])for(let j of [-1,1])at(i*(wide+1.8),j*(L*.5+9),i*.75,()=>{
     let h=modern?21:14
     cyl(0,h/2,0,.208,h,'#9da5a0','metal',.099)
+    cyl(0,1.719,0,.231,3.47,'#1d4394','metal',.219,12)
+    cyl(0,.163,0,.463,.157,'#2a4a9c','metal',.463,12)
+    box(0,1.08,-.212,.28,1.128,.154,'#294497','metal')
     box(0,h,0,3.42,1.64,.24,'#818881')
     for(let u=-2;u<=2;u++)for(let v of [-.38,.38])
      box(u*.63,h+v,.15,.49,.54,.24,'#e4ebe7','light')

@@ -4,7 +4,7 @@ import {campuses,len,ground,campusLevel} from './data.js'
 import {use} from './world.js'
 import {groundBase} from './landscape.js'
 import {Navigator,guidePath,BODY} from './nav.js'
-import {stepY,route3} from './storey.js'
+import {stepY,route3,floorY} from './storey.js'
 import {washApproach,wrongSide} from './washroomPlan.js'
 import {codeOf,cellInfo} from './rooms/doors.js'
 import {byCode} from './rooms/catalog.js'
@@ -32,7 +32,7 @@ for(const b of w.buildings)for(const l of b.levels)for(const r of l.cells){
 w.washStyle=null
 function follow(path,desc){
  assert(path?.length,desc)
- let y=w.height(...path[0]),count=0,max=0
+ let y=floorY(w,...path[0]),count=0,max=0
  for(let j=1;j<path.length;j++){
   const a=path[j-1],b=path[j],n=Math.ceil(len(a,b)/.067)
   for(let i=0;i<=n;i++){
@@ -48,6 +48,17 @@ function follow(path,desc){
  console.log(desc,count,Math.round(max*100)+'cm')
 }
 const test=(path,desc)=>{follow(path,desc);follow([...path].reverse(),desc+' 回程')}
+// 校友实拍中的入口和通路，往返都按人物碰撞半径采样。
+for(const k of [-1,1]){
+ const z=-62-k*18.5
+ test([[-238.6,z],[-245.75,z],[-245.75,z-k*2.92],[-240.83,z-k*2.92],[-240.83,-62-k*42.39],[-251.15,-62-k*42.39],[-251.15,-62-k*29]],'西看台侧翼 '+k)
+ test([[-238.6,z],[-245.75,z],[-245.75,z+k*2.64],[-240.72,z+k*2.64],[-240.72,-62-k*9.437],[-248.27,-62-k*9.437],[-248.27,-62]],'西看台平台 '+k)
+}
+test([[-19,-332],[-19,-339],[-21,-339]],'生活区门厅')
+test([[109.23,-199.8],[121,-199.8],[121,-209],[104,-209]],'羽毛球场外沿')
+test([[42,-194],[60,-194]],'梅国楼月洞门')
+test([[-61,-72.44],[-77,-72.44]],'萤竹楼饮水角')
+for(const x of [-60.25,59.92])test([[x,-41.9],[x,-26]],'校前塔楼门厅 '+x)
 // 蓝线与可走区域逐段核对，路心和两侧都不能被树、花坛或楼角截断。
 for(const z of [-98,-34])for(const side of [-4,0,4]){
  const v=z+side

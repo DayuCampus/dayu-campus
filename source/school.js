@@ -1,3 +1,4 @@
+import {drinkingPlace} from './newCampus/hall.js'
 import {gardenWindows} from './campusDetails.js'
 import {eastBridge} from './dimensions.js'
 import {flowerRack,guangBanner} from './guangFront.js'
@@ -575,6 +576,11 @@ function windowGarden(b,r,f){
  }
 }
 function cabinet(b,f){
+ if(!f&&b.id==='westclass'){
+  const room=b.levels[0].cells.find(r=>r.kind==='O')
+  drinkingPlace(room.x,b.front+.47,b.y(0))
+  barrier(b,0,room.x,b.front+.475,3.61,.647)
+ }
  let z=b.F,y=b.y(f),x=b.x
  if(b.id==='li'){
   if(f===0){
@@ -814,7 +820,9 @@ function build(b){
       glass(x+k*.204,y+2.055,b.z+j*3.365,2.318,2.171,k*PI/2)
      }
      if(groundExit){
-      box(x,y+b.H-.205,b.hall,.38,.41,b.F-b.front,white)
+      const band=b.id==='westclass'?1.046:.41
+      box(x,y+b.H-band/2,b.hall,.38,band,b.F-b.front,white)
+      if(b.id==='westclass')sign(b.name,x+k*.206,y+b.H-.621,b.hall,2.319,.392,'#b72036','',k*PI/2,'sans')
       mark(x,b.hall,1.4,b.F-b.front,'#d8c6a1',4.1)
      }
      if(toHall){
