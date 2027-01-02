@@ -2,7 +2,7 @@ import {areas,campusOf} from './zones.js'
 import {number} from './public.js'
 import floors from '../meet/floors.json'
 
-export const scopes=['今日','近 7 天','近 30 天','近 12 个月']
+export const scopes=['今日','近 7 天','近 30 天','今年','去年']
 export const stamp=(day,wide=false)=>{
  const date=new Date(day*864e5)
  return (wide?date.getUTCFullYear()+' 年 ':'')+(date.getUTCMonth()+1)+' 月 '+date.getUTCDate()+' 日'
@@ -12,17 +12,18 @@ const pad=h=>String(h).padStart(2,'0')
 const short=d=>{const a=new Date(d*864e5);return a.getUTCMonth()+1+'/'+a.getUTCDate()}
 // 所有日期以服务器给出的北京时间日序换算，校外读者切换时区不移动数据。
 export function series(data,index){
- const n=[24,7,30,12][index]
- const start=[0,data.day-6,data.day-29,month(data.day)-11][index]
+ const n=[24,7,30,12,12][index]
+ const first=Math.floor(month(data.day)/12)*12
+ const start=[0,data.day-6,data.day-29,first,first-12][index]
  const list=Array.from({length:n},(_,j)=>{
   const i=start+j
-  const label=index===0?pad(j)+'时':index===3?(i%12+1)+'月':short(i)
-  const name=index===0?pad(j)+':00 – '+pad(j)+':59':index===3?Math.floor(i/12)+' 年 '+label:stamp(i)
-  const unrecorded=Number.isInteger(data.first)&&(index===3?month(Math.floor(data.first/24))>i:index===0?data.first>data.day*24+j:Math.floor(data.first/24)>i)
-  return {label,name,enter:0,exit:0,unrecorded,future:index===0&&j>Math.floor(data.now/3600+8)%24}
+  const label=index===0?pad(j)+'时':index>=3?(i%12+1)+'月':short(i)
+  const name=index===0?pad(j)+':00 – '+pad(j)+':59':index>=3?Math.floor(i/12)+' 年 '+label:stamp(i)
+  const unrecorded=Number.isInteger(data.first)&&(index>=3?month(Math.floor(data.first/24))>i:index===0?data.first>data.day*24+j:Math.floor(data.first/24)>i)
+  return {label,name,enter:0,exit:0,unrecorded,future:index===0&&j>Math.floor(data.now/3600+8)%24||index>=3&&i>month(data.day)}
  })
  for(const [t,a,b] of (index===0?data.hours:data.days)){
-  const bucket=list[(index===3?month(t):t)-start]
+  const bucket=list[(index>=3?month(t):t)-start]
   if(bucket){bucket.enter+=a;bucket.exit+=b}
  }
  return list
@@ -104,23 +105,28 @@ function campusMap(site){
  return '<svg viewBox="'+bounds[site].join(' ')+'" preserveAspectRatio="none" aria-hidden="true">'+items.join('')+'</svg>'
 }
 const diagrams={}
+export const minuteLabel=n=>n>0?n<6?'不足 0.1':number(Math.round(n/6)/10):'—'
+export const timeAt=n=>n>0?minuteLabel(n)+' 分钟':'暂无公开统计'
+export function ranking(values,site){
+ return areas.map(([name,x,z],i)=>({id:i+1,name,x,z,n:values?.['dwell'+(i+1)]||0})).filter(p=>!site||campusOf(p.id)===site).sort((a,b)=>b.n-a.n)
+}
 export function activity(host,site,values,selected,onSelect){
- const points=areas.map(([name,x,z],i)=>({id:i+1,name,x,z,n:values?.['area'+(i+1)]||0})).filter(p=>campusOf(p.id)===site).sort((a,b)=>b.n-a.n)
+ const points=ranking(values,site)
  const [u,v,w,h]=bounds[site]
  const max=Math.max(3,...points.map(p=>p.n))
  const marks=points.map(p=>{
   const scale=Math.sqrt(p.n/max)
-  return '<button class="pin '+(p.n?'':'dim')+'" data-area="'+p.id+'" aria-label="'+p.name+(p.n?' '+number(p.n)+' 人次':' 暂无公开统计')+'" style="--x:'+((p.x-u)/w*100)+'%;--y:'+((p.z-v)/h*100)+'%;--diam:'+(9+scale*12)+'px"></button>'
+  return '<button class="pin '+(p.n?'':'dim')+'" data-area="'+p.id+'" aria-label="'+p.name+' '+timeAt(p.n)+'" style="--x:'+((p.x-u)/w*100)+'%;--y:'+((p.z-v)/h*100)+'%;--diam:'+(9+scale*12)+'px"></button>'
  }).join('')
- const names=points.map(p=>'<button type="button" class="zone" data-area="'+p.id+'"><span>'+p.name+'</span><b>'+number(p.n||null)+'</b></button>').join('')
- host.innerHTML='<div class="map" style="aspect-ratio:'+w+'/'+h+'">'+(diagrams[site]??=campusMap(site))+marks+'<output class="tip"></output></div><div class="zones">'+names+'</div>'
+ const names=points.map(p=>'<button type="button" class="zone" data-area="'+p.id+'" style="--portion:'+(100*p.n/max)+'%" aria-label="'+p.name+' '+timeAt(p.n)+'"><span>'+p.name+'</span><b>'+minuteLabel(p.n)+'</b></button>').join('')
+ host.innerHTML='<div class="map" style="aspect-ratio:'+w+'/'+h+'">'+(diagrams[site]??=campusMap(site))+marks+'<output class="tip"></output></div><div><div class="rankKey">累计停留 <b>分钟</b></div><div class="zones">'+names+'</div></div>'
  const tip=host.querySelector('.tip')
  const choices=[...host.querySelectorAll('[data-area]')]
  function select(id,keep=true){
   if(keep)onSelect?.(id)
   for(const btn of choices)btn.setAttribute('aria-pressed',String(btn.dataset.area===id))
   const p=points.find(t=>String(t.id)===id)
-  tip.textContent=p.name+' · '+(p.n?number(p.n)+' 人次':'暂无公开统计')
+  tip.textContent=p.name+' · '+timeAt(p.n)
  }
  for(const node of choices){
   node.onclick=node.onfocus=()=>select(node.dataset.area)

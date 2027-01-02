@@ -35,7 +35,7 @@
     "test:keepsakes": "node verify-keepsakes.cjs",
     "test:postcards": "node postcards/test.cjs && node postcards/test-desk.cjs",
     "test:labels": "node verify-labels.cjs",
-    "test:duty": "node duty/test-server.cjs && node duty/test-client.cjs",
+    "test:duty": "node duty/test-server.cjs && node duty/test-client.cjs && node duty/test-souvenir.cjs",
     "test:duty-entry": "node duty/test-entry.cjs",
     "test:bulletin": "node bulletin/test.cjs",
     "test:pocket": "node pocket/test.cjs",

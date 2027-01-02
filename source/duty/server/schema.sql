@@ -3,7 +3,8 @@ CREATE TABLE `active` (
 	`since` integer NOT NULL,
 	`seen` integer NOT NULL,
 	`seq` integer NOT NULL,
-	`done` integer DEFAULT 0 NOT NULL
+	`done` integer DEFAULT 0 NOT NULL,
+	`buckets` text DEFAULT '{}' NOT NULL
 );
 --> statement-breakpoint
 CREATE INDEX `active_seen` ON `active` (`seen`);--> statement-breakpoint

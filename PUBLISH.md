@@ -74,7 +74,7 @@ npm run test:pages
 
 ## 校园值班室
 
-[值班室](https://dayu-duty.jelsonwang.chatgpt.site/)的服务和公开看板独立部署，漫游和看板使用同一份界面。先按[值班室说明](source/duty/README.md)核对 D1 表结构、接口和域名，再检查漫游的发布入口、桌面与手机。兼容入口仍转到主站，单文件不写登记。测试与预览使用独立的本地数据库。正式环境只读核对 `/api/live` 和 `/api/board`，不会因探测增加在校人数。
+[值班室](https://dayu-duty.jelsonwang.chatgpt.site/)的服务和公开看板独立部署，漫游和看板使用同一份界面。先按[值班室说明](source/duty/README.md)核对 D1 表结构、接口和域名，再检查漫游的发布入口、桌面与手机。兼容入口仍转到主站，单文件不写登记。测试与预览使用独立的本地数据库。正式环境只读核对 `/api/live` 和 `/api/board`，不会因探测增加在校人数。5.0.0 上线前先部署支持五个时间段的值班室，并将现有 D1 数据库增量迁移到含 `active.buckets` 的版本。校验主站和看板的 `china-gs20191826.jpg` 都与自然资源部原件一致，审图号保留在图上和图注中。
 
 在 `source` 运行 `npm run test:duty` 核对请求和汇总。生成完整 `docs/` 后运行 `npm run test:duty-entry`，浏览器重走签收、领牌、入校、点开看板和关闭统计，覆盖默认、轻量与完整加载入口。测试会拦截外网请求，在内存数据库中执行。
 

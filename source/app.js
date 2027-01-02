@@ -191,6 +191,7 @@ function wallHUD(){
 }
 const duty=campusDuty({
  site:()=>c?.id,
+ position:()=>loaded&&!busy&&walk()?foot:null,
  start(){releaseMouse();resetInput();clock.close();markDirty()},
  finish(){resetInput();lastTick=performance.now();markDirty();if(!modal()&&viewer)canvas.focus({preventScroll:true})}
 })

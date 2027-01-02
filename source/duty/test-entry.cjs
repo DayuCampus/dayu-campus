@@ -21,7 +21,7 @@ async function visit(browser,kind,width,height,touch){
     const data=req.postData(),headers=await req.allHeaders()
     if(data){
      assert.equal(headers.origin,new URL(site).origin)
-     assert(!data.includes('青禾')&&!data.includes('2019'))
+     assert(!data.includes('青禾')&&!data.replace(/[a-f0-9]{32}/g,'').includes('2019'))
      writes.push(JSON.parse(data))
     }
     assert(!headers.cookie&&!headers.referer)
@@ -84,6 +84,40 @@ async function visit(browser,kind,width,height,touch){
    await q('#campusDuty [data-slot="19"][aria-pressed=true]').waitFor({timeout:4000})
    assert.match(await q('#campusDuty .sample').innerText(),/尚未开始记录/)
   }
+  await press('#campusDuty .national summary')
+  assert.equal(await q('#campusDuty .national img[src]').evaluate(async el=>{await el.decode();return el.naturalWidth}),1882)
+  assert.equal(await q('#campusDuty tbody tr').count(),34)
+  const checkImage=async(width,height,tag)=>{
+   const image=q('#campusDuty .printPreview[src]')
+   await image.waitFor({timeout:17000})
+   const dims=await image.evaluate(async img=>{
+    await img.decode()
+    const canvas=document.createElement('canvas')
+    canvas.width=240;canvas.height=202
+    const g=canvas.getContext('2d')
+    g.drawImage(img,240-img.naturalWidth,202-img.naturalHeight)
+    const rgba=g.getImageData(0,0,240,202).data
+    return [img.naturalWidth,img.naturalHeight,Array.from(rgba.filter((_,i)=>i%4===0)).filter(b=>b<55).length]
+   })
+   assert.deepEqual(dims.slice(0,2),[width,height])
+   assert(dims[2]>1300,'回校二维码')
+   await snap(tag)
+  }
+  await press('#campusDuty [data-action=panel1]')
+  await q('#campusDuty .private .halves b').first().waitFor()
+  await press('#campusDuty [data-action=mine4]')
+  await press('#campusDuty [data-action=print]')
+  await checkImage(1080,2164,'annual')
+  await press('#campusDuty [data-action=back]')
+  await press('#campusDuty [data-action=panel2]')
+  await press('#campusDuty [data-action=view3]')
+  await checkImage(1440,1306,'postcard')
+  if(touch){
+   await press('#campusDuty [data-action=download]')
+   await page.locator('#dayuSave dialog[open]').waitFor({timeout:9500})
+   await page.locator('#dayuSave #saveClose').tap()
+  }
+  await press('#campusDuty [data-action=panel0]')
   await press('#campusDuty [data-action=privacy]')
   await q('#campusDuty .option span').filter({hasText:'匿名登记已关闭'}).waitFor()
   await press('#campusDuty [data-action=close]')

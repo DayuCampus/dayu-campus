@@ -13,4 +13,6 @@ export function inCampus(){
 export function tellDesk(op,value){
  if(inCampus())parent.postMessage({type:'dy:duty',op,value},origin)
 }
-export function recordEvent(kind){tellDesk('event',kind)}
+let local
+export function rememberHere(callback){local=callback}
+export function recordEvent(kind){if(inCampus())tellDesk('event',kind);else local?.(kind)}

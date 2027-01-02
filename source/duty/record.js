@@ -1,5 +1,5 @@
 import {campus,house,getBoard} from './public.js'
-import {areas} from './zones.js'
+import {notebook,walkClock,validPlace} from './notebook.js'
 
 const privacyKey='dy-anonymous-visits-1'
 const limits=[40,4,4,3,1]
@@ -37,6 +37,15 @@ export function countVisits(publish){
  let timer=null,lockPending=null,failed=false,latest=null,checked=0,readPending=false
  const front=()=>!stopped&&visible&&!document.hidden&&inScene&&loaded
  const willing=()=>front()&&setting()==='on'
+ const journal=notebook(!restricted&&enabled)
+ const tick=walkClock(journal,(id,ms)=>{
+  if(current&&setting()==='on'){
+   current.times[id]=(current.times[id]||0)+ms
+   current.elapsed[id]=(current.elapsed[id]||0)+ms
+  }
+ })
+ const local=()=>front()&&!lockPending
+ const chronometer=setInterval(()=>{if(local())tick(true)},2500)
  const post=()=>publish({type:'dy:duty-info',admitted:loaded,mode:setting(),online:navigator.onLine!==false&&Date.now()-checked<92000?latest:null})
  function update(data){
   if(integer(data?.online,1e9)){latest=data.online;checked=Date.now()}
@@ -47,23 +56,38 @@ export function countVisits(publish){
   readPending=true
   try{const info=await getBoard('live',house);if(!current&&front())update(info)}catch{post()}finally{readPending=false}
  }
- // 每次只报告一个新到访区域以及各类事件发生次数。所有字段重新构造，不转发场景的消息。
+ // 以区域编号排序，合并同一地点多次停留。保留不足一秒的余数，不上送顺序、时间点或坐标。
  function summary(session,op){
-  const area=session.queue.shift()||0
+  const stays=[]
+  let left=95
+  for(const id of Object.keys(session.times).map(Number)){
+   const n=Math.min(left,Math.floor(session.times[id]/1000))
+   if(!n)continue
+   stays.push([id,n,session.visited.has(id)?0:1])
+   session.visited.add(id)
+   session.times[id]-=n*1000
+   left-=n
+  }
   const events=session.counts.splice(0,5,0,0,0,0,0)
-  return {op,ticket:session.ticket,seq:++session.seq,events,area}
+  const data={op,ticket:session.ticket,seq:++session.seq,events,stays}
+  if(op==='leave'&&!session.cleared){
+   const top=Object.entries(session.elapsed).sort((a,b)=>b[1]-a[1])[0]
+   data.favorite=top&&top[1]>=1000?+top[0]:0
+   Object.assign(data,journal.reach(Date.now()))
+  }
+  return data
  }
  function end(){
   const session=current
   if(!session)return
   current=null
   // 最后一次离开只清票。关闭统计时连同尚未发送的几项计数一起丢弃。
-  if(setting()!=='on'){session.queue=[];session.counts.fill(0)}
+  if(setting()!=='on'){session.cleared=true;session.times={};session.counts.fill(0)}
   const data=summary(session,'leave')
   send(data,true).then(v=>{if(!current)update(v)}).catch(()=>{})
   session.unlock?.()
  }
- const fresh=()=>({ticket:randomTicket(),since:Date.now(),seq:0,visited:new Set(),counts:[0,0,0,0,0],queue:[]})
+ const fresh=()=>({ticket:randomTicket(),since:Date.now(),seq:0,visited:new Set(),counts:[0,0,0,0,0],times:{},elapsed:{}})
  async function report(session){
   if(session.busy||current!==session)return
   session.busy=true
@@ -83,6 +107,7 @@ export function countVisits(publish){
     session.unlock?.()
     if(session.registered&&willing())setTimeout(step,500)
    }else if(res.received){
+    if(res.town)journal.town(res.now*1000,res.town)
     session.registered=true
     session.pending=null
    }
@@ -96,7 +121,7 @@ export function countVisits(publish){
  }
  function start(unlock){
   if(!willing()||current||navigator.onLine===false){unlock?.();return}
-  current=fresh();current.unlock=unlock
+  current=fresh();current.unlock=unlock;tick(local())
   report(current)
  }
  // 在前台排队等同一浏览器的登记权。现有窗口退出时直接接班，退到后台则取消排队。
@@ -127,6 +152,7 @@ export function countVisits(publish){
  function step(){
   clearTimeout(timer)
   if(!willing()||navigator.onLine===false)cancelWait()
+  tick(local()&&(!willing()||!!current||navigator.onLine===false))
   if(!willing())end()
   if(navigator.onLine===false)checked=0
   if(!front()||navigator.onLine===false){post();return}
@@ -138,6 +164,7 @@ export function countVisits(publish){
  function leave(){visible=false;step()}
  function resume(){visible=true;step()}
  function storage(e){
+  journal.storage(e)
   if(e.key!==privacyKey&&e.key!==null)return
   enabled=e.newValue!=='no'
   step();post()
@@ -162,16 +189,20 @@ export function countVisits(publish){
    failed=true
    send({op:'failed',ticket:randomTicket(),seq:0}).catch(()=>{})
   }
-  if(!current||!willing())return
-  if(op==='area'&&integer(value,areas.length)&&value&&!current.visited.has(value)){
-   current.visited.add(value)
-   current.queue.push(value)
+  if(op==='journal'&&front()&&['read','remember','forget','pause'].includes(value)){
+   tick(local())
+   journal.option(value)
+   publish({type:'dy:walkbook',book:journal.snapshot(Date.now())})
+   return
   }
+  if(op==='area'&&validPlace(value))tick(local(),value)
+  if(op==='event'&&integer(value,3)&&local())journal.event(Date.now(),value)
+  if(!current||!willing())return
   if(op==='event'&&integer(value,4))current.counts[value]=Math.min(limits[value],current.counts[value]+1)
  }
  return {
   receive,
   view(on){if(inScene!==on){inScene=on;step()}},
-  destroy(){stopped=true;clearTimeout(timer);cancelWait();end();for(const [t,k,f] of listeners)t.removeEventListener(k,f)}
+  destroy(){stopped=true;clearInterval(chronometer);tick(false);clearTimeout(timer);cancelWait();end();for(const [t,k,f] of listeners)t.removeEventListener(k,f)}
  }
 }

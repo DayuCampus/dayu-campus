@@ -109,13 +109,15 @@ async function test(){
  await until(()=>reads.includes('/api/live'),'多标签页去重')
  assert.equal(writes.length,2)
  await second.page.close()
+ await delay(1250)
  now+=32
  drop=true
  await page.evaluate(()=>window.dispatchEvent(new Event('online')))
  await until(()=>writes.length===3&&!drop,'模拟丢失回执')
  await delay(150)
  assert.deepEqual(writes[2].events,[1,1,1,1,1])
- assert.equal(writes[2].area,12)
+ assert.equal(writes[2].stays[0][0],12)
+ assert(writes[2].stays[0][1]>=1&&writes[2].stays[0][2]===1)
  now+=30
  await page.evaluate(()=>window.dispatchEvent(new Event('online')))
  await until(()=>writes.length===4,'断网重传')
@@ -127,7 +129,7 @@ async function test(){
  assert.equal(await q('[data-count=in]').innerText(),'1')
  assert.equal(await q('[data-count=photo]').innerText(),'—')
  assert.equal(await q('button[data-action=zone1]').getAttribute('aria-pressed'),'true')
- for(const [i,n] of [24,7,30,12].entries()){
+ for(const [i,n] of [24,7,30,12,12].entries()){
   await q('[data-action=range'+i+']').click()
   assert.equal(await q('.slot').count(),n)
  }
@@ -150,7 +152,7 @@ async function test(){
  now+=15
  await q('button[data-action=privacy]').click()
  await until(()=>writes.length===5,'关闭统计')
- assert.deepEqual(writes[4],{op:'leave',ticket:first.ticket,seq:2,area:0,events:[0,0,0,0,0]})
+ assert.deepEqual(writes[4],{op:'leave',ticket:first.ticket,seq:2,stays:[],events:[0,0,0,0,0]})
  await until(()=>q('.option span').innerText().then(v=>v==='匿名登记已关闭'),'已关闭')
  await page.evaluate(()=>{test.view(false);test.view(true)})
  await delay(160)
@@ -159,7 +161,8 @@ async function test(){
  await until(()=>writes.length===6,'重新开启')
  assert.notEqual(first.ticket,writes[5].ticket)
  const storage=await page.evaluate(()=>({...localStorage}))
- assert.deepEqual(storage,{'dy-anonymous-visits-1':'yes'})
+ assert.equal(storage['dy-anonymous-visits-1'],'yes')
+ assert(Object.keys(storage).every(k=>['dy-anonymous-visits-1','dayu.walkbook.1'].includes(k)))
  await page.keyboard.press('Escape')
  await frame.locator('#campusDuty').waitFor({state:'hidden'})
  now+=18

@@ -80,7 +80,7 @@ export function mountApps({scr,api,button,minimal,leave,shelf}){
   right.innerHTML=heading('一起共建')+
    '<div class="pxList pxCollection">'+item('page-rooms','tag','标房间','在楼层图上补充教室和房间')+
    item('page-join','pen','共建留言','告诉我们哪里还可以改得更像')+
-   item('duty','clock','校园值班室','在校人数、进出记录与匿名统计设置')+
+   item('duty','clock','校园值班室','回校年报、我的漫游和明信片')+
    item('notices','book','校园公告栏','玩法、历次更新和拍摄指南')+
    item('page-version','down','版本与下载',shelf.caption())+'</div>'
  }
