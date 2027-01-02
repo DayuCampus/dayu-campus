@@ -55,7 +55,7 @@ const start=pathToFileURL(path.resolve(root,'大余中学·离线校园/从这�
   await p.locator('#paper [data-id]').first().waitFor()
   await open('校园角色卡')
   await p.locator('#readBtn').waitFor({state:'attached'})
-  await open('静看 151 个视点')
+  await open('静看 159 个视点')
   await p.locator('#cards article').first().waitFor()
   assert.equal(await p.locator('#cards article').count(),151)
   await p.locator('#atlas').click()

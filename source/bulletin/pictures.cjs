@@ -10,7 +10,7 @@ function image(key){
 }
 function embed(){
  const images={}
- for(const {photos} of [...Object.values(archive),...lessons]){
+ for(const {photos} of [...Object.values(archive),...lessons,...require('../release/thanks.json').filter(t=>t.photos)]){
   for(const {key,w,h,caption} of photos){
    assert(key&&w>0&&h>0&&caption,key)
    images[key]??=image(key)

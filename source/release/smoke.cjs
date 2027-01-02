@@ -19,6 +19,8 @@ const uri=site+'?still=1&v='+id.revision+'#old/view/archway'
  const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome'})
  try{
   const c=await browser.newContext({viewport:{width:1366,height:878},serviceWorkers:live?'allow':'block'})
+  // 验收访问不计入正式校园人次。
+  if(live)await c.addInitScript(()=>Object.defineProperty(navigator,'doNotTrack',{value:'1'}))
   if(!live)await c.route(/^https?:/,r=>{
     const href=r.request().url(),u=new URL(href)
     const raw='https://raw.githubusercontent.com/'+owner+'/'+config.repo+'/'+config.branch+'/docs/'
